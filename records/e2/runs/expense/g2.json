@@ -1,0 +1,44 @@
+{
+  "g1": "9df9f47e6bda051e016c330c10bdd1fbeb731a1e50358b082221d88e633687be",
+  "gates": [
+    "local",
+    "qa",
+    "evidence"
+  ],
+  "proposal": "serial",
+  "schedule": [
+    "table",
+    "totals.csv",
+    "qa"
+  ],
+  "steps": {
+    "qa": {
+      "attempts": 1,
+      "deps": [
+        "totals.csv"
+      ],
+      "device": "verify",
+      "fields": []
+    },
+    "table": {
+      "attempts": 2,
+      "deps": [],
+      "device": "parse",
+      "fields": [
+        "@csv"
+      ]
+    },
+    "totals.csv": {
+      "attempts": 2,
+      "deps": [
+        "table"
+      ],
+      "device": "sum",
+      "fields": [
+        "$group",
+        "$value"
+      ]
+    }
+  },
+  "workers": 1
+}

@@ -1,10 +1,32 @@
 # Cognitive Production Engineering | CPE
 
+CPE は知的成果物の生産工程を設計・実行・検査する研究用システム。FA・生産工学・制御工学を設計原理として使う。E2 では日本語要求と添付から業務を識別し、要求された製品を作るための工程を組み立てる。
+
+## E2 · 日本語と添付で発注
+
+[研究報告と設計](docs/e2.md) · [連携仕様・配備・再現手順](docs/e2-service.md) · [検証ログ](records/e2/reproduction.log)
+
+| 実証業務 | CPE が提供した成果物 |
+|---|---|
+| 設備保全 | [納品ZIP](records/e2/runs/maintenance/delivery.zip) · [日報](records/e2/maintenance/report.md) · [停止集計](records/e2/maintenance/summary.json) · [作業票](records/e2/maintenance/work_orders.csv) |
+| 財務 | [納品ZIP](records/e2/runs/expense/delivery.zip) · [部門別支出](records/e2/expense/totals.csv) |
+
+```sh
+q='部門別に金額の合計をCSVで作成してください。'
+python3 -B -m cpe.orders submit expense-demo --request "$q" --attachment examples/expense.csv
+python3 -B -m cpe.orders verify expense-demo --request "$q" --attachment examples/expense.csv
+unzip -p .cpe/runs/expense-demo/delivery.zip totals.csv
+```
+
+Linux、Python 3.12.3、標準ライブラリ。1発注1実行名。上記2業務は正解表なしで元資料から再検査する。解釈不能・未対応の要求は停止する。既存の開発票は以下の経路を使う。
+
+## 初号機・E1 · 開発バックログ
+
 一つの開発バックログを読み、制御・品質・出荷の担当別に分類した工数付き作業票を作る、ローカルで完結する研究用の初号機。CPU 上で文字 bigram の多項ナイーブベイズを学習し、各票に対する推論結果を工程内で評価する。原文・配属・順序・合計を別プロセスで全件照合してから提供する。
 
 **初号機は `cpe-starter-v1` で固定済み。** 操業後の3ロットで手直しを8回から1回に減らした `coverage` を選択できる。既定は初号機と同じ `title-first`。 [研究報告](docs/research.md) · [再現と引継ぎ](HANDOVER.md) · [比較条件](docs/experiment.md)
 
-## 改善版で1ロット生産する
+### E1で1ロット生産する
 
 ```sh
 python3 -B -m cpe run new-work examples/ops.json examples/ops.gold.json --strategy coverage
@@ -12,7 +34,7 @@ python3 -I -B verify.py .cpe/runs/new-work examples/ops.json examples/ops.gold.j
 cat .cpe/runs/new-work/delivery.json
 ```
 
-## 基準動作を再現する
+### 基準動作を再現する
 
 Linux、CPython 3.12.3、標準ライブラリのみ。単独ユーザーの信頼できるローカルディスク上で、リポジトリのルートから実行する。GPU、外部サービス、資格情報、常駐プロセスは使わない。新しいチェックアウト、または未使用の実行名で始める。
 
