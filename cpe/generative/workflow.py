@@ -16,7 +16,7 @@ def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def context(request, targets, parents, approach, feedback):
+def context(request, targets, parents, approach, feedback, policy="prefix-v1"):
     prompt = RULES + "\nGoal: " + request + "\nImplement: " + compact(targets)
     if parents:
         prompt += "\nAlready implemented. Call these, do not repeat them:\n" + parents
@@ -30,22 +30,28 @@ def context(request, targets, parents, approach, feedback):
         prompt += "\nCorrect the defect. Return the complete replacement for the requested functions."
     signatures = ["def " + f["name"] + "(" + ", ".join(f["args"]) + "):" for f in targets]
     prompt += "\nWrite these function definitions. Start with the first def line.\n" + "\n".join(signatures)
-    return dict(format="python", text=prompt)
+    message = dict(format="python", text=prompt)
+    if policy == "bound-v2":
+        require(len(targets) == 1, "one bound interface")
+        message["start"] = signatures[0] + "\n"
+    return message
 
 
 def join(parts):
     return "\n\n".join(p.strip() for p in parts if p.strip()).strip()+"\n"
 
 
-def extract(raw, prefix):
+def extract(raw, prefix, policy="bound-v2"):
     # Remove only a byte-identical echo of the locked parent, never edit a body.
     code = raw.strip()+"\n"
     if prefix and code.startswith(prefix+"\n"):
         code = code[len(prefix):].lstrip("\n")
+    elif prefix and policy == "bound-v2" and code.endswith("\n\n"+prefix):
+        code = code[:-len(prefix)].rstrip("\n")+"\n"
     return code
 
 
-def work(meter, request, targets, parents, approach, node, first, *, flat=False, limit=3):
+def work(meter, request, targets, parents, approach, node, first, *, flat=False, limit=3, policy="bound-v2"):
     db, s = meter.log, meter.totals
     validation = [f for f, _ in parents] + targets
     prefix = join(code for _, code in parents) if parents else ""
@@ -61,8 +67,10 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
                 s["reused"] += len(parents)
             db.send("control", "L1", "L1", "Repair", node=node, previous=version(feedback["source"]),
                     defects=feedback["errors"], reuse=version(prefix))
-        msg = context(request, targets, prefix, approach, feedback)
-        code = extract(meter.complete("L1", node, msg, 520), prefix)
+        msg = context(request, targets, prefix, approach, feedback,
+                      "prefix-v1" if flat else policy)
+        response = meter.complete("L1", node, msg, 520)
+        code = extract(msg.get("start", "") + response, prefix, policy)
         first.setdefault(node, code)
         candidate = join([prefix, code])
         db.send("data", "L0", "L1", "Generated", node=node, trial=trial,
@@ -101,7 +109,7 @@ def supervise(meter, request, specs, plan, states, first):
                 needed.update(specs[name]["uses"])
         parents = [(specs[n], accepted[n]) for n in accepted if n in needed]
         code = work(meter, request, [specs[node]], parents, step["approach"], node, first,
-                    limit=step["attempts"])
+                    limit=step["attempts"], policy=plan["normalization"])
         lineage[node] = dict(output=version(code), call=meter.totals["calls"],
                              parents={n: version(accepted[n]) for n in step["deps"]})
         accepted[node] = code

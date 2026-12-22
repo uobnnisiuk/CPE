@@ -22,6 +22,7 @@ def main():
     plant = Plant()
     if args.action == "verify":
         return verify(plant.lookup(args.id), args.attachment, request)
+    plant.check()
     with Local() as model:
         stats = submit(plant, args.id, request, args.attachment, model, policy=args.policy)
         stats.update(id=args.id, startup_ns=model.startup_ns)

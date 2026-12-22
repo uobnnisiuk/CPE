@@ -5,6 +5,7 @@ from ..orders.runtime import unpack_product
 from .equipment import LIMITS, inspect, install, passes
 from .planning import compile_order, schedule, validate
 from .workflow import extract, join
+from .history import validate_history
 
 
 def check(path, pins, request, profile):
@@ -66,6 +67,9 @@ def check(path, pins, request, profile):
     plans = [u for u in usage if u["node"] == "plan"]
     require(len(plans) == stats["plan_calls"] and
             decode(plans[-1]["response"]["text"].encode()) == b["proposal"], "plan output")
+    policy = b["normalization"]
+    require(policy in {"prefix-v1", "bound-v2"} and len(plans) <= 2, "production policy")
+    validate_history(path, events, stats, specs, request, b, policy)
     made, accepted = {}, matches("StageAccepted")
     require([r["node"] for r in accepted] == b["schedule"][:-1]
             and c["lineage"].keys() == specs.keys(), "stages")
@@ -78,7 +82,7 @@ def check(path, pins, request, profile):
             if k in needed:
                 needed.update(steps[k]["deps"])
         prefix = join(v for k, v in made.items() if k in needed) if needed else ""
-        code = extract(u["response"]["text"], prefix)
+        code = extract(u["message"].get("start", "")+u["response"]["text"], prefix, policy)
         require(node == u["node"] and r["target"] == row["output"] == version(code)
                 and row["parents"] == {k: version(made[k]) for k in steps[node]["deps"]},
                 "lineage")

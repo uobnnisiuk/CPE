@@ -58,7 +58,7 @@ class Meter(XRI):
     def complete(self, role, node, message, maximum):
         s = self.totals
         for attempt in range(2):
-            if s["calls"] >= LIMITS["calls"]:
+            if s["calls"] >= LIMITS["calls"] or (role == "L3" and s["plan_calls"] >= 2):
                 raise Halt("model calls", "Exhausted")
             device = self.bank.allocate(self.guard, INFER, role)
             start = time.monotonic_ns()
@@ -75,6 +75,7 @@ class Meter(XRI):
                     raise Halt("token budget", "Exhausted")
                 limit = min(maximum, space)
                 row.update(count=count, maximum=limit)
+                self.guard.check()
                 response = device.run(message, limit, seed, min(self.remaining(), 40))
                 row.update(response=response, state="ok")
                 s["input_tokens"] += response["input"]

@@ -58,7 +58,7 @@ def authorize(db, guard, candidate):
         db.send("governance", "Release", "Dispatch", "Permitted", permit=permit)
 
 
-def produce(meter, order, request, specs, states, first):
+def produce(meter, order, request, specs, states, first, normalization):
     db, guard = meter.log, meter.guard
     obj = dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=meter.seed,
                equipment=meter.model.profile)
@@ -68,6 +68,8 @@ def produce(meter, order, request, specs, states, first):
                                products=["solution.py"], inputs=guard.pins.hashes,
                                ac=["signature", "dependencies", "pure Python", "all public tests"]))
     plan = planning.design(meter, request, specs)
+    require(normalization in {"prefix-v1", "bound-v2"}, "installation")
+    plan["normalization"] = normalization
     g2 = db.put("L3", "g2", dict(g1=g1, **plan))
     db.send("control", "L3", "L2", "dispatch", plan=g2)
     module, lineage = workflow.supervise(meter, request, specs, plan, states, first)
@@ -83,7 +85,8 @@ def produce(meter, order, request, specs, states, first):
     return candidate
 
 
-def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto"):
+def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto",
+           normalization="bound-v2"):
     """A is a measurement-only flat agent. The order CLI always uses B."""
     start = time.monotonic()
     with plant.lock("worker", False):
@@ -110,7 +113,7 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
                 module = workflow.baseline(meter, request, specs, first)
                 candidate = package({"solution.py": module})
             else:
-                candidate = produce(meter, order, request, specs, states, first)
+                candidate = produce(meter, order, request, specs, states, first, normalization)
             with guard.commit("Dispatch", "provide"):
                 save_new(db.path/"delivery.zip", candidate)
                 db.send("data", "Dispatch", "Owner", "Delivered", package=digest(candidate))

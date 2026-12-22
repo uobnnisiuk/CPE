@@ -91,7 +91,7 @@ class Local:
         require("<|" not in text, "reserved control token")
         prefix = "<|im_start|>system\nYou are a careful programming assistant.<|im_end|>\n"
         prefix += "<|im_start|>user\n" + text + "<|im_end|>\n<|im_start|>assistant\n"
-        return prefix + ("```python\n" if message["format"] == "python" else "")
+        return prefix + ("```python\n" if message["format"] == "python" else "") + message.get("start", "")
 
     def count(self, message, timeout):
         return len(self.http("/tokenize", dict(content=self.prompt(message), add_special=True,
