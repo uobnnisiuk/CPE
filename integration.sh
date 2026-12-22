@@ -4,7 +4,12 @@ set -eu
 base=cpe-starter-v1
 improved=b0144daa2196ddb85d01fa74535b29ccb73c29a2
 test "$(git rev-parse "$base^{commit}")" = d73c7de8b86d1a585f8edbd266050370c17fef46
-git diff --exit-code "$improved" HEAD -- cpe tests verify.py compare.py examples
+# Check all E1 paths against the historical implementation. Allow additive
+# products and fixtures outside that original set.
+git ls-tree -r --name-only "$improved" -- cpe tests verify.py compare.py examples |
+  while IFS= read -r file; do
+    git diff --exit-code "$improved" HEAD -- "$file" || exit 1
+  done
 work=$(mktemp -d)
 echo "Reproducing A, B and rollback A from archives using $(python3 -V)"
 for step in baseline improved rollback; do
