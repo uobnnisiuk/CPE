@@ -135,6 +135,9 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
             db.send("observation", "L3", "IMP", "outcome", summary=ref, status=status)
             db.put("L4", "decision", dict(summary=ref, next="Continue" if status == "Delivered"
                                          else "Review"))
+        else:
+            # Ledger.audit requires an end marker. No control signal goes back to the agent.
+            db.put("L4", "decision", dict(summary=ref, next="EndOfMeasurement"))
         db.seal()
         sealed = audit(db.path)
         if status == "Delivered" and arm == "B":
