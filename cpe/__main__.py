@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from .line import run
+from .line import Recipe, run
 from .meta import experiment
 from .plant import Halt, Plant, audit, decode, read
 
@@ -19,6 +19,7 @@ def main():
         sub.add_argument("gold", type=Path)
         if cmd == "run":
             sub.add_argument("--previous")
+            sub.add_argument("--strategy", choices=("title-first", "coverage"), default="title-first")
         else:
             sub.add_argument("--source", required=True)
     cmds.add_parser("audit").add_argument("name")
@@ -27,7 +28,7 @@ def main():
     a = parser.parse_args()
     plant = Plant()
     if a.cmd == "run":
-        result = run(plant, a.name, a.order, a.gold, previous=a.previous)
+        result = run(plant, a.name, a.order, a.gold, Recipe(strategy=a.strategy), previous=a.previous)
     elif a.cmd == "trial":
         result = experiment(plant, a.name, a.source, a.order, a.gold)
     elif a.cmd == "audit":

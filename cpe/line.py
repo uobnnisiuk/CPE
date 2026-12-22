@@ -14,10 +14,12 @@ from .quality import accept, release
 @dataclass(frozen=True)
 class Recipe:
     attempts: int = ATTEMPTS
+    strategy: str = "title-first"
 
     def config(self):
         require(type(self.attempts) is int and 1 <= self.attempts <= ATTEMPTS, "attempts")
-        return {"attempts": self.attempts, "strategy": "title-first"}
+        require(self.strategy in ("title-first", "coverage"), "unknown recipe")
+        return {"attempts": self.attempts, "strategy": self.strategy}
 
 
 def validate(order):
@@ -85,24 +87,30 @@ def validate_plan(plan, rows, objective):
     tuple(TopologicalSorter(deps).static_order())
 
 
-def context(ticket, defect):
+def needs_detail(title, vocabulary):
+    # Fewer than two known bigrams cannot meet the unchanged local threshold.
+    return sum(title[i:i+2] in vocabulary for i in range(len(title)-1)) < 2
+
+
+def context(ticket, defect, vocabulary=None):
     """L1 Harness only renders fields of this ticket. No reference labels."""
-    return ticket["title"] + (" " + ticket["detail"] if defect else "")
+    expand = defect or (vocabulary is not None and needs_detail(ticket["title"], vocabulary))
+    return ticket["title"] + (" " + ticket["detail"] if expand else "")
 
 
-def agent(xri, ticket, defect):
-    answer = xri.request("L1", "infer", context(ticket, defect))
+def agent(xri, ticket, defect, vocabulary):
+    answer = xri.request("L1", "infer", context(ticket, defect, vocabulary))
     failure = xri.request("L1", "local", answer)
     return answer, failure
 
 
-def execute(db, xri, contract, ticket, stats):
+def execute(db, xri, contract, ticket, stats, vocabulary):
     feedback = None
     for attempt in range(1, contract["limit"] + 1):
         target = dict(node=ticket["id"], attempt=attempt, input=contract["key"])
         stats["attempts"] += 1
         try:
-            answer, defect = agent(xri, ticket, feedback)
+            answer, defect = agent(xri, ticket, feedback, vocabulary)
         except TimeoutError:
             db.send("observation", "L1", "L2", "equipment-error", **target)
             if attempt >= contract["limit"]:
@@ -116,7 +124,8 @@ def execute(db, xri, contract, ticket, stats):
             return dict(ticket=ticket, team=answer["label"], key=contract["key"],
                         prediction=answer, attempt=attempt, origin=db.name)
         stats["defects"] += 1
-        if feedback == defect or attempt == contract["limit"]:
+        already_full = vocabulary is not None and needs_detail(ticket["title"], vocabulary)
+        if already_full or feedback == defect or attempt == contract["limit"]:
             raise Halt("stalled " + ticket["id"], "Exhausted")
         feedback = defect
         stats["rework"] += 1
@@ -141,6 +150,11 @@ def supervise(db, guard, xri, order, plan, previous, stats, states):
                                   invalidate=sorted(old.keys()-reusable) +
                                   (["pack", "inspect"] if previous else []),
                                   eligible=sorted(reusable)))
+    vocabulary = None
+    if plan["recipe"]["strategy"] == "coverage":
+        corpus = decode(guard.pins.raw["model"])["L1"]
+        vocabulary = {doc[i:i+2] for docs in corpus.values() for doc in docs
+                      for i in range(len(doc)-1)}
     rows = {}
     for node in TopologicalSorter(plan["deps"]).static_order():
         deps = plan["deps"][node]
@@ -173,7 +187,7 @@ def supervise(db, guard, xri, order, plan, previous, stats, states):
         contract = dict(node=node, key=keys[node], limit=plan["recipe"]["attempts"],
                         allowed=["infer", "local"], quality="margin-v1")
         db.send("control", "L2", "L1", "classify", **contract)
-        data = execute(db, xri, contract, nodes[node], stats)
+        data = execute(db, xri, contract, nodes[node], stats, vocabulary)
         with guard.commit("L1", "accept-" + node):
             rows[node] = data
             states[node] = "Accepted"
