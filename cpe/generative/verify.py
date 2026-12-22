@@ -1,0 +1,125 @@
+"""Check recorded inferences rather than attempting stochastic replay."""
+from types import SimpleNamespace
+from ..plant import audit, decode, digest, read, require, version
+from ..orders.runtime import unpack_product
+from .equipment import LIMITS, inspect, install, passes
+from .planning import compile_order, schedule, validate
+from .workflow import extract, join
+
+
+def check(path, pins, request, profile):
+    def get(key):
+        return decode(read(path/(key+".json")))
+
+    stats = get("summary")
+    order = decode(pins.raw["order"])
+    specs = compile_order(order, request)
+    require(stats["arm"] == "B" and stats["status"] == "Delivered"
+            and stats["attachment"] == pins.hashes["order"]
+            and stats["profile"] == version(profile), "run binding")
+    obj, a, b, c = (get(k) for k in ("objective", "g1", "g2", "g3"))
+    require(obj == dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=stats["seed"],
+                        equipment=profile) and a["inputs"] == pins.hashes and a["request"] == request
+            and a["functions"] == order["functions"] and a["products"] == ["solution.py"]
+            and a["ac"] == ["signature", "dependencies", "pure Python", "all public tests"]
+            and a["parent"] == version(obj) and b["g1"] == version(a)
+            and c["g2"] == version(b), "contract binding")
+    bank = install(SimpleNamespace(profile=profile, generate=None))
+    steps = validate(b["proposal"], specs, bank, stats["plan_calls"])
+    require(b["inventory"] == bank.inventory() and b["steps"] == steps
+            and b["workers"] == 1 and b["schedule"] == schedule(steps)
+            and b["gates"] == ["local", "qa", "evidence", "permit"], "invalid plan")
+    require(get("instance") == dict(id=path.name, nodes=dict.fromkeys(steps, "Accepted"),
+                                     g2=version(b)), "instance")
+    events = [decode(line) for line in read(path/"events.jsonl").splitlines()]
+    for i, e in enumerate(events, 1):
+        require(e["run"] == path.name and e["seq"] == i, "event id")
+    def matches(name):
+        return [e["details"] for e in events if e["event"] == name]
+    reqs = [e for e in events if e["channel"] == "resource"]
+    replies = [e for e in events if e["sender"] == "XRI"]
+    require(len(reqs) == len(replies) == stats["calls"]+stats["tools"], "meter")
+    for i, (q, r) in enumerate(zip(reqs, replies), 1):
+        require(q["seq"] < r["seq"] and q["sender"] == r["to"] and q["to"] == "XRI"
+                and q["details"]["call"] == r["details"]["call"] == i
+                and q["event"] == {"Inference": "generate", "Tested":
+                    "inspect-code" if r["to"] == "QA" else "test"}[r["event"]], "resource pair")
+    usage = matches("Inference")
+    require(len(usage) == stats["calls"] <= LIMITS["calls"] and
+            len(matches("Tested")) == stats["tools"] <= LIMITS["tools"], "calls")
+    counts = [0, 0]
+    for i, u in enumerate(usage):
+        require(u["number"] == i+1 and u["seed"] == stats["seed"]+i
+                and u["device"] == profile["id"], "generation identity")
+        if u["state"] == "ok":
+            r = u["response"]
+            require(u["count"] == r["input"] and r["output"] <= u["maximum"]
+                    and u["seed"] == r["seed"], "usage")
+            counts[0] += r["input"]
+            counts[1] += r["output"]
+        else:
+            require(u["state"] == "fault", "unresolved")
+            counts[0] += u.get("count", 0)
+            counts[1] += u.get("maximum", 0)
+    require(counts == [stats["input_tokens"], stats["output_tokens"]]
+            and sum(counts) <= LIMITS["tokens"] and counts[1] <= LIMITS["output"], "budget")
+    plans = [u for u in usage if u["node"] == "plan"]
+    require(len(plans) == stats["plan_calls"] and
+            decode(plans[-1]["response"]["text"].encode()) == b["proposal"], "plan output")
+    made, accepted = {}, matches("StageAccepted")
+    require([r["node"] for r in accepted] == b["schedule"][:-1]
+            and c["lineage"].keys() == specs.keys(), "stages")
+    for r in accepted:
+        node = r["node"]
+        row = c["lineage"][node]
+        u = usage[row["call"]-1]
+        needed = set(steps[node]["deps"])
+        for k in reversed(made):
+            if k in needed:
+                needed.update(steps[k]["deps"])
+        prefix = join(v for k, v in made.items() if k in needed) if needed else ""
+        code = extract(u["response"]["text"], prefix)
+        require(node == u["node"] and r["target"] == row["output"] == version(code)
+                and row["parents"] == {k: version(made[k]) for k in steps[node]["deps"]},
+                "lineage")
+        local = [x for x in matches("Tested") if x["node"] == node]
+        require(len(local) == r["trial"] <= steps[node]["attempts"]
+                and local[-1]["result"]["verdict"] == "Pass", "stage result")
+        made[node] = code
+    blob = read(path/"delivery.zip")
+    code = unpack_product(blob, c["artifacts"])["solution.py"]
+    require(c["artifacts"].keys() == {"solution.py"} and code == join(made.values()), "integration")
+    evidence, gate, permit = get("evidence"), get("gate"), get("permit")
+    target, pkg = version(c["artifacts"]), digest(blob)
+    verify = matches("Tested")[-1]
+    require(verify["device"] == "isolated-qa-v1" and verify["target"] == version(code)
+            and verify["cases"] == version(order["functions"]) and passes(verify["result"], order["functions"])
+            and evidence == dict(g1=version(a), g3=version(c), target=target, package=pkg,
+                                  inspector=pins.hashes["generative/worker.py"], result=verify["result"],
+                                  checks=verify["cases"])
+            and gate == dict(evidence=version(evidence), target=target, package=pkg)
+            and permit == dict(gate=version(gate), package=pkg), "approval chain")
+    phases = ["Produced", "Inspected", "evidence", "gate", "ProductAccepted",
+              "permit", "Permitted", "Delivered"]
+    require([e["event"] for e in events if e["event"] in phases] == phases
+            and matches("Inspected") == [dict(pass_all=True, target=target)]
+            and matches("ProductAccepted") == [gate] and matches("Permitted") == [dict(permit=version(permit))]
+            and matches("Delivered") == [dict(package=pkg)], "dispatch order")
+    auth = [(e["sender"], e["to"], e["details"]["action"]) for e in events if e["event"] == "authorized"]
+    require(auth == [("GOV", "L1", "accept-"+n) for n in made] + [
+        ("GOV", "L1", "integrate"), ("GOV", "QA", "accept"), ("GOV", "Release", "authorize"),
+        ("GOV", "Dispatch", "provide")], "authorization")
+    return code
+
+
+def verify(path, attachment, request):
+    from .runtime import Inputs
+    from .llama import PROFILE
+    pins = Inputs(attachment)
+    manifest = audit(path)
+    code = check(path, pins, request, PROFILE)
+    tests = decode(pins.raw["order"])["functions"]
+    require(passes(inspect(code, tests), tests), "public replay")
+    pins.check()
+    require(audit(path) == manifest, "changed during verify")
+    return dict(run=path.name, package=manifest["delivery.zip"], status="Verified")

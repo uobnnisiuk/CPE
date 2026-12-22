@@ -1,0 +1,90 @@
+{
+  "request": "Apply an integer calibration offset while keeping each measurement within bounds.",
+  "functions": [
+    {
+      "name": "clip_value",
+      "args": [
+        "value",
+        "low",
+        "high"
+      ],
+      "uses": [],
+      "spec": "Inputs are integers with low <= high. Return low if value is below low, high if value is above high, otherwise value. The result must be an integer.",
+      "tests": [
+        {
+          "args": [
+            -5,
+            0,
+            7
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            9,
+            0,
+            7
+          ],
+          "expected": 7
+        },
+        {
+          "args": [
+            3,
+            0,
+            7
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "name": "adjust_levels",
+      "args": [
+        "values",
+        "offset",
+        "low",
+        "high"
+      ],
+      "uses": [
+        "clip_value"
+      ],
+      "spec": "Input values is a list of integers. Integers offset, low and high satisfy low <= high. For each value, add offset first, then call clip_value(value + offset, low, high). Return the resulting list of integers in input order, retaining duplicates. Empty input gives []. Leave values unchanged.",
+      "tests": [
+        {
+          "args": [
+            [
+              0,
+              5,
+              10
+            ],
+            3,
+            0,
+            10
+          ],
+          "expected": [
+            3,
+            8,
+            10
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              1
+            ],
+            -2,
+            0,
+            4
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

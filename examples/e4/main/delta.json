@@ -1,0 +1,100 @@
+{
+  "request": "List unique sensor IDs with readings outside an inclusive operating band.",
+  "functions": [
+    {
+      "name": "outside_band",
+      "args": [
+        "value",
+        "low",
+        "high"
+      ],
+      "uses": [],
+      "spec": "Inputs are integers with low <= high. Return the boolean True exactly when value lies outside the closed interval from low to high. Both endpoints are in range.",
+      "tests": [
+        {
+          "args": [
+            5,
+            5,
+            10
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            11,
+            5,
+            10
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            0,
+            -2,
+            2
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "flagged_sensors",
+      "args": [
+        "readings",
+        "low",
+        "high"
+      ],
+      "uses": [
+        "outside_band"
+      ],
+      "spec": "Input readings is a list of [sensor_id, value] pairs, with nonempty case-sensitive string IDs and integer readings. Integers low and high satisfy low <= high. Call outside_band(value, low, high) for each reading. Return a list of IDs with an out-of-band reading, once each, in order of their first out-of-band reading. In-range readings do not affect order. Empty input gives []. Do not mutate inputs.",
+      "tests": [
+        {
+          "args": [
+            [
+              [
+                "A",
+                3
+              ],
+              [
+                "B",
+                8
+              ],
+              [
+                "A",
+                -1
+              ],
+              [
+                "B",
+                9
+              ]
+            ],
+            0,
+            5
+          ],
+          "expected": [
+            "B",
+            "A"
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                "x",
+                2
+              ],
+              [
+                "y",
+                5
+              ]
+            ],
+            2,
+            5
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ]
+}

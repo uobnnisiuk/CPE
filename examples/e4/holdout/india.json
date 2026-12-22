@@ -1,0 +1,98 @@
+{
+  "request": "Round sensor positions to a grid and compress consecutive duplicate grid positions.",
+  "functions": [
+    {
+      "name": "snap_position",
+      "args": [
+        "position",
+        "step"
+      ],
+      "uses": [],
+      "spec": "Input position is an integer and step is a positive integer. Return the nearest integer multiple of step, not the multiple's index. At exact ties choose the multiple farther from zero. Use integer arithmetic only.",
+      "tests": [
+        {
+          "args": [
+            9,
+            4
+          ],
+          "expected": 8
+        },
+        {
+          "args": [
+            6,
+            4
+          ],
+          "expected": 8
+        },
+        {
+          "args": [
+            -6,
+            4
+          ],
+          "expected": -8
+        },
+        {
+          "args": [
+            0,
+            9
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "name": "grid_path",
+      "args": [
+        "positions",
+        "step"
+      ],
+      "uses": [
+        "snap_position"
+      ],
+      "spec": "Input positions is a list of integers and step is a positive integer. Call snap_position(position, step) for every position in input order. Return a list of the snapped integers, replacing each consecutive run of equal snapped positions with a single value. Keep repetitions separated by another value. Empty input gives []. Do not modify the input.",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              5,
+              4,
+              0
+            ],
+            5
+          ],
+          "expected": [
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              -3,
+              -2,
+              0,
+              2,
+              3
+            ],
+            4
+          ],
+          "expected": [
+            -4,
+            0,
+            4
+          ]
+        },
+        {
+          "args": [
+            [],
+            3
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ]
+}

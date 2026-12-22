@@ -1,0 +1,115 @@
+{
+  "request": "Calculate daily usage fees and total them by customer.",
+  "functions": [
+    {
+      "name": "daily_fee",
+      "args": [
+        "units",
+        "allowance",
+        "rate"
+      ],
+      "uses": [],
+      "spec": "Inputs are nonnegative integers. The first allowance units each day are free. Each additional unit costs rate cents. Return the fee for units as an integer number of cents.",
+      "tests": [
+        {
+          "args": [
+            12,
+            5,
+            20
+          ],
+          "expected": 140
+        },
+        {
+          "args": [
+            4,
+            10,
+            7
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            2,
+            2,
+            9
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "name": "customer_totals",
+      "args": [
+        "records",
+        "allowance",
+        "rate"
+      ],
+      "uses": [
+        "daily_fee"
+      ],
+      "spec": "Input records is a list of [customer, units] pairs. Each pair is a separate day for that customer, even if repeated. Customer names are nonempty case-sensitive strings. Units, allowance and rate are nonnegative integers. Call daily_fee(units, allowance, rate) separately for each record. Return a list of [customer, total_cents] lists, once per customer in ascending Python string order, including zero totals. Empty input gives []. Do not mutate inputs.",
+      "tests": [
+        {
+          "args": [
+            [
+              [
+                "Z",
+                9
+              ],
+              [
+                "A",
+                1
+              ],
+              [
+                "Z",
+                6
+              ]
+            ],
+            5,
+            2
+          ],
+          "expected": [
+            [
+              "A",
+              0
+            ],
+            [
+              "Z",
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                "C",
+                5
+              ],
+              [
+                "C",
+                5
+              ]
+            ],
+            6,
+            100
+          ],
+          "expected": [
+            [
+              "C",
+              0
+            ]
+          ]
+        },
+        {
+          "args": [
+            [],
+            10,
+            3
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ]
+}

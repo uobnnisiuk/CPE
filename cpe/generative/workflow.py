@@ -1,0 +1,115 @@
+"""Agent work, defect-directed rework, and graph scheduling."""
+from dataclasses import asdict
+import json
+
+from ..orders.harness import Work
+from ..plant import Halt, require, version
+from .equipment import LIMITS, passes
+
+RULES = ("Return Python 3 code only. Your code block requests a run of the public test tool. "
+         "Implement exactly the listed functions with their exact argument names. No imports, "
+         "annotations, file access, printing, global code, tests or extra functions. "
+         "Use plain builtins. Do not mutate inputs. Each 'uses' lists mandatory direct calls. Generalize beyond examples.")
+
+
+def compact(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def context(request, targets, parents, approach, feedback):
+    prompt = RULES + "\nGoal: " + request + "\nImplement: " + compact(targets)
+    if parents:
+        prompt += "\nAlready implemented. Call these, do not repeat them:\n" + parents
+    if approach:
+        prompt += "\nPlanning suggestion (check against specification): " + approach
+    if feedback:
+        prompt += "\nPrevious attempt:\n" + feedback["source"]
+        prompt += "\nPublic test feedback: " + compact(feedback["errors"])
+        if any("direct dependencies" in e for e in feedback["errors"]):
+            prompt += "\nCall every required helper explicitly, with parentheses in a loop. Do not pass the helper as a callback or redefine it."
+        prompt += "\nCorrect the defect. Return the complete replacement for the requested functions."
+    signatures = ["def " + f["name"] + "(" + ", ".join(f["args"]) + "):" for f in targets]
+    prompt += "\nWrite these function definitions. Start with the first def line.\n" + "\n".join(signatures)
+    return dict(format="python", text=prompt)
+
+
+def join(parts):
+    return "\n\n".join(p.strip() for p in parts if p.strip()).strip()+"\n"
+
+
+def extract(raw, prefix):
+    # Remove only a byte-identical echo of the locked parent, never edit a body.
+    code = raw.strip()+"\n"
+    if prefix and code.startswith(prefix+"\n"):
+        code = code[len(prefix):].lstrip("\n")
+    return code
+
+
+def work(meter, request, targets, parents, approach, node, first, *, flat=False, limit=3):
+    db, s = meter.log, meter.totals
+    validation = [f for f, _ in parents] + targets
+    prefix = join(code for _, code in parents) if parents else ""
+    limit = LIMITS["calls"] if flat else limit
+    contract = Work(node, "generate", version([targets, prefix]), limit)
+    if not flat:
+        db.send("control", "L2", "L1", "work", **asdict(contract))
+    feedback, last = None, None
+    for trial in range(1, limit+1):
+        if feedback:
+            s["repairs"] += 1
+            if parents:
+                s["reused"] += len(parents)
+            db.send("control", "L1", "L1", "Repair", node=node, previous=version(feedback["source"]),
+                    defects=feedback["errors"], reuse=version(prefix))
+        msg = context(request, targets, prefix, approach, feedback)
+        code = extract(meter.complete("L1", node, msg, 520), prefix)
+        first.setdefault(node, code)
+        candidate = join([prefix, code])
+        db.send("data", "L0", "L1", "Generated", node=node, trial=trial,
+                output=version(code), candidate=version(candidate))
+        # A code block can propose only the local test operation.
+        require(len(candidate.encode()) <= 24000 and "<|" not in code, "invalid action")
+        result = meter.test(node, candidate, validation)
+        if passes(result, validation):
+            if not flat:
+                with meter.guard.commit("L1", "accept-"+node):
+                    db.send("observation", "L1", "L2", "StageAccepted", node=node,
+                            target=version(code), trial=trial)
+            return code
+        require(result.get("verdict") == "Fail" and result.get("errors"), "public test unavailable")
+        signature = version(result["errors"])
+        db.send("observation", "L1", "L1", "Defect", node=node, result=result, trial=trial)
+        if not flat and signature == last:
+            raise Halt("same unresolved defect", "Exhausted")
+        last = signature
+        feedback = dict(source=code, errors=result["errors"][:4])
+    raise Halt("work attempts", "Exhausted")
+
+
+def supervise(meter, request, specs, plan, states, first):
+    accepted, lineage = {}, {}
+    for node in plan["schedule"]:
+        step = plan["steps"][node]
+        require(all(states.get(n) == "Accepted" for n in step["deps"]), "dependency")
+        states[node] = "Running"
+        if node == "qa":
+            break
+        # Include transitive dependencies in dependency order for testing.
+        needed = set(step["deps"])
+        for name in reversed(accepted):
+            if name in needed:
+                needed.update(specs[name]["uses"])
+        parents = [(specs[n], accepted[n]) for n in accepted if n in needed]
+        code = work(meter, request, [specs[node]], parents, step["approach"], node, first,
+                    limit=step["attempts"])
+        lineage[node] = dict(output=version(code), call=meter.totals["calls"],
+                             parents={n: version(accepted[n]) for n in step["deps"]})
+        accepted[node] = code
+        states[node] = "Accepted"
+    require(accepted.keys() == specs.keys(), "incomplete module")
+    return join(accepted.values()), lineage
+
+
+def baseline(meter, request, specs, first):
+    """Flat agent with complete instructions, editable module, tool and error history."""
+    return work(meter, request, list(specs.values()), [], "", "module", first, flat=True)

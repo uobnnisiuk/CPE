@@ -1,0 +1,39 @@
+"""A local, opt-in worker. Untrusted input cannot select an arm or endpoint."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+from ..plant import Halt, Plant, audit, decode, read
+from .llama import Local
+from .runtime import submit
+from .verify import verify
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="python3 -m cpe.generative")
+    ap.add_argument("action", choices=("submit", "verify"))
+    ap.add_argument("id")
+    ap.add_argument("--attachment", type=Path, required=True)
+    ap.add_argument("--request")
+    ap.add_argument("--policy", default="auto")
+    args = ap.parse_args()
+    request = args.request if args.request is not None else decode(read(args.attachment))["request"]
+    plant = Plant()
+    if args.action == "verify":
+        return verify(plant.lookup(args.id), args.attachment, request)
+    with Local() as model:
+        stats = submit(plant, args.id, request, args.attachment, model, policy=args.policy)
+        stats.update(id=args.id, startup_ns=model.startup_ns)
+        if stats["status"] == "Delivered":
+            stats.update(delivery="delivery.zip", sha256=audit(plant.lookup(args.id))["delivery.zip"])
+        return stats
+
+
+if __name__ == "__main__":
+    try:
+        result = main()
+    except (Halt, OSError, ValueError, LookupError, TypeError, RecursionError) as e:
+        result = dict(status="Blocked", reason=str(e) if isinstance(e, Halt) else type(e).__name__)
+    print(json.dumps(result, ensure_ascii=False))
+    sys.exit(0 if result["status"] in ("Delivered", "Verified") else 2)

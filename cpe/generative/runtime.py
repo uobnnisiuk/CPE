@@ -1,0 +1,153 @@
+"""Generate a bounded software order. Never interpret model output in the controller."""
+from copy import copy
+from pathlib import Path
+import time
+
+from ..plant import (HERE, Guard, Halt, Ledger, Pins, audit, decode, digest, encode, folder,
+                     read, require, safe_id, save_new, sync_dir, version)
+from ..orders.runtime import package, unpack_product
+from . import equipment, planning, workflow
+from .equipment import LIMITS, Meter, passes
+
+
+class Inputs(Pins):
+    def __init__(self, attachment):
+        self.paths = {"order": attachment}
+        files = list((HERE/"generative").glob("*.py")) + [
+            HERE/name for name in ("plant.py", "resources.py", "equipment.py",
+                                    "orders/runtime.py", "orders/harness.py")]
+        self.paths.update({str(p.relative_to(HERE)): p for p in files})
+        self.raw = {k: read(p) for k, p in self.paths.items()}
+        self.hashes = {k: digest(v) for k, v in self.raw.items()}
+
+
+def qa(meter, candidate, artifacts):
+    db, guard = meter.log, meter.guard
+    code = unpack_product(candidate, artifacts)["solution.py"]
+    # Independent process, fresh globals. Re-read the source contract, not L1's case list.
+    functions = decode(guard.pins.raw["order"])["functions"]
+    result = meter.test("qa", code, functions, final=True)
+    ok = passes(result, functions)
+    db.send("observation", "QA", "L2", "Inspected", pass_all=ok, target=version(artifacts))
+    proof = dict(g1=db.objects["g1"], g3=db.objects["g3"], target=version(artifacts),
+                 package=digest(candidate), inspector=guard.pins.hashes["generative/worker.py"],
+                 result=result, checks=version(functions))
+    ref = db.put("QA", "evidence", proof)
+    require(read(db.path/"evidence.json") == encode(proof), "proof write")
+    require(ok, "QA denied")
+    gate = dict(evidence=ref, target=version(artifacts), package=digest(candidate))
+    with guard.commit("QA", "accept"):
+        db.put("QA", "gate", gate)
+        db.send("control", "QA", "L2", "ProductAccepted", **gate)
+
+
+def authorize(db, guard, candidate):
+    with guard.commit("Release", "authorize"):
+        g3 = decode(read(db.path/"g3.json"))
+        gate = decode(read(db.path/"gate.json"))
+        proof = decode(read(db.path/"evidence.json"))
+        functions = decode(guard.pins.raw["order"])["functions"]
+        require(gate == dict(evidence=version(proof), target=version(g3["artifacts"]),
+                             package=digest(candidate)) and proof["package"] == gate["package"]
+                and gate["target"] == proof["target"] and proof["g3"] == version(g3)
+                and proof["g1"] == db.objects["g1"] and proof["checks"] == version(functions)
+                and proof["inspector"] == guard.pins.hashes["generative/worker.py"]
+                and passes(proof["result"], functions), "release denied")
+        unpack_product(candidate, g3["artifacts"])
+        permit = db.put("Release", "permit", dict(gate=version(gate), package=digest(candidate)))
+        db.send("governance", "Release", "Dispatch", "Permitted", permit=permit)
+
+
+def produce(meter, order, request, specs, states, first):
+    db, guard = meter.log, meter.guard
+    obj = dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=meter.seed,
+               equipment=meter.model.profile)
+    parent = db.put("L4", "objective", obj)
+    db.send("control", "L4", "L3", "Start", objective=parent)
+    g1 = db.put("L3", "g1", dict(parent=parent, request=request, functions=order["functions"],
+                               products=["solution.py"], inputs=guard.pins.hashes,
+                               ac=["signature", "dependencies", "pure Python", "all public tests"]))
+    plan = planning.design(meter, request, specs)
+    g2 = db.put("L3", "g2", dict(g1=g1, **plan))
+    db.send("control", "L3", "L2", "dispatch", plan=g2)
+    module, lineage = workflow.supervise(meter, request, specs, plan, states, first)
+    candidate = package({"solution.py": module})
+    artifacts = {"solution.py": digest(module.encode())}
+    with guard.commit("L1", "integrate"):
+        db.put("L1", "g3", dict(g2=g2, lineage=lineage, artifacts=artifacts))
+    db.send("observation", "L2", "L3", "Produced", target=version(artifacts))
+    db.send("control", "L2", "QA", "inspect", target=version(artifacts))
+    qa(meter, candidate, artifacts)
+    states["qa"] = "Accepted"
+    authorize(db, guard, candidate)
+    return candidate
+
+
+def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto"):
+    """A is a measurement-only flat agent. The order CLI always uses B."""
+    start = time.monotonic()
+    with plant.lock("worker", False):
+        require(arm in {"A", "B"} and type(seed) is int and 0 <= seed < 2**31, "run settings")
+        dest = plant.runs/safe_id(name)
+        require(not dest.exists() and not dest.is_symlink(), "duplicate id")
+        private = copy(plant)
+        private.runs = folder(plant.root/".pending")
+        pins = Inputs(attachment)
+        db = Ledger(private, name)
+        guard = Guard(db, pins)
+        guard.deadline = start + LIMITS["seconds"]
+        meter = Meter(guard, model, seed)
+        states, first, specs = {}, {}, {}
+        reason, status = "", "Blocked"
+        try:
+            guard.check()
+            require(policy in ("auto", "自動", "自動（CPEに一任）"), "policy")
+            order = decode(pins.raw["order"])
+            specs = planning.compile_order(order, request)
+            db.send("data", "Owner", "L3" if arm == "B" else "Agent", "intake",
+                    attachment=pins.hashes["order"], request=version(request), arm=arm)
+            if arm == "A":
+                module = workflow.baseline(meter, request, specs, first)
+                candidate = package({"solution.py": module})
+            else:
+                candidate = produce(meter, order, request, specs, states, first)
+            with guard.commit("Dispatch", "provide"):
+                save_new(db.path/"delivery.zip", candidate)
+                db.send("data", "Dispatch", "Owner", "Delivered", package=digest(candidate))
+            status = "Delivered"
+        except (Halt, ValueError, TypeError, LookupError, OSError, RecursionError) as exc:
+            status = exc.status if isinstance(exc, Halt) else "Blocked"
+            reason = str(exc) if isinstance(exc, Halt) else type(exc).__name__
+            db.send("governance", "GOV", "L4" if arm == "B" else "Agent", "interlock",
+                    reason=reason, status=status)
+            for k in states:
+                if states[k] == "Running":
+                    states[k] = status
+        if first and (arm == "A" or first.keys() == specs.keys()):
+            save_new(db.path/"first.py", workflow.join(first.values()).encode())
+        if arm == "B":
+            db.put("L2", "instance", dict(id=name, nodes=states, g2=db.objects.get("g2")))
+        stats = dict(task=attachment.stem, arm=arm, seed=seed, status=status, reason=reason,
+                     first=status == "Delivered" and not meter.totals["repairs"],
+                     attachment=pins.hashes["order"], profile=version(model.profile), **meter.totals)
+        ref = db.put("L3", "summary", stats)
+        if arm == "B":
+            db.send("observation", "L3", "IMP", "outcome", summary=ref, status=status)
+            db.put("L4", "decision", dict(summary=ref, next="Continue" if status == "Delivered"
+                                         else "Review"))
+        db.seal()
+        sealed = audit(db.path)
+        if status == "Delivered" and arm == "B":
+            from .verify import check
+            check(db.path, pins, request, model.profile)
+        with plant.lock("boundary"):
+            if status == "Delivered":
+                guard.check()
+                db.verify()
+                require(read(db.path/"delivery.zip") == candidate, "package drift")
+            else:
+                require("delivery.zip" not in sealed, "dispatch quarantined")
+            require(audit(db.path) == sealed, "changed after seal")
+            db.path.rename(dest)
+            sync_dir(plant.runs)
+        return stats
