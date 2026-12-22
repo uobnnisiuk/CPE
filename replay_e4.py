@@ -59,6 +59,7 @@ def main():
     replay("main", pins)
     discovery, holdout = [[replay(suite+"/"+m, pins)["B"] for m in ("prefix-v1", "bound-v2")]
                           for suite in ("discovery", "holdout")]
+    replay("post", pins)
     check(v(pins) == "c38543dc37b694d55cf6fcfcc4227736d39663fd31f3784f19a0b6244cb6cc8a",
           "held set manifest")
     old, new = holdout

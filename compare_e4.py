@@ -11,18 +11,21 @@ from cpe.plant import Plant, audit, decode, encode, read, save_new
 
 
 def benchmark(out, suite):
-    public = Path("examples/e4")/suite
+    public = Path("examples/e4")/("main" if suite == "post" else suite)
     tasks = sorted(public.glob("*.json"))
-    if len(tasks) != {"main": 6, "holdout": 3}[suite]:
+    if len(tasks) != {"main": 6, "holdout": 3, "post": 6}[suite]:
         raise ValueError("suite")
     out.mkdir()
     plant = Plant(out/"plant")
     with Local() as model:
+        extra = {"normalization": "bound-v2"} if suite == "post" else {}
         save_new(out/"settings.json", encode(dict(limits=LIMITS, profile=model.profile,
-                                                  startup_ns=model.startup_ns, suite=suite)))
+                                                  startup_ns=model.startup_ns, suite=suite, **extra)))
         for rep, seed in enumerate((71, 193)):
             for i, path in enumerate(tasks):
                 for arm in ("AB" if (rep+i)%2 == 0 else "BA"):
+                    if suite == "post" and arm != "B":
+                        continue
                     name = f"{arm.lower()}-{path.stem}-{seed}"
                     start = time.monotonic_ns()
                     request = decode(read(path))["request"]
@@ -40,6 +43,6 @@ def benchmark(out, suite):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("directory", type=Path)
-    ap.add_argument("suite", choices=("main", "holdout"))
+    ap.add_argument("suite", choices=("main", "holdout", "post"))
     a = ap.parse_args()
     benchmark(a.directory, a.suite)

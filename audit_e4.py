@@ -160,9 +160,10 @@ def audit(path):
           "experiment device profile")
     check(config["limits"] == dict(calls=6, tokens=10000, seconds=100, tools=10,
                                     context=4096, output=1800), "protocol limits")
-    check(config["suite"] in {"main", "discovery", "holdout"} and
+    check(config["suite"] in {"main", "discovery", "holdout", "post"} and
           (("normalization" in config) == (config["suite"] != "main")), "suite")
-    tasks = sorted((Path("examples/e4")/config["suite"]).glob("*.json"))
+    folder = "main" if config["suite"] == "post" else config["suite"]
+    tasks = sorted((Path("examples/e4")/folder).glob("*.json"))
     rows = list(map(json.loads, (path/"timing.jsonl").read_bytes().splitlines()))
     expected = [f"{a}-{p.stem}-{seed}" for rep, seed in enumerate((71, 193)) for i, p in enumerate(tasks)
                 for a in ("ab" if (rep+i)%2 == 0 else "ba")]
