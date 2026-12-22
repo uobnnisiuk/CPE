@@ -2,7 +2,17 @@
 
 一つの開発バックログを読み、制御・品質・出荷の担当別に分類した工数付き作業票を作る、ローカルで完結する研究用の初号機。CPU 上で文字 bigram の多項ナイーブベイズを学習し、各票に対する推論結果を工程内で評価する。原文・配属・順序・合計を別プロセスで全件照合してから提供する。
 
-## 再現
+**初号機は `cpe-starter-v1` で固定済み。** 操業後の3ロットで手直しを8回から1回に減らした `coverage` を選択できる。既定は初号機と同じ `title-first`。 [研究報告](docs/research.md) · [再現と引継ぎ](HANDOVER.md) · [比較条件](docs/experiment.md)
+
+## 改善版で1ロット生産する
+
+```sh
+python3 -B -m cpe run new-work examples/ops.json examples/ops.gold.json --strategy coverage
+python3 -I -B verify.py .cpe/runs/new-work examples/ops.json examples/ops.gold.json
+cat .cpe/runs/new-work/delivery.json
+```
+
+## 基準動作を再現する
 
 Linux、CPython 3.12.3、標準ライブラリのみ。単独ユーザーの信頼できるローカルディスク上で、リポジトリのルートから実行する。GPU、外部サービス、資格情報、常駐プロセスは使わない。新しいチェックアウト、または未使用の実行名で始める。
 
