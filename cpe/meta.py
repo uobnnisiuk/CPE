@@ -1,6 +1,7 @@
 """One bounded experiment. IMP never writes the active recipe or the criteria."""
 
-from .equipment import XRI
+from .equipment import XRI, core_devices
+from .resources import Bank
 from .line import Recipe, run
 from .plant import (Guard, Ledger, Pins, audit, decode, digest, read, require, safe_id)
 
@@ -50,7 +51,7 @@ def experiment(plant, name, source, order, gold):
         require(decode(read(base / "g1.json"))["inputs"] == pins.hashes, "trial pins")
         db = Ledger(plant, name)
         guard = Guard(db, pins)
-        xri = XRI(guard, decode(pins.raw["model"]))
+        xri = XRI(guard, Bank(core_devices(decode(pins.raw["model"]))))
         stats = decode(read(base / "summary.json"))
         change = propose(xri, stats)
         db.put("IMP", "proposal", dict(source=source, change=change))

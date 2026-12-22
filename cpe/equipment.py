@@ -1,10 +1,11 @@
 """Shared CPU adapter. Only fixed operations, no shell or model-selected path."""
 from collections import Counter
-from math import log
+from math import isfinite, log
 import subprocess
 import sys
 import time
 
+from .resources import Bank, Device, Need
 from .plant import HERE, TEAMS, Halt, decode, encode, require, version
 
 LABELS = {
@@ -45,6 +46,27 @@ class Classifier:
         return dict(label=a, known=len(features), margin=round(scores[a]-scores[b], 6))
 
 
+class IndexedClassifier(Classifier):
+    """Same NB and feature order. Precompute the conditional log table once."""
+    def __init__(self, corpus):
+        super().__init__(corpus)
+        self.weights = {}
+        for role, (counts, vocab, _) in self.tables.items():
+            weights = {}
+            for label, hist in counts.items():
+                denominator = hist.total() + len(vocab)
+                weights[label] = {g: log((hist[g]+1)/denominator) for g in vocab}
+            self.weights[role] = weights
+
+    def predict(self, role, text):
+        _, vocab, priors = self.tables[role]
+        features = [g for g in grams(text) if g in vocab]
+        scores = {k: prior + sum(self.weights[role][k][g] for g in features)
+                  for k, prior in priors.items()}
+        a, b = sorted(scores, key=scores.get, reverse=True)[:2]
+        return dict(label=a, known=len(features), margin=round(scores[a]-scores[b], 6))
+
+
 def pack(batch, rows):
     queues = []
     for team in TEAMS:
@@ -67,13 +89,40 @@ def inspect(request):
     return decode(result.stdout)
 
 
+NEEDS = {
+    "infer": Need("infer", "classifier", "role+text->label+known+margin/v1",
+                  "bigram-nb/v1", "advisory"),
+    "pack": Need("pack", "cpu", "tickets->queues/v1", "exact", "production"),
+    "local": Need("local", "cpu", "prediction->defect/v1", "margin/v1", "local"),
+    "inspect": Need("inspect", "inspector", "queues->verdict/v1", "gold/v1", "independent"),
+}
+
+
+def core_devices(corpus, indexed=False):
+    """Installation policy. E1 keeps its original device, verifier and reuse keys."""
+    items = [Device(DEVICES["infer"], NEEDS["infer"], frozenset(LABELS), Classifier(corpus).predict),
+             Device(DEVICES["pack"], NEEDS["pack"], frozenset({"L1"}), pack),
+             Device(DEVICES["local"], NEEDS["local"], frozenset({"L1"}), local),
+             Device(DEVICES["inspect"], NEEDS["inspect"], frozenset({"QA"}), inspect)]
+    if indexed:
+        items.append(Device("indexed-nb-v1", NEEDS["infer"], frozenset({"L3", "L4"}),
+                            IndexedClassifier(corpus).predict))
+    return items
+
+
+def validate_proposal(actor, result):
+    require(type(result) is dict and result.keys() == {"label", "known", "margin"}
+            and type(result["label"]) is str and result["label"] in LABELS[actor]
+            and type(result["known"]) is int and 0 <= result["known"] <= 401
+            and type(result["margin"]) in (float, int) and 0 <= result["margin"] < 1e9
+            and isfinite(result["margin"]), "proposal outside role")
+
+
 class XRI:
-    def __init__(self, guard, corpus):
+    def __init__(self, guard, bank):
         self.guard = guard
-        self.model = Classifier(corpus)
+        self.bank = bank
         self.inferences = self.characters = 0
-        self.devices = {"pack": pack, "local": local, "inspect": inspect,
-                        "infer": self.model.predict}
 
     def request(self, actor, op, *args):
         if op == "infer":
@@ -83,16 +132,16 @@ class XRI:
         else:
             require((actor, op) in {("L1", "pack"), ("L1", "local"), ("QA", "inspect")},
                     "tool denied")
-        self.guard.charge(actor, op)
+        device = self.bank.allocate(self.guard, NEEDS[op], actor)
         if op == "infer":
             self.inferences += 1
             self.characters += len(args[1])
         started = time.monotonic_ns()
-        info = dict(device=DEVICES[op], call=self.guard.calls, input=version(args))
+        info = dict(state="error", device=device.identity, call=self.guard.calls, input=version(args))
         try:
-            result = self.devices[op](*args)
+            result = device.run(*args)
             if op == "infer":
-                require(result["label"] in LABELS[actor], "proposal outside role")
+                validate_proposal(actor, result)
                 info["proposal"] = result
             info.update(state="ok", output=version(result))
             return result

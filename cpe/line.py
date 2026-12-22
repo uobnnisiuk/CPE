@@ -5,7 +5,8 @@ import re
 import resource
 import time
 
-from .equipment import XRI
+from .equipment import XRI, core_devices
+from .resources import Bank
 from .plant import (ATTEMPTS, MAX_CALLS, SECONDS, TEAMS, Guard, Halt, Ledger, Pins,
                     audit, decode, read, require, version)
 from .quality import accept, release
@@ -218,7 +219,7 @@ def run(plant, name, order_path, gold_path, recipe=Recipe(), previous=None):
             pins = Pins(order_path, gold_path)
             guard = Guard(db, pins)
             guard.check()
-            xri = XRI(guard, decode(pins.raw["model"]))
+            xri = XRI(guard, Bank(core_devices(decode(pins.raw["model"]))))
             parent = plant.lookup(previous) if previous else None
             obj = invest(db, xri, parent)
             order, plan_def = plan(db, xri, pins, obj, recipe)
