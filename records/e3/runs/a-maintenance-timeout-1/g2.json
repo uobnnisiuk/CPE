@@ -1,0 +1,105 @@
+{
+  "g1": "dc82c36322231a40225191ab206602cd8481fc8abfb1a9e51bf271115c0bce44",
+  "gates": [
+    "local",
+    "qa",
+    "evidence"
+  ],
+  "proposal": "serial",
+  "schedule": [
+    "master",
+    "events",
+    "durations",
+    "ranked",
+    "report.md",
+    "summary.json",
+    "work_orders.csv",
+    "qa"
+  ],
+  "steps": {
+    "durations": {
+      "attempts": 2,
+      "deps": [
+        "master",
+        "events"
+      ],
+      "device": "aggregate",
+      "fields": []
+    },
+    "events": {
+      "attempts": 2,
+      "deps": [],
+      "device": "parse",
+      "fields": [
+        "@events",
+        [
+          "duration_min",
+          "equipment_id",
+          "event_id",
+          "kind"
+        ]
+      ]
+    },
+    "master": {
+      "attempts": 2,
+      "deps": [],
+      "device": "parse",
+      "fields": [
+        "@master",
+        [
+          "equipment_id",
+          "name"
+        ]
+      ]
+    },
+    "qa": {
+      "attempts": 1,
+      "deps": [
+        "report.md",
+        "summary.json",
+        "work_orders.csv"
+      ],
+      "device": "verify",
+      "fields": []
+    },
+    "ranked": {
+      "attempts": 2,
+      "deps": [
+        "durations"
+      ],
+      "device": "priority",
+      "fields": [
+        "$high"
+      ]
+    },
+    "report.md": {
+      "attempts": 2,
+      "deps": [
+        "ranked"
+      ],
+      "device": "markdown",
+      "fields": [
+        "$date"
+      ]
+    },
+    "summary.json": {
+      "attempts": 2,
+      "deps": [
+        "ranked"
+      ],
+      "device": "json",
+      "fields": [
+        "$date"
+      ]
+    },
+    "work_orders.csv": {
+      "attempts": 2,
+      "deps": [
+        "ranked"
+      ],
+      "device": "tickets",
+      "fields": []
+    }
+  },
+  "workers": 1
+}

@@ -28,6 +28,10 @@ def load(data):
 def inspect(path, lot, success, record=None):
     assert not path.is_symlink() and all(p.is_file() and not p.is_symlink() for p in path.iterdir())
     raw = {p.name: p.read_bytes() for p in path.iterdir()}
+    check_ledger(raw, path.name, lot, success, record)
+
+
+def check_ledger(raw, run, lot, success, record):
     manifest = raw.pop("manifest.json")
     assert load(manifest) == {n: h(b) for n, b in raw.items()}
     summary = load(raw["summary.json"])
@@ -37,7 +41,7 @@ def inspect(path, lot, success, record=None):
             assert summary[key] == record[key]
         assert summary["first_pass"] == record["first"]
     events = [load(row) for row in raw["events.jsonl"].splitlines()]
-    assert all(r["seq"] == n and r["run"] == path.name for n, r in enumerate(events, 1))
+    assert all(r["seq"] == n and r["run"] == run for n, r in enumerate(events, 1))
     assert sum(r["channel"] == "resource" for r in events) == summary["calls"]
     if not success:
         assert summary["status"] == "Blocked"
@@ -69,7 +73,7 @@ def inspect(path, lot, success, record=None):
         assert answer["verdict"] == "Pass" and answer["errors"] == []
         assert sorted(answer["checked"]) == sorted(data)
     assert g == dict(evidence=v(e), package=pkg, target=target) and t == dict(gate=v(g), package=pkg)
-    assert i["id"] == path.name and i["nodes"] == dict.fromkeys(b["steps"], "Accepted")
+    assert i["id"] == run and i["nodes"] == dict.fromkeys(b["steps"], "Accepted")
     assert summary["status"] == "Delivered" and d == dict(next="Continue", value=1, summary=v(summary))
     replies = [r for r in events if r["sender"] == "XRI"]
     assert [r["details"]["call"] for r in replies] == list(range(1, summary["calls"]+1))
@@ -112,6 +116,13 @@ def main(out):
                 assert counts[arm, lot, mode] == 3
         assert counts["B", lot, "swap"] == 1
     inspect(out/"runs/unsupported", None, False)
+    repeats = {}
+    with zipfile.ZipFile(out/"repeats.zip") as z:
+        for name in z.namelist():
+            run, file = name.split("/")
+            files = repeats.setdefault(run, {})
+            assert file not in files
+            files[file] = z.read(name)
     for r in records:
         lot, mode, arm = r["lot"], r["mode"], r["arm"]
         ok = mode == "normal" or arm == "B"
@@ -123,7 +134,10 @@ def main(out):
         assert r["package"] == (h(ref.read_bytes()) if ok else None)
         if r["run"].endswith("-1"):
             inspect(out/"runs"/r["run"], lot, ok, r)
-    print("PASS 38 measurements, 14 sampled ledgers, two CLI deliveries and one rejection")
+        else:
+            check_ledger(repeats.pop(r["run"]), r["run"], lot, ok, r)
+    assert not repeats
+    print("PASS 38 measurements and ledgers, two CLI deliveries and one rejection")
     for arm in "AB":
         rows = [r for r in records if r["arm"] == arm and r["mode"] != "swap"]
         print(arm, "n", len(rows), "first", sum(r["first"] for r in rows),

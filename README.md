@@ -2,6 +2,23 @@
 
 CPE は知的成果物の生産工程を設計・実行・検査する研究用システム。FA・生産工学・制御工学を設計原理として使う。E2 では日本語要求と添付から業務を識別し、要求された製品を作るための工程を組み立てる。
 
+## E3 · 設備交換と検査
+
+完成版 `cpe-e3-v1` では、工程設計、監督、作業、設備選択を個別に改善できる。保全の優先度付与と支出集計に適合する代替設備を登録した。注文CLIはE2のまま。通常注文は両版とも6/6件、障害注入時はE2で0/12件、E3で12/12件を提供した。通常注文の実時間は約34%増。新規業務の追加や本番配備は行っていない。
+
+[研究報告](docs/e3.md) · [図面対応](docs/design.md) · [交換方法](docs/e3-interfaces.md) · [再現・配備・切戻し](docs/e3-service.md) · [全38件の比較と回帰証跡](records/e3/README.md)
+
+| E3での実生産 | 成果物 |
+|---|---|
+| 保全 | [納品ZIP](records/e3/runs/maintenance/delivery.zip) · [日報](records/e3/maintenance/report.md) · [設備集計](records/e3/maintenance/summary.json) · [作業票](records/e3/maintenance/work_orders.csv) |
+| 支出集計 | [納品ZIP](records/e3/runs/expense/delivery.zip) · [部門別合計](records/e3/expense/totals.csv) |
+| ソフトウェア開発 | [検査済み作業票](records/e3/runs/ops-coverage/delivery.json) |
+
+```sh
+python3 -B -m unittest discover -s tests -v
+python3 -I -B audit_e3.py records/e3
+```
+
 ## E2 · 日本語と添付で発注
 
 [研究報告と設計](docs/e2.md) · [連携仕様・配備・再現手順](docs/e2-service.md) · [検証ログ](records/e2/reproduction.log)

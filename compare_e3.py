@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import zipfile
 from time import perf_counter_ns
 from unittest.mock import patch
 
@@ -90,6 +91,19 @@ def archive(target, ref, attachment):
     shutil.copyfile(attachment, target/"source.zip")
 
 
+def retain_repeats(directory):
+    out = directory/"results"
+    rows = json.loads((out/"measurements.json").read_text())["records"]
+    with zipfile.ZipFile(out/"repeats.zip", "x") as z:
+        for r in rows:
+            if r["run"].endswith("-1"):
+                continue
+            source = directory/r["arm"]/".cpe"/"runs"/r["run"]
+            for p in sorted(source.iterdir()):
+                z.writestr(zipfile.ZipInfo(r["run"]+"/"+p.name), p.read_bytes(),
+                           compress_type=zipfile.ZIP_DEFLATED)
+
+
 def compare(directory, attachment, revision):
     check(sha256(attachment.read_bytes()).hexdigest() ==
           "a986614d0516e2fcc16707d12a71643618544b0f9081152e2b037978380dafda", "unexpected source")
@@ -118,6 +132,7 @@ def compare(directory, attachment, revision):
     result = dict(baseline=BASE, candidate=candidate, python=sys.version.split()[0],
                   external_services=0, manual_reworks=0, records=records)
     (out/"measurements.json").write_text(json.dumps(result, indent=2, sort_keys=True)+"\n")
+    retain_repeats(directory)
     for arm in ("A", "B"):
         for mode in ("normal", "timeout", "malformed", "swap"):
             rows = [r for r in records if r["arm"] == arm and r["mode"] == mode]
