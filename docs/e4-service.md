@@ -61,7 +61,7 @@ python3 -B compare_e4.py "$work/post" post
 python3 -B fault_e4.py "$work/probe"
 ```
 
-以下は保管者が別の採点区画で行う。`HELD` は非公開の held ディレクトリ、同じ親に grading.json がある。生成プロセスへテストを渡さない。テストがない場合にも、公開例の生産・再検査および保存済み台帳の集計は可能。
+以下は保管者が別の採点区画で行う。保存済みの全53件に同じ採点を再実行するには `python3 -I -B rescore_e4.py "$HELD"` を使う。`HELD` は非公開の held ディレクトリ、同じ親に grading.json がある。生成プロセスへテストを渡さない。テストがない場合にも、公開例の生産・再検査および保存済み台帳の集計は可能。
 
 ```sh
 python3 -I -B grade_e4.py examples/e4/main "$HELD" "$work/main/plant/runs" "$work/main/scores.json"
