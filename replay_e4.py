@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tarfile
+from zipfile import ZipFile
 from tempfile import TemporaryDirectory
 
 from audit_e4 import audit, check, h, ledgers, v
@@ -54,12 +55,58 @@ def replay(name, pins):
     return metrics
 
 
+def supplemental(pins):
+    """Separate CLI and capped L0 test. Never include either in trial metrics."""
+    for section, filename, run in [("release", "failed.zip", "release"),
+                                   ("release", "ledger.zip", "second"),
+                                   ("fault", "ledger.zip", "short-completion")]:
+        p = ROOT/section
+        score = json.loads((p/"scores.json").read_bytes())[run]
+        check(score["private_hash"] == pins[score["task"]], "supplementary held set")
+        with ZipFile(p/filename) as z:
+            files = {key.split("/")[1]: z.read(key) for key in z.namelist()
+                     if key.startswith(run+"/") and key.count("/") == 1}
+            check(len(files) == len(z.namelist()), "unexpected ledger")
+        manifest = files.pop("manifest.json")
+        check(h(manifest) == score["manifest"] and
+              json.loads(manifest) == {k: h(b) for k, b in files.items()}, "supplementary manifest")
+        stats = json.loads(files["summary.json"])
+        source = Path("examples/e4/main")/(score["task"]+".json")
+        check(stats["attachment"] == h(source.read_bytes()) and stats["status"] == score["status"],
+              "supplementary order")
+        if section == "fault":
+            events = list(map(json.loads, files["events.jsonl"].splitlines()))
+            gen = [e["details"] for e in events if e["event"] == "Inference"
+                   and e["details"]["node"] != "plan"]
+            error = next(e["details"]["result"]["errors"][0] for e in events if e["event"] == "Defect")
+            check(gen[0]["response"]["limit"] and gen[0]["response"]["output"] == 2 and
+                  error in gen[1]["message"]["text"] and stats["repairs"] == 1, "injected truncation")
+        if run != "second":
+            check(stats["status"] == "Exhausted" and not score["accepted"] and
+                  {"delivery.zip", "gate.json", "permit.json"}.isdisjoint(files), "failed release")
+            continue
+        pkg = files["delivery.zip"]
+        check(score["accepted"] and pkg == (p/"delivery.zip").read_bytes(), "CLI delivery")
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)/".cpe"/"runs"/run
+            base.mkdir(parents=True)
+            for key, blob in dict(files, **{"manifest.json": manifest}).items():
+                check(Path(key).name == key and key not in (".", ".."), "file name")
+                (base/key).write_bytes(blob)
+            # Reuse the tagged checkout's verifier without changing its working tree.
+            from cpe.generative.verify import verify
+            result = verify(base, source, json.loads(source.read_bytes())["request"])
+            check(result == json.loads((p/"verified.json").read_bytes()), "CLI replay")
+    print("PASS supplementary CLI shipment, blocked output and two-token intervention")
+
+
 def main():
     pins = {}
     replay("main", pins)
     discovery, holdout = [[replay(suite+"/"+m, pins)["B"] for m in ("prefix-v1", "bound-v2")]
                           for suite in ("discovery", "holdout")]
     replay("post", pins)
+    supplemental(pins)
     check(v(pins) == "c38543dc37b694d55cf6fcfcc4227736d39663fd31f3784f19a0b6244cb6cc8a",
           "held set manifest")
     old, new = holdout
