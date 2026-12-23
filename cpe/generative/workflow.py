@@ -5,7 +5,7 @@ import json
 from ..orders.harness import Work
 from ..plant import Halt, require, version
 from .equipment import LIMITS, passes
-from . import quality, software
+from . import aider_edit, plugins, quality, software
 
 RULES = ("Return Python 3 code only. Your code block requests a run of the public test tool. "
          "Implement exactly the listed functions with their exact argument names. No imports, "
@@ -64,6 +64,70 @@ def repair_message(request, spec, prefix, observation, decision, feedback):
     return software.revision(request, spec, prefix, observation, decision["action"], RULES)
 
 
+class Episode:
+    """One work contract. Store only the leading public candidate and last observation."""
+    def __init__(self, choice):
+        self.choice = choice
+        self.observation = self.decision = self.best = None
+
+    def observe(self, result, functions, code, trial, limit, refs):
+        seen, decision = assess(result, functions, code, self.observation, trial, limit, refs)
+        if self.choice.optimizer == "field":
+            cells = result.get("cells", [])
+            score = sum(c["pass"] for c in cells)
+            if score and not any(f["kind"] == "mutation" for f in seen["failures"]):
+                if not self.best or score > self.best["score"]:
+                    self.best = dict(source=code, score=score, cells=cells, trial=trial)
+            if self.best:
+                best = self.best
+                decision["incumbent"] = dict(trial=best["trial"], target=version(best["source"]),
+                                             score=best["score"], diagnostics=version(best["cells"]))
+                if trial < limit and decision["action"] not in {"checked", "refer-parent"}:
+                    # One change of basis is allowed after regression. Never repeat a stalled best.
+                    if decision["action"] != "stalled" or score < best["score"]:
+                        decision["action"] = "retain"
+        self.observation, self.decision = seen, decision
+        return seen, decision
+
+    def repair(self, result, code, prefix, spec):
+        command = quality.command(self.observation, self.decision, code, prefix)
+        if command["strategy"] != "retain":
+            return dict(source=code, errors=result["errors"][:4], command=command)
+        best = self.best
+        command["basis"] = version(best["source"])
+        errors = []
+        for cell in best["cells"]:
+            if not cell["pass"]:
+                i, key = cell["case"], cell["key"]
+                expected = spec["tests"][i-1]["expected"][key]
+                errors.append(dict(example=i, field=key, expected=expected, actual=cell["actual"]))
+        stable = [key for key in spec["tests"][0]["expected"]
+                  if sum(c["key"] == key and c["pass"] for c in best["cells"]) == len(spec["tests"])]
+        return dict(source=best["source"], errors=errors[:6] or result["errors"][:2],
+                    stable=stable, command=command)
+
+    def message(self, request, spec, prefix, feedback):
+        action = self.decision["action"]
+        if self.choice.harness == "aider" and action in {"revise", "boundary", "retain"}:
+            return aider_edit.prompt(request, spec, feedback["source"], prefix, feedback["errors"])
+        if action == "retain":
+            msg = context(request, [spec], prefix, "", feedback, "bound-v2")
+            msg["text"] += ("\nRepair the field calculations. Example numbers start at 1. "
+                            "Preserve correct behavior for these fields: "+compact(feedback["stable"])
+                            +". Recheck the specification, not just the examples. "
+                            "Replace faulty logic even if it needs a new data structure. "
+                            "Return the entire function body.")
+            return msg
+        return repair_message(request, spec, prefix, self.observation, self.decision, feedback)
+
+
+def candidate_text(msg, response, prefix, policy, feedback):
+    if msg.get("start") == aider_edit.SEARCH:
+        change = aider_edit.apply(feedback["source"], response)
+        return change, "applied" if change else "rejected"
+    return extract(msg.get("start", "") + response, prefix, policy), "none"
+
+
 def work(meter, request, targets, parents, approach, node, first, *, flat=False, limit=3, policy="bound-v2"):
     db, s = meter.log, meter.totals
     validation = [f for f, _ in parents] + targets
@@ -75,32 +139,37 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
     adaptive = not flat and meter.loop == "e5"
     require(not adaptive or policy == "bound-v2", "unsupported repair contract")
     parent_refs = {f["name"]: version(src) for f, src in parents}
-    observation, decision = None, None
-    feedback, last = None, None
-    for trial in range(1, limit+1):
+    episode = Episode(meter.choice)
+    feedback, last, trial = None, None, 0
+
+    def attempt():
+        nonlocal feedback, last, trial
+        trial += 1
+        require(trial <= limit, "trial ceiling")
+        meter.remaining()
+        meter.guard.check()
         if feedback:
             s["repairs"] += 1
             if parents:
                 s["reused"] += len(parents)
             db.send("control", "L1", "L1", "Repair", **feedback["command"])
         if adaptive and feedback:
-            msg = repair_message(request, targets[0], prefix, observation, decision, feedback)
+            msg = episode.message(request, targets[0], prefix, feedback)
         else:
             msg = context(request, targets, prefix, approach, feedback,
                           "prefix-v1" if flat else policy)
         response = meter.complete("L1", node, msg, 520)
-        code = extract(msg.get("start", "") + response, prefix, policy)
+        code, edit = candidate_text(msg, response, prefix, policy, feedback)
         first.setdefault(node, code)
         candidate = join([prefix, code])
         db.send("data", "L0", "L1", "Generated", node=node, trial=trial,
-                output=version(code), candidate=version(candidate))
+                output=version(code), candidate=version(candidate), edit=edit)
         # A code block can propose only the local test operation.
         require(len(candidate.encode()) <= 24000 and "<|" not in code, "invalid action")
         result = meter.test(node, candidate, validation)
         ok = passes(result, validation)
         if adaptive and (ok or result.get("verdict") == "Fail"):
-            observation, decision = assess(result, validation, code, observation,
-                                           trial, limit, parent_refs)
+            observation, decision = episode.observe(result, validation, code, trial, limit, parent_refs)
             db.send("observation", "L1", "L1", "Assessment", observation=observation, decision=decision)
         if ok:
             if not flat:
@@ -117,8 +186,7 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
                 db.send("observation", "L1", "L2", "Escalate", node=node, cause=action,
                         inspect_parents=list(parent_refs), record=version(decision))
                 raise Halt("repair "+action, "Blocked" if action == "refer-parent" else "Exhausted")
-            feedback = dict(source=code, errors=result["errors"][:4],
-                            command=quality.command(observation, decision, code, prefix))
+            feedback = episode.repair(result, code, prefix, targets[0])
         else:
             if not flat and signature == last:
                 raise Halt("same unresolved defect", "Exhausted")
@@ -126,7 +194,9 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
             errors = result["errors"][:4]
             feedback = dict(source=code, errors=errors, command=dict(
                 node=node, previous=version(code), defects=errors, reuse=version(prefix)))
-    raise Halt("work attempts", "Exhausted")
+        return None
+
+    return plugins.trials(meter.choice, limit, attempt)
 
 
 def assemble(plan, parts):
@@ -141,7 +211,8 @@ def composition(plan, parts):
 def supervise(meter, request, specs, plan, states, first):
     accepted, lineage = {}, {}
     approved = meter.log.objects["g2"]
-    for node in plan["schedule"]:
+    def visit(node):
+        meter.guard.check()
         meter.log.verify()
         require(approved == version(dict(g1=meter.log.objects["g1"], **plan)),
                 "changed graph")
@@ -151,14 +222,14 @@ def supervise(meter, request, specs, plan, states, first):
                 for n, code in accepted.items()), "stale dependency")
         states[node] = "Running"
         if node == "qa":
-            break
+            return
         if step["op"] == "compose":
             require(step["deps"] == list(accepted) and accepted.keys() == specs.keys()
                     and step["device"] == "dict-join-v1", "unresolved assembly")
             lineage[node] = composition(plan, accepted)
             meter.log.send("observation", "L1", "L2", "Composed", **lineage[node])
             states[node] = "Accepted"
-            continue
+            return
         require(step["op"] == "generate" and step["contract"] == version(specs[node])
                 and step["deps"] == specs[node]["uses"], "changed work contract")
         # Include transitive dependencies in dependency order for testing.
@@ -173,7 +244,8 @@ def supervise(meter, request, specs, plan, states, first):
                              parents={n: version(accepted[n]) for n in step["deps"]})
         accepted[node] = code
         states[node] = "Accepted"
-    require(accepted.keys() == specs.keys(), "incomplete module")
+    plugins.run_graph(meter.choice, plan, visit)
+    require(states.get("qa") == "Running" and accepted.keys() == specs.keys(), "incomplete module")
     return assemble(plan, accepted), lineage
 
 

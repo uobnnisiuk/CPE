@@ -3,8 +3,8 @@ from types import SimpleNamespace
 from ..plant import audit, decode, digest, read, require, version
 from ..orders.runtime import unpack_product
 from .equipment import LIMITS, inspect, install, passes
-from . import planning
-from .workflow import extract, join, assemble, composition
+from . import planning, plugins
+from .workflow import assemble, composition
 from .history import validate_history
 
 
@@ -27,10 +27,11 @@ def check(path, pins, request, profile):
             and a["ac"] == planning.acceptance(order)
             and a["parent"] == version(obj) and b["g1"] == version(a)
             and c["g2"] == version(b), "contract binding")
+    plugins.restore(b["plugins"])
     bank = install(SimpleNamespace(profile=profile, generate=None), b["quality_loop"], api is not None)
     approved = planning.approve(b["route"], b["proposal"], specs, api, bank, stats["plan_calls"])
     require(version(b) == version(dict(g1=version(a), normalization=b["normalization"],
-            quality_loop=b["quality_loop"], **approved)), "invalid plan")
+            quality_loop=b["quality_loop"], plugins=b["plugins"], **approved)), "invalid plan")
     steps = approved["steps"]
     specs = approved.get("parts", specs)
     require(get("instance") == dict(id=path.name, nodes=dict.fromkeys(steps, "Accepted"),
@@ -72,7 +73,7 @@ def check(path, pins, request, profile):
             (not plans or decode(plans[-1]["response"]["text"].encode()) == b["proposal"]), "plan output")
     policy = b["normalization"]
     require(policy in {"prefix-v1", "bound-v2"} and len(plans) <= 2, "production policy")
-    validate_history(path, events, stats, specs, request, b, policy, api)
+    generated = validate_history(path, events, stats, specs, request, b, policy, api)
     made, accepted = {}, matches("StageAccepted")
     require([r["node"] for r in accepted] == [n for n in b["schedule"] if n in specs]
             and c["lineage"].keys() == steps.keys()-{"qa"}, "stages")
@@ -80,12 +81,7 @@ def check(path, pins, request, profile):
         node = r["node"]
         row = c["lineage"][node]
         u = usage[row["call"]-1]
-        needed = set(steps[node]["deps"])
-        for k in reversed(made):
-            if k in needed:
-                needed.update(steps[k]["deps"])
-        prefix = join(v for k, v in made.items() if k in needed) if needed else ""
-        code = extract(u["message"].get("start", "")+u["response"]["text"], prefix, policy)
+        code = generated[node]
         require(node == u["node"] and r["target"] == row["output"] == version(code)
                 and row["parents"] == {k: version(made[k]) for k in steps[node]["deps"]},
                 "lineage")

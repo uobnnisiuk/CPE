@@ -1,6 +1,6 @@
 """Successful production record bindings. No sampling during replay."""
 from ..plant import decode, read, require, version
-from . import planning, workflow, quality
+from . import planning, plugins, workflow
 from .equipment import passes
 from .llama import Local
 
@@ -41,6 +41,8 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
     boundary.append("g3")
     require([e["event"] for e in events if e["event"] in boundary or e["event"] == "Composed"]
             == boundary, "dispatch sequence")
+    choice = plugins.restore(plan["plugins"])
+    require(items("PluginSet") == [dict(record=plan["plugins"])], "plugin selection")
     active = None
     dispatched = False
     adaptive = plan["quality_loop"] == "e5"
@@ -61,6 +63,7 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
                     and data == dict(plan=version(plan)), "dispatch binding")
             dispatched = True
         if kind == "work":
+            episode = workflow.Episode(choice)
             active = data["node"]
             require((e["channel"], e["sender"], e["to"]) == ("control", "L2", "L1")
                     and active == stages[len(accepted)], "work authority")
@@ -89,7 +92,7 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
                         inputs=version([[specs[node]], prefix]), limit=step["attempts"]),
                         "work binding")
                 if adaptive and feedback:
-                    msg = workflow.repair_message(request, specs[node], prefix, observation, decision, feedback)
+                    msg = episode.message(request, specs[node], prefix, feedback)
                 else:
                     msg = workflow.context(request, [specs[node]], prefix, step["approach"], feedback, policy)
             require(data["message"] == msg, "wrong inference context")
@@ -98,12 +101,12 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
             reply = data["response"]
             require(reply["prompt"] == version(Local().prompt(msg)), "wrong prompt")
             if node != "plan":
-                code = workflow.extract(msg.get("start", "")+reply["text"], prefix, policy)
+                code, edit = workflow.candidate_text(msg, reply["text"], prefix, policy, feedback)
                 first.setdefault(node, code)
                 previous = None
         if kind == "Generated":
             trial += 1
-            require(data["trial"] == trial and data["node"] == node and data["output"] == version(code)
+            require(data["edit"] == edit and data["trial"] == trial and data["node"] == node and data["output"] == version(code)
                     and data["candidate"] == version(workflow.join([prefix, code])), "generation")
         if kind == "Tested" and data["node"] != "qa":
             functions = [specs[k] for k in parents] + [specs[node]]
@@ -114,19 +117,19 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
         if kind == "Assessment":
             require(adaptive and previous and e["sender"] == e["to"] == "L1", "unexpected assessment")
             refs = {k: version(accepted[k]) for k in parents}
-            observation, decision = workflow.assess(previous, functions, code, observation,
-                                                    trial, step["attempts"], refs)
+            observation, decision = episode.observe(previous, functions, code, trial, step["attempts"], refs)
             require(data == dict(observation=observation, decision=decision), "assessment binding")
         if kind == "Defect":
             require(previous is not None and previous == data["result"] and previous["verdict"] == "Fail",
                     "defect binding")
         if kind == "Repair":
             require(previous is not None and previous["verdict"] == "Fail", "no defect")
-            feedback = dict(source=code, errors=previous["errors"][:4])
             if adaptive:
-                require(decision["action"] in {"revise", "contract", "preserve", "boundary", "format"}
-                        and data == quality.command(observation, decision, code, prefix), "repair binding")
+                feedback = episode.repair(previous, code, prefix, specs[node])
+                require(decision["action"] in {"revise", "contract", "preserve", "boundary", "format", "retain"}
+                        and data == feedback["command"], "repair binding")
             else:
+                feedback = dict(source=code, errors=previous["errors"][:4])
                 require(data == dict(node=node, previous=version(code), defects=feedback["errors"],
                                      reuse=version(prefix)), "feedback binding")
             repairs += 1
@@ -143,3 +146,4 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
     require(repairs == stats["repairs"] and reused == stats["reused"]
             and stats["first"] is (repairs == 0) and accepted.keys() == specs.keys()
             and read(path/"first.py") == workflow.assemble(plan, first).encode(), "first/repair binding")
+    return accepted

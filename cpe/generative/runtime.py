@@ -6,7 +6,7 @@ import time
 from ..plant import (HERE, Guard, Halt, Ledger, Pins, audit, decode, digest, encode, folder,
                      read, require, safe_id, save_new, sync_dir, version)
 from ..orders.runtime import package, unpack_product
-from . import equipment, planning, workflow
+from . import equipment, planning, plugins, workflow
 from .equipment import LIMITS, Meter, passes
 
 
@@ -93,6 +93,7 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
     require(normalization in {"prefix-v1", "bound-v2"}, "installation")
     plan["normalization"] = normalization
     plan["quality_loop"] = meter.loop
+    plan["plugins"] = plugins.manifest(meter.choice)
     g2 = db.put("L3", "g2", dict(g1=g1, **plan))
     db.send("control", "L3", "L2", "dispatch", plan=g2)
     execution.update(plan)
@@ -116,7 +117,7 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
 
 
 def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto",
-           normalization="bound-v2", loop=None, route="auto"):
+           normalization="bound-v2", loop=None, route="auto", selection=plugins.Selection()):
     """A is a measurement-only flat agent. The order CLI always uses B."""
     start = time.monotonic()
     with plant.lock("worker", False):
@@ -143,7 +144,13 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
             specs = planning.intake(order, request)
             external = "interface" in order
             require(not external or (arm == "B" and loop == "e5"), "external control")
+            require(selection == plugins.Selection() or
+                    (arm == "B" and loop == "e5" and normalization == "bound-v2"), "unsupported plugins")
+            if arm == "B":
+                db.send("data", "L4", "L3", "PluginSet", record=plugins.manifest(selection))
+                plugins.ready(selection)
             meter = Meter(guard, model, seed, loop, external)
+            meter.choice = selection
             db.send("data", "Owner", "L3" if arm == "B" else "Agent", "intake",
                     attachment=pins.hashes["order"], request=version(request), arm=arm)
             if arm == "A":

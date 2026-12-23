@@ -187,7 +187,7 @@ def evaluate(payload):
             validate(tree, contracts)
         env = {'__builtins__': BUILTINS.copy()}
         collect = payload.get("observe") is True
-        failures = []
+        failures, cells = [], []
         exec(compile(tree, '<candidate>', 'exec'), env)
         for name, spec in contracts.items():
             for test in spec['tests']:
@@ -200,6 +200,13 @@ def evaluate(payload):
                     if json.dumps(args, sort_keys=True) != snapshot:
                         failures.append([checked, name + ' modified input arguments'])
                         break
+                    # Diagnostic only. Never substitute individual fields for whole-result QA.
+                    if collect and len(contracts) == 1 and type(expected) is dict:
+                        for key, value in expected.items():
+                            present = type(actual) is dict and key in actual
+                            cells.append({"case": checked, "key": key,
+                                          "pass": present and exact(actual[key], value),
+                                          "actual": short(actual[key]) if present else "(missing)"})
                     if exact(actual, expected):
                         continue
                     detail = context + ' actual=' + short(actual)
@@ -214,6 +221,8 @@ def evaluate(payload):
             answer = result('Fail', checked, failures[0][1])
             if collect:
                 answer["failures"] = failures
+                if cells:
+                    answer["cells"] = cells
             return answer
     except Exception as exc:
         return result('Fail', checked, type(exc).__name__ + ' ' + str(exc)[:160])
