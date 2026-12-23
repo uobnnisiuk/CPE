@@ -19,6 +19,7 @@ from results_e6 import ARMS, ORDERS
 
 ROOT = Path(__file__).resolve().parent
 BASE = "b8c09f8b150ae766eae4470b54a19b80334b0940"
+RELEASE = "90c0263d6116d220c9319d2d8362327e2c32336b"
 PILOT = "569f430458116b54e7b3dc58ac907af1c341f888"
 CANDIDATE = "31b951a411f0d300bf643c1d14d29fde4c705784"
 
@@ -186,6 +187,12 @@ def review(root, suite, base, candidate, pins):
             attachment = grader.PUBLIC[suite] / (row["task"] + ".json")
             replay(line, route, root / "original" / name, attachment, files, (row, grades[name]))
             public_grade(worker, external, attachment, files, grades[name], pins)
+            if name == "partition-quartz-71":
+                for item in ("g1.json", "g2.json", "g3.json", "instance.json", "events.jsonl"):
+                    check((ROOT/"records/e6/example"/item).read_bytes() == files[item], "example copy")
+            product = ROOT/"records/e6/products"/(name+".zip")
+            check(grades[name]["accepted"] == product.exists() and
+                  (not product.exists() or product.read_bytes() == files["delivery.zip"]), "product copy")
         print(suite, route, len(rows), "orders replayed,", sum(g["delivered"] for g in grades.values()),
               "deliveries verified")
     check(not items and len(startups) == 1, "unexpected records or different model startups")
@@ -197,6 +204,38 @@ def pilot(root):
            ledger(items, "pilot/"))
     check(not items, "unexpected pilot records")
     print("pilot verified separately")
+
+
+def release(root, base, known, fresh):
+    items = archive("release")
+    line = freeze(root, RELEASE)
+    runs = [("known", "known", "release-alpha", "alpha", "e5"),
+            ("external", "external", "release-quartz", "quartz", "single"),
+            ("external", "split", "release-split", "quartz", "partition")]
+    scores = {s: json.loads(items.pop(s+"/grade.json")) for s in ("known", "external")}
+    for suite, label, name, task, route in runs:
+        submission = json.loads(items.pop(label+"-submission.json"))
+        verified = json.loads(items.pop(label+"-verification.json"))
+        files = ledger(items, name+"/")
+        stats = json.loads(files["summary.json"])
+        score = scores[suite].pop(name)
+        check(score["accepted"] and stats["seed"] == 71 and
+              json.loads(files["g2.json"])["route"] == route, "release evidence")
+        pkg = h(files["delivery.zip"])
+        if label != "split":
+            check(submission.pop("id") == name and submission.pop("startup_ns") > 0
+                  and submission.pop("delivery") == "delivery.zip" and submission.pop("sha256") == pkg,
+                  "release CLI")
+        check(stats == submission and verified == dict(run=name, status="Verified", package=pkg),
+              "release proof")
+        attachment = grader.PUBLIC[suite]/(task+".json")
+        replay(line, route, root/"original"/name, attachment, files)
+        accept(files, score, direct=False)
+        external = suite == "external"
+        public_grade(line.worker if external else base.worker, external, attachment, files, score,
+                     fresh if external else known)
+    check(not items and not any(scores.values()), "unexpected release records")
+    print("release replayed separately, both defaults and explicit partition")
 
 
 def main():
@@ -211,6 +250,7 @@ def main():
         check(h(base.worker.read_bytes()) == grader.E5_WORKER, "baseline worker")
         for suite in ARMS:
             review(root, suite, base, candidate, known if suite == "known" else fresh)
+        release(root, base, known, fresh)
     check(v(known) == grader.E4_PINS and v(fresh) == grader.E6_PINS, "held set commitments")
     print("PASS public replay, source pins, costs, dispatch and recorded grade consistency")
 

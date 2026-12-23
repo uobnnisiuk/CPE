@@ -1,0 +1,249 @@
+{
+  "adapter": "def match_report(margins):\n    return {**part_1(margins), **part_2(margins)}\n",
+  "g1": "f6de061dc13409d8a94b96a76e2a24e18e87864e04628bd49e48dc584ac915a3",
+  "gates": [
+    "local",
+    "qa",
+    "evidence",
+    "permit"
+  ],
+  "inventory": [
+    {
+      "available": true,
+      "capacity": 6,
+      "cost": 1,
+      "domain": "production",
+      "id": "qwen2.5-3b-instruct-q4_k_m",
+      "io": "instruction->candidate/v1",
+      "kind": "llm",
+      "operation": "generate",
+      "quality": "pilot/v1",
+      "roles": [
+        "L1",
+        "L3"
+      ]
+    },
+    {
+      "available": true,
+      "capacity": 256,
+      "cost": 1,
+      "domain": "local",
+      "id": "public-vector-v2",
+      "io": "module+examples->checks/v1",
+      "kind": "sandbox",
+      "operation": "test",
+      "quality": "strict/v1",
+      "roles": [
+        "L1"
+      ]
+    },
+    {
+      "available": true,
+      "capacity": 256,
+      "cost": 1,
+      "domain": "independent",
+      "id": "isolated-api-v1",
+      "io": "module+examples->checks/v1",
+      "kind": "sandbox",
+      "operation": "inspect-code",
+      "quality": "strict/v1",
+      "roles": [
+        "QA"
+      ]
+    }
+  ],
+  "normalization": "bound-v2",
+  "parts": {
+    "part_1": {
+      "args": [
+        "margins"
+      ],
+      "name": "part_1",
+      "spec": "Input margins is a list of integer goal differences for one team, one per match. A positive difference means a win, zero a draw, and a negative difference a loss. The list may be empty.\nReturn a dictionary with exactly these fields: {\"wins\": \"Integer number of matches the team won.\"}",
+      "tests": [
+        {
+          "args": [
+            [
+              4,
+              0,
+              -1,
+              2
+            ]
+          ],
+          "expected": {
+            "wins": 2
+          }
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": {
+            "wins": 0
+          }
+        },
+        {
+          "args": [
+            [
+              -3,
+              -3
+            ]
+          ],
+          "expected": {
+            "wins": 0
+          }
+        },
+        {
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expected": {
+            "wins": 0
+          }
+        },
+        {
+          "args": [
+            [
+              8,
+              2,
+              1
+            ]
+          ],
+          "expected": {
+            "wins": 3
+          }
+        }
+      ],
+      "uses": []
+    },
+    "part_2": {
+      "args": [
+        "margins"
+      ],
+      "name": "part_2",
+      "spec": "Input margins is a list of integer goal differences for one team, one per match. A positive difference means a win, zero a draw, and a negative difference a loss. The list may be empty.\nReturn a dictionary with exactly these fields: {\"draws\": \"Integer number of matches that ended in a draw.\", \"losses\": \"Integer number of matches the team lost.\"}",
+      "tests": [
+        {
+          "args": [
+            [
+              4,
+              0,
+              -1,
+              2
+            ]
+          ],
+          "expected": {
+            "draws": 1,
+            "losses": 1
+          }
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": {
+            "draws": 0,
+            "losses": 0
+          }
+        },
+        {
+          "args": [
+            [
+              -3,
+              -3
+            ]
+          ],
+          "expected": {
+            "draws": 0,
+            "losses": 2
+          }
+        },
+        {
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expected": {
+            "draws": 1,
+            "losses": 0
+          }
+        },
+        {
+          "args": [
+            [
+              8,
+              2,
+              1
+            ]
+          ],
+          "expected": {
+            "draws": 0,
+            "losses": 0
+          }
+        }
+      ],
+      "uses": []
+    }
+  },
+  "proposal": {
+    "gate": "inspect",
+    "owners": {
+      "draws": "B",
+      "losses": "B",
+      "wins": "A"
+    }
+  },
+  "quality_loop": "e5",
+  "route": "partition",
+  "schedule": [
+    "part_1",
+    "part_2",
+    "compose",
+    "qa"
+  ],
+  "steps": {
+    "compose": {
+      "contract": "23ac8d38e28ebadf567cc2b3b60ca01c24730f56d7b22eca64e4c9d9ed451e30",
+      "deps": [
+        "part_1",
+        "part_2"
+      ],
+      "device": "dict-join-v1",
+      "op": "compose",
+      "role": "L1"
+    },
+    "part_1": {
+      "allowed": [
+        "test"
+      ],
+      "approach": "",
+      "attempts": 3,
+      "contract": "1f7405df4a0356a7ecc75b2cef1753dccc07e8b7cc37e525eecbb4aa45f75ca5",
+      "deps": [],
+      "op": "generate",
+      "role": "L1"
+    },
+    "part_2": {
+      "allowed": [
+        "test"
+      ],
+      "approach": "",
+      "attempts": 3,
+      "contract": "29dd4de791bd8427674ac6f04730ee828c69bdd067cab1d100e7ad1626b29598",
+      "deps": [],
+      "op": "generate",
+      "role": "L1"
+    },
+    "qa": {
+      "deps": [
+        "compose"
+      ],
+      "op": "inspect-code",
+      "role": "QA"
+    }
+  },
+  "workers": 1
+}

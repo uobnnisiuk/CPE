@@ -1,5 +1,11 @@
 # 引継ぎと検証報告
 
+## E6 からの引継ぎ
+
+[研究報告](docs/e6.md) → [比較条件](docs/e6-protocol.md) → [Graphの契約と交換手順](docs/e6-graph.md) → [保存記録](records/e6/README.md) → [検証と復帰](docs/e6-service.md)。比較の候補は 31b951a、最終版の実行コードは 90c0263。運用サービスへの適用は別工程。既存の functions には e5、新しい interface には single が既定。compiled と partition は設置側から明示した研究用試験に限定する。
+
+次の探索では既知の foxtrot 193 の子工程で合算を失った理由を、実装seedと試行枠を揃えて調べる。分割では quartz 71 の合格枝を残した修復が参考になる。比較と予備運転を以後すべて既知課題とし、新規確認用の例は採点側へ切り離す。過去の比較ドライバは該当タグの作業コピーで実行する。
+
 ## E5 からの引継ぎ
 
 [研究報告](docs/e5.md) → [方式と採用基準](docs/e5-protocol.md) → [修復制御と交換境界](docs/e5-loop.md) → [保存記録](records/e5/README.md) → [配備・復帰](docs/e5-service.md)。既定はE5。採用版の通常発注を 7f9b9b6 で確認した。現行の生成CLIでは信頼側が方針を設定し、依頼文から修復手段や権限を変更できない。
