@@ -50,6 +50,14 @@ def delta(before, after):
                 newly_observed=len(after.keys() - before.keys()))
 
 
+def rates(t):
+    return dict(kept_rate=ratio(t["kept"], t["prior_pass"]),
+                regression_rate=ratio(t["regressed"], t["prior_pass"]),
+                unobserved_rate=ratio(t["unobserved"], t["prior_pass"]),
+                recovery_rate=ratio(t["recovered"], t["prior_fail"]),
+                good_per_hour=ratio(3600 * 10**9 * t["accepted"], t["elapsed_ns"]))
+
+
 def transitions(events, specs, stats, arm):
     """Bind tests to local candidates. Exclude independent QA and repeated Defect events."""
     attempts = {n: [] for n in specs}
@@ -147,7 +155,8 @@ def measure(arm, row, grade, files):
     return dict(run=run, task=row["task"], seed=row["seed"], status=row["status"], reason=row["reason"],
                 owners=owners, g2=manifest.get("g2.json"), graph=version(graph) if plan else None,
                 work=work, judgments=judgments, initial=initial, retention=retention, changes=changes,
-                metrics=dict(stats), first_module=manifest.get("first.py"), attachment=row["attachment"],
+                metrics=dict(stats), rates=rates(stats), first_module=manifest.get("first.py"),
+                attachment=row["attachment"],
                 grade={k: grade[k] for k in ("first_public", "first_private", "public", "private", "private_hash")})
 
 
@@ -171,10 +180,7 @@ def arm_results(path):
     summary, t = summarize(results.values())
     if "plan_ns" not in t:
         del summary["plan_fraction_elapsed"]
-    summary.update(kept_rate=ratio(t["kept"], t["prior_pass"]),
-                   regression_rate=ratio(t["regressed"], t["prior_pass"]),
-                   unobserved_rate=ratio(t["unobserved"], t["prior_pass"]),
-                   recovery_rate=ratio(t["recovered"], t["prior_fail"]))
+    summary.update(rates(t))
     return results, summary, settings
 
 
