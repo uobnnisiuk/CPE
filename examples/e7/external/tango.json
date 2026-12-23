@@ -1,0 +1,85 @@
+{
+  "request": "Return a dictionary summarizing daily temperatures.",
+  "interface": {
+    "name": "temperature_report",
+    "args": [
+      "readings"
+    ],
+    "spec": "Input readings is a list of integer temperatures in chronological order, one per day. Temperatures may be negative. Days are numbered from 1. The list may be empty.",
+    "fields": {
+      "rises": "Integer number of days warmer than the immediately preceding day. The first day never counts.",
+      "largest_drop": "Largest decrease in temperature between consecutive days, as a positive integer. Return 0 if there is no decrease.",
+      "peak_day": "Integer day number of the first occurrence of the highest temperature. Return 0 for an empty list."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            5,
+            1,
+            5,
+            4
+          ]
+        ],
+        "expected": {
+          "rises": 2,
+          "largest_drop": 4,
+          "peak_day": 2
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "rises": 0,
+          "largest_drop": 0,
+          "peak_day": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -4
+          ]
+        ],
+        "expected": {
+          "rises": 0,
+          "largest_drop": 0,
+          "peak_day": 1
+        }
+      },
+      {
+        "args": [
+          [
+            -3,
+            -3,
+            -1,
+            0
+          ]
+        ],
+        "expected": {
+          "rises": 2,
+          "largest_drop": 0,
+          "peak_day": 4
+        }
+      },
+      {
+        "args": [
+          [
+            7,
+            5,
+            -1,
+            -2
+          ]
+        ],
+        "expected": {
+          "rises": 0,
+          "largest_drop": 6,
+          "peak_day": 1
+        }
+      }
+    ]
+  }
+}

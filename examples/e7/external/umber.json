@@ -1,0 +1,73 @@
+{
+  "request": "Return a dictionary summarizing the tags in a catalog entry.",
+  "interface": {
+    "name": "tag_report",
+    "args": [
+      "text"
+    ],
+    "spec": "Input text is a comma-separated string. Each entry is a run of ASCII letters or an empty string, optionally surrounded by spaces. Ignore spaces and empty entries. Treat tags as lowercase for all comparisons and outputs.",
+    "fields": {
+      "distinct": "Integer number of different tags.",
+      "repeats": "Integer number of tag occurrences after the first occurrence of each tag.",
+      "longest": "First tag of greatest length, or the empty string if there are no tags.",
+      "first_repeat": "Tag whose second occurrence comes earliest, or the empty string if no tag repeats."
+    },
+    "tests": [
+      {
+        "args": [
+          "Red, Blue,blue,RED,red"
+        ],
+        "expected": {
+          "distinct": 2,
+          "repeats": 3,
+          "longest": "blue",
+          "first_repeat": "blue"
+        }
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": {
+          "distinct": 0,
+          "repeats": 0,
+          "longest": "",
+          "first_repeat": ""
+        }
+      },
+      {
+        "args": [
+          " Dog ,cat, ,FOX,"
+        ],
+        "expected": {
+          "distinct": 3,
+          "repeats": 0,
+          "longest": "dog",
+          "first_repeat": ""
+        }
+      },
+      {
+        "args": [
+          "a,A,a"
+        ],
+        "expected": {
+          "distinct": 1,
+          "repeats": 2,
+          "longest": "a",
+          "first_repeat": "a"
+        }
+      },
+      {
+        "args": [
+          " X,, yy, x ,YYY"
+        ],
+        "expected": {
+          "distinct": 3,
+          "repeats": 1,
+          "longest": "yyy",
+          "first_repeat": "x"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "request": "Return a dictionary describing available seats in a theater row for a party.",
+  "interface": {
+    "name": "seating_report",
+    "args": [
+      "row",
+      "size"
+    ],
+    "spec": "Input row is a string of dots (free seats) and X characters (occupied seats), possibly empty. Seats are numbered from 1 from left to right. Input size is a positive integer number of people. A free block is a maximal run of adjacent free seats.",
+    "fields": {
+      "free": "Integer total number of free seats.",
+      "blocks": "Integer number of free blocks.",
+      "longest": "Integer length of the largest free block, or 0 if no seats are free.",
+      "first_fit": "Smallest integer seat number at which size consecutive free seats begin. Return 0 if the party cannot sit together."
+    },
+    "tests": [
+      {
+        "args": [
+          "X..X...X",
+          2
+        ],
+        "expected": {
+          "free": 5,
+          "blocks": 2,
+          "longest": 3,
+          "first_fit": 2
+        }
+      },
+      {
+        "args": [
+          "",
+          1
+        ],
+        "expected": {
+          "free": 0,
+          "blocks": 0,
+          "longest": 0,
+          "first_fit": 0
+        }
+      },
+      {
+        "args": [
+          "XXX",
+          2
+        ],
+        "expected": {
+          "free": 0,
+          "blocks": 0,
+          "longest": 0,
+          "first_fit": 0
+        }
+      },
+      {
+        "args": [
+          "....",
+          5
+        ],
+        "expected": {
+          "free": 4,
+          "blocks": 1,
+          "longest": 4,
+          "first_fit": 0
+        }
+      },
+      {
+        "args": [
+          ".X..",
+          2
+        ],
+        "expected": {
+          "free": 3,
+          "blocks": 2,
+          "longest": 2,
+          "first_fit": 3
+        }
+      }
+    ]
+  }
+}

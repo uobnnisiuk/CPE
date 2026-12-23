@@ -1,0 +1,89 @@
+{
+  "request": "Return a dictionary describing the boxes needed for a batch of orders.",
+  "interface": {
+    "name": "packing_report",
+    "args": [
+      "quantities",
+      "capacity"
+    ],
+    "spec": "Input quantities is a list of nonnegative integer item counts, one per order. Input capacity is a positive integer number of items per box. Pack each order separately in the fewest possible boxes. Different orders cannot share a box. A zero count needs no box. The list may be empty.",
+    "fields": {
+      "full": "Integer total number of completely filled boxes.",
+      "partial": "Integer total number of boxes containing at least one item but fewer than capacity.",
+      "unused": "Integer total number of empty item slots across all boxes used."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            5,
+            2,
+            4
+          ],
+          4
+        ],
+        "expected": {
+          "full": 2,
+          "partial": 2,
+          "unused": 5
+        }
+      },
+      {
+        "args": [
+          [],
+          6
+        ],
+        "expected": {
+          "full": 0,
+          "partial": 0,
+          "unused": 0
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            6,
+            3
+          ],
+          3
+        ],
+        "expected": {
+          "full": 3,
+          "partial": 0,
+          "unused": 0
+        }
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": {
+          "full": 0,
+          "partial": 3,
+          "unused": 3
+        }
+      },
+      {
+        "args": [
+          [
+            2,
+            0,
+            3
+          ],
+          1
+        ],
+        "expected": {
+          "full": 5,
+          "partial": 0,
+          "unused": 0
+        }
+      }
+    ]
+  }
+}
