@@ -1,7 +1,6 @@
 """Offline transcript, independent grade and fit checks. Never evaluate code in process."""
 import argparse
 from pathlib import Path
-import subprocess
 from tempfile import TemporaryDirectory
 
 from audit_e5 import accept, exposure
@@ -18,6 +17,7 @@ from results_e8 import results
 import bench_e8
 import external_e8
 import grade_e8
+import release_e8
 
 E7 = grade_e8.BASE
 PILOT = "896c85b046cfd5cc3f29f3a00a101e5350813dd9"
@@ -179,6 +179,33 @@ def evaluate(root, held):
             "pinned set or products")
 
 
+def check_release(root):
+    release = root/"release"
+    unpack(RECORDS/"release.zip", release)
+    record = decode(read(release/"release.json"))
+    require(record["source"] == "39062efc1052bc43b68cf4beab8f79a1046116b7", "release revision")
+    store = Plant(root/"release-replay")
+    for mode, src in release_e8.CASES.items():
+        name = "release-"+mode
+        folder = release/"runs"/name
+        row = record["outcomes"][name]
+        stats, calls, _ = usage(folder, row["elapsed_ns"])
+        require(row["summary"] == stats, "release costs")
+        fresh = generated(runtime, store, name, src, calls, selection=plugins.Selection(optimizer=mode))
+        require(untimed(files(folder)) == untimed(fresh), "release replay")
+        if mode == "sample":
+            verify(folder, src, decode(read(src))["request"])
+            require(fresh["delivery.zip"] == read(RECORDS/"products/integrated-acorn.zip"), "release copy")
+        else:
+            _, known, _ = usage(root/"search/runs/guide-moss", 100*10**9)
+            for group in calls, known:
+                for item in group:
+                    item.pop("elapsed_ns")
+            require(calls == known and stats["status"] == "Exhausted" and
+                    {"gate.json", "permit.json", "delivery.zip"}.isdisjoint(fresh), "guide mismatch")
+    print("PASS post-fix production, sample delivery and guide quarantine")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--held", type=Path)
@@ -188,6 +215,7 @@ def main():
         unpack(RECORDS/"traces.zip", root)
         pilot_and_search(root)
         evaluate(root, args.held)
+        check_release(root)
     print("PASS E8 independent rescore" if args.held else "PASS E8 public replay")
 
 
