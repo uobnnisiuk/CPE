@@ -14,6 +14,17 @@ from cpe.plant import Plant, Guard, Ledger, Halt, audit, decode, digest, encode,
 MODES = ("e4", "nohint", "e5")
 
 
+class BenchGuard(Guard):
+    """Only one extra inference reservation per checkpoint, even on a transport fault."""
+    sampled = False
+
+    def _reserve(self, actor, op):
+        if op == "generate":
+            require(not self.sampled, "one repair reservation")
+            self.sampled = True
+        super()._reserve(actor, op)
+
+
 def checkpoints():
     for group, suite in [("post", "main"), ("holdout/bound-v2", "holdout")]:
         source = Path("records/e4")/group
@@ -57,7 +68,7 @@ def run_one(plant, model, mode, checkpoint):
     path, request, spec, code, case = checkpoint
     name = mode+"-"+case["original"]
     db = Ledger(plant, name)
-    guard = Guard(db, Inputs(path))
+    guard = BenchGuard(db, Inputs(path))
     meter = Meter(guard, model, case["seed"])
     meter.totals.update(case["spent"])
     save_new(db.path/"case.json", encode(case))
