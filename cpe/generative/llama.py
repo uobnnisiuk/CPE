@@ -23,6 +23,13 @@ PROFILE = dict(id=IDENTITY, model_sha256=MODEL_SHA, server_sha256=SERVER_SHA,
                template="chatml", settings=SETTINGS)
 
 
+# The only source of grammar text is the installed adapter.
+ASSIGN = r"""root ::= ("    " name " = " expr "\n")* "    return " expr "\n"
+name ::= [a-zA-Z] [a-zA-Z0-9_]*
+expr ::= [^#\r\n`]+
+"""
+
+
 def fingerprint(path):
     with path.open("rb") as f:
         return file_digest(f, "sha256").hexdigest()
@@ -146,6 +153,10 @@ class Local:
             t = message["temperature"]
             require(type(t) is float and t in (0.35, 0.8, 1.0), "invalid sampling")
             body["temperature"] = t
+        if "constraint" in message:
+            require(message["format"] == "python" and message["constraint"] == "assign-v1",
+                    "unsupported decoding contract")
+            body["grammar"] = ASSIGN
         if message["format"] == "json":
             body["json_schema"] = message["schema"]
         res = self.http("/completion", body, timeout)

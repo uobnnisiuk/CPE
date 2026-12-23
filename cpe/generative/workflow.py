@@ -166,6 +166,16 @@ class Episode:
                 lines.append(defect["id"] + " " + defect["kind"] + " " + detail[-160:])
             lines.append("Reconsider the failed logic and cover all edge cases.")
         start = "def " + spec["name"] + "(" + ", ".join(spec["args"]) + "):\n"
+        if self.choice.harness == "flow":
+            lines.extend([
+                "Write concise Python using ONLY simple assignments and one final return.",
+                "First build a list of records with comprehensions. One item per unit counted.",
+                "Keep duplicates or deduplicate at exactly the level specified.",
+                "Compute each statistic independently. Keep all tied records until needed.",
+                "Builtins only. No imports, comments, blocks or mutation. Handle empty cases.",
+                "Each line: name = expression. Last line: return a dictionary on one line.",
+            ])
+            return dict(format="python", text="\n".join(lines), start=start, constraint="assign-v1")
         if self.choice.harness == "formula":
             from .formula import message
             return message("\n".join(lines) + "\n", start.strip(), spec)
@@ -242,7 +252,7 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
             if parents:
                 s["reused"] += len(parents)
             db.send("control", "L1", "L1", "Repair", **feedback["command"])
-        if choice.harness in ("compact", "literal", "formula"):
+        if choice.harness in ("compact", "literal", "formula", "flow"):
             require(adaptive and len(targets) == 1 and not parents and not approach, "compact scope")
             msg = episode.condense(request, targets[0], feedback)
         elif adaptive and feedback:
