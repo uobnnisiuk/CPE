@@ -69,3 +69,20 @@ class Handoff(unittest.TestCase):
         proof = decode(read(path/"evidence.json"))
         for k in ("result", "properties"):
             self.assertEqual(proof[k]["verdict"], "Fail")
+
+    def test_semantic_collision_and_bridge_header(self):
+        bad = {**DATA, "effort.csv": DATA["effort.csv"].replace("時間", "差異絶対値")}
+        self.order("reserved", data=bad, request=ORDER.replace("時間", "差異絶対値"), denied=True)
+        order = "照合キーを候補に、時間の上限1で差異絶対値の合計を最大化する選定案を作成してください"
+        self.order("relay", data={"relay.csv": "照合キー,時間,差異絶対値\nA,1,7\n"}, request=order)
+        self.order("leading", data={"x.csv": "ー,時間,差異絶対値\nA,1,7\n"},
+                   request=order.replace("照合キー", "ー"), denied=True)
+
+    def test_wide_outputs_still_require_release_budget(self):
+        keys = ["字"*98+f"{n:02x}"+","+"名"*100 for n in range(128)]
+        data = {name: "地区,種類,件数\n"+"".join(k+",1\n" for k in part)
+                for name, part in (("plan.csv", keys[:64]), ("actual.csv", keys[64:]))}
+        data["effort.csv"] = "地区,種類,時間\n"+"".join(k+",1\n" for k in keys)
+        order = ORDER.replace("地区別", "地区、種類別").replace("3、6", "128、129、130、131、132")
+        path = self.order("oversize", data, order, denied=True)
+        self.assertEqual(decode(read(path/"summary.json"))["reason"], "product size")

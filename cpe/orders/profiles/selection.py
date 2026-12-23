@@ -3,11 +3,12 @@ import re
 
 from ...plant import require
 from .. import devices
-from .tabular import COLUMN, columns
+from .tabular import columns
 
 KIND = "selection"
 SUFFIXES = {"csv"}
 PRODUCTS = ["choices.csv", "decision.txt", "scenarios.csv"]
+COLUMN = r"[a-zA-Z_一-龥ぁ-んァ-ヶ][a-zA-Z0-9_一-龥ぁ-んァ-ヶー]{0,39}"
 LIMITS = r"[1-9][0-9]{0,3}(?:、[1-9][0-9]{0,3}){0,4}"
 
 
@@ -28,7 +29,7 @@ def recognize(request, files):
     key, cost, raw, score = match.groups()
     source, = files
     names = {key, cost, score}
-    require(len(names) == 3 and names <= columns(files[source])
+    require(len(names) == 3 and names <= columns(files[source], COLUMN)
             and all("の上限" not in n and "で" not in n for n in names), "invalid selection columns")
     return dict(kind=KIND, csv=source, key=key, cost=cost, score=score, limits=limits(raw),
                 products=PRODUCTS.copy())

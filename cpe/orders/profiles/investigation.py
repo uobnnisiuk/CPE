@@ -24,7 +24,7 @@ def recognize(request, files):
     by, column, cost, raw = match.groups()
     groups = by.split("、")
     fields = groups+[column, cost]
-    require(len(set(fields)) == len(fields) and not set(groups) & set(comparison.FIELDS+[comparison.RANK])
+    require(cost not in ("照合キー", "差異絶対値") and len(set(fields)) == len(fields) and not set(groups) & set(comparison.FIELDS+[comparison.RANK])
             and all("で" not in k and "の上限" not in k for k in fields), "ambiguous investigation")
     for name, data in files.items():
         header = columns(data)

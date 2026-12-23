@@ -19,11 +19,11 @@ def recognize(request, files):
         return None
     text = re.sub(r"\s", "", request)
     filename, = files
-    names = columns(files[filename])
     m = re.fullmatch(PREFIX + f"({COLUMN}?)" + r"(?:別|ごと)に" + f"({COLUMN}?)"
                      + r"(?:の|を)?合計(?:を?CSVで|してCSVで|をCSVに)?" + END, text)
     if m is None:
         return None
+    names = columns(files[filename])
     group, value = m.groups()
     require(group != value and group != "total" and {group, value} <= names, "unbound column")
     return dict(kind="group_sum", csv=filename, group=group, value=value,

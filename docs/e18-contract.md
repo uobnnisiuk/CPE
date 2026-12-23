@@ -8,3 +8,5 @@
 * choices.csv、scenarios.csv、decision.txt はE17で全組を候補とし、価値を各組の集計後の差異の絶対値、消費量を工数とした結果。IDはキーの配列をjson.dumps(key, ensure_ascii=False, separators=(",",":"))とした文字列。選定の辞書順はこのJSON文字列に適用。decision.txt内の列名は固定でidが「照合キー」、scoreが「差異絶対値」、costが実際に指定した列名。選定は調査案に限り、欠測値の原因を推定しない。
 
 G1 contract は kind="investigation", plan="plan.csv", actual="actual.csv", effort="effort.csv", groups=keysの配列, column=計画実績列名, cost=消費列名, limits=整数の配列, products=["brief.txt","choices.csv","comparison.csv","decision.txt","review.csv","scenarios.csv"]。
+
+受渡し試験後の補足。costには選定用の固定ラベル「差異絶対値」「照合キー」を使えない。入力と製品の総量には既存の制限が適用される。展開後の原資料が20万バイト以下でも、長い複合キーを多数の条件で重ねて出力し、6製品計50万バイトを超えた場合は一括で拒否する。

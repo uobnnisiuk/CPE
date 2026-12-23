@@ -10,8 +10,8 @@ PREFIX = r"(?:添付(?:の)?(?:資料|ファイル|CSV)(?:をもとに|に基づ
 END = r"(?:を)?(?:作成|出力|生成|集計)?(?:してください|して下さい|して|をお願いします)?[。.]?"
 
 
-def columns(text):
+def columns(text, pattern=COLUMN):
     names = next(csv.reader(io.StringIO(text, newline=""), strict=True), [])
     require(names and len(names) == len(set(names)) and
-            all(re.fullmatch(COLUMN, n) for n in names), "invalid CSV header")
+            all(re.fullmatch(pattern, n) for n in names), "invalid CSV header")
     return set(names)

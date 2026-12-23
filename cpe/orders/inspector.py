@@ -322,7 +322,7 @@ def selection(request, files, c, db):
     items = {}
     for row in table(text, fields, extra=True):
         if not items:
-            require(all(re.fullmatch(r'[a-zA-Z_一-龥ぁ-んァ-ヶ][a-zA-Z0-9_一-龥ぁ-んァ-ヶ]{0,39}', col)
+            require(all(re.fullmatch(r'[a-zA-Z_一-龥ぁ-んァ-ヶ][a-zA-Z0-9_一-龥ぁ-んァ-ヶー]{0,39}', col)
                         for col in row))
         require(len(items) < 128 and row[key] not in items)
         items[row[key]] = (number(row[cost]), number(row[score]))
@@ -341,6 +341,7 @@ def investigation(request, files, c, db):
     cost, bounds = right.split('の上限')
     require(re.fullmatch('[1-9][0-9]{0,3}(、[1-9][0-9]{0,3}){0,4}', bounds))
     limits = list(map(int, bounds.split('、')))
+    require(cost not in ('差異絶対値', '照合キー'))
     names = keys + [column, cost]
     require(1 <= len(keys) <= 2 and len(set(names)) == len(names)
             and all('の上限' not in name and 'で' not in name for name in names))

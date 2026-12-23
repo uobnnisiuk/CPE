@@ -288,7 +288,7 @@ def selection_laws(files, contract, products, *, request):
     reader = csv.reader(io.StringIO(files[src], newline=""), strict=True)
     names = next(reader, [])
     if (len(names) != len(set(names)) or not {key, cost, score} <= set(names)
-            or not all(re.fullmatch("[A-Za-z一-龥ぁ-んァ-ヶ_][A-Za-z一-龥ぁ-んァ-ヶ_0-9]{0,39}", s)
+            or not all(re.fullmatch("[A-Za-z一-龥ぁ-んァ-ヶ_][A-Za-z一-龥ぁ-んァ-ヶー_0-9]{0,39}", s)
                        for s in names)):
         return False
     id_col, cost_col, score_col = map(names.index, (key, cost, score))
@@ -322,6 +322,7 @@ def investigation_laws(files, contract, products, *, request):
             or contract["effort"] != "effort.csv" or contract["plan"] != "plan.csv"
             or contract["actual"] != "actual.csv"
             or type(keys) is not list or not 1 <= len(keys) <= 2
+            or cost in {"差異絶対値", "照合キー"}
             or len(set(keys + [cost, value])) != len(keys) + 2
             or any("の上限" in k or "別に" in k or "で" in k for k in keys + [cost, value])
             or type(limits) is not list or not 1 <= len(limits) <= 5
