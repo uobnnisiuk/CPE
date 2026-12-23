@@ -1,0 +1,102 @@
+{
+  "request": "Provide an instrument summary of wide gaps between occupied channels.",
+  "interface": {
+    "name": "band_audit",
+    "args": [
+      "bands",
+      "width"
+    ],
+    "spec": "bands lists 0 to 32 integer channel numbers, each between -1000 and 1000 inclusive, in arbitrary order. A channel is occupied if reported at least once. A gap is a run of unoccupied integer channels between two neighboring occupied channels in numerical order. Do not include channels beyond the outermost occupied numbers. Gap size is the number of unoccupied channels, excluding both endpoints. Report only gaps whose size is at least width, an integer in 1..1000.",
+    "fields": {
+      "duplicates": "Number of reports in excess of the number of occupied channels.",
+      "gaps": "Number of qualifying gaps.",
+      "silent": "Total number of unoccupied channels within all qualifying gaps.",
+      "widest": "Largest qualifying gap size or zero if none."
+    },
+    "tests": [
+      {
+        "args": [
+          [],
+          2
+        ],
+        "expected": {
+          "duplicates": 0,
+          "gaps": 0,
+          "silent": 0,
+          "widest": 0
+        }
+      },
+      {
+        "args": [
+          [
+            4,
+            4,
+            4
+          ],
+          1
+        ],
+        "expected": {
+          "duplicates": 2,
+          "gaps": 0,
+          "silent": 0,
+          "widest": 0
+        }
+      },
+      {
+        "args": [
+          [
+            2,
+            -1,
+            -4,
+            2,
+            0,
+            6
+          ],
+          2
+        ],
+        "expected": {
+          "duplicates": 1,
+          "gaps": 2,
+          "silent": 5,
+          "widest": 3
+        }
+      },
+      {
+        "args": [
+          [
+            10,
+            14,
+            0,
+            6,
+            1,
+            0,
+            10
+          ],
+          3
+        ],
+        "expected": {
+          "duplicates": 2,
+          "gaps": 3,
+          "silent": 10,
+          "widest": 4
+        }
+      },
+      {
+        "args": [
+          [
+            3,
+            1,
+            5
+          ],
+          2
+        ],
+        "expected": {
+          "duplicates": 0,
+          "gaps": 0,
+          "silent": 0,
+          "widest": 0
+        }
+      }
+    ]
+  }
+}

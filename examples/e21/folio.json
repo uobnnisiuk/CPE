@@ -1,0 +1,103 @@
+{
+  "request": "閲覧ログから、新しいページを発見した際の大きな移動を調べる関数を作成してください。",
+  "interface": {
+    "name": "page_audit",
+    "args": [
+      "pages",
+      "cutoff"
+    ],
+    "spec": "pages は資料を閲覧した順のページ番号のリスト（0〜32件、各1〜1000の整数）。発見は各ページを最初に閲覧したときだけとする。連続する二つの発見のページ番号の差の絶対値を移動距離とする。最初の発見には移動はない。大きな移動とは移動距離が整数 cutoff（1〜999）以上のものを指す。戻った方向の移動も同様に扱う。",
+    "fields": {
+      "discoveries": "発見したページ数。",
+      "leaps": "大きな移動の回数。",
+      "distance": "大きな移動に限った移動距離の合計。",
+      "farthest": "大きな移動のうち最長の距離。なければ0。"
+    },
+    "tests": [
+      {
+        "args": [
+          [],
+          3
+        ],
+        "expected": {
+          "discoveries": 0,
+          "leaps": 0,
+          "distance": 0,
+          "farthest": 0
+        }
+      },
+      {
+        "args": [
+          [
+            5,
+            5,
+            5
+          ],
+          1
+        ],
+        "expected": {
+          "discoveries": 1,
+          "leaps": 0,
+          "distance": 0,
+          "farthest": 0
+        }
+      },
+      {
+        "args": [
+          [
+            9,
+            3,
+            9,
+            4,
+            3,
+            10
+          ],
+          6
+        ],
+        "expected": {
+          "discoveries": 4,
+          "leaps": 2,
+          "distance": 12,
+          "farthest": 6
+        }
+      },
+      {
+        "args": [
+          [
+            30,
+            31,
+            33,
+            32
+          ],
+          5
+        ],
+        "expected": {
+          "discoveries": 4,
+          "leaps": 0,
+          "distance": 0,
+          "farthest": 0
+        }
+      },
+      {
+        "args": [
+          [
+            3,
+            8,
+            3,
+            2,
+            6,
+            8,
+            7
+          ],
+          4
+        ],
+        "expected": {
+          "discoveries": 5,
+          "leaps": 3,
+          "distance": 15,
+          "farthest": 6
+        }
+      }
+    ]
+  }
+}

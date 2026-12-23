@@ -1,0 +1,99 @@
+{
+  "request": "Write a build dashboard function reporting timing regressions and improvements.",
+  "interface": {
+    "name": "timing_audit",
+    "args": [
+      "runs",
+      "tolerance"
+    ],
+    "spec": "runs lists 0 to 32 build durations in milliseconds, oldest first. Each entry is an integer from 0 to 1000 for a successful build or -1 for a cancelled build. Compare each successful build with the most recent earlier successful build even if cancellations intervened. The first success has no comparison. A regression is an increase strictly greater than tolerance, an integer from 0 to 1000.",
+    "fields": {
+      "regressions": "Number of regressions.",
+      "lost": "Total milliseconds beyond tolerance over all regressions, charging only the excess over tolerance.",
+      "saved": "Total milliseconds saved by faster builds, as a nonnegative number. Count every decrease in full regardless of tolerance."
+    },
+    "tests": [
+      {
+        "args": [
+          [],
+          2
+        ],
+        "expected": {
+          "regressions": 0,
+          "lost": 0,
+          "saved": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -1,
+            9,
+            -1
+          ],
+          0
+        ],
+        "expected": {
+          "regressions": 0,
+          "lost": 0,
+          "saved": 0
+        }
+      },
+      {
+        "args": [
+          [
+            8,
+            -1,
+            13,
+            12,
+            20,
+            9
+          ],
+          5
+        ],
+        "expected": {
+          "regressions": 1,
+          "lost": 3,
+          "saved": 12
+        }
+      },
+      {
+        "args": [
+          [
+            -1,
+            0,
+            4,
+            8,
+            8,
+            -1,
+            15,
+            -1
+          ],
+          2
+        ],
+        "expected": {
+          "regressions": 3,
+          "lost": 9,
+          "saved": 0
+        }
+      },
+      {
+        "args": [
+          [
+            10,
+            -1,
+            0,
+            0,
+            7
+          ],
+          0
+        ],
+        "expected": {
+          "regressions": 1,
+          "lost": 7,
+          "saved": 10
+        }
+      }
+    ]
+  }
+}
