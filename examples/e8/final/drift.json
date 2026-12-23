@@ -1,0 +1,90 @@
+{
+  "request": "Return a dictionary summarizing fare charges for a transit passenger.",
+  "interface": {
+    "name": "fare_report",
+    "args": [
+      "times",
+      "window"
+    ],
+    "spec": "Input times is a possibly empty list of nonnegative integer boarding times in minutes, in nondecreasing order. Input window is a nonnegative integer in minutes. The first boarding costs one fare. Any later boarding at most window minutes after the most recent paid boarding is free, including the endpoint. A free boarding does not renew coverage. Each boarding outside coverage costs one fare and begins new coverage.",
+    "fields": {
+      "paid": "Integer number of boardings charged a fare.",
+      "free": "Integer number of free boardings.",
+      "charged_at": "List of times in minutes when a fare was charged, in boarding order."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            7,
+            12,
+            15,
+            26
+          ],
+          10
+        ],
+        "expected": {
+          "paid": 3,
+          "free": 2,
+          "charged_at": [
+            2,
+            15,
+            26
+          ]
+        }
+      },
+      {
+        "args": [
+          [],
+          20
+        ],
+        "expected": {
+          "paid": 0,
+          "free": 0,
+          "charged_at": []
+        }
+      },
+      {
+        "args": [
+          [
+            4,
+            4,
+            5,
+            5
+          ],
+          0
+        ],
+        "expected": {
+          "paid": 2,
+          "free": 2,
+          "charged_at": [
+            4,
+            5
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9
+          ],
+          3
+        ],
+        "expected": {
+          "paid": 3,
+          "free": 2,
+          "charged_at": [
+            1,
+            5,
+            9
+          ]
+        }
+      }
+    ]
+  }
+}
