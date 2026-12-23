@@ -2,11 +2,12 @@
 const $=s=>document.querySelector(s);
 const root=$("#root"), dlg=$("#sheet");
 let auth=null, data=null, tab="talk", waiting=false, timer, delay, typing="", addressed="auto", activeId=null;
-const states={Draft:"相談中",Ready:"GO 待ち",Queued:"受注済み",Running:"生産中",Checking:"検査中",
+const states={Draft:"相談中",Ready:"GO 待ち",Queued:"受注済み",Running:"生産中",Checking:"検査中",AwaitingQA:"独立審査待ち",
  Delivered:"検収待ち",Accepted:"検収済み",Conditional:"条件付き受入",Changed:"変更依頼",Cancelled:"中止",
  Blocked:"保留",Exhausted:"上限到達",Experiment:"隔離実験中",Reviewed:"採用判断待ち",Adopted:"反映待ち",
  Active:"試験反映中",Measuring:"測定中",Measured:"測定済み",Restoring:"切戻し検証中",RolledBack:"切戻し済み",Rejected:"不採用"};
 const words={advice:"助言を記録",go:"生産 GO",review:"検収を記録",change:"変更依頼",cancel:"この注文を中止",experiment:"実験 GO",
+ "withdraw-dependent":"引用の失効",prepared:"候補の確定",veto:"審査で差戻し",attest:"独立審査を確定",withdraw:"再利用の許可を撤回",
  adopt:"採用 GO",apply:"試験環境に反映",measure:"効果を測定",rollback:"切戻し",reject:"不採用",stop:"緊急停止",resume:"運転を再開",
  start:"生産を開始",inspect:"品質・許可の照合",production:"生産結果を確定",interlock:"提供を遮断",
  "experiment-result":"実験結果を記録",measured:"試験実績を記録",interrupt:"運転中断",stopped:"全体停止"};
@@ -20,7 +21,9 @@ const pair=(k,v)=>`<dt>${esc(k)}</dt><dd>${esc(v||"未設定")}</dd>`;
 const tag=s=>`<span class="badge ${["Ready","Delivered","Reviewed","Accepted","Active","Measured"].includes(s)?"good":["Blocked","Exhausted","Rejected"].includes(s)?"warn":""}">${esc(states[s]||s)}</span>`;
 const brand='<div class="brand"><img src="/icon.svg" alt="">CPE</div>';
 const user=()=>auth?.role==="client", editing=c=>["Draft","Ready"].includes(c.status);
-const busy=c=>c && (c.thinking || ["Queued","Running","Checking","Experiment","Measuring","Restoring"].includes(c.status));
+const busy=c=>c && (c.thinking || ["Queued","Running","Checking","AwaitingQA","Experiment","Measuring","Restoring"].includes(c.status));
+const folio=c=>c.check?.kind==="folio";
+const canReview=()=>auth?.role==="owner"&&Array.isArray(data?.rubrics);
 const draft=()=>data?.case;
 const opts=(map,selected)=>Object.entries(map).map(([v,t])=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(t)}</option>`).join("");
 function tell(msg){
@@ -33,8 +36,14 @@ async function api(path,body,download=false){
  if(!r.ok){if(r.status===401&&path!=="login"){auth=null;login()}throw Error(res.error||"操作に失敗しました")}
  return res;
 }
+function clearSession(){
+ data=null;typing="";activeId=null;addressed="auto";tab="talk";clearTimeout(timer);
+ dlg.close();dlg.replaceChildren();$("#file").value="";$("#file").onchange=null;
+ $("#toast").hidden=true;$("#toast").textContent="";
+ root.replaceChildren();
+}
 function login(){
- data=null;typing="";clearTimeout(timer);dlg.close();
+ clearSession();
  root.innerHTML=`<section class="login"><article class="loginbox">${brand}<h1>生産室にログイン</h1><p class="muted">この作業で使う立場を選択してください。</p>
  <form id="login" class="stack"><label>操作する立場<select name="role">${opts({client:roles.client,owner:roles.owner})}</select></label>
  <label>アクセスキー<input id="token" name="token" type="password" required autocomplete="off" placeholder="設置時に発行したキー"></label>
@@ -62,10 +71,10 @@ async function act(op,fields={},target=draft()){
  if(op!=="new")Object.assign(b,{id:target.id,rev:target.rev,pin:target.pin});
  const next=await api("action",b);
  data=next;if(op==="chat")typing="";
- if(["check","go","review","experiment","adopt","apply","measure","rollback","save","sample","upload","use","future"].includes(op))tab="side";
+ if(["check","go","review","experiment","adopt","apply","measure","rollback","save","sample","upload","use","future","withdraw","attest"].includes(op))tab="side";
  if(["new","chat"].includes(op))tab="talk";
  render();
- }catch(e){tell(e.message);waiting=false;await refresh(target?.id==="site"?null:target?.id)}
+ }catch(e){tell(e.message);waiting=false;await refresh(["attest","veto"].includes(op)?draft()?.id:target?.id==="site"?null:target?.id)}
  finally{waiting=false;poll()}
 }
 function welcome(c){
@@ -82,13 +91,15 @@ function discussion(c){
  ${m.observed?'<small>集計 '+esc(m.observed.slice(0,12))+' · 仮説は参考です。実験は改善契約の範囲に限ります。</small>':""}
  ${m.who==="narrow"?'<small>受理範囲は条件確認後の成果物欄に限ります。外部送信はできません。</small>':""}
  ${editing(c)&&m.source&&!on?`<div class="actions">${btn("use:"+i,"検討メモに反映","tiny")}${user()?btn("candidate:"+i,"将来候補に保存","tiny"):""}</div>`:""}</div></div>`}).join("");
- const current=c.thinking?'<div class="note">相談内容を読んでいます…</div>':"";
+ const pending=c.status==="AwaitingQA";
+ const current=pending?'<div class="note">原文の候補を独立審査に送りました。結果は自動で更新されます。</div>':
+  c.thinking?'<div class="note">相談内容を読んでいます…</div>':"";
  const members=user()?"発散役　·　収束役":"分析・提案役";
  return `<div class="talkhead"><div><h2>${user()?"注文の相談":"改善の相談"}</h2><div class="team">あなた　·　${members}　<span class="badge">${data.ai?"ローカル AI":"規則案内"}</span></div></div>${tag(c.status)}</div>
  <div class="scroll"><div class="chatbody">${messages||welcome(c)}${current}${!editing(c)?`<section class="box"><div class="spread"><h3>進捗</h3>${tag(c.status)}</div>${timeline(c)}${buttons(c)}</section>`:""}</div></div>
- <div class="compose"><form class="composer" id="speak"><textarea aria-label="メッセージ" maxlength="700" rows="2" placeholder="${editing(c)?"目的や相談したいことを入力…":"進捗や検査結果を相談…"}">${esc(typing)}</textarea><div class="spread"><div class="row">
+ <div class="compose"><form class="composer" id="speak"><textarea aria-label="メッセージ" maxlength="700" rows="2" ${pending?"disabled":""} placeholder="${pending?"独立審査の終了後に相談できます":editing(c)?"目的や相談したいことを入力…":"進捗や検査結果を相談…"}">${esc(typing)}</textarea><div class="spread"><div class="row">
  ${user()&&editing(c)?btn("upload","添付","ghost","file",on):""}
- <select id="speaker" aria-label="相談相手">${opts(user()?{auto:"自動で指名",expand:"発散役",narrow:"収束役"}:{analyst:"分析・提案役"},addressed)}</select></div>
+ <select id="speaker" aria-label="相談相手" ${pending?"disabled":""}>${opts(user()?{auto:"自動で指名",expand:"発散役",narrow:"収束役"}:{analyst:"分析・提案役"},addressed)}</select></div>
  <button class="primary send" aria-label="送信" ${on?"disabled":""}>送信${icon("send")}</button></div></form>
  <small>対話は提案のみです。正式な操作には確認が必要です。</small></div>`;
 }
@@ -98,19 +109,22 @@ function timeline(c){
 function buttons(c){
  let s=c.status, keys=[];
  if(user()){
-  if(["Queued","Running","Checking"].includes(s))keys=["cancel"];
+  if(c.invalidated)keys=["change"];
+  else if(["Queued","Running","Checking","AwaitingQA"].includes(s))keys=["cancel"];
   else if(s==="Delivered")keys=["download","review"];
   else if(["Accepted","Conditional","Changed"].includes(s))keys=["download","change"];
   else if(["Blocked","Cancelled","Exhausted"].includes(s))keys=["change"];
+  if(s==="Accepted"&&folio(c)&&c.share===true)keys.push("withdraw");
  }else keys=({Reviewed:["adopt","reject"],Adopted:["apply","reject"],Active:["measure","rollback"],Measured:["rollback"]})[s]||[];
  return `<div class="actions">${keys.map(k=>btn(k,k==="download"?"納品を取得":words[k],
- ["cancel","reject","rollback"].includes(k)?"danger":"primary",k==="download"?"down":"",!!c.thinking||data.site.stopped)).join("")}</div>`;
+ ["cancel","reject","rollback","withdraw"].includes(k)?"danger":"primary",k==="download"?"down":"",!!c.thinking||(data.site.stopped&&k!=="withdraw"))).join("")}</div>`;
 }
 function facts(s){
  const meter=(k,v)=>`<div><small>${k}</small><b>${esc(v)}</b></div>`;
  const labels=x=>Object.entries(x).map(([k,v])=>(k==="Delivered"?"納品済み":states[k]||outcomes[k]||k)+" "+v).join("　")||"記録なし";
  return `<div class="meter">${meter("納品 / 生産",s.delivered+" / "+s.trials)}${meter("手直し",s.rework+" 回")}${meter("設備呼出",s.calls+" 回")}${meter("検収",s.reviews+" 件")}</div>
  <dl>${pair("完了した実行の内訳",labels(s.outcomes))}${pair("計測時間・推論消費",`${(s.busy_ms/1000).toFixed(2)} 秒 · ${s.tokens} トークン`)}
+ ${s.citation_checks||s.citation_reuse?pair("引用の新規判定 / 継承",s.citation_checks+" 件 / "+s.citation_reuse+" 件"):""}
  ${pair("検収の内訳",labels(s.accepted))}${pair("適合 / 目的達成 / 満足度",`${s.fit} 件 / ${s.useful} 件 / ${s.satisfaction??"—"}`)}</dl><small>集計参照 ${esc(s.source.slice(0,12))}</small>`;
 }
 function contract(c,detail=false){
@@ -132,12 +146,15 @@ function effects(c){
 function side(c){
  const edit=editing(c), on=busy(c)||data.site.stopped;
  const run=c.runs?.at(-1);
- return `${!user()?`<section class="box"><div class="spread"><h2>工場状態</h2><span class="badge">${data.site.strategy} · v${data.site.generation}</span></div>${facts(data.stats)}</section>`:""}
+ return `${canReview()?`<section class="box"><div class="spread"><h2>文書の独立審査</h2>${btn("refreshQA","更新","tiny")}</div>
+ <div class="actions">${btn("rubrics",`審査待ちを確認（${data.rubrics.length}件）`,"primary full","book",data.site.stopped||!data.rubrics.length)}</div></section>`:""}
+ ${!user()?`<section class="box"><div class="spread"><h2>工場状態</h2><span class="badge">${data.site.strategy} · v${data.site.generation}</span></div>${facts(data.stats)}</section>`:""}
  <section class="box"><div class="spread"><h2>${user()?"注文":"改善"}${edit?"ドラフト":"契約"}</h2>${edit?btn("edit","編集","tiny","edit",on):tag(c.status)}</div>
  <small>記録 v${c.rev}　${esc(c.id.slice(0,10))}</small>
  ${c.reason&&c.status!=="Reviewed"?`<div class="note warn">${esc(c.reason)}</div>`:""}
  ${c.check&&edit?`<div class="note">条件を確認しました。${user()?"受理可能です。":"実験を申請できます。"}</div>`:""}
- ${run?.status?`<div class="note"><b>納品版 ${c.runs.length}　${run.sha256?"QA 合格・出荷許可済み":"提供なし"}</b><br>${run.calls??"—"} 呼出　${run.wall_ns?(run.wall_ns/1e9).toFixed(2)+" 秒":""}<div class="code">${esc(run.sha256)}</div></div>`:""}
+ ${folio(c)&&c.status==="Accepted"?`<div class="note">${c.withdrawn?"再利用の許可を撤回しました。":c.share?"条件が一致するご自身の注文に限り、検証済みの引用を再利用できます。":"この注文からの引用の再利用は許可されていません。"}</div>`:""}
+ ${run?.status?`<div class="note"><b>納品版 ${c.runs.length}　${c.invalidated?"再取得停止":run.sha256?"QA 合格・出荷許可済み":"提供なし"}</b><br>${run.calls??"—"} 呼出　${run.wall_ns?(run.wall_ns/1e9).toFixed(2)+" 秒":""}${run.assessments!=null?`<br>新規判定 ${run.assessments} 件 ・ 継承 ${run.reused} 件`:""}<div class="code">${esc(run.sha256)}</div></div>`:""}
  ${effects(c)}${edit?`<div class="actions">${user()?btn("upload","資料を添付","","file",on)+btn("catalog","能力カタログ","","book",on):""}
  ${btn("check",user()?"受理可能性を確認":"実績と実験条件を確認",c.check?"full":"primary full","check",on)}
  ${c.check?btn(user()?"go":"experiment",user()?"生産 GO を確認":"実験 GO を確認","primary full","arrow",on):""}</div>`:buttons(c)}
@@ -171,7 +188,7 @@ function render(){
  $("#speaker").onchange=e=>addressed=e.target.value;
  talk.onsubmit=e=>{
   e.preventDefault();
-  if(box.value.trim()) act("chat",{message:box.value,addressed:$("#speaker").value},c);
+  if(!busy(c)&&!data.site.stopped&&box.value.trim()) act("chat",{message:box.value,addressed:$("#speaker").value},c);
  };
  box.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter"&&!e.isComposing)talk.requestSubmit()};
  $(".scroll").scrollTop=$(".scroll").scrollHeight;
@@ -204,11 +221,70 @@ function catalog(){
  sheet("能力カタログ",`<section class="box"><h3>発注例から始める</h3><p class="muted">選択した例の資料と要求事項でドラフトの該当欄を置き換えます。</p><div class="actions">${examples}</div></section>`+
  data.catalog.map(x=>`<section class="box"><div class="spread"><h3>${esc(x.title)}</h3><small>${esc(x.formats.join(" / "))}</small></div><p>${esc(x.description)}</p><dl>${pair("必要条件",x.limits.join(" ・ "))}${x.blocked.length?pair("受理不可",x.blocked.join(" ・ ")):""}</dl></section>`).join(""));
 }
+function reviewQueue(){
+ if(!canReview()||data.site.stopped)return;
+ const cards=data.rubrics;
+ sheet("独立審査待ち",cards.map((card,i)=>`<section class="box">
+  <h3>${esc(card.title)}</h3>
+  <small>審査期限　${esc(new Date(card.until*1000).toLocaleString("ja-JP"))}　·　v${esc(card.rev)}</small>
+  <div class="actions">${btn("rubric:"+i,"原文と候補を確認","full","arrow")}</div></section>`).join(""));
+ // Bind the visible queue, even if the background refresh changes its order.
+ dlg.querySelectorAll('[data-do^="rubric:"]').forEach((button,i)=>{
+  button.onclick=event=>{
+   event.stopPropagation();
+   dlg.close();
+   if(canReview()&&!data.site.stopped)attestation(cards[i]);
+  };
+ });
+}
+function attestation(card){
+ const sources=new Map(card.sources.map(s=>[s.id,s]));
+ const quote=id=>{
+  const s=sources.get(id);
+  return `<div class="note"><strong>${esc(id)}　${esc(s.origin)}</strong><p class="block">${esc(s.text)}</p></div>`;
+ };
+ const votes=[];
+ const sections=card.sections.map((section,i)=>{
+  const fixed=card.fixed[`q${i+1}`];
+  let rows;
+  if(fixed)rows=`<span class="badge good">検証済みの引用を継承</span>${quote(fixed.id)}`;
+  else{
+   const names=card.offers[i].map((id,j)=>`vote-${i}-${j}`);
+   votes.push(names);
+   rows=card.offers[i].map((id,j)=>`${quote(id)}
+    <label>${esc(id)} はこの問いに直接答えますか
+     <select name="${names[j]}" data-section="${i}" data-source="${esc(id)}" required>
+      <option value="" disabled selected>判定してください</option>
+      <option value="yes">はい、根拠になる</option>
+      <option value="no">いいえ、または判断できない</option>
+     </select>
+    </label>`).join("");
+  }
+  return `<section class="box"><h3>${i+1}. ${esc(section.heading)}</h3><p class="block">${esc(section.question)}</p>${rows}</section>`;
+ }).join("");
+ const context=`<section class="box"><h3>${esc(card.title)}</h3><p class="block">${esc(card.request)}</p>
+  <details><summary>全原文を参照（${sources.size}件）</summary>${card.sources.map(s=>quote(s.id)).join("")}</details>
+  <small>審査期限　${esc(new Date(card.until*1000).toLocaleString("ja-JP"))}　·　v${esc(card.rev)}</small>
+  <div class="code">${esc(card.pin)}</div></section>`;
+ sheet("引用候補の独立審査",context+
+  "<p>対象・時期・決定の有無を確かめ、候補ごとに判定してください。複数が適合する場合はそれぞれ「はい」を選べます。確定後の再回答はできません。</p>"+
+  sections+btn("returnQA","継承分を含め、注文全体を差し戻す","danger"),words.attest,fields=>{
+   if(!canReview()||data.site.stopped)return;
+   const flags=votes.map(row=>row.map(key=>fields[key]==="yes"));
+   act("attest",{flags},card);
+  });
+ dlg.querySelector('[data-do="returnQA"]').onclick=event=>{
+  event.stopPropagation();
+  dlg.close();
+  sheet("独立審査で差戻し",`<p>${esc(card.title)} の生産を止めます。この審査版を再開することはできません。</p>`,words.veto,()=>act("veto",{},card));
+ };
+}
 function formal(cmd,c){
  const target=["stop","resume"].includes(cmd)?data.site:c;
  const help={go:"下記の要求事項・資料と完成条件を凍結し、実際にCoreへ発注します。目的や検討メモは追加の成果物を確約しません。",
   change:"元の合意を保ち、変更点を未決事項として別のドラフトを作ります。再度のGOが必要です。",
   cancel:"この注文だけを中止し、未確定物を提供対象から外します。",
+  withdraw:"この注文の引用の再利用を停止し、これに依存する進行中の注文も止めます。依存する納品の再取得と検収はできなくなります。過去の記録は残ります。",
   review:"検収結果を記録します。不適合は同じ合意で再生産し、要求変更は別のドラフトを作ります。",
   experiment:"下記の改善契約で隔離実験と独立検証を開始します。採用と反映は別途承認します。",
   adopt:"検証結果を再照合して採用を確定します。まだ運転設定は変わりません。",
@@ -220,19 +296,40 @@ function formal(cmd,c){
   reject:"今回の改善案を閉じます。運転設定は変更しません。"};
  if(!help[cmd])return;
  let extra="";
+ if(cmd==="go"&&folio(c))extra=`<label class="box"><span><input type="checkbox" name="consent" required></span>
+  独立審査のため、添付した依頼・設問・原文を審査権限のある管理者に開示することに同意します。
+  <small>会話や検討メモは開示しません。過去にご自身が許可した引用は、条件が一致する場合に限り利用します。審査待ちも予算時間に含みます。今回の引用の再利用は検収時に別途選べます。</small></label>`;
  if(cmd==="review"){
   const yesno={yes:"はい",no:"いいえ"};
   extra=`<label>結果<select name="outcome">${opts(outcomes)}</select></label>
    <label>完成条件に適合した<select name="fit">${opts(yesno)}</select></label>
    <label>目的を達成した<select name="useful">${opts(yesno)}</select></label>
    <label>満足度（5段階）<input name="score" type="number" min="1" max="5" required></label>`+area("note","理由・条件・変更点（受入以外は必須）");
+  if(folio(c))extra+=c.shareable===false?
+   '<small>継承した引用を含む納品からは、次の注文に引用を引き継げません。</small>':
+   `<label class="box"><span><input type="checkbox" name="share"></span>
+    この注文で検証した引用を、条件が一致する自分の次回以降の注文で再利用することを許可する（任意）
+    <small>「受入」で、完成条件と目的達成がどちらも「はい」の場合に選べます。許可は後で撤回できます。</small></label>`;
  }else if(["change","reject"].includes(cmd))extra=area("note","理由・変更点","",true);
  const detail=["go","experiment","adopt","apply"].includes(cmd)?contract(c,true)+effects(c):target===c?
   `<dl>${pair("目的",c.draft.goal)}${pair("合意版",c.frozen)}${user()?pair("対象納品版",`${c.runs.length}　${c.runs.at(-1)?.sha256||"未確定"}`):effects(c)}</dl>`:"";
  sheet(words[cmd]+" の確認",`<p>${help[cmd]}</p><div class="box">${esc(auth.actor)} · ${roles[auth.role]}　${target.id}　v${target.rev}<div class="code">${esc(target.pin)}</div>${detail}</div>`+extra,words[cmd],f=>{
-  if(cmd==="review"){f.score=Number(f.score);f.fit=f.fit==="yes";f.useful=f.useful==="yes"}
+  if(cmd==="go"&&folio(c))f.consent=f.consent==="on";
+  if(cmd==="review"){
+   f.score=Number(f.score);f.fit=f.fit==="yes";f.useful=f.useful==="yes";
+   if(folio(c))f.share=f.share==="on";
+  }
   act(cmd,f,target);
  });
+ if(cmd==="review"&&folio(c)&&c.shareable!==false){
+  const fields=dlg.querySelector("form").elements;
+  const update=()=>{
+   fields.share.disabled=fields.outcome.value!=="accept"||fields.fit.value!=="yes"||fields.useful.value!=="yes";
+   if(fields.share.disabled)fields.share.checked=false;
+  };
+  for(const key of ["outcome","fit","useful"])fields[key].onchange=update;
+  update();
+ }
 }
 async function dispatch(key){
  const [cmd,arg]=key.split(":"), c=draft();
@@ -243,11 +340,12 @@ async function dispatch(key){
  if(cmd==="logout"){await api("logout",{});auth=null;login();return}
  if(cmd==="role"){
   if(arg!==auth.role){
-   clearTimeout(timer);auth=await api("switch",{role:arg});data=null;tab="talk";root.replaceChildren();
+   clearTimeout(timer);auth=await api("switch",{role:arg});clearSession();
   }
   return refresh();
  }
- if(cmd==="refresh")return refresh(c.id);
+ if(cmd==="refresh"||cmd==="refreshQA")return refresh(c.id);
+ if(cmd==="rubrics")return reviewQueue();
  if(cmd==="tab"){tab=arg;return render()}
  if(cmd==="thread"){tab="talk";return refresh(arg)}
  if(cmd==="focus"){addressed=arg;$("#speaker").value=arg;$("#speak textarea").focus();return}

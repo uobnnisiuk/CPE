@@ -131,3 +131,8 @@ class Bank:
     def validate(self, panel, pins):
         current = self.resolve(panel["principal"], panel["order"], pins)
         require(current == panel["fixed"], "stale publication bindings")
+
+
+def scope(order):
+    """Coarse filter only. resolve() still binds the entire parent context."""
+    return _context(order)[0]

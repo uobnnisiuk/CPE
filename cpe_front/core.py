@@ -97,6 +97,14 @@ def _check(request, filename, data, *, live):
             read(_gold(data))
             return dict(kind="tickets", profile="tickets", products=["delivery.json"], seconds=SECONDS,
                         criteria=["全票を1回ずつ正しい担当へ配分", "所要時間と並び順を独立照合"])
+        if type(obj) is dict and "sections" in obj:
+            from cpe.evidence.documents import validate
+            spec = validate(obj)
+            require("pairs" not in obj and request == obj["request"], "依頼文と設問別引用の仕様を確認してください。")
+            require(not live or _available(), "引用の設備が未設定です。")
+            return dict(kind="folio", profile="folio", products=spec["products"], seconds=100,
+                        criteria=["全問に別々の原文を引用し、出典と一致",
+                                  "管理者が期限内に独立審査、別工程で原文と承認を照合"])
         specs = planning.intake(obj, request)
         if live:
             require(_available(), "生成用の設備が未設定です。設置者にご確認ください。")
@@ -130,6 +138,7 @@ def _source(root, filename):
 
 def _produce(root, request, filename, data, strategy):
     contract = check(request, filename, data)
+    require(contract["kind"] != "folio", "独立審査が必要です。")
     plant = Plant(root)
     plant.check()
     path = _source(root, filename)

@@ -7,10 +7,10 @@ from time import time
 from cpe.plant import Halt, digest, read, require, version
 from . import core, improve
 
-CLIENT = {"go", "sample", "upload", "review", "change", "cancel", "future"}
-OWNER = {"experiment", "adopt", "reject", "apply", "measure", "rollback", "stop", "resume"}
+CLIENT = {"withdraw", "go", "sample", "upload", "review", "change", "cancel", "future"}
+OWNER = {"veto", "attest", "experiment", "adopt", "reject", "apply", "measure", "rollback", "stop", "resume"}
 BOTH = {"new", "save", "check", "chat", "use"}
-DECISIONS = OWNER | {"go", "review", "change", "cancel"}
+DECISIONS = OWNER | {"withdraw", "go", "review", "change", "cancel"}
 BUSY = {"Queued", "Running", "Checking", "Experiment", "Measuring", "Restoring"}
 
 
@@ -51,6 +51,7 @@ def installation():
     here = Path(__file__).resolve().parent
     paths = [*sorted(here.glob("*.py")), *sorted((here/"static").glob("*")), core.EXAMPLES/"ops.json"]
     paths += [here.parent/"verify.py", here.parent/"cpe"/"training.json", *sorted(core.EXAMPLES.glob("*.gold.json"))]
+    paths.extend(sorted((core.EXAMPLES/"e33").glob("captions-*.json")))
     paths.extend(sorted((here.parent/"cpe").rglob("*.py")))
     return version({str(p.relative_to(here.parent)): digest(read(p)) for p in paths})
 
@@ -95,6 +96,8 @@ def summarize(items):
                 reviews=len(feedback), accepted=dict(Counter(f["outcome"] for f in feedback)),
                 fit=sum(f["fit"] for f in feedback), useful=sum(f["useful"] for f in feedback),
                 satisfaction=round(sum(f["score"] for f in feedback)/len(feedback), 2) if feedback else None,
+                citation_checks=sum(r.get("assessments", 0) for r in results),
+                citation_reuse=sum(r.get("reused", 0) for r in results if r["kind"] == "folio"),
                 kinds=dict(Counter(r["kind"] for r in results)),
                 source=version([version(r) for r in results]+[version(f) for f in feedback]))
 
@@ -131,7 +134,7 @@ def public(item, journal):
         exposed["runs"] = []
         for run in item["runs"]:
             result = run.get("result", {})
-            exposed["runs"].append({k: result[k] for k in ("status", "sha256", "calls", "filename",
+            exposed["runs"].append({k: result[k] for k in ("status", "sha256", "calls", "filename", "assessments", "reused",
                 "input_tokens", "output_tokens", "wall_ns", "rework") if k in result})
     exposed["history"] = [{k: row[k] for k in ("action", "role", "at", "actor", "decision")}
                           for row in journal.history(item["id"]) if row["decision"] or row["role"] == "core"]

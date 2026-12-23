@@ -7,7 +7,7 @@ from time import time, monotonic_ns
 from threading import Timer
 
 from cpe.plant import Halt, Plant, digest, folder, require, safe_id, version
-from . import advice, contracts as ct, core, improve
+from . import advice, contracts as ct, core, folio, improve
 from .store import Journal, confirm
 
 
@@ -39,7 +39,11 @@ def halt_job(item, reason, status="Blocked"):
         item["chat"].append(dict(who="system", text=reason))
     else:
         if item["role"] == "client":
-            item["runs"][-1]["result"] = dict(status=status, reason=reason, kind=item["check"]["kind"])
+            run = item["runs"][-1]
+            effort = run.get("effort", {})
+            run["result"] = dict(status=status, reason=reason, kind=item["check"]["kind"],
+                                 wall_ns=run.get("prepare_ns", 0),
+                                 **{k: effort[k] for k in ("calls", "input_tokens", "output_tokens") if k in effort})
         elif item["status"] == "Measuring":
             status = "Active"
         elif item["status"] == "Restoring":
@@ -75,6 +79,21 @@ class Service:
         with self.log.transaction():
             site = self.log.get("site")
             all_items = self.log.items()
+            cards = []
+            for item in all_items:
+                if item["status"] != folio.WAIT:
+                    continue
+                try:
+                    self._deadline(item)
+                    require(item["check"]["installation"] == ct.installation(), "審査対象の版変更")
+                    folio.parents(self.log, item)
+                    if actor == folio.REVIEWER and role == "owner":
+                        cards.append(folio.card(self.work, item))
+                except (Halt, *core.FAULTS) as exc:
+                    expired = isinstance(exc, Halt) and exc.status == "Exhausted"
+                    self._interrupt(item, "期限を超えました" if expired else "審査対象が失効しました",
+                                    "Exhausted" if expired else "Blocked")
+                    self.log.append(item, "worker", "core", "interlock")
             allowed = [i for i in all_items if accessible(i, actor, role)]
             summaries = [dict(id=i["id"], title=i["draft"]["goal"][:40], status=i["status"]) for i in allowed]
             chosen = None
@@ -86,9 +105,13 @@ class Service:
             data = dict(protocol=1, threads=summaries, case=ct.public(chosen, self.log) if chosen else None,
                         site=dict(stopped=site["stopped"]), ai=advice.available())
             if role == "owner":
+                if actor == folio.REVIEWER:
+                    data["rubrics"] = cards
                 data.update(site=dict(site, pin=version(site)), stats=ct.summarize(all_items))
             else:
-                data.update(catalog=core.catalog(), samples={k: v["name"] for k, v in core.examples().items()})
+                samples = core.examples() | folio.examples(core.EXAMPLES)
+                data.update(catalog=core.catalog()+[folio.capability(core._available())],
+                            samples={k: v["name"] for k, v in samples.items()})
             return data
 
     def action(self, actor, role, body):
@@ -100,8 +123,12 @@ class Service:
         fields = {"chat": {"message", "addressed"}, "save": {"fields"}, "future": {"text"},
                   "upload": {"filename", "data"}, "sample": {"sample"}, "use": {"index"},
                   "review": {"outcome", "score", "note", "fit", "useful"}, "change": {"note"},
-                  "reject": {"note"}}
+                  "reject": {"note"}, "attest": {"flags"}}
         required = {"op", "v"} | fields.get(op, set())
+        if op == "go" and "consent" in body:
+            required.add("consent")
+        if op == "review" and "share" in body:
+            required.add("share")
         if op != "new":
             required.update(("id", "pin", "rev"))
         require(required == body.keys(), "操作項目が一致しません")
@@ -123,6 +150,22 @@ class Service:
                     item["facts"] = ct.summarize(self.log.items())
                 self.log.append(item, actor, role, op)
                 ident = item["id"]
+            elif op in ("attest", "veto"):
+                require(not site["stopped"] and actor == folio.REVIEWER, "独立審査の権限がありません")
+                item = self.log.get(safe_id(body["id"]))
+                decision = confirm(item, body)
+                require(item.get("status") == folio.WAIT and item["check"]["installation"] == ct.installation(),
+                        "有効な審査対象がありません")
+                self._deadline(item)
+                folio.parents(self.log, item)
+                if op == "veto":
+                    self._interrupt(item, "独立審査で注文全体が差し戻されました", "Blocked")
+                else:
+                    folio.attest(self.work, item, actor, body["flags"])
+                self.log.append(item, actor, role, op, decision)
+                if op == "attest":
+                    self.pool.submit(self._work, item["id"], item["path"])
+                ident = None
             elif op in ("stop", "resume"):
                 require(body["id"] == "site", "停止対象が不正です")
                 decision = confirm(site, body)
@@ -134,8 +177,8 @@ class Service:
                 item = self.log.get(ident)
                 require(accessible(item, actor, role), "対象を参照できません")
                 decision = confirm(item, body)
-                require(not busy(item) or op == "cancel", "処理中です")
-                require(not site["stopped"] or op in ("change", "cancel", "save", "future", "reject"),
+                require(not (busy(item) or item["status"] == folio.WAIT) or op == "cancel", "処理中です")
+                require(not site["stopped"] or op in ("change", "cancel", "save", "future", "reject", "withdraw"),
                         "停止中です")
                 if op in ct.BOTH | {"future", "sample", "upload"}:
                     self._draft(item, site, body)
@@ -156,7 +199,7 @@ class Service:
         site["stopped"] = op == "stop"
         if site["stopped"]:
             for item in self.log.items():
-                if busy(item):
+                if busy(item) or item["status"] == folio.WAIT:
                     self._interrupt(item, "全体停止", "Blocked")
                     self.log.append(item, "system", "core", "stopped")
         self.log.append(site, actor, "owner", op, decision)
@@ -197,7 +240,7 @@ class Service:
             ct.edit(item, {"note": item["chat"][i]["text"]})
         elif op in ("upload", "sample"):
             if op == "sample":
-                sample = core.examples().get(ct.text(body["sample"], 40))
+                sample = (core.examples() | folio.examples(core.EXAMPLES)).get(ct.text(body["sample"], 40))
                 require(sample, "資料が見つかりません")
                 name, data = sample["filename"], sample["data"]
                 d.update(request=sample["request"], goal=d["goal"] or sample["name"])
@@ -238,17 +281,52 @@ class Service:
         op = body["op"]
         if op == "go":
             self._freeze(item, site, actor)
+            if folio.is_folio(item):
+                require(body.get("consent") is True, "独立審査への同意が必要です")
+                item["contract"]["consent"] = True
+            else:
+                require("consent" not in body, "対象外の操作です")
             self._enqueue(item)
+            if folio.is_folio(item):
+                # Later grants cannot alter a contract already in the queue.
+                item["runs"][-1]["eligible"] = [p["id"] for p in folio.parents(self.log, item)]
+        elif op == "withdraw":
+            require(item["status"] == "Accepted" and item.get("share") is True, "撤回できる許可がありません")
+            item.update(share=False, withdrawn=True)
+            for child in self.log.items():
+                if not child["runs"] or item["id"] not in child["runs"][-1].get("parents", {}):
+                    continue
+                if child["status"] in (folio.WAIT, "Queued", "Running"):
+                    self._interrupt(child, "原文の利用許可が撤回されました", "Blocked")
+                elif child["status"] in ("Delivered", "Accepted", "Conditional", "Changed"):
+                    if child.get("thinking"):
+                        self._interrupt(child, "利用許可の撤回により中断しました", "Blocked")
+                    child.update(invalidated=True, reason="元の引用の利用許可が撤回されたため、再取得・検収はできません。")
+                else:
+                    continue
+                self.log.append(child, "system", "core", "withdraw-dependent")
         elif op == "cancel":
-            require(item["status"] in ("Queued", "Running", "Checking"), "中止できる注文ではありません")
+            require(item["status"] in ("Queued", "Running", "Checking", folio.WAIT), "中止できる注文ではありません")
             self._interrupt(item, "発注者がこの注文を中止しました", "Cancelled")
         elif op in ("change", "review"):
             if op == "review":
                 result = ct.feedback(item, actor, body)
+                if folio.is_folio(item):
+                    folio.parents(self.log, item)
+                    require(type(body.get("share")) is bool, "再利用の意思を確認してください")
+                    if body["share"]:
+                        require(item["shareable"] and result["outcome"] == "accept" and result["fit"]
+                                and result["useful"], "再利用できない版です")
+                    result["share"] = item["share"] = body["share"]
+                else:
+                    require("share" not in body, "対象外の操作です")
                 item["feedback"].append(result)
                 outcome = result["outcome"]
                 if outcome == "defect":
                     self._enqueue(item)
+                    if folio.is_folio(item):
+                        # A disputed delivery cannot re-certify itself from the same evidence.
+                        item["runs"][-1]["eligible"] = []
                     return
                 item["status"] = {"accept": "Accepted", "conditional": "Conditional",
                                   "change": "Changed"}[outcome]
@@ -345,9 +423,12 @@ class Service:
                 if action != "advice":
                     require(active["check"]["installation"] == ct.installation(), "運転中の版変更")
                     Plant(room).check()
-                if item["role"] == "client" and action == "production":
+                if item["role"] == "client" and action in ("production", "prepared"):
                     self._deadline(item)
-                del item["path"]
+                    if folio.is_folio(item):
+                        folio.parents(self.log, item)
+                if action != "prepared":
+                    del item["path"]
                 self.log.append(item, "worker", "core", action)
         except Exception as exc:
             with self.log.transaction():
@@ -377,6 +458,10 @@ class Service:
         timer = Timer(max(0, run["until"]-time()), Plant(room).stop)
         timer.start()
         try:
+            if folio.is_folio(item):
+                with self.log.transaction():
+                    selected = folio.parents(self.log, item)
+                return folio.produce(room, args[3], item, selected)
             result = core.produce(*args)
             self._deadline(item)
             with self.log.transaction():
@@ -413,9 +498,13 @@ class Service:
             d = contract["draft"]
             args = (self.work/run["root"], d["request"], d["attachment"]["name"],
                     self.log.load(d["attachment"]["sha256"]), contract["deployment"]["strategy"])
+            selected = folio.parents(self.log, item) if folio.is_folio(item) else None
         # Replay the actual Core inspection without blocking a concurrent STOP.
-        blob = core.delivery(*args)
+        blob = (core.delivery(*args) if selected is None else
+                folio.delivery(self.work, args[3], item, selected))
         with self.log.transaction():
+            if selected is not None:
+                folio.parents(self.log, item)
             require(self.log.get(ident) == item and not self.log.get("site")["stopped"]
                     and digest(blob) == result["sha256"] and digest((args[0]/"runs/job/manifest.json").read_bytes())
                     == result["manifest"], "納品物が変更されました")

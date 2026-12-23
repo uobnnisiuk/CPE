@@ -15,7 +15,7 @@ from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..orders.engine import run_isolated
 from ..orders.harness import propose
-from ..orders.runtime import inspect, package, release
+from ..orders.runtime import inspect, release
 from ..orders.supervisor import supervise
 from ..plant import (SECONDS, Guard, Ledger, Plant, audit, decode, digest, folder, read,
                      require, safe_id, save_new, sync_dir, version)
@@ -128,13 +128,23 @@ def prepare(root, raw, model, *, principal, ticket, mode, inherited=None):
         missing = [k for k in slots if k not in fixed]
         reserved = {k: x["id"] for k, x in fixed.items()}
         available = [x for x in order["sources"] if x["id"] not in reserved.values()]
+        if mode == "contrast":
+            base = cell.bank.items.pop("evidence-read-v1")
+            device = replace(base, identity="folio-read-v1",
+                             run=lambda *args: alternatives(cell, *args))
+            cell.bank.items[device.identity] = device
         steps = {}
         if missing:
             steps["contrast" if mode == "contrast" else "consult"] = "read"
             if mode == "paired":
                 steps["extract"] = "bind"
         require(all(cell.choices("L1", op) for op in steps.values()), "capability unavailable")
-        g2 = approve(db, guard, g1, dict(operations=steps, fixed=fixed, missing=missing,
+        context = {}
+        if "extract" in steps:
+            subset = dict(order, sections=[order["sections"][slots.index(k)] for k in missing],
+                          sources=available)
+            context = cell.perform("L3", "rank", "context", subset)
+        g2 = approve(db, guard, g1, dict(operations=steps, fixed=fixed, missing=missing, context=context,
                                          gates=["proposal", "independent-review", "qa", "release"]))
         candidates = {slot: [] for slot in slots}
         for slot, ref in reserved.items():
@@ -142,19 +152,16 @@ def prepare(root, raw, model, *, principal, ticket, mode, inherited=None):
         for node, op in steps.items():
             db.send("control", "L2", "L1", "work", node=node, allowed=op, slots=missing)
             if node == "contrast":
-                rows = alternatives(cell, order, missing, available)
+                rows = cell.perform("L1", op, node, order, missing, available)
                 candidates.update(rows)
                 db.send("observation", "L1", "L2", "Proposed", node=node, choices=rows)
                 continue
             if op == "read":
                 picks = cell.perform("L1", op, node, reserved, missing, order)
             else:
-                subset = dict(order, sections=[order["sections"][slots.index(k)] for k in missing],
-                              sources=available)
-                ranking = cell.perform("L3", "rank", "context", subset)
                 # The ranker uses local 1-based indices. Translate to the actual source names.
                 mapped = [None]*len(slots)
-                for k, row in zip(missing, ranking, strict=True):
+                for k, row in zip(missing, context, strict=True):
                     mapped[slots.index(k)] = dict(row, pick=available[int(row["pick"][1:])-1]["id"])
                 picks = cell.perform("L1", op, node, missing, mapped)
             require(picks.keys() == set(missing)
