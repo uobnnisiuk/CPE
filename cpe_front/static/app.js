@@ -76,8 +76,10 @@ function welcome(c){
 function discussion(c){
  const on=busy(c)||data.site.stopped;
  const messages=c.chat.map((m,i)=>{
- if(m.who==="user")return `<div class="mine"><p>${esc(m.text)}</p></div>`;
+ if(m.who==="user")return `<div class="mine"><p>${esc(m.text)}</p>
+ ${m.observed?'<small>集計 '+esc(m.observed.slice(0,12))+' · 仮説は参考です。実験は改善契約の範囲に限ります。</small>':""}</div>`;
  return `<div class="speaker"><span class="avatar ${m.who}">${icon(m.who)}</span><div class="msg"><div class="row"><strong>${roles[m.who]}</strong><small>${esc(m.source)}</small></div><p>${esc(m.text)}</p>
+ ${m.observed?'<small>集計 '+esc(m.observed.slice(0,12))+' · 仮説は参考です。実験は改善契約の範囲に限ります。</small>':""}
  ${m.who==="narrow"?'<small>受理範囲は条件確認後の成果物欄に限ります。外部送信はできません。</small>':""}
  ${editing(c)&&m.source&&!on?`<div class="actions">${btn("use:"+i,"検討メモに反映","tiny")}${user()?btn("candidate:"+i,"将来候補に保存","tiny"):""}</div>`:""}</div></div>`}).join("");
  const current=c.thinking?'<div class="note">相談内容を読んでいます…</div>':"";
@@ -91,7 +93,7 @@ function discussion(c){
  <small>対話は提案のみです。正式な操作には確認が必要です。</small></div>`;
 }
 function timeline(c){
- return `<ul class="timeline">${c.history.map(r=>`<li>${esc(words[r.action]||r.action)}　<small>${esc(roles[r.role])} · ${new Date(r.at/1e6).toLocaleTimeString("ja-JP")}</small></li>`).join("")}</ul>`;
+ return `<ul class="timeline">${c.history.map(r=>`<li>${esc(words[r.action]||r.action)}　<small>${esc(roles[r.role])}${r.decision?" "+esc(r.actor)+" · v"+r.decision.revision:""} · ${new Date(r.at/1e6).toLocaleTimeString("ja-JP")}</small></li>`).join("")}</ul>`;
 }
 function buttons(c){
  let s=c.status, keys=[];
@@ -106,7 +108,7 @@ function buttons(c){
 }
 function facts(s){
  const meter=(k,v)=>`<div><small>${k}</small><b>${esc(v)}</b></div>`;
- const labels=x=>Object.entries(x).map(([k,v])=>(states[k]||outcomes[k]||k)+" "+v).join("　")||"記録なし";
+ const labels=x=>Object.entries(x).map(([k,v])=>(k==="Delivered"?"納品済み":states[k]||outcomes[k]||k)+" "+v).join("　")||"記録なし";
  return `<div class="meter">${meter("納品 / 生産",s.delivered+" / "+s.trials)}${meter("手直し",s.rework+" 回")}${meter("設備呼出",s.calls+" 回")}${meter("検収",s.reviews+" 件")}</div>
  <dl>${pair("完了した実行の内訳",labels(s.outcomes))}${pair("計測時間・推論消費",`${(s.busy_ms/1000).toFixed(2)} 秒 · ${s.tokens} トークン`)}
  ${pair("検収の内訳",labels(s.accepted))}${pair("適合 / 目的達成 / 満足度",`${s.fit} 件 / ${s.useful} 件 / ${s.satisfaction??"—"}`)}</dl><small>集計参照 ${esc(s.source.slice(0,12))}</small>`;
@@ -118,7 +120,7 @@ function contract(c,detail=false){
  ${pair("予算・期限",d.seconds+" 秒以内　"+(d.deadline?new Date(d.deadline).toLocaleString("ja-JP"):"期限指定なし"))}
  ${pair("対象外",d.excluded||"追加の成果物なし")}${pair("仮定",d.assumptions||"添付版を使用")}${pair("未決事項",d.open||"なし")}
  ${pair("将来候補",d.future.join("\n")||"なし")}${detail?pair("検収・中止条件","合意条件と目的達成を別々に評価。期限・上限超過または中止の確定時は未提供。"):""}`
- :`${Object.entries({hypothesis:"仮説",scope:"変更範囲",metric:"評価指標",threshold:"採用条件",budget:"資源枠",isolation:"実験環境",stop:"停止条件"}).map(([key,label])=>pair(label,d.trial[key])).join("")}${pair("実績の参照",c.facts.source)}${detail?facts(c.facts):""}`;
+ :`${Object.entries({hypothesis:"実験で検証する仮説",scope:"変更範囲",baseline:"対照",candidate:"試験候補",metric:"評価指標",threshold:"採用条件",budget:"資源枠",isolation:"実験環境",stop:"停止条件"}).map(([key,label])=>pair(label,d.trial[key])).join("")}${pair("実績の参照",c.facts.source)}${detail?facts(c.facts):""}`;
  return `<dl>${pair("目的・期待する価値",d.goal)}${fields}${pair("検討メモ（参考）",d.note||"なし")}</dl>`;
 }
 function effects(c){
@@ -133,7 +135,7 @@ function side(c){
  return `${!user()?`<section class="box"><div class="spread"><h2>工場状態</h2><span class="badge">${data.site.strategy} · v${data.site.generation}</span></div>${facts(data.stats)}</section>`:""}
  <section class="box"><div class="spread"><h2>${user()?"注文":"改善"}${edit?"ドラフト":"契約"}</h2>${edit?btn("edit","編集","tiny","edit",on):tag(c.status)}</div>
  <small>記録 v${c.rev}　${esc(c.id.slice(0,10))}</small>
- ${c.reason?`<div class="note warn">${esc(c.reason)}</div>`:""}
+ ${c.reason&&c.status!=="Reviewed"?`<div class="note warn">${esc(c.reason)}</div>`:""}
  ${c.check&&edit?`<div class="note">条件を確認しました。${user()?"受理可能です。":"実験を申請できます。"}</div>`:""}
  ${run?.status?`<div class="note"><b>納品版 ${c.runs.length}　${run.sha256?"QA 合格・出荷許可済み":"提供なし"}</b><br>${run.calls??"—"} 呼出　${run.wall_ns?(run.wall_ns/1e9).toFixed(2)+" 秒":""}<div class="code">${esc(run.sha256)}</div></div>`:""}
  ${effects(c)}${edit?`<div class="actions">${user()?btn("upload","資料を添付","","file",on)+btn("catalog","能力カタログ","","book",on):""}
@@ -225,7 +227,7 @@ function formal(cmd,c){
    <label>目的を達成した<select name="useful">${opts(yesno)}</select></label>
    <label>満足度（5段階）<input name="score" type="number" min="1" max="5" required></label>`+area("note","理由・条件・変更点（受入以外は必須）");
  }else if(["change","reject"].includes(cmd))extra=area("note","理由・変更点","",true);
- const detail=cmd==="go"||cmd==="experiment"?contract(c,true):target===c?
+ const detail=["go","experiment","adopt","apply"].includes(cmd)?contract(c,true)+effects(c):target===c?
   `<dl>${pair("目的",c.draft.goal)}${pair("合意版",c.frozen)}${user()?pair("対象納品版",`${c.runs.length}　${c.runs.at(-1)?.sha256||"未確定"}`):effects(c)}</dl>`:"";
  sheet(words[cmd]+" の確認",`<p>${help[cmd]}</p><div class="box">${esc(auth.actor)} · ${roles[auth.role]}　${target.id}　v${target.rev}<div class="code">${esc(target.pin)}</div>${detail}</div>`+extra,words[cmd],f=>{
   if(cmd==="review"){f.score=Number(f.score);f.fit=f.fit==="yes";f.useful=f.useful==="yes"}

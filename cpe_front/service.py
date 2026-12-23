@@ -278,7 +278,7 @@ class Service:
             proof = improve.verify(self.work/item["lab"], item["contract"]["draft"]["trial"])
             require(proof["eligible"] and proof == item["experiment"], "採用条件を満たしません")
             if op == "adopt":
-                item["status"] = "Adopted"
+                item.update(status="Adopted", reason="")
             else:
                 item.update(status="Active", previous=site["strategy"], generation=site["generation"]+1)
                 site.update(strategy=item["draft"]["trial"]["candidate"], active=item["id"],

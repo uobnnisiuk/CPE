@@ -9,7 +9,7 @@ from cpe.plant import Guard, Ledger, Plant, decode, digest, read, require, save_
 PROMPTS = {
     "expand": "発散役。目的をくみ取り、今の案と違う具体的な活用案を一つ提案する。追加構想は将来候補。",
     "narrow": "収束役。今回の納品案はrequest欄の範囲に限る。発散役が加えた機能と外部送信はすべて将来候補。今回と将来を分けて整理する。",
-    "analyst": "分析・提案役。集計を根拠に仮説と実験の提案だけを述べる。数値や因果を捏造しない。",
+    "analyst": "分析・提案役。観測だけで原因を断定しない。trialの仮説に忠実に、品質を固定した比較実験を提案する。数値の追加は禁止。",
 }
 
 

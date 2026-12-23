@@ -118,6 +118,10 @@ class OwnerFlow(unittest.TestCase):
             self.command("go", pending, role="client")
         with self.assertRaises(Halt):
             self.command("reject", active["case"], note="反映済み")
+        with patch("cpe_front.contracts.installation", return_value="replaced"):
+            screened = self.command("check", pending, role="client")["case"]
+            self.assertEqual(screened["status"], "Draft")
+            self.assertIn("承認版", screened["reason"])
         new = self.order()
         self.assertNotIn("coverage", str(new))
         self.assertEqual(new["runs"][0]["calls"], proof["after"]["calls"])
