@@ -148,7 +148,7 @@ class Episode:
         lines = [request, spec["spec"], "Examples (arguments -> result)"]
         for case in spec["tests"]:
             lines.append(compact(case["args"]) + " -> " + compact(case["expected"]))
-        if self.choice.harness == "literal":
+        if self.choice.harness in ("literal", "formula"):
             lines.extend([
                 "Use the simplest direct definition, not an optimized algorithm.",
                 "For a small discrete domain, enumerate every position with range and "
@@ -168,7 +168,11 @@ class Episode:
         lines.append("Complete the Python body. General solution, concise code only. "
                      "Builtins only. No imports, comments, helpers, raise, input mutation or tests.")
         start = "def " + spec["name"] + "(" + ", ".join(spec["args"]) + "):\n"
-        return dict(format="python", text="\n".join(lines), start=start)
+        contract = dict(format="python", text="\n".join(lines), start=start)
+        if self.choice.harness == "formula":
+            from .formula import message
+            return message(contract, spec)
+        return contract
 
     def message(self, request, spec, prefix, feedback):
         action = self.decision["action"]
@@ -194,6 +198,10 @@ class Episode:
 
 
 def candidate_text(msg, response, prefix, policy, feedback):
+    if "binding" in msg:
+        from .formula import render
+        require(not prefix and policy == "bound-v2", "expression scope")
+        return render(msg, response), "none"
     if msg.get("start") == aider_edit.SEARCH:
         change = aider_edit.apply(feedback["source"], response)
         return change, "applied" if change else "rejected"
@@ -235,7 +243,7 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
             if parents:
                 s["reused"] += len(parents)
             db.send("control", "L1", "L1", "Repair", **feedback["command"])
-        if choice.harness in ("compact", "literal"):
+        if choice.harness in ("compact", "literal", "formula"):
             require(adaptive and len(targets) == 1 and not parents and not approach, "compact scope")
             msg = episode.condense(request, targets[0], feedback)
         elif adaptive and feedback:
