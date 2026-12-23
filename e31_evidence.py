@@ -334,6 +334,54 @@ def verify(dest):
     print("Verified E31: 3 orders, 1 acceptance, 3 advisor traces, IMP pair, activation, measurement, rollback, stop/resume.")
 
 
+def verify_software(dest):
+    """Separate clean installation, public software example only. Never import the product."""
+    example = core.examples()["software"]
+    files = {"runs/job/"+name for name in (
+        "decision.json delivery.zip events.jsonl evidence.json first.py g1.json g2.json g3.json gate.json "
+        "instance.json manifest.json objective.json permit.json summary.json").split()}
+    with TemporaryDirectory() as temp, ZipFile(dest/"software.zip") as z:
+        room = Path(temp)
+        require(sorted(z.namelist()) == sorted(files | {"journal.json", "input.json"})
+                and sum(f.file_size for f in z.infolist()) <= 2_000_000, "software inventory")
+        records = decode(z.read("journal.json"))
+        order = ["init", "new", "sample", "check", "go", "start", "inspect", "production"]
+        require([r["action"] for r in records] == order, "software sequence")
+        site = records[0]["value"]
+        previous = ""
+        for i, record in enumerate(records[1:], 1):
+            item = record["value"]
+            require(record["previous"] == previous and item["rev"] == i
+                    and item["id"] == records[1]["value"]["id"] and item["actor"] == "alice"
+                    and item["role"] == "client" and record["protocol"] == 1
+                    and (record["actor"], record["role"]) ==
+                    (("alice", "client") if i <= 4 else ("worker", "core")), "software history")
+            previous = version(record)
+        ready = records[3]["value"]
+        same(records[4]["decision"], dict(target=version(ready), revision=ready["rev"]), "software GO")
+        require(ready["status"] == "Ready" and item["status"] == "Delivered"
+                and ready["check"]["installation"] == ct.installation() and not site["stopped"]
+                and ready["draft"]["request"] == example["request"]
+                and ready["draft"]["attachment"]["sha256"] == digest(example["data"])
+                and z.read("input.json") == example["data"], "software terms")
+        contract = ct.freeze(ready, site, "alice")
+        contract["at"] = item["contract"]["at"]
+        for record in records[4:]:
+            same(record["value"]["contract"], contract, "software contract")
+        for name in files | {"input.json"}:
+            child = room/name
+            child.parent.mkdir(parents=True, exist_ok=True)
+            child.write_bytes(z.read(name))
+        run, = item["runs"]
+        result = core.verify(room, example["request"], example["filename"], example["data"])
+        same(run["result"], dict(result, wall_ns=run["result"]["wall_ns"]), "software QA")
+        require(run["contract"] == version(contract) and run["binding"] == version(dict(
+            contract=version(contract), g1=result["g1"], manifest=result["manifest"]))
+            and result["status"] == "Delivered" and result["sha256"] == digest(read(dest/"delivery.zip")),
+            "software release")
+    print("Verified E31 software: GO, Qwen3 record, isolated public tests, QA, permit and download.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -341,7 +389,10 @@ def main():
     publish.add_argument("source", type=Path)
     publish.add_argument("dest", type=Path)
     commands.add_parser("verify").add_argument("dest", type=Path)
+    commands.add_parser("software").add_argument("dest", type=Path)
     args = parser.parse_args()
+    if args.command == "software":
+        return verify_software(args.dest)
     if args.command == "export":
         export(args.source, args.dest)
     verify(args.dest)
