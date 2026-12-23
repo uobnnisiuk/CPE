@@ -15,11 +15,12 @@ class Selection:
 
 
 CONDENSED = frozenset({"compact", "literal", "formula", "plain", "example", "clean"})
-SYNTHESIS = frozenset({"synthesis"})
+SYNTHESIS = frozenset({"synthesis", "replan"})
 SINGLE_ONLY = SYNTHESIS | CONDENSED | {"recast"}
 
 # id -> (slot, build, capability, permission)
 REGISTRY = {
+    "replan": ("harness", "1", "example-guided graph revision", "propose terms or select"),
     "synthesis": ("harness", "1", "typed dataflow proposal", "propose terms"),
     "clean": ("harness", "1", "plain with bounded suite-comment normalization", "context"),
     "plain": ("harness", "1", "comment-free implementation and per-field feedback", "context"),

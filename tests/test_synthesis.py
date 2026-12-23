@@ -19,19 +19,20 @@ class Synthesis(unittest.TestCase):
         self.root = Path(area.name)
         self.plant = Plant(self.root)
         self.order = decode(read(ORDER))
+        self.src = ORDER
         self.path = self.plant.runs/"sample"
 
     def make(self, proposals, status, mode="synthesis", **kwargs):
         model = Inject(proposals)
         model.profile = Local("q40").profile
-        row = runtime.submit(self.plant, "sample", self.order["request"], ORDER, model,
+        row = runtime.submit(self.plant, "sample", self.order["request"], self.src, model,
                              selection=plugins.Selection(harness=mode), **kwargs)
         self.assertEqual(row["status"], status, row)
         files = audit(self.path)
         for file in ("delivery.zip", "permit.json", "gate.json"):
             self.assertEqual(file in files, status == "Delivered")
         if status == "Delivered":
-            verify.verify(self.path, ORDER, self.order["request"])
+            verify.verify(self.path, self.src, self.order["request"])
         return row
 
     def test_untrusted_expressions(self):
@@ -64,10 +65,13 @@ class Synthesis(unittest.TestCase):
         self.assertEqual(self.make([], "Blocked")["calls"], 0)
 
     def test_qa_preserved(self):
-        policy = dict(arg="values", ops=[dict(op="repeat", separator=[],
+        self.order["interface"]["fields"]["size"] = "Number of nonzero integers"
+        self.src = self.root/"repeat.json"
+        self.src.write_bytes(encode(self.order))
+        policy = dict(arg="values", ops=[dict(op="repeat", separator=0,
                       fields=dict(size="sum", total="sum", negative="sum"))])
         assurance = self.root/"inspection.json"
         from cpe.plant import digest
-        assurance.write_bytes(encode(dict(contract="relations/1", attachment=digest(read(ORDER)), policy=policy)))
-        row = self.make([dict(TERMS, total="max(values)")], "Blocked", assurance=assurance)
+        assurance.write_bytes(encode(dict(contract="relations/1", attachment=digest(read(self.src)), policy=policy)))
+        row = self.make([dict(TERMS, size="count(ne(values,0))", total="max(values)")], "Blocked", assurance=assurance)
         self.assertEqual(row["reason"], "QA denied")

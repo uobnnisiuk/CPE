@@ -47,16 +47,18 @@ def check(path, pins, request, profile):
     reqs = [e for e in events if e["channel"] == "resource"]
     replies = [e for e in events if e["sender"] == "XRI"]
     usage, tests = matches("Inference"), matches("Tested")
-    lowerings = matches("Lowered") if compiled else []
+    lowerings = matches("Lowered") + matches("Alternatives") if compiled else []
     require(len(usage) == stats["calls"] <= LIMITS["calls"] and
             len(tests) == stats["tools"] <= LIMITS["tools"] and
             len(reqs) == len(replies) == len(usage)+len(tests)+len(lowerings), "meter")
     last = 0
     for i, (q, r) in enumerate(zip(reqs, replies), 1):
-        require(r["event"] in ("Inference", "Tested", "Lowered") and r["channel"] == "observation",
+        require(r["event"] in ("Inference", "Tested", "Lowered", "Alternatives") and r["channel"] == "observation",
                 "resource observation")
         node = r["details"]["node"]
-        if r["event"] == "Lowered":
+        if r["event"] == "Alternatives":
+            actor, op = "L3", "synthesize"
+        elif r["event"] == "Lowered":
             actor, op = "L1", "lower"
         elif r["event"] == "Inference":
             actor, op = ("L3" if node == "plan" else "L1"), "generate"
