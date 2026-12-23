@@ -17,6 +17,9 @@ from recheck_e7 import unpack
 
 # Never let a trace choose what code to execute.
 CONTROLLERS = {
+    21: dict(clean="0464ffe041587e22ae8f3da3e6823a8f4fe00c7d",
+             synthesis="07d3a0f5ce6347cb26713a7e6ff78b456f117fc8",
+             replan="6ebe63e5d51ff5594bf8d96f835dc75b43cbe094"),
     20: dict(clean="0464ffe041587e22ae8f3da3e6823a8f4fe00c7d",
              synthesis="07d3a0f5ce6347cb26713a7e6ff78b456f117fc8"),
 }
@@ -74,7 +77,16 @@ def replay(line, mode, path, src, record, stats):
     if stats["status"] == "Delivered":
         require(line.verify(path, src, request) == dict(
             run=path.name, package=digest(record["delivery.zip"]), status="Verified"), "delivery replay")
-    return dict(lowerings=sum(e["event"] == "Lowered" for e in events),
+    details = {}
+    if mode == "replan":
+        search = [e["details"] for e in events if e["event"] == "Alternatives"]
+        require(len(search) <= 1, "search limit")
+        details = {k: sum(d[k] for d in search) for k in ("transitions", "reductions", "combinations")}
+        details.update(searches=len(search),
+                       rejected_designs=sum(e["event"] == "RejectedPlan" for e in events),
+                       invalidated=sum(len(e["details"]["nodes"]) for e in events
+                                       if e["event"] == "Invalidated"))
+    return dict(**details, lowerings=sum(e["event"] == "Lowered" for e in events),
                 plan_ns=sum(c["elapsed_ns"] for c in calls if c["node"] == "plan"),
                 first_inference=version({k: v for k, v in calls[0].items() if k != "elapsed_ns"})
                 if calls else None)
