@@ -6,12 +6,14 @@ import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from audit_e6 import Transcript, untimed
+from audit_e5 import accept, exposure
+from audit_e6 import Transcript, untimed, public_grade
+import recheck_e6
 from audit_e7 import RECORDS, behavior
 from cpe.generative import runtime
 from cpe.generative.llama import PROFILE
 from cpe.generative.verify import verify
-from cpe.plant import Plant, decode, digest, read, require
+from cpe.plant import Plant, decode, digest, read, require, version
 from compare_e7 import CONFIG
 import grade_e6
 import grade_e7
@@ -59,7 +61,14 @@ def rescore(folder, held, grade):
 def replay(plant, folder, release=False):
     grades = decode(read(folder/"grade.json"))
     if release:
-        outcomes = decode(read(folder/"release.json"))["outcomes"]
+        held_versions = {}
+        raw = subprocess.check_output(["git", "show", grade_e7.BASE+":"+grade_e6.WORKER])
+        require(digest(raw) == grade_e7.WORKER, "E6 inspector")
+        with (folder/"worker.py").open("xb") as f:
+            f.write(raw)
+        record = decode(read(folder/"release.json"))
+        require(record["source"] == "26b469bcff061ac59e6991b3a6ebaba30f363010", "release source")
+        outcomes = record["outcomes"]
         require(grades.keys() == outcomes.keys() == {"release-"+k for k in release_e7.MODES},
                 "wrong release set")
     for name, score in grades.items():
@@ -86,9 +95,20 @@ def replay(plant, folder, release=False):
         require(behavior(files(old), legacy=False) == behavior(files(fresh), legacy=False),
                 "plugin decisions or work trace changed")
         if release:
+            require(score["task"] == "quartz" and score["status"] == prior["status"]
+                    and outcomes[name]["elapsed_ns"] >= prior["test_ns"] + prior["inference_ns"],
+                    "release order or cost")
+            accept(files(old), score, direct=False)
+            exposure(list(map(decode, read(old/"events.jsonl").splitlines())), prior, {}, 71)
+            public_grade(folder/"worker.py", True, attachment, files(old), score, held_versions)
+            require(all(score[k+"_checked"] == 10 for k in ("first_private", "private")
+                        if score[k] == "Pass"), "held coverage")
             require(prior == outcomes[name]["summary"], "release metrics")
             proof = verify(old, attachment, request) if score["delivered"] else None
             require(proof == outcomes[name]["verified"], "release verification")
+            if score["accepted"]:
+                require(proof and read(old/"delivery.zip") == read(RECORDS/"quartz.zip"),
+                        "release product copy")
             require(untimed(files(old)) == untimed(files(fresh)), "release drift")
         for key in ("test_ns", "inference_ns"):
             prior.pop(key)
@@ -109,7 +129,7 @@ def main():
         store = Plant(root/"replay")
         runs = root/"comparison"
         unpack(RECORDS/"comparison.zip", runs)
-        require(results(runs) == decode(read(RECORDS/"results.json")), "aggregate drift")
+        require(version(results(runs)) == version(decode(read(RECORDS/"results.json"))), "aggregate drift")
         for arm in CONFIG:
             replay(store, runs/arm)
             if args.held:
@@ -119,6 +139,12 @@ def main():
         replay(store, folder, True)
         if args.held:
             rescore(folder, args.held[0], grade_release)
+        # Replay E6 transcripts under E7 defaults with their original route and seed.
+        prior_store = Plant(root/"prior")
+        for suite, arms in recheck_e6.ARMS.items():
+            recheck_e6.materialize(root, suite)
+            for arm in arms:
+                recheck_e6.recheck_release(prior_store, suite, arm, root/suite/arm)
         print("PASS installed behavior and public metrics", "and independent rescore" if args.held else "")
 
 

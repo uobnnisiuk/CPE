@@ -129,7 +129,7 @@ def review(root, base, line):
             if grades[name]["accepted"]:
                 products.add(name + ".zip")
         print(arm, len(rows), "orders replayed,", sum(g["delivered"] for g in grades.values()),
-              "deliveries verified", "(also matched E6)" if arm in ("standard", "serial") else "")
+              "deliveries verified" + (" (also matched E6)" if arm in ("standard", "serial") else ""))
     check(not items and len(startups) == 1, "unexpected records or different model startups")
     check(v(pins) == grader.PINS, "held set commitment")
     check(products == {p.name for p in (RECORDS / "products").glob("*")}, "product inventory")
