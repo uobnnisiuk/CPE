@@ -49,21 +49,22 @@ def acceptance(contract):
 
 
 def recipes(contract):
-    # Bind every requested reduction, in order, to one shared partition.
-    return {
-        "table": ("parse", [], ["@csv"]),
-        "measures": ("reduce", ["table"], ["$groups", contract["metrics"]]),
-        "metrics.csv": ("render", ["measures"], ["$groups", "$metrics"]),
-    }
+    plan = {"table": ("parse", [], ["@csv"])}
+    nodes = []
+    for i, term in enumerate(contract["metrics"]):
+        name = "measure" + str(i)
+        plan[name] = ("measure", ["table"], ["$groups", term])
+        nodes.append(name)
+    plan["metrics.csv"] = ("combine", nodes, ["$groups", "$metrics"])
+    return plan
 
 
-def aggregate(rows, groups, terms):
+def measure(rows, groups, term):
     buckets = {}
     for row in rows:
         key = tuple(row[k] for k in groups)
         buckets.setdefault(key, []).append(row)
-    return [[list(key), [reduce_rows(buckets[key], term) for term in terms]]
-            for key in sorted(buckets)]
+    return [[list(key), reduce_rows(buckets[key], term)] for key in sorted(buckets)]
 
 
 def reduce_rows(rows, term):
@@ -79,13 +80,18 @@ def reduce_rows(rows, term):
     return {"min": min, "max": max, "sum": sum}[op](numbers)
 
 
-def render(parts, groups, terms):
-    require(all(len(key) == len(groups) and len(values) == len(terms)
-                for key, values in parts), "misaligned measures")
-    return devices._csv(header(groups, terms), (key + values for key, values in parts))
+def combine(*args):
+    *parts, groups, terms = args
+    require(len(parts) == len(terms), "incomplete measures")
+    records = []
+    for cells in zip(*parts, strict=True):
+        key = cells[0][0]
+        require(all(k == key for k, v in cells), "misaligned keys")
+        records.append(key + [v for k, v in cells])
+    return devices._csv(header(groups, terms), records)
 
 
-TOOLS = {"parse": devices.load_table, "reduce": aggregate, "render": render}
+TOOLS = {"parse": devices.load_table, "measure": measure, "combine": combine}
 
 
 def local(node, result, values):
@@ -94,6 +100,5 @@ def local(node, result, values):
     else:
         require(type(result) is list and result, "empty table")
         if node != "table":
-            require(all(type(key) is list and type(row) is list and row and
-                        all(type(v) is int and v >= 0 for v in row)
-                        for key, row in result), "invalid measure")
+            require(all(type(key) is list and type(value) is int and value >= 0
+                        for key, value in result), "invalid measure")
