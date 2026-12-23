@@ -1,0 +1,94 @@
+{
+  "request": "Write a function to reconcile changes in a bookstore voucher account for the statement period.",
+  "interface": {
+    "name": "voucher_activity",
+    "args": [
+      "postings"
+    ],
+    "spec": "postings is a chronological list of 0 to 32 integers, each from -1000 to 1000. A credit is positive, a redemption is negative and a balance inquiry posts zero. Report all zeros for an empty period.",
+    "fields": {
+      "added": "Total credits posted, excluding redemptions.",
+      "spent": "Total magnitude of all redemptions, reported as a nonnegative number.",
+      "movement": "Signed net change across all postings.",
+      "variety": "Number of different signed posting values, including zero if present."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "added": 0,
+          "spent": 0,
+          "movement": 0,
+          "variety": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -7
+          ]
+        ],
+        "expected": {
+          "added": 0,
+          "spent": 7,
+          "movement": -7,
+          "variety": 1
+        }
+      },
+      {
+        "args": [
+          [
+            5,
+            0,
+            -5,
+            0,
+            2,
+            5
+          ]
+        ],
+        "expected": {
+          "added": 12,
+          "spent": 5,
+          "movement": 7,
+          "variety": 4
+        }
+      },
+      {
+        "args": [
+          [
+            -11,
+            -3,
+            -3,
+            8,
+            2
+          ]
+        ],
+        "expected": {
+          "added": 10,
+          "spent": 17,
+          "movement": -7,
+          "variety": 4
+        }
+      },
+      {
+        "args": [
+          [
+            2,
+            8,
+            4,
+            9,
+            5
+          ]
+        ],
+        "expected": {
+          "added": 28,
+          "spent": 0,
+          "movement": 28,
+          "variety": 5
+        }
+      }
+    ]
+  }
+}

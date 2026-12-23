@@ -1,0 +1,96 @@
+{
+  "request": "充填ラインの検量記録から過量の発生状況と隣接品のばらつきを報告する関数を作ってください。",
+  "interface": {
+    "name": "fill_review",
+    "args": [
+      "errors"
+    ],
+    "spec": "errorsは製造順に並べた、充填重量から一定の基準重量を引いた値の整数リスト（0〜32個、各値は−1000〜1000）。記録が空なら全項目0。",
+    "fields": {
+      "inspected": "検量した個数。基準どおりの品も含める。",
+      "highest": "記録した差の最大値。全品が基準未満なら負の値。",
+      "overfilled": "基準重量を厳密に上回った個数。",
+      "spread": "隣り合う製品間の重量差の絶対値の最大値。2個未満なら0。"
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "inspected": 0,
+          "highest": 0,
+          "overfilled": 0,
+          "spread": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -8
+          ]
+        ],
+        "expected": {
+          "inspected": 1,
+          "highest": -8,
+          "overfilled": 0,
+          "spread": 0
+        }
+      },
+      {
+        "args": [
+          [
+            2,
+            -3,
+            0,
+            8,
+            0,
+            2
+          ]
+        ],
+        "expected": {
+          "inspected": 6,
+          "highest": 8,
+          "overfilled": 3,
+          "spread": 8
+        }
+      },
+      {
+        "args": [
+          [
+            -9,
+            -4,
+            -10,
+            -2,
+            -4
+          ]
+        ],
+        "expected": {
+          "inspected": 5,
+          "highest": -2,
+          "overfilled": 0,
+          "spread": 8
+        }
+      },
+      {
+        "args": [
+          [
+            5,
+            7,
+            2,
+            1,
+            0,
+            9,
+            4
+          ]
+        ],
+        "expected": {
+          "inspected": 7,
+          "highest": 9,
+          "overfilled": 6,
+          "spread": 9
+        }
+      }
+    ]
+  }
+}

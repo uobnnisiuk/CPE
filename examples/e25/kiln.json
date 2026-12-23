@@ -1,0 +1,95 @@
+{
+  "request": "焼成中の炉温が目標からどれほど外れたか、上昇幅を含めて報告する関数を作成してください。",
+  "interface": {
+    "name": "firing_audit",
+    "args": [
+      "offsets"
+    ],
+    "spec": "offsetsは一定の目標温度に対する実測温度の差を古い順に並べた整数リスト（0〜32件、各値は−1000〜1000）。目標より高ければ正、低ければ負。空なら全項目0。",
+    "fields": {
+      "drift": "目標とのずれの大きさ（絶対値）の全測定分の合計。",
+      "worst": "目標とのずれの大きさの最大値。",
+      "locked": "目標とちょうど一致した測定の回数。連続しても各回を数える。",
+      "heating": "隣り合う測定で温度が上がった分だけの合計。初回は比較対象外。"
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "drift": 0,
+          "worst": 0,
+          "locked": 0,
+          "heating": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -6
+          ]
+        ],
+        "expected": {
+          "drift": 6,
+          "worst": 6,
+          "locked": 0,
+          "heating": 0
+        }
+      },
+      {
+        "args": [
+          [
+            4,
+            4,
+            -2,
+            0,
+            0,
+            1
+          ]
+        ],
+        "expected": {
+          "drift": 11,
+          "worst": 4,
+          "locked": 2,
+          "heating": 3
+        }
+      },
+      {
+        "args": [
+          [
+            -3,
+            2,
+            -9,
+            3,
+            -5
+          ]
+        ],
+        "expected": {
+          "drift": 22,
+          "worst": 9,
+          "locked": 0,
+          "heating": 17
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            6,
+            2,
+            8,
+            3,
+            2
+          ]
+        ],
+        "expected": {
+          "drift": 21,
+          "worst": 8,
+          "locked": 1,
+          "heating": 12
+        }
+      }
+    ]
+  }
+}
