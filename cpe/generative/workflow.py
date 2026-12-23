@@ -148,6 +148,13 @@ class Episode:
         lines = [request, spec["spec"], "Examples (arguments -> result)"]
         for case in spec["tests"]:
             lines.append(compact(case["args"]) + " -> " + compact(case["expected"]))
+        if self.choice.harness == "literal":
+            lines.extend([
+                "Use the simplest direct definition, not an optimized algorithm.",
+                "For a small discrete domain, enumerate every position with range and "
+                "compute a list of values, one per position. Use simple comprehensions.",
+                "Derive each output separately from the list. Include empty cases.",
+            ])
         if feedback:
             observation = self.observation
             require(observation["contract"] == version(spec), "feedback scope")
@@ -228,7 +235,7 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
             if parents:
                 s["reused"] += len(parents)
             db.send("control", "L1", "L1", "Repair", **feedback["command"])
-        if choice.harness == "compact":
+        if choice.harness in ("compact", "literal"):
             require(adaptive and len(targets) == 1 and not parents and not approach, "compact scope")
             msg = episode.condense(request, targets[0], feedback)
         elif adaptive and feedback:
