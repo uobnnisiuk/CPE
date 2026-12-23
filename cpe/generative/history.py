@@ -94,7 +94,7 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
     dispatched = False
     adaptive = plan["quality_loop"] == "e5"
     racing = plugins.contest(choice)
-    if racing or choice.harness in ("compact", "recast", "literal", "formula", "series"):
+    if racing or choice.harness in ("compact", "recast", "literal", "formula"):
         require(plan["route"] == "single" and api and len(stages) == 1, "candidate scope")
     validate_trials(events, adaptive, choice)
     local_id = "public-vector-v2" if adaptive else "public-check-v1"
@@ -142,7 +142,7 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
                 require(contract == dict(node=node, operation="generate",
                         inputs=version([[specs[node]], prefix]), limit=step["attempts"]),
                         "work binding")
-                if choice.harness in ("compact", "literal", "formula", "series"):
+                if choice.harness in ("compact", "literal", "formula"):
                     msg = episode.condense(request, specs[node], feedback)
                 elif adaptive and feedback:
                     msg = episode.message(request, specs[node], prefix, feedback)

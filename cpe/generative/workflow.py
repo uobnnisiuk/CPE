@@ -148,7 +148,7 @@ class Episode:
         lines = [request, spec["spec"], "Examples (arguments -> result)"]
         for case in spec["tests"]:
             lines.append(compact(case["args"]) + " -> " + compact(case["expected"]))
-        if self.choice.harness in ("literal", "formula", "series"):
+        if self.choice.harness in ("literal", "formula"):
             lines.extend([
                 "Use the simplest direct definition, not an optimized algorithm.",
                 "For a small discrete domain, enumerate every position with range and "
@@ -166,15 +166,6 @@ class Episode:
                 lines.append(defect["id"] + " " + defect["kind"] + " " + detail[-160:])
             lines.append("Reconsider the failed logic and cover all edge cases.")
         start = "def " + spec["name"] + "(" + ", ".join(spec["args"]) + "):\n"
-        if self.choice.harness == "series":
-            local = "values"
-            while local in spec["args"] or local == spec["name"]:
-                local += "_"
-            start += f"    {local} = ["
-            lines.append(f"First finish the comprehension for {local}: one entry per object "
-                         "being measured, directly from its definition. Then return the dictionary "
-                         "with each statistic computed independently. Do not discard ties or "
-                         "confuse number of objects with sum of measurements.")
         if self.choice.harness == "formula":
             from .formula import message
             return message("\n".join(lines) + "\n", start.strip(), spec)
@@ -251,7 +242,7 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
             if parents:
                 s["reused"] += len(parents)
             db.send("control", "L1", "L1", "Repair", **feedback["command"])
-        if choice.harness in ("compact", "literal", "formula", "series"):
+        if choice.harness in ("compact", "literal", "formula"):
             require(adaptive and len(targets) == 1 and not parents and not approach, "compact scope")
             msg = episode.condense(request, targets[0], feedback)
         elif adaptive and feedback:
