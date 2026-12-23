@@ -14,10 +14,13 @@ class Selection:
     graph: str = "serial"
 
 
+CONDENSED = frozenset({"compact", "literal", "formula", "plain", "example"})
+SINGLE_ONLY = CONDENSED | {"recast"}
+
 # id -> (slot, build, capability, permission)
 REGISTRY = {
     "plain": ("harness", "1", "comment-free implementation and per-field feedback", "context"),
-    "flow": ("harness", "1", "simple assignments then return", "context"),
+    "example": ("harness", "1", "worked example and fresh repair", "context"),
     "formula": ("harness", "1", "structured expressions over a shared series", "context"),
     "literal": ("harness", "1", "direct evaluation on a finite domain", "context"),
     "recast": ("harness", "1", "re-express a failed work contract once", "context"),
@@ -45,7 +48,7 @@ def manifest(choice):
         _, build, capability, permission = REGISTRY[key]
         rows[slot] = dict(id=key, build=build, capability=capability, permission=permission,
                           status="default" if key == getattr(Selection(), slot) else "research")
-    if choice.harness in ("compact", "recast", "literal", "formula", "flow", "plain"):
+    if choice.harness in SINGLE_ONLY:
         require(choice.optimizer == "standard", "incompatible compact loop")
         rows["harness"].update(route="single", policy="bound-v2")
     if contest(choice):

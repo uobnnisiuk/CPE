@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from ..plant import Halt, Plant, audit, decode, digest, read, require
-from .plugins import Selection
+from .plugins import Selection, SINGLE_ONLY
 from .llama import Local
 from .runtime import submit
 from .verify import verify
@@ -17,7 +17,7 @@ def installation(line, attachment):
     if line == "default":
         return Local(), Selection()
     station, sep, harness = line.partition("/")
-    require(sep and harness in ("whole", "compact", "recast", "literal", "formula", "flow", "plain") and
+    require(sep and harness in SINGLE_ONLY | {"whole"} and
             "interface" in decode(read(attachment)), "unsupported installation")
     return Local(station), Selection(harness=harness)
 

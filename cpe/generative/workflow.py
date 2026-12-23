@@ -122,7 +122,7 @@ class Episode:
 
     def repair(self, result, code, prefix, spec):
         command = quality.command(self.observation, self.decision, code, prefix)
-        if self.choice.harness == "plain":
+        if self.choice.harness in ("plain", "example"):
             from .software import differences
             return dict(command=command, source=code, changes=differences(result, spec))
         if command["strategy"] == "guide":
@@ -151,7 +151,7 @@ class Episode:
         lines = [request, spec["spec"], "Examples (arguments -> result)"]
         for case in spec["tests"]:
             lines.append(compact(case["args"]) + " -> " + compact(case["expected"]))
-        if self.choice.harness == "plain":
+        if self.choice.harness in ("plain", "example"):
             start = "def " + spec["name"] + "(" + ", ".join(spec["args"]) + "):\n"
             lines.extend([
                 "Use concise Python. Build the population first with a comprehension.",
@@ -159,9 +159,20 @@ class Episode:
                 "Find extreme values first, then filter the full list to aggregate ties.",
                 "For a minimum, compare all feasible choices. Handle empty inputs.",
             ])
+            if self.choice.harness == "example":
+                lines[:0] = [
+                    "Use short Python list comprehensions. Example of the desired style:",
+                    "def word_lengths(words):",
+                    "    sizes = [len(w) for w in words]",
+                    "    short = sum(1 for n in sizes if n < 4)",
+                    "    return {'letters': sum(sizes), 'short': short, 'largest': max(sizes, default=0)}",
+                    "Now solve the following DIFFERENT task. Use your own intermediate values.",
+                ]
             if feedback:
                 require(self.observation["contract"] == version(spec), "feedback scope")
-                if self.decision["action"] == "revise":
+                if self.choice.harness == "example":
+                    lines.append("Start again with a different expression for the failing values.")
+                elif self.decision["action"] == "revise":
                     lines.extend(["Incorrect code:", feedback["source"]])
                 lines.extend(["Public failures (example numbers start at 1):",
                               compact(feedback["changes"]), "Change the faulty calculation."])
@@ -186,16 +197,6 @@ class Episode:
                 lines.append(defect["id"] + " " + defect["kind"] + " " + detail[-160:])
             lines.append("Reconsider the failed logic and cover all edge cases.")
         start = "def " + spec["name"] + "(" + ", ".join(spec["args"]) + "):\n"
-        if self.choice.harness == "flow":
-            lines.extend([
-                "Write concise Python using ONLY simple assignments and one final return.",
-                "First build a list of records with comprehensions. One item per unit counted.",
-                "Keep duplicates or deduplicate at exactly the level specified.",
-                "Compute each statistic independently. Keep all tied records until needed.",
-                "Builtins only. No imports, comments, blocks or mutation. Handle empty cases.",
-                "Each line: name = expression. Last line: return a dictionary on one line.",
-            ])
-            return dict(format="python", text="\n".join(lines), start=start, constraint="assign-v1")
         if self.choice.harness == "formula":
             from .formula import message
             return message("\n".join(lines) + "\n", start.strip(), spec)
@@ -272,7 +273,7 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
             if parents:
                 s["reused"] += len(parents)
             db.send("control", "L1", "L1", "Repair", **feedback["command"])
-        if choice.harness in ("compact", "literal", "formula", "flow", "plain"):
+        if choice.harness in plugins.CONDENSED:
             require(adaptive and len(targets) == 1 and not parents and not approach, "compact scope")
             msg = episode.condense(request, targets[0], feedback)
         elif adaptive and feedback:

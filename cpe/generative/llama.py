@@ -24,13 +24,7 @@ PROFILE = dict(id=IDENTITY, model_sha256=MODEL_SHA, server_sha256=SERVER_SHA,
 
 
 # The only source of grammar text is the installed adapter.
-ASSIGN = r"""root ::= ("    " name " = " expr "\n")* "    return " expr "\n"
-name ::= [a-zA-Z] [a-zA-Z0-9_]*
-expr ::= [^#\r\n`]+
-"""
-
-
-DECODERS = {"assign-v1": ASSIGN, "plain-v1": "root ::= [^#]*"}
+DECODERS = {"plain-v1": "root ::= [^#]*"}
 
 
 def fingerprint(path):
