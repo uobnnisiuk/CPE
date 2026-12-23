@@ -7,17 +7,21 @@ from audit_e20 import CONTROLLERS
 from cpe.plant import audit, read, save_new
 
 
-def pack(era, root, dest):
+def pack(era, root, dest, exploration=False):
     products = dest/"products"
     products.mkdir(parents=True)
-    modes = ("passive", "active") if era == 22 else CONTROLLERS[era]
+    modes = {**CONTROLLERS, 22: ("passive", "active"), 23: ("active", "diverse")}[era]
+    if exploration:
+        if era != 23:
+            raise ValueError("invalid exploratory cohort")
+        modes = ("diverse",)
     for mode in modes:
         here = root/mode
         (dest/mode).mkdir()
         with ZipFile(dest/mode/"traces.zip", "x") as out:
             for name in ("grade.json", "times.json"):
                 out.writestr(ZipInfo(name), read(here/name), compress_type=ZIP_DEFLATED)
-            if era == 22:
+            if era >= 22:
                 for folder in ("orders", "queries"):
                     for src in sorted((here/folder).glob("*.json")):
                         out.writestr(ZipInfo(str(src.relative_to(here))), read(src),
@@ -38,7 +42,8 @@ def pack(era, root, dest):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("era", type=int, choices=[*CONTROLLERS, 22])
+    p.add_argument("era", type=int, choices=[*CONTROLLERS, 22, 23])
     p.add_argument("root", type=Path)
     p.add_argument("dest", type=Path)
+    p.add_argument("--exploration", action="store_true")
     pack(**vars(p.parse_args()))

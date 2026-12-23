@@ -47,7 +47,7 @@ def symbols(text):
     return set(re.findall(r"([a-z]+)\s*\(", text))
 
 
-def search(api, fields, hints):
+def search(api, fields, hints, *, probes=()):
     """Bounded breadth-first search, guided by operators in the first proposal.
 
     Never derive literals from expected values. Exclude input-specific tables,
@@ -55,10 +55,14 @@ def search(api, fields, hints):
     """
     dataflow.domain(api)
     cases = api["tests"]
-    start = tuple(tuple(t["args"][0]) for t in cases)
-    params = {"0": [0]*len(cases)}
+    # At inquiry time there may also be unlabelled owner-approved inputs.
+    # Use their predictions for pruning, never to define a matching target.
+    require(len(probes) <= 32, "probe capacity")
+    inputs = [t["args"] for t in cases] + list(probes)
+    start = tuple(tuple(args[0]) for args in inputs)
+    params = {"0": [0]*len(inputs)}
     if len(api["args"]) == 2:
-        params[api["args"][1]] = [t["args"][1] for t in cases]
+        params[api["args"][1]] = [args[1] for args in inputs]
     targets = {k: tuple(t["expected"][k] for t in cases) for k in fields}
     matches = {k: [] for k in fields}
     preferred = {k: symbols(hints.get(k, "")) for k in fields}
@@ -67,10 +71,14 @@ def search(api, fields, hints):
     visited = reductions = combinations = 0
     frontier = [(api["args"][0], start)]
 
+    predictions = {}
+
     def record(term, values):
         for field, expected in targets.items():
-            if values == expected:
+            if values[:len(cases)] == expected:
                 matches[field].append(term)
+                if probes:
+                    predictions[term] = values[len(cases):]
 
     for depth in range(DEPTH+1):
         following = []
@@ -111,6 +119,12 @@ def search(api, fields, hints):
         nearby = set().union(*(s for k, s in support.items() if k != field))
         rows.sort(key=lambda t: (t.count("("), -len(symbols(t) & preferred[field]),
                                  -len(symbols(t) & nearby), len(t), t))
+        if probes:
+            # One vote per distinct behavior across the question pool.
+            representatives = {}
+            for term in rows:
+                representatives.setdefault(predictions[term], term)
+            rows = list(representatives.values())
         choices[field] = rows[:OPTIONS]
     return dict(options=choices, alternatives={k: len(v) for k, v in matches.items()},
                 transitions=visited, reductions=reductions, combinations=combinations)

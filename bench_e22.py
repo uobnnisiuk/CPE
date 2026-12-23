@@ -1,4 +1,4 @@
-"""Isolated E22 cohort. The simulated order owner runs separately before synthesis."""
+"""Isolated E22/E23 cohorts. The simulated order owner runs separately before synthesis."""
 import argparse
 from importlib import import_module
 from pathlib import Path
@@ -10,10 +10,11 @@ from time import monotonic_ns
 from audit_e6 import freeze
 from cpe.plant import decode, encode, read, require, save_new
 
-ORDERS = ("offset", "studio", "triage", "cycle")
+ORDERS = {22: ("offset", "studio", "triage", "cycle"), 23: ("radio", "invoice", "route", "printshop")}
 
 
-def run(mode, ref, dest, owner):
+def run(mode, ref, dest, owner, era=22):
+    require(mode in (("active", "diverse") if era == 23 else ("passive", "active", "diverse")), "study arm")
     require(not dest.exists(), "fresh research plant")
     with TemporaryDirectory() as tmp:
         line = freeze(Path(tmp), ref)
@@ -24,9 +25,9 @@ def run(mode, ref, dest, owner):
         start = monotonic_ns()
         with local("q40") as model:
             times = dict(mode=mode, ref=ref, startup_ns=monotonic_ns()-start, preparation={}, orders={})
-            for name in ORDERS:
+            for name in ORDERS[era]:
                 start = monotonic_ns()
-                public = Path("examples/e22")
+                public = Path(f"examples/e{era}")
                 args = (plant, name, public/(name+".json"), public/(name+"-pool.json"), mode)
                 query = clarify.prepare(*args)
                 response = Path(tmp)/(name+".json")
@@ -49,7 +50,8 @@ def run(mode, ref, dest, owner):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("passive", "active"))
+    parser.add_argument("mode", choices=("passive", "active", "diverse"))
+    parser.add_argument("--era", type=int, choices=ORDERS, default=22)
     parser.add_argument("ref")
     parser.add_argument("dest", type=Path)
     parser.add_argument("owner", type=Path)

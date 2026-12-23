@@ -49,7 +49,7 @@ def issue(order, pool, mode):
     planning.intake(order, order["request"])
     api = order["interface"]
     dataflow.domain(api)
-    require(mode in ("passive", "active") and type(pool) is list and 0 < len(pool) <= 32,
+    require(mode in ("passive", "active", "diverse") and type(pool) is list and 0 < len(pool) <= 32,
             "query policy")
     used = {version(t["args"]) for t in api["tests"]}
     for args in pool:
@@ -57,10 +57,10 @@ def issue(order, pool, mode):
                 "duplicate or invalid query input")
         used.add(version(args))
         dataflow.domain(dict(api, tests=[dict(args=args, expected={})]))
-    result = h.search(api, list(api["fields"]), {})
+    result = h.search(api, list(api["fields"]), {}, probes=pool if mode == "diverse" else ())
     candidates = result["options"]
     scores = [separation(api, candidates, args) for args in pool]
-    index = max(range(len(pool)), key=scores.__getitem__) if mode == "active" else 0
+    index = max(range(len(pool)), key=scores.__getitem__) if mode != "passive" else 0
     return dict(contract="question/1", source=version(order), pool=version(pool), mode=mode,
                 candidates=candidates, scores=list(map(float, scores)), index=index,
                 args=pool[index], cost={k: result[k] for k in ("transitions", "reductions", "combinations")})
@@ -146,6 +146,6 @@ if __name__ == "__main__":
     p.add_argument("task")
     p.add_argument("src", type=Path)
     p.add_argument("pool", type=Path)
-    p.add_argument("--mode", choices=("passive", "active"), default="active")
+    p.add_argument("--mode", choices=("passive", "active", "diverse"), default="active")
     p.add_argument("--reply", type=Path)
     print(prepare(Plant(), **vars(p.parse_args())))
