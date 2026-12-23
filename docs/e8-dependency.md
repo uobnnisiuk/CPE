@@ -25,7 +25,7 @@
 | [BestOfNの例外処理](https://github.com/stanfordnlp/dspy/blob/d1cc394a546c2d55ebb9a6f28e8f1703591d25e3/dspy/predict/best_of_n.py#L75-L83) は通常例外を捕捉し、内容を出力して次の候補へ進み得る。失敗回数の内部値も減らす。 | 注文ごとに状態を作る。停止、判定不能、期限切れを内部で吸収させない。異常時は次の設備利用を拒否し、返却された旧候補でも合格にしない。例外文字列を公開ログに保存しない。 |
 | [3.5の接続手順](https://github.com/stanfordnlp/dspy/blob/d1cc394a546c2d55ebb9a6f28e8f1703591d25e3/docs/docs/community/normalized-lm-api-migration.md#L350-L392) は同期の `complete(Request) → Response` を許容する。[BaseLM](https://github.com/stanfordnlp/dspy/blob/d1cc394a546c2d55ebb9a6f28e8f1703591d25e3/dspy/clients/base_lm.py#L85-L136) の既定は応答キャッシュ有効、設備呼出の追加再試行3回。[実行器](https://github.com/stanfordnlp/dspy/blob/d1cc394a546c2d55ebb9a6f28e8f1703591d25e3/dspy/clients/execution.py#L487-L516) は候補展開も担当する。 | 個々のLM要求は1候補、`cache=False`、`num_retries=0`。BestOfNの候補数とLM側の生成数を掛け合わせない。通信の復旧、期限、回数、資源上限の監督はXRI・GOVへ残す。 |
 
-[接続アダプタ](../cpe/generative/rollouts.py) は `dspy.Module` のモデル受渡しを明示し、同期エンジンに許可した推論を渡す。上流の試行IDと候補番号、呼出と採点の順序、最終選択をCPEでも照合する。設備・検査側の例外を上流の候補失敗処理から分離し、呼出元で元の例外を再送出する。DSPyが指定した温度と設置側で適合化した実温度は区別する。資源の実績は設備側の台帳を参照する。
+[接続アダプタ](../cpe/generative/rollouts.py) は `dspy.Module` のモデル受渡しを明示し、同期エンジンに許可した推論を渡す。上流の試行IDと候補番号、呼出と採点の順序、最終選択をCPEでも照合する。設備・検査側の例外を上流の候補失敗処理から分離し、呼出元で元のHaltを再送出し、その他の例外はHaltに変換する。DSPyが指定した温度と設置側で適合化した実温度は区別する。資源の実績は設備側の台帳を参照する。
 
 ## 通信・記録・実行権限
 
