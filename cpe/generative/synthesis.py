@@ -145,12 +145,17 @@ def run(meter, order, specs, g1, states, first, selection):
     dataflow.domain(api)
     adapt = selection.harness == "replan"
     meter.bank.items[dataflow.DEVICE.identity] = dataflow.DEVICE
-    if adapt:
+    menu = selection.harness == "menu"
+    if adapt or menu:
         meter.bank.items[hypotheses.DEVICE.identity] = hypotheses.DEVICE
     revisions, cache, locked = [], {}, {}
     fields = list(api["fields"])
     options, previous = None, None
-    message = prompt(order, fields, "")
+    if menu:
+        options = alternatives(meter, api, fields, {})
+        message = hypotheses.decision(order, options, "none, initial design")
+    else:
+        message = prompt(order, fields, "")
     while True:
         reply = {}
         try:
@@ -161,7 +166,7 @@ def run(meter, order, specs, g1, states, first, selection):
                 raise
             db.send("observation", "L3", "L4", "RejectedPlan", reason=str(exc))
             meter.totals["rejected"] += 1
-            if meter.totals["plan_calls"] != 1:
+            if menu or meter.totals["plan_calls"] != 1:
                 raise
             if adapt:
                 options = alternatives(meter, api, fields, reply)

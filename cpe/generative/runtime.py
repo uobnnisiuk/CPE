@@ -134,9 +134,10 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
 
 def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto",
            normalization="bound-v2", loop=None, route="auto", selection=plugins.Selection(),
-           expected_attachment=None, assurance=None, expected_assurance=None):
+           expected_attachment=None, assurance=None, expected_assurance=None, spent_ns=0):
     """A is a measurement-only flat agent. The order CLI always uses B."""
-    start = time.monotonic()
+    require(type(spent_ns) is int and 0 <= spent_ns < LIMITS["seconds"] * 10**9, "preparation budget")
+    start = time.monotonic() - spent_ns/1e9
     with plant.lock("worker", False):
         require(arm in {"A", "B"} and type(seed) is int and 0 <= seed < 2**31, "run settings")
         if loop is None:

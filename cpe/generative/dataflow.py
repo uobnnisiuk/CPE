@@ -39,10 +39,9 @@ def domain(api):
                 and all(type(n) is int for n in case["expected"].values()), "series contract")
 
 
-def compile_terms(api, terms):
+def _build(api, terms):
     """Intern common subexpressions. Postorder gives an acyclic schedule by construction."""
     domain(api)
-    require(type(terms) is dict and terms.keys() == api["fields"].keys(), "output coverage")
     ports = dict(zip(api["args"], "vs"))
     nodes, schedule, carries = {}, [], {api["args"][0]}
 
@@ -94,12 +93,20 @@ def compile_terms(api, terms):
         return ref
 
     roots = {field: parse(terms[field]) for field in sorted(terms)}
-    # No constant reports or unconnected inputs hidden behind scalar operations.
-    used = set()
-    for node in nodes.values():
-        used.update(node["args"])
-    require(ports.keys() <= used, "unused parameter")
     return dict(nodes=nodes, schedule=schedule, outputs=roots)
+
+
+def projection(api, term):
+    """Non-dispatchable hypothesis. A field may use a subset of inputs."""
+    return _build(api, {"projection": term})
+
+
+def compile_terms(api, terms):
+    require(type(terms) is dict and terms.keys() == api["fields"].keys(), "output coverage")
+    plan = _build(api, terms)
+    used = {k for node in plan["nodes"].values() for k in node["args"]}
+    require(set(api["args"]) <= used, "unused parameter")
+    return plan
 
 
 def lower(node):
