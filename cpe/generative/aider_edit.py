@@ -43,9 +43,12 @@ def apply(source, response):
         if not chunk.startswith(SEARCH) or chunk.count(DIVIDE) != 1:
             return ""
         old, new = chunk[len(SEARCH):].split(DIVIDE)
-        if not old.strip() or body.count(old) != 1 or SEARCH in chunk[len(SEARCH):]:
+        lines, match = body.splitlines(True), old.splitlines(True)
+        if not old.strip() or SEARCH in chunk[len(SEARCH):]:
             return ""
-        body = perfect_replace(body.splitlines(True), old.splitlines(True), new.splitlines(True))
+        if sum(lines[i:i+len(match)] == match for i in range(len(lines)-len(match)+1)) != 1:
+            return ""
+        body = perfect_replace(lines, match, new.splitlines(True))
         if not body or len(body.encode()) > 24000:
             return ""
     return header+"\n"+body.rstrip()+"\n"

@@ -73,16 +73,18 @@ def check(path, pins, request, profile):
             (not plans or decode(plans[-1]["response"]["text"].encode()) == b["proposal"]), "plan output")
     policy = b["normalization"]
     require(policy in {"prefix-v1", "bound-v2"} and len(plans) <= 2, "production policy")
-    generated = validate_history(path, events, stats, specs, request, b, policy, api)
+    generated, numbers = validate_history(path, events, stats, specs, request, b, policy, api)
     made, accepted = {}, matches("StageAccepted")
     require([r["node"] for r in accepted] == [n for n in b["schedule"] if n in specs]
             and c["lineage"].keys() == steps.keys()-{"qa"}, "stages")
     for r in accepted:
         node = r["node"]
         row = c["lineage"][node]
+        require(type(row["call"]) is int and row["call"] == numbers[node] > 0,
+                "wrong generation call")
         u = usage[row["call"]-1]
         code = generated[node]
-        require(node == u["node"] and r["target"] == row["output"] == version(code)
+        require(u["state"] == "ok" and node == u["node"] and r["target"] == row["output"] == version(code)
                 and row["parents"] == {k: version(made[k]) for k in steps[node]["deps"]},
                 "lineage")
         local = [x for x in matches("Tested") if x["node"] == node]

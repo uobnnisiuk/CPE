@@ -5,6 +5,40 @@ from .equipment import passes
 from .llama import Local
 
 
+def validate_trials(events, adaptive):
+    """Each accepted step has exactly one successful inference and test per trial."""
+    authority = {
+        "work": ("control", "L2", "L1"),
+        "Repair": ("control", "L1", "L1"),
+        "Generated": ("data", "L0", "L1"),
+        "Assessment": ("observation", "L1", "L1"),
+        "Defect": ("observation", "L1", "L1"),
+        "StageAccepted": ("observation", "L1", "L2"),
+    }
+    expected, actual = [], []
+    for e in events:
+        event, row = e["event"], e["details"]
+        if event in authority:
+            require((e["channel"], e["sender"], e["to"]) == authority[event], "trial authority")
+            actual.append(event)
+        elif event == "Inference" and row["node"] != "plan" and row["state"] == "ok":
+            actual.append(event)
+        elif event == "Tested" and row["node"] != "qa":
+            actual.append(event)
+        if event == "StageAccepted":
+            limit = row["trial"]
+            require(type(limit) is int and 1 <= limit <= 3, "invalid attempt count")
+            expected.append("work")
+            for i in range(limit):
+                if i:
+                    expected.extend(["Defect", "Repair"])
+                expected.extend(["Inference", "Generated", "Tested"])
+                if adaptive:
+                    expected.append("Assessment")
+            expected.append("StageAccepted")
+    require(actual == expected, "trial sequence")
+
+
 def validate_history(path, events, stats, specs, request, plan, policy, api=None):
     def items(event):
         return [x["details"] for x in events if x["event"] == event]
@@ -42,16 +76,21 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
     require([e["event"] for e in events if e["event"] in boundary or e["event"] == "Composed"]
             == boundary, "dispatch sequence")
     choice = plugins.restore(plan["plugins"])
-    require(items("PluginSet") == [dict(record=plan["plugins"])], "plugin selection")
+    require((events[0]["channel"], events[0]["sender"], events[0]["to"], events[0]["event"])
+            == ("data", "L4", "L3", "PluginSet") and events[1]["event"] == "intake"
+            and items("PluginSet") == [dict(record=plan["plugins"])], "plugin selection")
+    require(choice == plugins.Selection() or (plan["quality_loop"] == "e5" and policy == "bound-v2"),
+            "plugin compatibility")
     active = None
     dispatched = False
     adaptive = plan["quality_loop"] == "e5"
+    validate_trials(events, adaptive)
     local_id = "public-vector-v2" if adaptive else "public-check-v1"
     require(not adaptive or policy == "bound-v2", "repair contract")
     require(len(items("Assessment")) == (len(items("Generated")) if adaptive else 0), "observations")
     observation, decision = None, None
     trial = 0
-    first, accepted = {}, {}
+    first, accepted, numbers = {}, {}, {}
     feedback, previous = None, None
     issue = ""
     repairs = reused = 0
@@ -102,6 +141,7 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
             require(reply["prompt"] == version(Local().prompt(msg)), "wrong prompt")
             if node != "plan":
                 code, edit = workflow.candidate_text(msg, reply["text"], prefix, policy, feedback)
+                numbers[node] = data["number"]
                 first.setdefault(node, code)
                 previous = None
         if kind == "Generated":
@@ -120,7 +160,8 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
             observation, decision = episode.observe(previous, functions, code, trial, step["attempts"], refs)
             require(data == dict(observation=observation, decision=decision), "assessment binding")
         if kind == "Defect":
-            require(previous is not None and previous == data["result"] and previous["verdict"] == "Fail",
+            require(data["node"] == node and data["trial"] == trial and previous is not None
+                    and previous == data["result"] and previous["verdict"] == "Fail",
                     "defect binding")
         if kind == "Repair":
             require(previous is not None and previous["verdict"] == "Fail", "no defect")
@@ -146,4 +187,4 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
     require(repairs == stats["repairs"] and reused == stats["reused"]
             and stats["first"] is (repairs == 0) and accepted.keys() == specs.keys()
             and read(path/"first.py") == workflow.assemble(plan, first).encode(), "first/repair binding")
-    return accepted
+    return accepted, numbers

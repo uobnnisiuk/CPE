@@ -72,7 +72,7 @@ def check_proposal(meter, plan):
     require(version(plan["proposal"]) == version(proposal), "substituted proposal")
 
 
-def produce(meter, order, request, specs, states, first, normalization, route, execution):
+def produce(meter, order, request, specs, states, first, normalization, route, execution, selection):
     db, guard = meter.log, meter.guard
     obj = dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=meter.seed,
                equipment=meter.model.profile)
@@ -83,6 +83,7 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
                                ac=planning.acceptance(order)))
     api = order.get("interface")
     route = planning.select(route, api)
+    authorized_loop = meter.loop
     plan = planning.design(meter, request, specs, route, api)
     # Verify the executable definition at the L3 dispatch boundary, even for a replacement designer.
     check_proposal(meter, plan)
@@ -92,13 +93,15 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
     require(version(plan) == version(expected) and meter.totals["plan_ok"], "unapproved definition")
     require(normalization in {"prefix-v1", "bound-v2"}, "installation")
     plan["normalization"] = normalization
-    plan["quality_loop"] = meter.loop
-    plan["plugins"] = plugins.manifest(meter.choice)
+    require(meter.loop == authorized_loop, "unauthorized loop")
+    plan["quality_loop"] = authorized_loop
+    plan["plugins"] = plugins.manifest(selection)
     g2 = db.put("L3", "g2", dict(g1=g1, **plan))
     db.send("control", "L3", "L2", "dispatch", plan=g2)
     execution.update(plan)
     try:
-        module, lineage = workflow.supervise(meter, request, plan.get("parts", specs), plan, states, first)
+        module, lineage = workflow.supervise(meter, request, plan.get("parts", specs),
+                                             plan, states, first, selection)
     except Halt as exc:
         db.send("observation", "L2", "L3", "ReviewGraph", g2=g2, states=dict(states),
                 reason=str(exc), accepted=[n for n in states if states[n] == "Accepted"])
@@ -150,14 +153,14 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
                 db.send("data", "L4", "L3", "PluginSet", record=plugins.manifest(selection))
                 plugins.ready(selection)
             meter = Meter(guard, model, seed, loop, external)
-            meter.choice = selection
             db.send("data", "Owner", "L3" if arm == "B" else "Agent", "intake",
                     attachment=pins.hashes["order"], request=version(request), arm=arm)
             if arm == "A":
                 module = workflow.baseline(meter, request, specs, first)
                 candidate = package({"solution.py": module})
             else:
-                candidate = produce(meter, order, request, specs, states, first, normalization, route, execution)
+                candidate = produce(meter, order, request, specs, states, first, normalization,
+                                    route, execution, selection)
             with guard.commit("Dispatch", "provide"):
                 save_new(db.path/"delivery.zip", candidate)
                 db.send("data", "Dispatch", "Owner", "Delivered", package=digest(candidate))

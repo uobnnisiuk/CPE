@@ -73,11 +73,23 @@ class Episode:
     def observe(self, result, functions, code, trial, limit, refs):
         seen, decision = assess(result, functions, code, self.observation, trial, limit, refs)
         if self.choice.optimizer == "field":
-            cells = result.get("cells", [])
+            expected = [t["expected"] for t in functions[-1]["tests"]]
+            uniform = len(functions) == 1 and all(
+                type(x) is dict and x.keys() == expected[0].keys() for x in expected)
+            cells = result.get("cells", []) if uniform else []
+            require(type(cells) is list, "invalid field observations")
+            unique = set()
+            for cell in cells:
+                i, key = cell["case"], cell["key"]
+                require(type(i) is int and 1 <= i <= result["checked"] and key in expected[i-1]
+                        and type(cell["pass"]) is bool and type(cell["actual"]) is str
+                        and (i, key) not in unique, "invalid field observation")
+                unique.add((i, key))
             score = sum(c["pass"] for c in cells)
             if score and not any(f["kind"] == "mutation" for f in seen["failures"]):
                 if not self.best or score > self.best["score"]:
-                    self.best = dict(source=code, score=score, cells=cells, trial=trial)
+                    self.best = dict(source=code, score=score, cells=cells, trial=trial,
+                                     errors=result["errors"][:2])
             if self.best:
                 best = self.best
                 decision["incumbent"] = dict(trial=best["trial"], target=version(best["source"]),
@@ -103,7 +115,7 @@ class Episode:
                 errors.append(dict(example=i, field=key, expected=expected, actual=cell["actual"]))
         stable = [key for key in spec["tests"][0]["expected"]
                   if sum(c["key"] == key and c["pass"] for c in best["cells"]) == len(spec["tests"])]
-        return dict(source=best["source"], errors=errors[:6] or result["errors"][:2],
+        return dict(source=best["source"], errors=errors[:6] or best["errors"],
                     stable=stable, command=command)
 
     def message(self, request, spec, prefix, feedback):
@@ -128,7 +140,8 @@ def candidate_text(msg, response, prefix, policy, feedback):
     return extract(msg.get("start", "") + response, prefix, policy), "none"
 
 
-def work(meter, request, targets, parents, approach, node, first, *, flat=False, limit=3, policy="bound-v2"):
+def work(meter, request, targets, parents, approach, node, first, *, flat=False, limit=3,
+         policy="bound-v2", choice=plugins.Selection()):
     db, s = meter.log, meter.totals
     validation = [f for f, _ in parents] + targets
     prefix = join(code for _, code in parents) if parents else ""
@@ -139,11 +152,15 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
     adaptive = not flat and meter.loop == "e5"
     require(not adaptive or policy == "bound-v2", "unsupported repair contract")
     parent_refs = {f["name"]: version(src) for f, src in parents}
-    episode = Episode(meter.choice)
+    episode = Episode(choice)
+    accepted = None
+    authorized = True
     feedback, last, trial = None, None, 0
 
     def attempt():
-        nonlocal feedback, last, trial
+        nonlocal feedback, last, trial, accepted, authorized
+        require(authorized, "trial not authorized")
+        authorized = False
         trial += 1
         require(trial <= limit, "trial ceiling")
         meter.remaining()
@@ -176,6 +193,7 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
                 with meter.guard.commit("L1", "accept-"+node):
                     db.send("observation", "L1", "L2", "StageAccepted", node=node,
                             target=version(code), trial=trial)
+            accepted = code
             return code
         require(result.get("verdict") == "Fail" and result.get("errors"), "public test unavailable")
         signature = version(result["errors"])
@@ -194,9 +212,12 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
             errors = result["errors"][:4]
             feedback = dict(source=code, errors=errors, command=dict(
                 node=node, previous=version(code), defects=errors, reuse=version(prefix)))
+        authorized = True
         return None
 
-    return plugins.trials(meter.choice, limit, attempt)
+    result = plugins.trials(choice, limit, attempt)
+    require(accepted is not None and result == accepted, "unverified loop return")
+    return accepted
 
 
 def assemble(plan, parts):
@@ -208,7 +229,7 @@ def composition(plan, parts):
                 parents={name: version(code) for name, code in parts.items()})
 
 
-def supervise(meter, request, specs, plan, states, first):
+def supervise(meter, request, specs, plan, states, first, choice):
     accepted, lineage = {}, {}
     approved = meter.log.objects["g2"]
     def visit(node):
@@ -239,12 +260,13 @@ def supervise(meter, request, specs, plan, states, first):
                 needed.update(specs[name]["uses"])
         parents = [(specs[n], accepted[n]) for n in accepted if n in needed]
         code = work(meter, request, [specs[node]], parents, step["approach"], node, first,
-                    limit=step["attempts"], policy=plan["normalization"])
+                    limit=step["attempts"], policy=plan["normalization"], choice=choice)
         lineage[node] = dict(output=version(code), call=meter.totals["calls"],
                              parents={n: version(accepted[n]) for n in step["deps"]})
         accepted[node] = code
         states[node] = "Accepted"
-    plugins.run_graph(meter.choice, plan, visit)
+    require(plan["plugins"] == plugins.manifest(choice), "unapproved selection")
+    plugins.run_graph(choice, plan, visit)
     require(states.get("qa") == "Running" and accepted.keys() == specs.keys(), "incomplete module")
     return assemble(plan, accepted), lineage
 
