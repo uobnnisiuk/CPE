@@ -17,10 +17,11 @@ TEST = Need("test", "sandbox", "module+examples->checks/v1", "strict/v1", "local
 QA = Need("inspect-code", "sandbox", "module+examples->checks/v1", "strict/v1", "independent")
 
 
-def inspect(source, functions, *, observe=False):
+def inspect(source, functions, *, observe=False, external=False):
     with tempfile.TemporaryDirectory() as temp:
         run = subprocess.run([sys.executable, "-I", "-B", WORKER], cwd=temp, env={},
-                             input=encode(dict(source=source, functions=functions, observe=observe)),
+                             input=encode(dict(source=source, functions=functions, observe=observe,
+                                               external=external)),
                              capture_output=True, timeout=5, check=True)
     return decode(run.stdout)
 
@@ -36,20 +37,25 @@ def diagnose(source, functions):
     return inspect(source, functions, observe=True)
 
 
-def install(model, loop="e4"):
+def public_api(source, functions):
+    return inspect(source, functions, external=True)
+
+
+def install(model, loop="e4", external=False):
     require(loop in ("e4", "e5"), "unknown repair control")
     local = Device("public-check-v1", TEST, frozenset({"L1"}), inspect)
     if loop == "e5":
         local = Device("public-vector-v2", TEST, frozenset({"L1"}), diagnose)
+    inspector = Device("isolated-api-v1", QA, frozenset({"QA"}), public_api) if external else (
+        Device("isolated-qa-v1", QA, frozenset({"QA"}), inspect))
     return Bank([Device(model.profile["id"], INFER, frozenset({"L1", "L3"}),
                         model.generate, capacity=LIMITS["calls"]),
-                 local,
-                 Device("isolated-qa-v1", QA, frozenset({"QA"}), inspect)])
+                 local, inspector])
 
 
 class Meter(XRI):
-    def __init__(self, guard, model, seed, loop="e4"):
-        super().__init__(guard, install(model, loop))
+    def __init__(self, guard, model, seed, loop="e4", external=False):
+        super().__init__(guard, install(model, loop, external))
         self.loop = loop
         self.model = model
         self.log = guard.db

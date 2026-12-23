@@ -3,8 +3,8 @@ from types import SimpleNamespace
 from ..plant import audit, decode, digest, read, require, version
 from ..orders.runtime import unpack_product
 from .equipment import LIMITS, inspect, install, passes
-from .planning import compile_order, schedule, validate
-from .workflow import extract, join
+from . import planning
+from .workflow import extract, join, assemble, composition
 from .history import validate_history
 
 
@@ -14,22 +14,25 @@ def check(path, pins, request, profile):
 
     stats = get("summary")
     order = decode(pins.raw["order"])
-    specs = compile_order(order, request)
+    specs = planning.intake(order, request)
+    functions = list(specs.values())
+    api = order.get("interface")
     require(stats["arm"] == "B" and stats["status"] == "Delivered"
             and stats["attachment"] == pins.hashes["order"]
             and stats["profile"] == version(profile), "run binding")
     obj, a, b, c = (get(k) for k in ("objective", "g1", "g2", "g3"))
     require(obj == dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=stats["seed"],
                         equipment=profile) and a["inputs"] == pins.hashes and a["request"] == request
-            and a["functions"] == order["functions"] and a["products"] == ["solution.py"]
+            and a["functions"] == functions and a["products"] == ["solution.py"]
             and a["ac"] == ["signature", "dependencies", "pure Python", "all public tests"]
             and a["parent"] == version(obj) and b["g1"] == version(a)
             and c["g2"] == version(b), "contract binding")
-    bank = install(SimpleNamespace(profile=profile, generate=None), b["quality_loop"])
-    steps = validate(b["proposal"], specs, bank, stats["plan_calls"])
-    require(b["inventory"] == bank.inventory() and b["steps"] == steps
-            and b["workers"] == 1 and b["schedule"] == schedule(steps)
-            and b["gates"] == ["local", "qa", "evidence", "permit"], "invalid plan")
+    bank = install(SimpleNamespace(profile=profile, generate=None), b["quality_loop"], api is not None)
+    approved = planning.approve(b["route"], b["proposal"], specs, api, bank, stats["plan_calls"])
+    require(version(b) == version(dict(g1=version(a), normalization=b["normalization"],
+            quality_loop=b["quality_loop"], **approved)), "invalid plan")
+    steps = approved["steps"]
+    specs = approved.get("parts", specs)
     require(get("instance") == dict(id=path.name, nodes=dict.fromkeys(steps, "Accepted"),
                                      g2=version(b)), "instance")
     events = [decode(line) for line in read(path/"events.jsonl").splitlines()]
@@ -66,13 +69,13 @@ def check(path, pins, request, profile):
             and sum(counts) <= LIMITS["tokens"] and counts[1] <= LIMITS["output"], "budget")
     plans = [u for u in usage if u["node"] == "plan"]
     require(len(plans) == stats["plan_calls"] and
-            decode(plans[-1]["response"]["text"].encode()) == b["proposal"], "plan output")
+            (not plans or decode(plans[-1]["response"]["text"].encode()) == b["proposal"]), "plan output")
     policy = b["normalization"]
     require(policy in {"prefix-v1", "bound-v2"} and len(plans) <= 2, "production policy")
-    validate_history(path, events, stats, specs, request, b, policy)
+    validate_history(path, events, stats, specs, request, b, policy, api)
     made, accepted = {}, matches("StageAccepted")
-    require([r["node"] for r in accepted] == b["schedule"][:-1]
-            and c["lineage"].keys() == specs.keys(), "stages")
+    require([r["node"] for r in accepted] == [n for n in b["schedule"] if n in specs]
+            and c["lineage"].keys() == steps.keys()-{"qa"}, "stages")
     for r in accepted:
         node = r["node"]
         row = c["lineage"][node]
@@ -90,14 +93,18 @@ def check(path, pins, request, profile):
         require(len(local) == r["trial"] <= steps[node]["attempts"]
                 and local[-1]["result"]["verdict"] == "Pass", "stage result")
         made[node] = code
+    if "parts" in approved:
+        record = composition(approved, made)
+        require(c["lineage"]["compose"] == record and matches("Composed") == [record],
+                "assembly binding")
     blob = read(path/"delivery.zip")
     code = unpack_product(blob, c["artifacts"])["solution.py"]
-    require(c["artifacts"].keys() == {"solution.py"} and code == join(made.values()), "integration")
+    require(c["artifacts"].keys() == {"solution.py"} and code == assemble(approved, made), "integration")
     evidence, gate, permit = get("evidence"), get("gate"), get("permit")
     target, pkg = version(c["artifacts"]), digest(blob)
     verify = matches("Tested")[-1]
-    require(verify["device"] == "isolated-qa-v1" and verify["target"] == version(code)
-            and verify["cases"] == version(order["functions"]) and passes(verify["result"], order["functions"])
+    require(verify["device"] == ("isolated-api-v1" if api else "isolated-qa-v1") and verify["target"] == version(code)
+            and verify["cases"] == version(functions) and passes(verify["result"], functions)
             and evidence == dict(g1=version(a), g3=version(c), target=target, package=pkg,
                                   inspector=pins.hashes["generative/worker.py"], result=verify["result"],
                                   checks=verify["cases"])
@@ -122,8 +129,9 @@ def verify(path, attachment, request):
     pins = Inputs(attachment)
     manifest = audit(path)
     code = check(path, pins, request, PROFILE)
-    tests = decode(pins.raw["order"])["functions"]
-    require(passes(inspect(code, tests), tests), "public replay")
+    order = decode(pins.raw["order"])
+    tests = planning.external_functions(order)
+    require(passes(inspect(code, tests, external="interface" in order), tests), "public replay")
     pins.check()
     require(audit(path) == manifest, "changed during verify")
     return dict(run=path.name, package=manifest["delivery.zip"], status="Verified")

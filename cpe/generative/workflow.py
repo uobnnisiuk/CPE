@@ -129,14 +129,37 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
     raise Halt("work attempts", "Exhausted")
 
 
+def assemble(plan, parts):
+    return join([*parts.values(), plan.get("adapter", "")])
+
+
+def composition(plan, parts):
+    return dict(output=version(assemble(plan, parts)), device="dict-join-v1",
+                parents={name: version(code) for name, code in parts.items()})
+
+
 def supervise(meter, request, specs, plan, states, first):
     accepted, lineage = {}, {}
+    approved = meter.log.objects["g2"]
     for node in plan["schedule"]:
+        require(approved == version(dict(g1=meter.log.objects["g1"], **plan)),
+                "changed graph")
         step = plan["steps"][node]
         require(all(states.get(n) == "Accepted" for n in step["deps"]), "dependency")
+        require(node not in states and all(lineage[n]["output"] == version(code)
+                for n, code in accepted.items()), "stale dependency")
         states[node] = "Running"
         if node == "qa":
             break
+        if step["op"] == "compose":
+            require(step["deps"] == list(accepted) and accepted.keys() == specs.keys()
+                    and step["device"] == "dict-join-v1", "unresolved assembly")
+            lineage[node] = composition(plan, accepted)
+            meter.log.send("observation", "L1", "L2", "Composed", **lineage[node])
+            states[node] = "Accepted"
+            continue
+        require(step["op"] == "generate" and step["contract"] == version(specs[node])
+                and step["deps"] == specs[node]["uses"], "changed work contract")
         # Include transitive dependencies in dependency order for testing.
         needed = set(step["deps"])
         for name in reversed(accepted):
@@ -150,7 +173,7 @@ def supervise(meter, request, specs, plan, states, first):
         accepted[node] = code
         states[node] = "Accepted"
     require(accepted.keys() == specs.keys(), "incomplete module")
-    return join(accepted.values()), lineage
+    return assemble(plan, accepted), lineage
 
 
 def baseline(meter, request, specs, first):

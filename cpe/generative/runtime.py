@@ -25,7 +25,7 @@ def qa(meter, candidate, artifacts):
     db, guard = meter.log, meter.guard
     code = unpack_product(candidate, artifacts)["solution.py"]
     # Independent process, fresh globals. Re-read the source contract, not L1's case list.
-    functions = decode(guard.pins.raw["order"])["functions"]
+    functions = planning.external_functions(decode(guard.pins.raw["order"]))
     result = meter.test("qa", code, functions, final=True)
     ok = passes(result, functions)
     db.send("observation", "QA", "L2", "Inspected", pass_all=ok, target=version(artifacts))
@@ -46,7 +46,7 @@ def authorize(db, guard, candidate):
         g3 = decode(read(db.path/"g3.json"))
         gate = decode(read(db.path/"gate.json"))
         proof = decode(read(db.path/"evidence.json"))
-        functions = decode(guard.pins.raw["order"])["functions"]
+        functions = planning.external_functions(decode(guard.pins.raw["order"]))
         require(gate == dict(evidence=version(proof), target=version(g3["artifacts"]),
                              package=digest(candidate)) and proof["package"] == gate["package"]
                 and gate["target"] == proof["target"] and proof["g3"] == version(g3)
@@ -58,22 +58,30 @@ def authorize(db, guard, candidate):
         db.send("governance", "Release", "Dispatch", "Permitted", permit=permit)
 
 
-def produce(meter, order, request, specs, states, first, normalization):
+def produce(meter, order, request, specs, states, first, normalization, route, execution):
     db, guard = meter.log, meter.guard
     obj = dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=meter.seed,
                equipment=meter.model.profile)
     parent = db.put("L4", "objective", obj)
     db.send("control", "L4", "L3", "Start", objective=parent)
-    g1 = db.put("L3", "g1", dict(parent=parent, request=request, functions=order["functions"],
+    g1 = db.put("L3", "g1", dict(parent=parent, request=request, functions=list(specs.values()),
                                products=["solution.py"], inputs=guard.pins.hashes,
                                ac=["signature", "dependencies", "pure Python", "all public tests"]))
-    plan = planning.design(meter, request, specs)
+    api = order.get("interface")
+    route = planning.select(route, api)
+    plan = planning.design(meter, request, specs, route, api)
     require(normalization in {"prefix-v1", "bound-v2"}, "installation")
     plan["normalization"] = normalization
     plan["quality_loop"] = meter.loop
     g2 = db.put("L3", "g2", dict(g1=g1, **plan))
     db.send("control", "L3", "L2", "dispatch", plan=g2)
-    module, lineage = workflow.supervise(meter, request, specs, plan, states, first)
+    execution.update(plan)
+    try:
+        module, lineage = workflow.supervise(meter, request, plan.get("parts", specs), plan, states, first)
+    except Halt as exc:
+        db.send("observation", "L2", "L3", "ReviewGraph", g2=g2, states=dict(states),
+                reason=str(exc), accepted=[n for n in states if states[n] == "Accepted"])
+        raise
     candidate = package({"solution.py": module})
     artifacts = {"solution.py": digest(module.encode())}
     with guard.commit("L1", "integrate"):
@@ -87,7 +95,7 @@ def produce(meter, order, request, specs, states, first, normalization):
 
 
 def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto",
-           normalization="bound-v2", loop=None):
+           normalization="bound-v2", loop=None, route="auto"):
     """A is a measurement-only flat agent. The order CLI always uses B."""
     start = time.monotonic()
     with plant.lock("worker", False):
@@ -104,21 +112,24 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
         db = Ledger(private, name)
         guard = Guard(db, pins)
         guard.deadline = start + LIMITS["seconds"]
-        meter = Meter(guard, model, seed, loop)
-        states, first, specs = {}, {}, {}
+        meter = None
+        states, first, specs, execution = {}, {}, {}, {}
         reason, status = "", "Blocked"
         try:
             guard.check()
             require(policy in ("auto", "自動", "自動（CPEに一任）"), "policy")
             order = decode(pins.raw["order"])
-            specs = planning.compile_order(order, request)
+            specs = planning.intake(order, request)
+            external = "interface" in order
+            require(not external or (arm == "B" and loop == "e5"), "external control")
+            meter = Meter(guard, model, seed, loop, external)
             db.send("data", "Owner", "L3" if arm == "B" else "Agent", "intake",
                     attachment=pins.hashes["order"], request=version(request), arm=arm)
             if arm == "A":
                 module = workflow.baseline(meter, request, specs, first)
                 candidate = package({"solution.py": module})
             else:
-                candidate = produce(meter, order, request, specs, states, first, normalization)
+                candidate = produce(meter, order, request, specs, states, first, normalization, route, execution)
             with guard.commit("Dispatch", "provide"):
                 save_new(db.path/"delivery.zip", candidate)
                 db.send("data", "Dispatch", "Owner", "Delivered", package=digest(candidate))
@@ -131,8 +142,10 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
             for k in states:
                 if states[k] == "Running":
                     states[k] = status
-        if first and (arm == "A" or first.keys() == specs.keys()):
-            save_new(db.path/"first.py", workflow.join(first.values()).encode())
+        if meter is None:
+            meter = Meter(guard, model, seed, loop)
+        if first and (arm == "A" or first.keys() == execution.get("parts", specs).keys()):
+            save_new(db.path/"first.py", workflow.assemble(execution, first).encode())
         if arm == "B":
             db.put("L2", "instance", dict(id=name, nodes=states, g2=db.objects.get("g2")))
         stats = dict(task=attachment.stem, arm=arm, seed=seed, status=status, reason=reason,

@@ -5,7 +5,7 @@ from .equipment import passes
 from .llama import Local
 
 
-def validate_history(path, events, stats, specs, request, plan, policy):
+def validate_history(path, events, stats, specs, request, plan, policy, api=None):
     def items(event):
         return [x["details"] for x in events if x["event"] == event]
 
@@ -50,7 +50,7 @@ def validate_history(path, events, stats, specs, request, plan, policy):
         if kind == "Inference":
             node = data["node"]
             if node == "plan":
-                msg = planning.proposal(specs, request, issue)
+                msg = planning.prompt(plan["route"], request, specs, api, issue)
                 require(e["to"] == "L3" and not accepted, "planner authority")
             else:
                 require(node in specs and e["to"] == "L1" and node not in accepted, "agent authority")
@@ -115,4 +115,4 @@ def validate_history(path, events, stats, specs, request, plan, policy):
             feedback, previous = None, None
     require(repairs == stats["repairs"] and reused == stats["reused"]
             and stats["first"] is (repairs == 0) and accepted.keys() == specs.keys()
-            and read(path/"first.py") == workflow.join(first.values()).encode(), "first/repair binding")
+            and read(path/"first.py") == workflow.assemble(plan, first).encode(), "first/repair binding")

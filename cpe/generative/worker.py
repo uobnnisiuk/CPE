@@ -29,6 +29,7 @@ NODES = tuple(getattr(ast, n) for n in (
     'Add Sub Mult Div FloorDiv Mod Pow LShift RShift BitOr BitXor BitAnd Invert Not '
     'UAdd USub Eq NotEq Lt LtE Gt GtE Is IsNot In NotIn comprehension keyword'
 ).split())
+HELPERS = {'part_1', 'part_2', 'part_3'}
 
 
 def require(valid, reason):
@@ -105,6 +106,43 @@ def validate(tree, contracts):
                 require(node.id in calls, 'undeclared dependency')
 
 
+def external_contract(funcs):
+    """The caller supplies only the public API, never a candidate's decomposition."""
+    require(type(funcs) is list and len(funcs) == 1, 'single public function')
+    spec = funcs[0]
+    name, args = spec['name'], spec['args']
+    require(spec['uses'] == [] and name not in HELPERS, 'external interface')
+    require(type(args) is list and len(args) == len(set(args)) and
+            all(arg.isidentifier() and not keyword.iskeyword(arg) and not arg.startswith('__')
+                and arg != name and arg not in HELPERS for arg in args), 'external arguments')
+    require(all(type(test['args']) is list for test in spec['tests']), 'external cases')
+
+
+def validate_external(tree, spec):
+    """Infer direct calls under isolation. Only the public contract has test cases."""
+    public = spec['name']
+    names = HELPERS | {public}
+    inferred = {public: spec}
+    for fn in tree.body:
+        require(type(fn) is ast.FunctionDef and fn.name in names, 'function set mismatch')
+        uses = {node.func.id for node in ast.walk(fn) if isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name) and node.func.id in names}
+        inferred[fn.name] = dict(args=spec['args'], uses=uses)
+    validate(tree, inferred)
+
+    reached = set()
+
+    def visit(name, path):
+        require(name not in path, 'cyclic dependency')
+        if name not in reached:
+            reached.add(name)
+            for dep in inferred[name]['uses']:
+                visit(dep, path | {name})
+
+    visit(public, set())
+    require(reached == inferred.keys(), 'unused helper')
+
+
 def exact(x, y):
     if type(x) is not type(y):
         return False
@@ -135,12 +173,18 @@ def evaluate(payload):
             require(isinstance(spec['tests'], list) and spec['tests'], 'tests')
             for test in spec['tests']:
                 require(len(test['args']) == len(spec['args']) and 'expected' in test, 'test')
+        external = payload.get('external') is True
+        if external:
+            external_contract(funcs)
         source = payload['source']
     except (ValueError, KeyError, TypeError, AttributeError):
         return result('Inconclusive', 0, 'invalid test contract')
     try:
         tree = ast.parse(source)
-        validate(tree, contracts)
+        if external:
+            validate_external(tree, funcs[0])
+        else:
+            validate(tree, contracts)
         env = {'__builtins__': BUILTINS.copy()}
         collect = payload.get("observe") is True
         failures = []
