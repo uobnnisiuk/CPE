@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import sys
 
-from ..plant import Halt, Plant, audit, decode, read, require
+from ..plant import Halt, Plant, audit, decode, digest, read, require
 from .plugins import Selection
 from .llama import Local
 from .runtime import submit
@@ -30,15 +30,18 @@ def main():
     ap.add_argument("--request")
     ap.add_argument("--policy", default="auto")
     args = ap.parse_args()
-    request = args.request if args.request is not None else decode(read(args.attachment))["request"]
+    attachment = read(args.attachment)
+    request = args.request if args.request is not None else decode(attachment)["request"]
     plant = Plant()
     if args.action == "verify":
         return verify(plant.lookup(args.id), args.attachment, request)
     plant.check()
-    equipment, choice = installation(os.getenv("CPE_GENERATIVE_LINE", "default"), args.attachment)
+    line = os.getenv("CPE_GENERATIVE_LINE", "default")
+    equipment, choice = installation(line, args.attachment)
     with equipment as model:
         stats = submit(plant, args.id, request, args.attachment, model, policy=args.policy,
-                       selection=choice)
+                       selection=choice, route="auto" if line == "default" else "single",
+                       expected_attachment=digest(attachment))
         stats.update(id=args.id, startup_ns=model.startup_ns)
         if stats["status"] == "Delivered":
             stats.update(delivery="delivery.zip", sha256=audit(plant.lookup(args.id))["delivery.zip"])

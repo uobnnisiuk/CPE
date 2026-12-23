@@ -17,7 +17,7 @@ CASE = Path(__file__).resolve().parents[1]/"examples/e6/pilot.json"
 class Line(unittest.TestCase):
     def test_only_qualified_revisions(self):
         self.assertEqual(installation("default", CASE)[0].profile, PROFILE)
-        for key in ("legacy", "q4km", "q40"):
+        for key in ("legacy", "q4km", "q40", "q40-long"):
             model, choice = installation(key+"/compact", CASE)
             profile = model.profile
             self.assertEqual(approved(profile), profile)
@@ -93,3 +93,28 @@ class Line(unittest.TestCase):
                 else:
                     self.assertNotIn("recast", actions)
                 self.assertEqual((path/"permit.json").exists(), status == "Delivered")
+
+    def test_changed_during_model_startup_is_blocked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Plant(Path(tmp)/"line")
+            query = decode(read(CASE))["request"]
+            row = runtime.submit(root, "stale", query, CASE, Inject([]), route="single",
+                                 expected_attachment="previously selected version")
+            self.assertEqual((row["status"], row["calls"]), ("Blocked", 0))
+            self.assertEqual(row["reason"], "attachment changed before intake")
+            self.assertNotIn("permit.json", audit(root.lookup("stale")))
+
+    def test_long_allocation_is_pinned(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Plant(Path(tmp)/"line")
+            query = decode(read(CASE))["request"]
+            source = Inject([GOOD])
+            source.profile = Local("q40-long").profile
+            with patch.object(source, "generate", wraps=source.generate) as call:
+                row = runtime.submit(root, "long", query, CASE, source)
+                self.assertEqual(row["status"], "Delivered")
+                self.assertEqual(call.call_args.args[1::2], (780, 70))
+            verify.verify(root.lookup("long"), CASE, query)
+            source.profile["service"]["generation"] = 781
+            with self.assertRaises(Halt):
+                approved(source.profile)

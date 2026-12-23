@@ -33,9 +33,13 @@ class Installation:
     key: str
     equipment: str
     sha: str
+    long_generation: bool = False
 
     def profile(self):
-        return dict(PROFILE, id=self.equipment, model_sha256=self.sha, settings=dict(SETTINGS))
+        result = dict(PROFILE, id=self.equipment, model_sha256=self.sha, settings=dict(SETTINGS))
+        if self.long_generation:
+            result["service"] = dict(call_seconds=70, generation=780)
+        return result
 
 
 # Installation policy only. Equipment keys are not order fields.
@@ -45,6 +49,9 @@ STATIONS = {
                          "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"),
     "q40": Installation("E9_Q40", "qwen3-4b-instruct-2507-q4_0",
                         "e0ba675d86ab277c61701c6793659b2ae801d95e3be791464c321e6fbf613be2"),
+    "q40-long": Installation("E9_Q40", "qwen3-4b-instruct-2507-q4_0-long",
+                             "e0ba675d86ab277c61701c6793659b2ae801d95e3be791464c321e6fbf613be2",
+                             long_generation=True),
 }
 
 

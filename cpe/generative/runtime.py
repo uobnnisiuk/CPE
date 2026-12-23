@@ -120,7 +120,8 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
 
 
 def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto",
-           normalization="bound-v2", loop=None, route="auto", selection=plugins.Selection()):
+           normalization="bound-v2", loop=None, route="auto", selection=plugins.Selection(),
+           expected_attachment=None):
     """A is a measurement-only flat agent. The order CLI always uses B."""
     start = time.monotonic()
     with plant.lock("worker", False):
@@ -142,6 +143,8 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
         reason, status = "", "Blocked"
         try:
             guard.check()
+            require(expected_attachment is None or expected_attachment == pins.hashes["order"],
+                    "attachment changed before intake")
             require(policy in ("auto", "自動", "自動（CPEに一任）"), "policy")
             order = decode(pins.raw["order"])
             specs = planning.intake(order, request)

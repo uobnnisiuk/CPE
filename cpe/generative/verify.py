@@ -56,9 +56,12 @@ def check(path, pins, request, profile):
     for i, u in enumerate(usage):
         require(u["number"] == i+1 and u["seed"] == stats["seed"]+i
                 and u["device"] == profile["id"], "generation identity")
+        cap = 220 if u["node"] == "plan" else profile.get("service", {}).get("generation", 520)
+        require(0 <= u.get("maximum", 0) <= cap and
+                0 <= u.get("count", 0) <= LIMITS["context"] - u.get("maximum", 0), "allocation")
         if u["state"] == "ok":
             r = u["response"]
-            require(u["count"] == r["input"] and r["output"] <= u["maximum"]
+            require(u["count"] == r["input"] and 0 <= r["output"] <= u["maximum"]
                     and u["seed"] == r["seed"], "usage")
             counts[0] += r["input"]
             counts[1] += r["output"]

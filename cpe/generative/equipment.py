@@ -71,6 +71,12 @@ class Meter(XRI):
         return left
 
     def complete(self, role, node, message, maximum):
+        # Only L1's standard generation request may use the long allocation.
+        timeout = 40
+        if role == "L1" and maximum == 520 and "service" in self.model.profile:
+            from .llama import approved
+            policy = approved(self.model.profile)["service"]
+            maximum, timeout = policy["generation"], policy["call_seconds"]
         s = self.totals
         for attempt in range(2):
             if s["calls"] >= LIMITS["calls"] or (role == "L3" and s["plan_calls"] >= 2):
@@ -91,7 +97,7 @@ class Meter(XRI):
                 limit = min(maximum, space)
                 row.update(count=count, maximum=limit)
                 self.guard.check()
-                response = device.run(message, limit, seed, min(self.remaining(), 40))
+                response = device.run(message, limit, seed, min(self.remaining(), timeout))
                 row.update(response=response, state="ok")
                 s["input_tokens"] += response["input"]
                 s["output_tokens"] += response["output"]

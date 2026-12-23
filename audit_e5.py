@@ -68,19 +68,20 @@ def accept(files, score, direct):
               (score["delivered"] and "Fail" in (score["public"], score["private"])), "escape")
 
 
-def exposure(events, stats, spent, seed):
+def exposure(events, stats, spent, seed, *, profile=PROFILE):
     def details(kind):
         return [e["details"] for e in events if e["event"] == kind]
     usage, tests = details("Inference"), details("Tested")
     check(len(usage) == stats["calls"] <= LIMITS["calls"]-spent.get("calls", 0)
           and len(tests) == stats["tools"] <= LIMITS["tools"]-spent.get("tools", 0), "call caps")
     for i, u in enumerate(usage, spent.get("calls", 0)):
-        check(u["seed"] == seed+i and u["device"] == PROFILE["id"], "device identity")
+        check(u["seed"] == seed+i and u["device"] == profile["id"], "device identity")
+        cap = 220 if u["node"] == "plan" else profile.get("service", {}).get("generation", 520)
         if u["state"] == "ok":
             reply = u["response"]
             check(reply["seed"] == u["seed"] and reply["input"] == u["count"] and
                   reply["prompt"] == v(Local().prompt(u["message"])) and
-                  0 <= reply["output"] <= u["maximum"] <= (220 if u["node"] == "plan" else 520)
+                  0 <= reply["output"] <= u["maximum"] <= cap
                   and u["count"]+u["maximum"] <= LIMITS["context"], "response")
     check(stats["inference_ns"] == sum(u["elapsed_ns"] for u in usage)
           and stats["test_ns"] == sum(t["elapsed_ns"] for t in tests)
