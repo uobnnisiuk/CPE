@@ -1,0 +1,95 @@
+{
+  "request": "Write a function to report the relief and roughness of a surveyed coastal transect.",
+  "interface": {
+    "name": "survey_profile",
+    "args": [
+      "heights"
+    ],
+    "spec": "heights contains 0 to 32 elevations in survey order, as integers from -1000 to 1000 relative to sea level. A segment connects consecutive readings only. Return zeros if empty. Without segments both segment metrics are zero.",
+    "fields": {
+      "relief": "Highest elevation minus lowest elevation.",
+      "travel": "Sum of absolute elevation changes over all segments.",
+      "steepest": "Largest absolute elevation change on any one segment.",
+      "below": "Number of readings strictly below sea level."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "relief": 0,
+          "travel": 0,
+          "steepest": 0,
+          "below": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -9
+          ]
+        ],
+        "expected": {
+          "relief": 0,
+          "travel": 0,
+          "steepest": 0,
+          "below": 1
+        }
+      },
+      {
+        "args": [
+          [
+            7,
+            0,
+            -6,
+            0,
+            7,
+            -4
+          ]
+        ],
+        "expected": {
+          "relief": 13,
+          "travel": 37,
+          "steepest": 11,
+          "below": 2
+        }
+      },
+      {
+        "args": [
+          [
+            -10,
+            -10,
+            -6,
+            -8,
+            -3
+          ]
+        ],
+        "expected": {
+          "relief": 7,
+          "travel": 11,
+          "steepest": 5,
+          "below": 5
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            1,
+            7,
+            5,
+            2,
+            9
+          ]
+        ],
+        "expected": {
+          "relief": 9,
+          "travel": 19,
+          "steepest": 7,
+          "below": 0
+        }
+      }
+    ]
+  }
+}
