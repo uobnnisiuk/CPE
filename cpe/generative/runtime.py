@@ -151,7 +151,8 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
         require(not dest.exists() and not dest.is_symlink(), "duplicate id")
         private = copy(plant)
         private.runs = folder(plant.root/".pending")
-        transfer = selection.harness in plugins.TRANSFER
+        transfer = (type(selection) is plugins.Selection and type(selection.harness) is str
+                    and selection.harness in plugins.TRANSFER)
         pins = Inputs(attachment, assurance, plant.root/"stock.json" if transfer else None)
         db = Ledger(private, name)
         guard = Guard(db, pins)
