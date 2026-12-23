@@ -10,22 +10,26 @@ TASKS = {"fleet", "harbor"}
 
 
 def main(runs, held, output):
-    grader, blob = grade_e9.inspector()
+    subset(grade_e9, TASKS, runs, held, output)
+
+
+def subset(exam, tasks, runs, held, output):
+    grader, blob = exam.inspector()
     pins_file = held.parent/"grading.json"
     raw = grader.read(pins_file)
-    grader.require(grader.digest(raw) == grade_e9.PINS)
+    grader.require(grader.digest(raw) == exam.PINS)
     pins = json.loads(raw)
     grader.require(not output.is_symlink() and all(
         p.is_dir() and not p.is_symlink() and not output.resolve().is_relative_to(p.resolve())
-        for p in (runs, held, grade_e9.PUBLIC)))
-    grader.require(set(runs.iterdir()) == {runs/k for k in TASKS})
+        for p in (runs, held, exam.PUBLIC)))
+    grader.require(set(runs.iterdir()) == {runs/k for k in tasks})
     scores = {}
     with TemporaryDirectory() as work:
         worker = Path(work)/"worker.py"
         worker.write_bytes(blob)
-        for name in sorted(TASKS):
-            source = grade_e9.PUBLIC/(name+".json")
-            grader.require(grader.digest(grader.read(source)) == grade_e9.PUBLIC_HASHES[name])
+        for name in sorted(tasks):
+            source = exam.PUBLIC/(name+".json")
+            grader.require(grader.digest(grader.read(source)) == exam.PUBLIC_HASHES[name])
             result = grader.grade(runs/name, "external", held, pins, worker)
             grader.require(result["task"] == name and
                            result["manifest"] == grader.sealed(runs/name)[1])

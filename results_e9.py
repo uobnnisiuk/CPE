@@ -15,6 +15,12 @@ SCREEN = {"screen-q4km": ("q4km","whole"), "screen-q40": ("q40","whole")}
 
 def measure(folder, plan, final=False):
     order_set, public = (FINAL, NEW) if final else (KNOWN, PUBLIC)
+    return measure_orders(folder, plan, order_set, public, PINS if final else KNOWN_PINS,
+                          PUBLIC_HASHES if final else None, 12 if final else 10)
+
+
+def measure_orders(folder, plan, order_set, public, pins, hashes, held_count):
+    """Use the E9 accounting rules with an explicitly pinned set of orders."""
     station, harness = plan
     meta = decode(read(folder/"installation.json"))
     require(meta["station"] == station and meta["profile"] == Local(station).profile and
@@ -24,7 +30,7 @@ def measure(folder, plan, final=False):
     require([t["run"] for t in times] == list(order_set) and set(order_set) == grade.keys()
             == {d.name for d in (folder/"runs").iterdir()}, "group")
     require(version({k: s["private_hash"] for k,s in grade.items()}) ==
-            (PINS if final else KNOWN_PINS), "test set")
+            pins, "test set")
     counts, measurements = Counter(), {}
     for t in times:
         key = t["run"]
@@ -37,7 +43,7 @@ def measure(folder, plan, final=False):
         plugin = g2["plugins"]["slots"]
         public_hash = digest(read(public/(key+".json")))
         require(g["status"] == row["status"] and g["task"] == key == row["task"]
-                and row["attachment"] == public_hash and (not final or public_hash == PUBLIC_HASHES[key])
+                and row["attachment"] == public_hash and (hashes is None or public_hash == hashes[key])
                 and row["arm"] == "B" and row["seed"] == 71 and row["plan_calls"] == 0
                 and row["profile"] == version(meta["profile"]) and g2["route"] == "single"
                 and plugin["harness"]["id"] == harness and plugin["optimizer"]["id"] == "standard"
@@ -46,7 +52,7 @@ def measure(folder, plan, final=False):
                 == ("gate.json" in manifest), "shipment")
         for prefix in ("first_", ""):
             if g[prefix+"private"] == "Pass":
-                require(g[prefix+"private_checked"] == (12 if final else 10), "coverage")
+                require(g[prefix+"private_checked"] == held_count, "coverage")
         overhead = elapsed-row["inference_ns"]-row["test_ns"]
         require(overhead >= 0 and 0 < elapsed and
                 (elapsed <= 100*10**9 or not g["delivered"]), "elapsed")
