@@ -47,6 +47,33 @@ def history(path):
     return stats, calls, edits
 
 
+def check_cli(tmp, held, worker, pins):
+    """A separate integration check. Exclude it from the selection experiment."""
+    root = tmp/"cli"
+    unpack(DEST/"regression"/"cli.zip", root)
+    path = root/"runs"/"depot"
+    src = grade_e10.PUBLIC/"depot.json"
+    release = freeze(tmp, "750b5975daddc38a620779cc6c92dbabe8a46a15")
+    checked = release.verify(path, src, decode(read(src))["request"])
+    summary = decode(read(root/"submit.json"))
+    startup = summary.pop("startup_ns")
+    stats, calls, edits = history(path)
+    require(type(startup) == int and startup > 0 and len(calls) == 1
+            and edits == ["suite-comment"], "CLI resources or edits")
+    require(checked == decode(read(root/"verify.json")) and
+            summary == dict(stats, id="depot", delivery="delivery.zip", sha256=checked["package"])
+            and read(path/"delivery.zip") == read(DEST/"depot.zip"), "CLI delivery")
+    score = decode(read(root/"grade.json"))["depot"]
+    accept(files(path), score, False)
+    public_grade(worker, True, src, files(path), score, pins)
+    require(score["accepted"] and score["private_checked"] == 24, "CLI inspection")
+    if held:
+        subset(grade_e10, TASKS, root/"runs", held, root/"again.json")
+        fresh = decode(read(root/"again.json"))["depot"]
+        require(dict(fresh, elapsed_ns=score["elapsed_ns"]) == score, "CLI rescore")
+    print("PASS separate CLI regression and product identity")
+
+
 def check(tmp, held, writing):
     unpack(BASE/"traces.zip", tmp/"prior")
     unpack(DEST/"traces.zip", tmp)
@@ -118,6 +145,7 @@ def check(tmp, held, writing):
     if writing:
         save_new(DEST/"results.json", data)
     require(read(DEST/"results.json") == data, "summary")
+    check_cli(tmp, held, worker, pins)
     print("PASS four recorded inputs and separate real reorder. Eligible:", eligible)
 
 
