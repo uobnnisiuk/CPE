@@ -15,7 +15,9 @@ from cpe.plant import audit, decode, digest, encode, read, require, save_new, ve
 STUDIES = {
     32: ("0c066b183cdefb48f7e442b9d9259af91728974d", ("reader", "paired", "contrast")),
     33: ("2fa7b17e7fea6980d1c971889d1ff4fe4908a447", ("fresh", "reuse")),
+    35: ("c9535ba64c047d518f8ebe447f54329e73754440", ("contrast", "focus")),
 }
+BURDEN = ("source_chars", "question_chars", "candidate_chars", "review_sessions", "inference_ns")
 
 
 def names(root, orders):
@@ -66,6 +68,29 @@ def measurements(meter, status, prep, publication, era):
             "inconsistent times")
 
 
+def fresh_counts(view, grade, status):
+    """Aggregate support counts and review exposure. Characters are not human minutes."""
+    order, offers = view["order"], view["offers"]
+    sections = order["sections"]
+    size = {s["id"]: len(s["origin"])+len(s["text"]) for s in order["sources"]}
+    n = len(sections)
+    delivered = status["status"] == "Delivered"
+    require(not view["fixed"] and status["assessments"] == sum(map(len, offers))
+            and type(status["inference_ns"]) is int and status["inference_ns"] > 0
+            and all(type(grade[k]) is int and 0 <= grade[k] <= n for k in grade_e32.COUNTS)
+            and grade["questions"] == len(offers) == n
+            and grade["duplicates"] == n - len({row[0] for row in offers})
+            and grade["primary_hits"] <= grade["offer_hits"] <= grade["primary_hits"] + status["assessments"] - n
+            and (grade["offer_hits"] == n if delivered else grade["delivered_hits"] == 0)
+            and grade["accepted"] == (grade["delivered_hits"] == n), "unbound question counts")
+    return dict(**{k: grade[k] for k in grade_e32.COUNTS},
+                source_chars=sum(size.values()),
+                question_chars=sum(len(s["heading"])+len(s["question"]) for s in sections),
+                candidate_chars=sum(size[ref] for row in offers for ref in row),
+                review_sessions=1, inference_ns=status["inference_ns"],
+                tokens=status["input_tokens"]+status["output_tokens"])
+
+
 def assess(era, system, arm, root, held):
     control = importlib.import_module(system+".folio.control")
     orders, pin = batch(era)
@@ -76,6 +101,10 @@ def assess(era, system, arm, root, held):
             and grades["orders"].keys() == orders.keys(), "grade inventory")
     rows = {}
     mode = "contrast" if era == 33 else arm
+    fresh = era in (35, 36)
+    grade_fields = {"status", "accepted", "escape", "manifest", "delivery"}
+    if fresh:
+        grade_fields.update(grade_e32.COUNTS)
     bank = importlib.import_module(system+".folio.memory").Bank("study") if arm == "reuse" else None
     # Manifest order is the production sequence. Rebuild the owner's generation
     # solely from verified first issues, never from archived cache entries.
@@ -96,7 +125,7 @@ def assess(era, system, arm, root, held):
         status = control.verify(folder, raw, seal, approval, inherited=bank)
         job = folder/"runs/job"
         delivered = status["status"] == "Delivered"
-        require(grade.keys() == {"status", "accepted", "escape", "manifest", "delivery"}
+        require(grade.keys() == grade_fields
                 and meter["manifest"] == grade["manifest"] == digest(read(job/"manifest.json"))
                 and grade["status"] == status["status"] and grade["delivery"] == audit(job).get("delivery.zip")
                 and type(grade["accepted"]) is bool and type(grade["escape"]) is bool
@@ -112,15 +141,21 @@ def assess(era, system, arm, root, held):
         changed = int(bool(picks and any(c != row[0] for c, row in zip(picks, view["offers"], strict=True))))
         rows[key] = dict(**meter, questions=len(view["offers"]), accepted=grade["accepted"],
                          escape=grade["escape"], product=grade["delivery"], alternate=changed)
+        if fresh:
+            rows[key].update(fresh_counts(view, grade, status))
     totals = {k: sum(row[k] for row in rows.values()) for k in
               ("accepted", "escape", "input_tokens", "output_tokens", "tools", "assessments", "reused",
                "questions", "calls", "elapsed_ns", "review_ns", "replay_ns", "alternate")}
     totals.update(tokens=totals["input_tokens"]+totals["output_tokens"],
                   good_per_hour=round(3.6e12*totals["accepted"]/totals["elapsed_ns"], 3))
     statuses = Counter(row["status"] for row in rows.values())
-    require(encode(grades["totals"]) == encode(dict(orders=len(rows), delivered=statuses["Delivered"],
-            accepted=totals["accepted"], escapes=totals["escape"], failed=len(rows)-totals["accepted"],
-            statuses=dict(statuses))), "grade totals")
+    expected = dict(orders=len(rows), delivered=statuses["Delivered"], accepted=totals["accepted"],
+                    escapes=totals["escape"], failed=len(rows)-totals["accepted"], statuses=dict(statuses))
+    if fresh:
+        for field in grade_e32.COUNTS + BURDEN:
+            totals[field] = sum(row[field] for row in rows.values())
+        expected.update({k: totals[k] for k in grade_e32.COUNTS})
+    require(encode(grades["totals"]) == encode(expected), "grade totals")
     if era == 33:
         totals.update(learning_ns=sum(row["learning_ns"] for row in rows.values()),
                       publications=sum(row["publication"] is not None for row in rows.values()),
