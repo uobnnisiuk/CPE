@@ -71,3 +71,39 @@ class Comparison(unittest.TestCase):
                 path = self.order("wrong"+str(i), ok=False)
             proof = decode(read(path/"evidence.json"))
             self.assertEqual([proof[k]["verdict"] for k in ("result", "properties")], ["Fail", "Fail"])
+
+    def test_ambiguous_preamble_must_not_cancel_two_deviations(self):
+        from cpe.orders.intake import resolve
+        from cpe.plant import Halt
+        plan = "添付CSVから,月,費用\nA,1,8\nB,1,1\n"
+        actual = "添付CSVから,月,費用\nA,1,1\nB,1,8\n"
+        tables = {"plan.csv": plan, "actual.csv": actual}
+        query = "月別に費用の計画実績を照合し、要確認一覧を作成してください"
+        for request, files, name, candidate in (
+            (query, tables, "review.csv", "順位,月,計画,実績,差異,照合区分\n"),
+            ("月別に費用の合計を集計してください", {"source.csv": plan}, "totals.csv", "月,total\n1,9\n"),
+            ("月別に件数を集計してください", {"source.csv": plan}, "metrics.csv", "月,件数\n1,2\n"),
+        ):
+            contract = resolve(request, files)
+            original = dict(request=request, files=files, contract=contract, products={name: candidate})
+            ambiguous = dict(original, request="添付CSVから、"+request)
+            with self.assertRaises(Halt):
+                resolve(ambiguous["request"], files)
+            for inspect in (engine.independent, engine.predicates):
+                self.assertEqual(inspect(original)["verdict"], "Pass")
+                self.assertNotEqual(inspect(ambiguous)["verdict"], "Pass")
+        # Reordering two keys identifies both columns unambiguously.
+        with ZipFile(self.src, "w") as z:
+            for filename, text in tables.items():
+                z.writestr(filename, text)
+        for name, prefix, expect in (("ambiguous", "添付CSVから、", "Blocked"),
+                                     ("explicit", "月、添付CSVから別に", "Delivered")):
+            order = prefix + (query if name == "ambiguous" else query.split("別に")[1])
+            row = runtime.submit(self.plant, name, order, self.src)
+            self.assertEqual(row["status"], expect)
+            path = self.plant.lookup(name)
+            if expect == "Delivered":
+                with ZipFile(path/"delivery.zip") as z:
+                    self.assertEqual(len(z.read("review.csv").splitlines()), 3)
+            else:
+                self.assertFalse(audit(path).keys() & {"gate.json", "permit.json", "delivery.zip"})

@@ -56,4 +56,11 @@ def resolve(request, files):
     products = result["products"]
     require(products and sorted(set(products)) == products and
             all(re.fullmatch(r"[\w-]+\.[a-z0-9]+", p) for p in products), "delivery names")
+    # The optional preamble can also be a literal first grouping column.
+    # Apply before dispatch, including the legacy single-sum matcher.
+    if (re.sub(r"\s", "", request).startswith("添付CSVから、")
+            and (len(result.get("groups", ())) == 1 or "group" in result)):
+        from .profiles.tabular import columns
+        require(all("添付CSVから" not in columns(data) for data in files.values()),
+                "ambiguous first group and preamble")
     return result

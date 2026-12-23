@@ -270,6 +270,11 @@ def inspect(request, files, contract, products):
     require(isinstance(contract, dict) and isinstance(contract['products'], list))
     with contextlib.closing(sqlite3.connect(':memory:')) as db:
         db.execute('PRAGMA foreign_keys = ON')
+        if (''.join(request.split()).startswith('添付CSVから、')
+                and ('group' in contract or len(contract.get('groups', [])) == 1)):
+            for data in files.values():
+                header = next(csv.reader(io.StringIO(data), strict=True), [])
+                require('添付CSVから' not in header)
         expected = CHECKS[contract['kind']](request, files, contract, db)
     if not isinstance(products, dict) or set(products) != set(contract['products']):
         return dict(verdict='Fail', errors=['product set'], checked=[])

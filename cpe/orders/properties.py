@@ -205,6 +205,11 @@ RULES = {"maintenance": consistency, "group_sum": conservation,
 
 def check(payload):
     files, contract, products = (payload[k] for k in ("files", "contract", "products"))
+    if re.sub(r"\s", "", payload.get("request", "")).startswith("添付CSVから、"):
+        if "group" in contract or len(contract.get("groups", ())) == 1:
+            for source in files.values():
+                if "添付CSVから" in next(csv.reader(io.StringIO(source)), []):
+                    raise ValueError("ambiguous source prefix")
     ok = (sorted(products) == contract["products"] and
           RULES[contract["kind"]](files, contract, products, request=payload.get("request")))
     return dict(verdict="Pass" if ok else "Fail", errors=[] if ok else ["invariant"],
