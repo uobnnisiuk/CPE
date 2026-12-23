@@ -2,7 +2,7 @@
 from copy import deepcopy
 
 from ..plant import Halt, decode, encode, require, version
-from . import planning
+from . import dataflow, planning
 
 
 def expand(order, policy):
@@ -59,14 +59,36 @@ def expand(order, policy):
         raise Halt("invalid relation input") from exc
 
 
+def supplement(order, rows):
+    """Additional installer-owned, disjoint observations. Not a planning input."""
+    planning.intake(order, order["request"])
+    api = order.get("interface")
+    require(api and len(api["args"]) == 1 and len(api["tests"]) == 5
+            and type(rows) is list and len(rows) == 12, "qualification scope")
+    for row in rows:
+        require(type(row) is dict and row.keys() == {"args", "expected"}
+                and type(row["args"]) is list and len(row["args"]) == 1
+                and type(row["expected"]) is dict and row["expected"].keys() == api["fields"].keys()
+                and all(type(n) is int and abs(n) <= 10**12 for n in row["expected"].values()),
+                "qualification coverage")
+    functions = planning.external_functions(order)
+    functions[0]["tests"].extend(deepcopy(rows))
+    tests = functions[0]["tests"]
+    require(len({version(t["args"]) for t in tests}) == len(tests), "overlapping checks")
+    dataflow.domain(dict(api, tests=tests))
+    return functions
+
+
 def inspection(pins):
     """Rebuild the independent check set from the pinned external inputs."""
     order = decode(pins.raw["order"])
     if "assurance" in pins.raw:
         record = decode(pins.raw["assurance"])
         require(type(record) is dict and set(record) == {"contract", "attachment", "policy"}
-                and record["contract"] == "relations/1"
+                and record["contract"] in ("relations/1", "examples/1")
                 and record["attachment"] == pins.hashes["order"], "unbound QA contract")
+        if record["contract"] == "examples/1":
+            return supplement(order, record["policy"])
         order = expand(order, record["policy"])
     return planning.external_functions(order)
 
@@ -75,7 +97,8 @@ def criteria(pins):
     terms = planning.acceptance(decode(pins.raw["order"]))
     if "assurance" in pins.raw:
         checks = inspection(pins)
-        terms.append(dict(contract="relations/1", approval=pins.hashes["assurance"],
+        terms.append(dict(contract=decode(pins.raw["assurance"])["contract"],
+                          approval=pins.hashes["assurance"],
                           checks=version(checks), count=len(checks[0]["tests"])))
     return terms
 
