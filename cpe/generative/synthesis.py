@@ -44,12 +44,12 @@ def propose(meter, message, fields):
     return result
 
 
-def approve(meter, order, g1, reply, previous, options, locked, assets=None):
+def approve(meter, order, g1, reply, previous, options, locked, assets=None, combine=False):
     guard = meter.guard
     require(version(order) == version(decode(guard.pins.raw["order"])), "order drift")
     if assets is not None:
         require(previous is None and options is not None, "mixed transfer")
-        transfer.check(order["interface"], guard.pins, assets, locked)
+        transfer.check(order["interface"], guard.pins, assets, locked, combine)
     if assets is not None and not options["options"]:
         require(not reply and meter.totals["calls"] == 0, "unexpected inference")
     else:
@@ -161,9 +161,10 @@ def run(meter, order, specs, g1, states, first, selection):
     revisions, cache, locked = [], {}, {}
     fields = list(api["fields"])
     options, previous = None, None
+    combine = selection.harness == "compose"
     assets = None
     if reuse:
-        assets = transfer.inspect(meter, api)
+        assets = transfer.inspect(meter, api, True) if combine else transfer.inspect(meter, api)
         locked = {k: v["term"] for k, v in assets["selected"].items()}
         fields = [k for k in fields if k not in locked]
     if menu and not fields:
@@ -178,7 +179,7 @@ def run(meter, order, specs, g1, states, first, selection):
         try:
             if fields:
                 reply = propose(meter, message, fields)
-            graph = approve(meter, order, g1, reply, previous, options, locked, assets)
+            graph = approve(meter, order, g1, reply, previous, options, locked, assets, combine)
         except Halt as exc:
             if exc.status != "Blocked" or meter.totals["recoveries"]:
                 raise

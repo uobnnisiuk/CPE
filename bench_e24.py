@@ -8,9 +8,15 @@ from time import monotonic_ns
 from audit_e6 import freeze
 from cpe.plant import decode, digest, encode, read, require, save_new
 
-ORDERS = {24: "survey reservoir tuning cable", 25: "kiln credits contour batches runoff"}
-APPROVED = ["18db3581e2fcc5dfb73725127f8671a503e51ac8e7293751dff378ee3a7c3a8e"]
-INSTALLATIONS = {(25, "reuse"): 1}
+ORDERS = {24: "survey reservoir tuning cable", 25: "kiln credits contour batches runoff",
+          26: "frost backlog ballots descent clearing"}
+APPROVED = ["18db3581e2fcc5dfb73725127f8671a503e51ac8e7293751dff378ee3a7c3a8e",
+            "2947f17e3b89487a57a6152bfbf3f0e65d0f7656b7e8508a9591d2f0f549f0ca"]
+INSTALLATIONS = {(25, "reuse"): 1, (26, "first"): 1, (26, "second"): 2, (26, "compose"): 2}
+
+
+def harness(mode):
+    return "reuse" if mode in ("first", "second") else mode
 
 
 def install(line, plant, era, mode):
@@ -34,7 +40,7 @@ def run(era, mode, ref, output):
         start = monotonic_ns()
         options = install(line, plant, era, mode)
         setup = monotonic_ns()-start
-        selection = line.runtime.plugins.Selection(harness=mode)
+        selection = line.runtime.plugins.Selection(harness=harness(mode))
         start = monotonic_ns()
         with local("q40") as device:
             times = dict(startup_ns=monotonic_ns()-start, ref=ref, mode=mode, orders={})
