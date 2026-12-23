@@ -1,0 +1,67 @@
+{
+  "request": "録音した複数の音声トラックの同期ずれを調べる関数を作成してください。",
+  "interface": {
+    "name": "sync_audit",
+    "args": [
+      "delays"
+    ],
+    "spec": "delays は各トラックの基準音からのずれをミリ秒単位で記録した0〜32個の整数（−1000〜1000）。正は遅れ、負は先行、0は同期を表す。空なら全項目0。",
+    "fields": {
+      "balance": "正負を含めたずれの合計。",
+      "effort": "各トラックを個別に同期させるために動かす時間の総量。前後どちらへの移動も正の量で数える。",
+      "worst": "一つのトラックで必要な移動量の最大値。"
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "balance": 0,
+          "effort": 0,
+          "worst": 0
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            3
+          ]
+        ],
+        "expected": {
+          "balance": 3,
+          "effort": 3,
+          "worst": 3
+        }
+      },
+      {
+        "args": [
+          [
+            17,
+            4,
+            9,
+            4
+          ]
+        ],
+        "expected": {
+          "balance": 34,
+          "effort": 34,
+          "worst": 17
+        }
+      },
+      {
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": {
+          "balance": 5,
+          "effort": 5,
+          "worst": 5
+        }
+      }
+    ]
+  }
+}

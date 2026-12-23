@@ -1,0 +1,74 @@
+{
+  "request": "Report travel and working range of a machine carriage across a test cycle.",
+  "interface": {
+    "name": "cycle_review",
+    "args": [
+      "moves"
+    ],
+    "spec": "moves contains 0 to 32 consecutive signed displacements in millimetres, each an integer from -1000 to 1000. The carriage starts at zero. Record its position after each move, including moves of zero distance. The starting position before the first move is not a recorded position. With no moves, return zero for every measure.",
+    "fields": {
+      "travel": "Total distance travelled in both directions combined.",
+      "finish": "Signed final position.",
+      "extent": "Difference between the highest and lowest recorded positions.",
+      "returns": "Number of recorded positions at zero."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "travel": 0,
+          "finish": 0,
+          "extent": 0,
+          "returns": 0
+        }
+      },
+      {
+        "args": [
+          [
+            2
+          ]
+        ],
+        "expected": {
+          "travel": 2,
+          "finish": 2,
+          "extent": 0,
+          "returns": 0
+        }
+      },
+      {
+        "args": [
+          [
+            1,
+            7,
+            2,
+            2
+          ]
+        ],
+        "expected": {
+          "travel": 12,
+          "finish": 12,
+          "extent": 11,
+          "returns": 0
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            3,
+            3,
+            1
+          ]
+        ],
+        "expected": {
+          "travel": 7,
+          "finish": 7,
+          "extent": 7,
+          "returns": 1
+        }
+      }
+    ]
+  }
+}
