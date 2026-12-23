@@ -70,6 +70,7 @@ def produce(meter, order, request, specs, states, first, normalization):
     plan = planning.design(meter, request, specs)
     require(normalization in {"prefix-v1", "bound-v2"}, "installation")
     plan["normalization"] = normalization
+    plan["quality_loop"] = meter.loop
     g2 = db.put("L3", "g2", dict(g1=g1, **plan))
     db.send("control", "L3", "L2", "dispatch", plan=g2)
     module, lineage = workflow.supervise(meter, request, specs, plan, states, first)
@@ -86,7 +87,7 @@ def produce(meter, order, request, specs, states, first, normalization):
 
 
 def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto",
-           normalization="bound-v2"):
+           normalization="bound-v2", loop="e4"):
     """A is a measurement-only flat agent. The order CLI always uses B."""
     start = time.monotonic()
     with plant.lock("worker", False):
@@ -99,7 +100,7 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
         db = Ledger(private, name)
         guard = Guard(db, pins)
         guard.deadline = start + LIMITS["seconds"]
-        meter = Meter(guard, model, seed)
+        meter = Meter(guard, model, seed, loop)
         states, first, specs = {}, {}, {}
         reason, status = "", "Blocked"
         try:

@@ -142,6 +142,8 @@ def evaluate(payload):
         tree = ast.parse(source)
         validate(tree, contracts)
         env = {'__builtins__': BUILTINS.copy()}
+        collect = payload.get("observe") is True
+        failures = []
         exec(compile(tree, '<candidate>', 'exec'), env)
         for name, spec in contracts.items():
             for test in spec['tests']:
@@ -152,11 +154,23 @@ def evaluate(payload):
                     snapshot = json.dumps(args, sort_keys=True)
                     actual = env[name](*args)
                     if json.dumps(args, sort_keys=True) != snapshot:
-                        return result('Fail', checked, name + ' modified input arguments')
-                    if not exact(actual, expected):
-                        return result('Fail', checked, context + ' actual=' + short(actual))
+                        failures.append([checked, name + ' modified input arguments'])
+                        break
+                    if exact(actual, expected):
+                        continue
+                    detail = context + ' actual=' + short(actual)
                 except Exception as exc:
-                    return result('Fail', checked, context + ' raised=' + type(exc).__name__)
+                    detail = context + ' raised=' + type(exc).__name__
+                failures.append([checked, detail])
+                if not collect:
+                    break
+            if failures and (not collect or failures[-1][1] == name + ' modified input arguments'):
+                break
+        if failures:
+            answer = result('Fail', checked, failures[0][1])
+            if collect:
+                answer["failures"] = failures
+            return answer
     except Exception as exc:
         return result('Fail', checked, type(exc).__name__ + ' ' + str(exc)[:160])
     return result('Pass', checked)

@@ -17,7 +17,7 @@ def change(before, after):
                 progress=bool(resolved and not added and not lost))
 
 
-def decide(observation, prior, attempt, maximum, parents):
+def decide(observation, prior, attempt, maximum, parents, *, retain=()):
     """Choose an authorized work instruction. No authority to release or rewrite a parent."""
     delta = change(prior, observation)
     failures = observation["failures"]
@@ -31,6 +31,8 @@ def decide(observation, prior, attempt, maximum, parents):
         action = "stalled"
     else:
         action = failures[0]["strategy"]
+        if action in retain and not prior:
+            action = "revise"
     return dict(action=action, target=observation["target"], parent_refs=parents,
                 observed=version(observation), prior=version(prior) if prior else None,
                 delta=delta, attempt=attempt, remaining=maximum-attempt)

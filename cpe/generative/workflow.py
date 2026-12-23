@@ -5,6 +5,7 @@ import json
 from ..orders.harness import Work
 from ..plant import Halt, require, version
 from .equipment import LIMITS, passes
+from . import quality, software
 
 RULES = ("Return Python 3 code only. Your code block requests a run of the public test tool. "
          "Implement exactly the listed functions with their exact argument names. No imports, "
@@ -51,6 +52,18 @@ def extract(raw, prefix, policy="bound-v2"):
     return code
 
 
+def assess(result, validation, code, prior, trial, limit, parents):
+    observation = software.observe(result, validation, code)
+    decision = quality.decide(observation, prior, trial, limit, parents, retain={"boundary"})
+    return observation, decision
+
+
+def repair_message(request, spec, prefix, observation, decision, feedback):
+    if decision["action"] == "revise":
+        return context(request, [spec], prefix, "", feedback, "bound-v2")
+    return software.revision(request, spec, prefix, observation, decision["action"], RULES)
+
+
 def work(meter, request, targets, parents, approach, node, first, *, flat=False, limit=3, policy="bound-v2"):
     db, s = meter.log, meter.totals
     validation = [f for f, _ in parents] + targets
@@ -59,16 +72,22 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
     contract = Work(node, "generate", version([targets, prefix]), limit)
     if not flat:
         db.send("control", "L2", "L1", "work", **asdict(contract))
+    adaptive = not flat and meter.loop == "e5"
+    require(not adaptive or policy == "bound-v2", "unsupported repair contract")
+    parent_refs = {f["name"]: version(src) for f, src in parents}
+    observation, decision = None, None
     feedback, last = None, None
     for trial in range(1, limit+1):
         if feedback:
             s["repairs"] += 1
             if parents:
                 s["reused"] += len(parents)
-            db.send("control", "L1", "L1", "Repair", node=node, previous=version(feedback["source"]),
-                    defects=feedback["errors"], reuse=version(prefix))
-        msg = context(request, targets, prefix, approach, feedback,
-                      "prefix-v1" if flat else policy)
+            db.send("control", "L1", "L1", "Repair", **feedback["command"])
+        if adaptive and feedback:
+            msg = repair_message(request, targets[0], prefix, observation, decision, feedback)
+        else:
+            msg = context(request, targets, prefix, approach, feedback,
+                          "prefix-v1" if flat else policy)
         response = meter.complete("L1", node, msg, 520)
         code = extract(msg.get("start", "") + response, prefix, policy)
         first.setdefault(node, code)
@@ -78,7 +97,12 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
         # A code block can propose only the local test operation.
         require(len(candidate.encode()) <= 24000 and "<|" not in code, "invalid action")
         result = meter.test(node, candidate, validation)
-        if passes(result, validation):
+        ok = passes(result, validation)
+        if adaptive and (ok or result.get("verdict") == "Fail"):
+            observation, decision = assess(result, validation, code, observation,
+                                           trial, limit, parent_refs)
+            db.send("observation", "L1", "L1", "Assessment", observation=observation, decision=decision)
+        if ok:
             if not flat:
                 with meter.guard.commit("L1", "accept-"+node):
                     db.send("observation", "L1", "L2", "StageAccepted", node=node,
@@ -87,10 +111,21 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
         require(result.get("verdict") == "Fail" and result.get("errors"), "public test unavailable")
         signature = version(result["errors"])
         db.send("observation", "L1", "L1", "Defect", node=node, result=result, trial=trial)
-        if not flat and signature == last:
-            raise Halt("same unresolved defect", "Exhausted")
-        last = signature
-        feedback = dict(source=code, errors=result["errors"][:4])
+        if adaptive:
+            action = decision["action"]
+            if action in ("refer-parent", "limit", "stalled"):
+                db.send("observation", "L1", "L2", "Escalate", node=node, cause=action,
+                        inspect_parents=list(parent_refs), record=version(decision))
+                raise Halt("repair "+action, "Blocked" if action == "refer-parent" else "Exhausted")
+            feedback = dict(source=code, errors=result["errors"][:4],
+                            command=quality.command(observation, decision, code, prefix))
+        else:
+            if not flat and signature == last:
+                raise Halt("same unresolved defect", "Exhausted")
+            last = signature
+            errors = result["errors"][:4]
+            feedback = dict(source=code, errors=errors, command=dict(
+                node=node, previous=version(code), defects=errors, reuse=version(prefix)))
     raise Halt("work attempts", "Exhausted")
 
 

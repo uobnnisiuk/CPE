@@ -93,9 +93,14 @@ def supplemental(pins):
             for key, blob in dict(files, **{"manifest.json": manifest}).items():
                 check(Path(key).name == key and key not in (".", ".."), "file name")
                 (base/key).write_bytes(blob)
-            # Reuse the tagged checkout's verifier without changing its working tree.
-            from cpe.generative.verify import verify
-            result = verify(base, source, json.loads(source.read_bytes())["request"])
+            # Restore E4's source pins even when invoked from a later release.
+            archive = Path(tmp)/"source.tar"
+            subprocess.run(["git", "archive", "--output", archive, STUDY, "cpe"], check=True)
+            with tarfile.open(archive) as z:
+                z.extractall(tmp, filter="data")
+            result = json.loads(subprocess.check_output(
+                [sys.executable, "-B", "-m", "cpe.generative", "verify", run,
+                 "--attachment", source.resolve()], cwd=tmp, env={}))
             check(result == json.loads((p/"verified.json").read_bytes()), "CLI replay")
     print("PASS supplementary CLI shipment, blocked output and two-token intervention")
 

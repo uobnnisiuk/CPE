@@ -25,7 +25,7 @@ def check(path, pins, request, profile):
             and a["ac"] == ["signature", "dependencies", "pure Python", "all public tests"]
             and a["parent"] == version(obj) and b["g1"] == version(a)
             and c["g2"] == version(b), "contract binding")
-    bank = install(SimpleNamespace(profile=profile, generate=None))
+    bank = install(SimpleNamespace(profile=profile, generate=None), b["quality_loop"])
     steps = validate(b["proposal"], specs, bank, stats["plan_calls"])
     require(b["inventory"] == bank.inventory() and b["steps"] == steps
             and b["workers"] == 1 and b["schedule"] == schedule(steps)

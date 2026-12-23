@@ -17,10 +17,10 @@ TEST = Need("test", "sandbox", "module+examples->checks/v1", "strict/v1", "local
 QA = Need("inspect-code", "sandbox", "module+examples->checks/v1", "strict/v1", "independent")
 
 
-def inspect(source, functions):
+def inspect(source, functions, *, observe=False):
     with tempfile.TemporaryDirectory() as temp:
         run = subprocess.run([sys.executable, "-I", "-B", WORKER], cwd=temp, env={},
-                             input=encode(dict(source=source, functions=functions)),
+                             input=encode(dict(source=source, functions=functions, observe=observe)),
                              capture_output=True, timeout=5, check=True)
     return decode(run.stdout)
 
@@ -32,16 +32,25 @@ def passes(result, functions):
             and result["checked"] == sum(len(f["tests"]) for f in functions) > 0)
 
 
-def install(model):
+def diagnose(source, functions):
+    return inspect(source, functions, observe=True)
+
+
+def install(model, loop="e4"):
+    require(loop in ("e4", "e5"), "unknown repair control")
+    local = Device("public-check-v1", TEST, frozenset({"L1"}), inspect)
+    if loop == "e5":
+        local = Device("public-vector-v2", TEST, frozenset({"L1"}), diagnose)
     return Bank([Device(model.profile["id"], INFER, frozenset({"L1", "L3"}),
                         model.generate, capacity=LIMITS["calls"]),
-                 Device("public-check-v1", TEST, frozenset({"L1"}), inspect),
+                 local,
                  Device("isolated-qa-v1", QA, frozenset({"QA"}), inspect)])
 
 
 class Meter(XRI):
-    def __init__(self, guard, model, seed):
-        super().__init__(guard, install(model))
+    def __init__(self, guard, model, seed, loop="e4"):
+        super().__init__(guard, install(model, loop))
+        self.loop = loop
         self.model = model
         self.log = guard.db
         self.seed = seed
