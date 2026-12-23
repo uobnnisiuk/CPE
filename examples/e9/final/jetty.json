@@ -1,0 +1,84 @@
+{
+  "request": "Return a dictionary describing the queue at a single service counter.",
+  "interface": {
+    "name": "queue_report",
+    "args": [
+      "arrivals",
+      "minutes"
+    ],
+    "spec": "Input arrivals is a possibly empty list of nonnegative integer customer arrival times in minutes in nondecreasing order. Input minutes is the positive integer service time per customer. The counter starts free. Serve one customer at a time in input order, starting as soon as both the customer and the counter are available. Service may begin when the previous service ends.",
+    "fields": {
+      "starts": "List of integer service start times in input order.",
+      "wait": "Integer sum of all customer waiting times before service.",
+      "idle": "Integer total minutes the counter is free between services. Exclude time before the first service and after the last."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            4,
+            11,
+            11
+          ],
+          3
+        ],
+        "expected": {
+          "starts": [
+            3,
+            6,
+            11,
+            14
+          ],
+          "wait": 5,
+          "idle": 2
+        }
+      },
+      {
+        "args": [
+          [],
+          4
+        ],
+        "expected": {
+          "starts": [],
+          "wait": 0,
+          "idle": 0
+        }
+      },
+      {
+        "args": [
+          [
+            7
+          ],
+          2
+        ],
+        "expected": {
+          "starts": [
+            7
+          ],
+          "wait": 0,
+          "idle": 0
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            5,
+            10
+          ],
+          5
+        ],
+        "expected": {
+          "starts": [
+            0,
+            5,
+            10
+          ],
+          "wait": 0,
+          "idle": 0
+        }
+      }
+    ]
+  }
+}

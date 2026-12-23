@@ -1,0 +1,87 @@
+{
+  "request": "Return a dictionary describing attempts to redeem single-use vouchers.",
+  "interface": {
+    "name": "voucher_report",
+    "args": [
+      "codes"
+    ],
+    "spec": "Input codes is a possibly empty list of nonempty case-sensitive ASCII letter strings in redemption order. The first occurrence of each code is accepted. Every later occurrence of that code is blocked.",
+    "fields": {
+      "accepted": "List of accepted codes in redemption order.",
+      "flagged": "List of codes that were blocked at least once, each listed once in the order of its first blocked attempt.",
+      "blocked": "Integer number of blocked attempts, including all repeats."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "b",
+            "b",
+            "a"
+          ]
+        ],
+        "expected": {
+          "accepted": [
+            "a",
+            "b"
+          ],
+          "flagged": [
+            "b",
+            "a"
+          ],
+          "blocked": 3
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "accepted": [],
+          "flagged": [],
+          "blocked": 0
+        }
+      },
+      {
+        "args": [
+          [
+            "Y",
+            "y"
+          ]
+        ],
+        "expected": {
+          "accepted": [
+            "Y",
+            "y"
+          ],
+          "flagged": [],
+          "blocked": 0
+        }
+      },
+      {
+        "args": [
+          [
+            "c",
+            "c",
+            "d",
+            "c",
+            "d"
+          ]
+        ],
+        "expected": {
+          "accepted": [
+            "c",
+            "d"
+          ],
+          "flagged": [
+            "c",
+            "d"
+          ],
+          "blocked": 3
+        }
+      }
+    ]
+  }
+}

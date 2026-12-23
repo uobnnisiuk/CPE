@@ -1,0 +1,81 @@
+{
+  "request": "Return a dictionary tracking water in a storage tank.",
+  "interface": {
+    "name": "tank_report",
+    "args": [
+      "capacity",
+      "initial",
+      "changes"
+    ],
+    "spec": "Input capacity is a positive integer tank size in liters. Integer initial is the starting level from 0 to capacity inclusive. Input changes is a possibly empty list of signed integer liters in time order. Positive entries add water. Negative entries request withdrawals. At each entry discard any overflow and leave any unmet demand unfilled. Neither carries over to later entries.",
+    "fields": {
+      "final": "Integer liters of water left in the tank.",
+      "spilled": "Integer total liters discarded due to overflow.",
+      "unmet": "Integer total liters requested but unavailable."
+    },
+    "tests": [
+      {
+        "args": [
+          10,
+          8,
+          [
+            5,
+            -12,
+            4
+          ]
+        ],
+        "expected": {
+          "final": 4,
+          "spilled": 3,
+          "unmet": 2
+        }
+      },
+      {
+        "args": [
+          6,
+          2,
+          []
+        ],
+        "expected": {
+          "final": 2,
+          "spilled": 0,
+          "unmet": 0
+        }
+      },
+      {
+        "args": [
+          5,
+          0,
+          [
+            -4,
+            8,
+            -3,
+            5,
+            -7
+          ]
+        ],
+        "expected": {
+          "final": 0,
+          "spilled": 5,
+          "unmet": 6
+        }
+      },
+      {
+        "args": [
+          8,
+          8,
+          [
+            0,
+            -8,
+            8
+          ]
+        ],
+        "expected": {
+          "final": 8,
+          "spilled": 0,
+          "unmet": 0
+        }
+      }
+    ]
+  }
+}

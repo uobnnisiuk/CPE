@@ -1,0 +1,88 @@
+{
+  "request": "Return a dictionary summarizing transaction fees in cents.",
+  "interface": {
+    "name": "fee_report",
+    "args": [
+      "prices",
+      "rate"
+    ],
+    "spec": "Input prices is a possibly empty list of nonnegative integer prices in cents. Input rate is an integer percentage from 0 to 100. The fee on each price is rate percent of that price, rounded independently to the nearest cent. Round exactly half a cent upward.",
+    "fields": {
+      "fees": "List of integer fees in input order.",
+      "total": "Integer sum of the rounded fees.",
+      "zero": "Integer count of fees that round to zero."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            5,
+            7
+          ],
+          25
+        ],
+        "expected": {
+          "fees": [
+            0,
+            1,
+            1,
+            2
+          ],
+          "total": 4,
+          "zero": 1
+        }
+      },
+      {
+        "args": [
+          [],
+          15
+        ],
+        "expected": {
+          "fees": [],
+          "total": 0,
+          "zero": 0
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            10,
+            25
+          ],
+          100
+        ],
+        "expected": {
+          "fees": [
+            0,
+            10,
+            25
+          ],
+          "total": 35,
+          "zero": 1
+        }
+      },
+      {
+        "args": [
+          [
+            5,
+            5,
+            15
+          ],
+          10
+        ],
+        "expected": {
+          "fees": [
+            1,
+            1,
+            2
+          ],
+          "total": 4,
+          "zero": 0
+        }
+      }
+    ]
+  }
+}
