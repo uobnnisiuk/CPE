@@ -262,7 +262,75 @@ def comparison(request, files, c, db):
     return result
 
 
-CHECKS = {'maintenance': maintenance, 'group_sum': grouped, 'metrics': metrics, 'comparison': comparison}
+def selection_outputs(items, limits, key, cost, score):
+    """Independent reference over reachable exact spends, including zero."""
+    require(1 <= len(items) <= 128 and type(limits) is list and 1 <= len(limits) <= 5
+            and all(type(b) is int and 1 <= b <= 2000 for b in limits)
+            and limits == sorted(set(limits)))
+    best = {0: (0, ())}
+    for name in sorted(items, reverse=True):
+        amount, value = items[name]
+        require(type(amount) is int and amount > 0 and type(value) is int and value >= 0)
+        # Snapshot before adding the item. Prepending preserves order on ties.
+        for spent, (loss, names) in list(best.items()):
+            total = spent + amount
+            if total <= limits[-1]:
+                option = loss - value, (name,) + names
+                if total not in best or option < best[total]:
+                    best[total] = option
+
+    choices = [('上限', '候補', '消費量', '価値')]
+    scenarios = [('上限', '選定数', '消費合計', '残枠', '価値合計', '価値増分')]
+    lines = [f'{score}の最大化案', f'候補 {key}（{len(items)}件）／制約 {cost}']
+    previous = 0
+    for limit in limits:
+        loss, used, selected = min((loss, spent, names) for spent, (loss, names) in best.items()
+                                   if spent <= limit)
+        value = -loss
+        choices.extend((limit, k, *items[k]) for k in selected)
+        scenarios.append((limit, len(selected), used, limit-used, value, value-previous))
+        lines.append(f'上限 {limit}　選定 {len(selected)}件　消費 {used}　残枠 {limit-used}　'
+                     f'価値 {value}（増分 {value-previous}）')
+        previous = value
+    lines.extend(['各上限は独立した提案です。', ''])
+    return {'choices.csv': csv_output(choices), 'scenarios.csv': csv_output(scenarios),
+            'decision.txt': '\n'.join(lines)}
+
+
+def selection(request, files, c, db):
+    """Derive the binding from the original request, independently of G1."""
+    require(len(request) <= 500 and len(files) == 1)
+    source, = files
+    text = files[source]
+    require(source.lower().endswith('.csv') and type(text) is str)
+    body = ''.join(request.split()).removeprefix('添付CSVから、').removesuffix('。')
+    end = 'の合計を最大化する選定案を作成してください'
+    require(body.endswith(end))
+    key, rest = body.removesuffix(end).split('を候補に、')
+    cost, rest = rest.split('の上限')
+    bounds, score = rest.split('で')
+    require(re.fullmatch('[1-9][0-9]{0,3}(、[1-9][0-9]{0,3}){0,4}', bounds))
+    limits = list(map(int, bounds.split('、')))
+    require(type(c.get('limits')) is list and all(type(b) is int for b in c['limits'])
+            and c == dict(kind='selection', csv=source, key=key, cost=cost, score=score,
+                          limits=limits, products=['choices.csv', 'decision.txt', 'scenarios.csv']))
+    fields = {key, cost, score}
+    require(len(fields) == 3 and all('の上限' not in s and 'で' not in s for s in fields))
+    cell = r'(?:"(?:[^"\r\n]|"")*"|[^",\r\n]*)'
+    record = re.compile(rf'{cell}(?:,{cell})*(?:\r\n?|\n)?')
+    require(all(record.fullmatch(line) for line in io.StringIO(text, newline='')))
+    items = {}
+    for row in table(text, fields, extra=True):
+        if not items:
+            require(all(re.fullmatch(r'[a-zA-Z_一-龥ぁ-んァ-ヶ][a-zA-Z0-9_一-龥ぁ-んァ-ヶ]{0,39}', col)
+                        for col in row))
+        require(len(items) < 128 and row[key] not in items)
+        items[row[key]] = (number(row[cost]), number(row[score]))
+    return selection_outputs(items, limits, key, cost, score)
+
+
+CHECKS = {'maintenance': maintenance, 'group_sum': grouped, 'metrics': metrics,
+          'comparison': comparison, 'selection': selection}
 
 
 def inspect(request, files, contract, products):
