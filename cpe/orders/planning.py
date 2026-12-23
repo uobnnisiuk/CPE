@@ -14,17 +14,25 @@ def qa_step(contract):
     return dict(device="verify", deps=contract["products"], fields=[], attempts=1)
 
 
+def recipes_for(family, contract):
+    # Only the installed family may expand the approved requirements.
+    if hasattr(family, "recipes"):
+        return family.recipes(deepcopy(contract))
+    return family.RECIPES
+
+
 def graph(contract):
     family = FAMILIES[contract["kind"]]
+    recipes = recipes_for(family, contract)
     steps = {}
     visiting = set()
 
     def add(name):
         if name in steps:
             return
-        require(name not in visiting and name in family.RECIPES, "unresolvable dependency")
+        require(name not in visiting and name in recipes, "unresolvable dependency")
         visiting.add(name)
-        device, deps, fields = family.RECIPES[name]
+        device, deps, fields = recipes[name]
         require(device in family.TOOLS, "out of profile")
         for dep in deps:
             add(dep)
@@ -38,6 +46,7 @@ def graph(contract):
 
 def validate(contract, steps, objective, calls, choices):
     family = FAMILIES[contract["kind"]]
+    recipes = recipes_for(family, contract)
     require(type(steps) is dict and steps.get("qa") == qa_step(contract), "QA coverage")
     pending = list(contract["products"])
     seen = set()
@@ -45,8 +54,8 @@ def validate(contract, steps, objective, calls, choices):
         node = pending.pop()
         if node in seen:
             continue
-        require(node != "qa" and node in family.RECIPES and node in steps, "missing stage")
-        op, deps, fields = family.RECIPES[node]
+        require(node != "qa" and node in recipes and node in steps, "missing stage")
+        op, deps, fields = recipes[node]
         expected = dict(device=op, deps=deps, fields=fields, attempts=ATTEMPTS)
         require(version(steps[node]) == version(expected) and op in family.TOOLS
                 and choices("L1", op), "unauthorized stage or unavailable equipment")

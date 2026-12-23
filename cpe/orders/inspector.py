@@ -134,7 +134,61 @@ def grouped(request, files, c, db):
     return {'totals.csv': csv_output([(group, 'total'), *result])}
 
 
-CHECKS = {'maintenance': maintenance, 'group_sum': grouped}
+def metrics(request, files, c, db):
+    """Bind the entire request independently, then aggregate the original rows in SQL."""
+    require(c.keys() == {'kind', 'csv', 'groups', 'metrics', 'products'})
+    require(c['products'] == ['metrics.csv'] and set(files) == {c['csv']}
+            and c['csv'].lower().endswith('.csv'))
+    keys, terms = c['groups'], c['metrics']
+    require(type(keys) is list and 1 <= len(keys) <= 2 and len(set(keys)) == len(keys))
+    require(type(terms) is list and 1 <= len(terms) <= 8)
+    text = files[c['csv']]
+    names = next(csv.reader(io.StringIO(text, newline=''), strict=True), [])
+    require(all('別に' not in s and re.fullmatch(
+        r'[a-zA-Z_一-龥ぁ-んァ-ヶ][a-zA-Z0-9_一-龥ぁ-んァ-ヶ]{0,39}', s) for s in names))
+    require(set(keys) <= set(names))
+    suffixes = {'count': '件数', 'distinct': 'の種類数', 'sum': 'の合計',
+                'min': 'の最小値', 'max': 'の最大値', 'ties': 'の最大値の件数'}
+    labels = []
+    for term in terms:
+        require(type(term) is dict and term.keys() == {'op', 'column'})
+        op, column = term['op'], term['column']
+        require(op in suffixes and (column == '' if op == 'count' else column in names))
+        labels.append(column + suffixes[op])
+    require(len(set(keys + labels)) == len(keys) + len(labels))
+    require(not (len(keys) == len(terms) == 1 and terms[0]['op'] == 'sum'))
+    body = ''.join(request.split()).removeprefix('添付CSVから、').removesuffix('。')
+    require(body.count('別に') == 1 and
+            body == '、'.join(keys) + '別に' + '、'.join(labels) + 'を集計してください')
+
+    rows = list(table(text, set(names)))
+    require(rows)
+    # User-supplied names and values never become SQL syntax. Preserve the
+    # original strings for distinct counts, including leading zeros.
+    db.execute('CREATE TABLE samples (a TEXT, b TEXT, raw TEXT, n INTEGER)')
+    aggregates = {'count': 'count(*)', 'distinct': 'count(distinct raw)',
+                  'min': 'min(n)', 'max': 'max(n)', 'sum': 'sum(n)'}
+    columns = []
+    for term in terms:
+        op, col = term['op'], term['column']
+        db.execute('DELETE FROM samples')
+        db.executemany('INSERT INTO samples VALUES (?,?,?,?)', (
+            (r[keys[0]], r[keys[1]] if len(keys) == 2 else '', r.get(col),
+             number(r[col]) if op not in ('count', 'distinct') else None)
+            for r in rows))
+        if op == 'ties':
+            query = """WITH peaks AS (SELECT a,b,max(n) AS n FROM samples GROUP BY a,b)
+                       SELECT a,b,count(*) FROM samples JOIN peaks USING(a,b,n) GROUP BY a,b"""
+        else:
+            query = 'SELECT a,b,' + aggregates[op] + ' FROM samples GROUP BY a,b'
+        columns.append({(a, b): value for a, b, value in db.execute(query)})
+    groups = sorted(columns[0])
+    require(all(sorted(column) == groups for column in columns))
+    result = [list(key[:len(keys)]) + [column[key] for column in columns] for key in groups]
+    return {'metrics.csv': csv_output([keys + labels, *result])}
+
+
+CHECKS = {'maintenance': maintenance, 'group_sum': grouped, 'metrics': metrics}
 
 
 def inspect(request, files, contract, products):

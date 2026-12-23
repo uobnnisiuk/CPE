@@ -43,7 +43,52 @@ def consistency(files, contract, products):
     return True
 
 
-RULES = {"maintenance": consistency, "group_sum": conservation}
+def metric_laws(files, contract, products):
+    """Check key coverage and each claimed statistic against its source population."""
+    keys, terms = contract["groups"], contract["metrics"]
+    populations = {}
+    for row in table(files[contract["csv"]]):
+        populations.setdefault(tuple(row[k] for k in keys), []).append(row)
+    out = list(csv.reader(io.StringIO(products["metrics.csv"], newline=""), strict=True))
+    width = len(keys)
+    if (not populations or len(out) != len(populations) + 1 or out[0][:width] != keys
+            or len(set(out[0])) != len(out[0]) or any(len(r) != width + len(terms) for r in out)
+            or [tuple(r[:width]) for r in out[1:]] != sorted(populations)):
+        return False
+    for record in out[1:]:
+        rows = populations[tuple(record[:width])]
+        for cell, term in zip(record[width:], terms, strict=True):
+            if not (cell.isascii() and cell.isdecimal() and len(cell) <= 12):
+                return False
+            value, op = int(cell), term["op"]
+            if cell != str(value):
+                return False
+            if op == "count":
+                if value != len(rows):
+                    return False
+                continue
+            items = [r[term["column"]] for r in rows]
+            if op == "distinct":
+                if value != len(set(items)):
+                    return False
+                continue
+            amounts = list(map(int, items))
+            if op == "sum":
+                valid = value == sum(amounts)
+            elif op == "min":
+                valid = value in amounts and all(v >= value for v in amounts)
+            elif op == "max":
+                valid = value in amounts and all(v <= value for v in amounts)
+            elif op == "ties":
+                valid = value == amounts.count(max(amounts))
+            else:
+                return False
+            if not valid:
+                return False
+    return True
+
+
+RULES = {"maintenance": consistency, "group_sum": conservation, "metrics": metric_laws}
 
 
 def check(payload):
