@@ -1,5 +1,6 @@
 """Capture closed synthetic cohorts and re-run frozen controllers without a model."""
 import argparse
+from collections import Counter
 import importlib
 from pathlib import Path
 import re
@@ -11,7 +12,10 @@ from audit_e6 import freeze
 from bench_folio import batch
 from cpe.plant import audit, decode, digest, encode, read, require, save_new, version
 
-STUDIES = {32: ("0c066b183cdefb48f7e442b9d9259af91728974d", ("reader", "paired", "contrast"))}
+STUDIES = {
+    32: ("0c066b183cdefb48f7e442b9d9259af91728974d", ("reader", "paired", "contrast")),
+    33: ("2fa7b17e7fea6980d1c971889d1ff4fe4908a447", ("fresh", "reuse")),
+}
 
 
 def names(root, orders):
@@ -42,39 +46,69 @@ def extract(file, root, orders):
         require(sorted(paths) == sorted(names(root, orders)), "archive inventory")
 
 
+def measurements(meter, status, prep, publication, era):
+    counts = {"calls", "tools", "assessments", "reused", "input_tokens", "output_tokens"}
+    times = {"proposed_ns", "review_ns", "release_ns", "replay_ns", "elapsed_ns"}
+    fields = counts | times | {"checkpoint", "approval", "manifest", "status"}
+    if era == 33:
+        fields.update({"learning_ns", "publication"})
+    require(meter.keys() == fields and meter["status"] == status["status"]
+            and all(type(meter[k]) is int and meter[k] == status[k] >= 0 for k in counts),
+            "unbound measurement")
+    learning = meter.get("learning_ns", 0)
+    require(meter.get("publication") == publication and type(learning) is int
+            and (learning > 0 if publication else learning == 0), "publication drift")
+    # The wall clock includes review and registration. Transcript replay is separate.
+    require(all(type(meter[k]) is int and meter[k] > 0 for k in times)
+            and meter["elapsed_ns"] == sum(meter[k] for k in ("proposed_ns", "review_ns", "release_ns")) + learning
+            and meter["proposed_ns"] >= prep["elapsed_ns"] >= status["inference_ns"]
+            and meter["release_ns"] >= status["elapsed_ns"] - prep["elapsed_ns"] >= status["test_ns"],
+            "inconsistent times")
+
+
 def assess(era, system, arm, root, held):
     control = importlib.import_module(system+".folio.control")
     orders, pin = batch(era)
     grades = decode(read(root/"grade.json"))
     if held:
-        require(grades == grade_e32.grade(era, root, held), "independent grade drift")
-    require(grades["era"] == era and grades["orders"].keys() == orders.keys(), "grade inventory")
+        require(encode(grades) == encode(grade_e32.grade(era, root, held)), "independent grade drift")
+    require(grades.keys() == {"era", "orders", "totals"} and grades["era"] == era
+            and grades["orders"].keys() == orders.keys(), "grade inventory")
     rows = {}
-    bank = None
+    mode = "contrast" if era == 33 else arm
+    bank = importlib.import_module(system+".folio.memory").Bank("study") if arm == "reuse" else None
+    # Manifest order is the production sequence. Rebuild the owner's generation
+    # solely from verified first issues, never from archived cache entries.
     for key, raw in orders.items():
         folder = root/key
         meter = decode(read(root/(key+".json")))
         seal, approval = meter["checkpoint"], meter["approval"]
         view = control.panel(folder, raw, seal)
-        require(view["ticket"] == key and view["principal"] == "desk" and view["mode"] == arm,
+        require(view["ticket"] == key and view["principal"] == "desk" and view["mode"] == mode,
                 "assignment drift")
         grade = grades["orders"][key]
         if held:
             catalog = read(held)
             require(digest(catalog) == pin, "held digest")
-            flags = grade_e32.attest(view["order"], view["offers"], decode(catalog)[key])
+            flags = grade_e32.attest(view["order"], view["offers"], decode(catalog)[key], view["fixed"])
             decide = importlib.import_module(system+".folio.allocation").decide
             require(version(decide(view, "examiner", flags)) == approval, "authority mismatch")
         status = control.verify(folder, raw, seal, approval, inherited=bank)
         job = folder/"runs/job"
-        require(meter["manifest"] == grade["manifest"] == digest(read(job/"manifest.json"))
+        delivered = status["status"] == "Delivered"
+        require(grade.keys() == {"status", "accepted", "escape", "manifest", "delivery"}
+                and meter["manifest"] == grade["manifest"] == digest(read(job/"manifest.json"))
                 and grade["status"] == status["status"] and grade["delivery"] == audit(job).get("delivery.zip")
-                and (grade["accepted"] + grade["escape"] == (status["status"] == "Delivered"))
-                and meter["elapsed_ns"] == sum(meter[k+"_ns"] for k in ("proposed", "review", "release"))
-                and status["elapsed_ns"] <= meter["elapsed_ns"]
-                and all(meter[k] == status[k] for k in ("status", "calls", "tools", "assessments", "reused",
-                                                         "input_tokens", "output_tokens")), "unbound measurement")
-        picks = decode(read(job/"review.json"))["chosen"]
+                and type(grade["accepted"]) is bool and type(grade["escape"]) is bool
+                and grade["accepted"] + grade["escape"] == delivered, "unbound grade")
+        receipt = decode(read(job/"review.json"))
+        require(receipt["reviewer"] == "examiner" and receipt["decisions"] == status["assessments"]
+                and status["reused"] == len(view["fixed"]), "review drift")
+        publication = None
+        if bank is not None and key.endswith("-first") and delivered:
+            publication = bank.add(folder, raw, seal, approval)
+        measurements(meter, status, decode(read(folder/"runs/prepare/summary.json")), publication, era)
+        picks = receipt["chosen"]
         changed = int(bool(picks and any(c != row[0] for c, row in zip(picks, view["offers"], strict=True))))
         rows[key] = dict(**meter, questions=len(view["offers"]), accepted=grade["accepted"],
                          escape=grade["escape"], product=grade["delivery"], alternate=changed)
@@ -83,13 +117,25 @@ def assess(era, system, arm, root, held):
                "questions", "calls", "elapsed_ns", "review_ns", "replay_ns", "alternate")}
     totals.update(tokens=totals["input_tokens"]+totals["output_tokens"],
                   good_per_hour=round(3.6e12*totals["accepted"]/totals["elapsed_ns"], 3))
+    statuses = Counter(row["status"] for row in rows.values())
+    require(encode(grades["totals"]) == encode(dict(orders=len(rows), delivered=statuses["Delivered"],
+            accepted=totals["accepted"], escapes=totals["escape"], failed=len(rows)-totals["accepted"],
+            statuses=dict(statuses))), "grade totals")
+    if era == 33:
+        totals.update(learning_ns=sum(row["learning_ns"] for row in rows.values()),
+                      publications=sum(row["publication"] is not None for row in rows.values()),
+                      revision_reused=sum(row["reused"] for k, row in rows.items() if k.endswith("-revision")))
     return dict(totals=totals, orders=rows)
 
 
 def audit_study(era, held=None, source=None):
     ref, arms = STUDIES[era]
     orders, _ = batch(era)
+    require(all(re.fullmatch("[a-z][a-z0-9-]{0,63}", k) for k in orders), "order name")
     path = Path(f"records/e{era}")
+    init = decode(read((source or path)/"init.json"))
+    require(init.keys() == {"init_ns"} and type(init["init_ns"]) is int and init["init_ns"] > 0,
+            "initialization measurement")
     if source:
         require(held, "private verification required for publication")
         path.mkdir(exist_ok=True)
