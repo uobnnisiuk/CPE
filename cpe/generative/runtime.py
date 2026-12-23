@@ -87,11 +87,15 @@ def produce(meter, order, request, specs, states, first, normalization):
 
 
 def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto",
-           normalization="bound-v2", loop="e4"):
+           normalization="bound-v2", loop=None):
     """A is a measurement-only flat agent. The order CLI always uses B."""
     start = time.monotonic()
     with plant.lock("worker", False):
         require(arm in {"A", "B"} and type(seed) is int and 0 <= seed < 2**31, "run settings")
+        if loop is None:
+            loop = "e5" if arm == "B" and normalization == "bound-v2" else "e4"
+        require(loop == "e4" or (loop == "e5" and arm == "B" and normalization == "bound-v2"),
+                "incompatible quality loop")
         dest = plant.runs/safe_id(name)
         require(not dest.exists() and not dest.is_symlink(), "duplicate id")
         private = copy(plant)

@@ -34,7 +34,7 @@ def study(out, suite):
                     plant = plants[policy]
                     start = time.monotonic_ns()
                     request = decode(read(path))["request"]
-                    stats = submit(plant, name, request, path, model, seed, normalization=policy)
+                    stats = submit(plant, name, request, path, model, seed, normalization=policy, loop="e4")
                     elapsed = time.monotonic_ns()-start
                     manifest = audit(plant.lookup(name))
                     row = dict(run=name, elapsed_ns=elapsed, delivery=manifest.get("delivery.zip"),

@@ -63,7 +63,7 @@ class Adaptive(TestCase):
 
     def submit(self, name, *replies):
         model = fixture.Fixture(json.dumps(fixture.PLAN), *replies)
-        stats = runtime.submit(self.plant, name, self.query, self.path, model, loop="e5")
+        stats = runtime.submit(self.plant, name, self.query, self.path, model)
         p = self.plant.lookup(name)
         return p, stats, list(map(decode, read(p/"events.jsonl").splitlines()))
 

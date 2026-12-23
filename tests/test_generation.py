@@ -50,7 +50,7 @@ class Production(unittest.TestCase):
         self.path.write_bytes(encode(self.order))
 
     def run_case(self, name, status, *script, arm="B"):
-        stats = runtime.submit(self.plant, name, self.query, self.path, Fixture(*script), arm=arm)
+        stats = runtime.submit(self.plant, name, self.query, self.path, Fixture(*script), arm=arm, loop="e4")
         self.assertEqual(stats["status"], status, stats)
         path = self.plant.lookup(name)
         self.assertEqual("delivery.zip" in audit(path), status == "Delivered")

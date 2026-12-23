@@ -29,7 +29,7 @@ def probe(out):
                        equipment=model.profile, startup_ns=model.startup_ns)
         save_new(out/"injection.json", encode(control))
         start = time.monotonic_ns()
-        stats = submit(plant, "short-completion", request, path, model)
+        stats = submit(plant, "short-completion", request, path, model, loop="e4")
         report = dict(stats=stats, elapsed_ns=time.monotonic_ns()-start)
     run = plant.lookup("short-completion")
     if stats["status"] == "Delivered":
