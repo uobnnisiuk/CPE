@@ -23,15 +23,16 @@ def observe(trials, features):
     return result
 
 
-def propose(scope, features, evidence, sources):
+def propose(scope, features, evidence, sources, minimum=3):
     """No deployment rights. Require support across independent orders, no observed errors."""
+    require(type(minimum) is int and minimum >= 3, "insufficient support")
     require([(r["feature"], r["minimum"]) for r in evidence] ==
             [(f, k) for f in features for k in GRID], "incomplete exploration")
     eligible = []
     for row in evidence:
         require(0 <= row["orders"] <= row["count"] and
                 all(0 <= row[k] <= row["count"] for k in ("hits", "baseline")), "invalid outcomes")
-        if row["orders"] >= 3 and row["hits"] == row["count"]:
+        if row["orders"] >= minimum and row["hits"] == row["count"]:
             eligible.append(row)
     best = max(eligible, key=lambda r: (r["count"], -features.index(r["feature"]), r["minimum"]),
                default=None)
@@ -90,3 +91,49 @@ def delegate(policy, scope, features, rows, tags, cheap, default):
             if choice == cheap and (key == "*" or key in tags[i]):
                 decisions[i] = choice
     return decisions
+
+
+# Global minimum and/or repeated-context minimum. Zero disables a family.
+CONFIGURATIONS = ((0, 0), (3, 0), (3, 3), (4, 4), (0, 3), (0, 4))
+
+
+def eligible(scope, features, evidence, sources, support):
+    rules = combine(scope, features, evidence, sources)
+    for key in list(rules["rules"]):
+        lower = support[0 if key == "*" else 1]
+        if lower:
+            revised = propose(scope, features, evidence[key], sources, minimum=lower)["support"]
+            if revised:
+                rules["rules"][key] = revised
+                continue
+        del rules["rules"][key]
+    return rules
+
+
+def compete(scope, features, pairs, sources):
+    """Measure hypothetical delegation on unseen orders, never mix a sibling slot into training."""
+    pairs = list(pairs)
+    runs = list(dict.fromkeys(row[0] for row, _ in pairs))
+    require(len(runs) >= 5, "insufficient order history")
+    scores = [dict(minima=list(cfg), correct=0, incorrect=0, affected_orders=0) for cfg in CONFIGURATIONS]
+    for held in runs:
+        train = [p for p in pairs if p[0][0] != held]
+        test = [p for p in pairs if p[0][0] == held]
+        evidence = strata(train, features)
+        for score in scores:
+            candidate = eligible(scope, features, evidence, sources, score["minima"])
+            mask = delegate(candidate, scope, features, [r[2] for r, _ in test], [t for _, t in test], True, False)
+            score["affected_orders"] += any(mask)
+            for ((_, _, _, good, _), _), active in zip(test, mask, strict=True):
+                if active:
+                    score["correct" if good else "incorrect"] += 1
+    for row in scores:
+        row["utility"] = row["correct"] - 5*row["incorrect"]
+    return scores
+
+
+def select(scores):
+    require([tuple(r["minima"]) for r in scores] == list(CONFIGURATIONS), "incomplete trials")
+    require(all(all(type(r[k]) is int and r[k] >= 0 for k in ("correct", "incorrect", "affected_orders"))
+                and r["utility"] == r["correct"]-5*r["incorrect"] for r in scores), "invalid trials")
+    return max(scores, key=lambda r: (r["utility"], -r["incorrect"]))["minima"]

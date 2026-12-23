@@ -85,7 +85,7 @@ def grade(run, source, allowed, pin, era):
     require(len(ids) == len(order["sources"]) and type(allowed) is list
             and len(allowed) == len(order["sections"]) > 0 and
             all(type(a) is list and len(set(a)) == len(a) > 0 and set(a) <= ids for a in allowed))
-    if era == 29:
+    if era == 29 or (era == 30 and "pairs" in order):
         require(type(order["pairs"]) is list and len(allowed) == 4 and len(order["pairs"]) == 2)
     else:
         require("pairs" not in order)
@@ -123,7 +123,7 @@ def grade(run, source, allowed, pin, era):
 
 
 def main(era, runs, held, pin, output):
-    require(era in (27, 28, 29))
+    require(era in (27, 28, 29, 30))
     public = ROOT/f"examples/e{era}"
     require(not output.exists() and not output.is_symlink()
             and all(p.is_dir() and not p.is_symlink() and not output.resolve().is_relative_to(p.resolve())

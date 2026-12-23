@@ -3,13 +3,13 @@ from ..methods import assign, delegate
 from .documents import signals
 from ..plant import require, version
 
-MODES = ("index", "reader", "adaptive", "revised")
+MODES = ("index", "reader", "adaptive", "revised", "selected")
 FEATURES = ("coverage", "margin")
 SCOPE = "extractive-evidence/unique/grams-v1/q40/reader-v1"
 
 
 def route(mode, features, rules, order):
-    if mode == "revised":
+    if mode in ("revised", "selected"):
         require(type(rules) is dict and type(rules.get("rules")) is dict and
                 all(key == "*" or (key.startswith(("origin/1/", "origin/2/", "text/1/", "text/2/"))
                                   and len(key.split("/", 2)[2]) == int(key.split("/")[1]))

@@ -8,15 +8,20 @@ from time import monotonic_ns
 from audit_e6 import freeze
 from cpe.plant import digest, encode, read, require, save_new, version
 
-ORDERS = {29: "translation craft travellers editorial exhibition",
+ORDERS = {30: "observatory staff interview study",
+          29: "translation craft travellers editorial exhibition",
           28: "archive wetland school cinema garden",
           27: "museum radio orchard library theatre festival"}
-PINS = {29: "7b77778c31654e397705f3fb6145cb23a6fcd449b588a7951294d030176bca40",
+PINS = {30: "6b55184a8fcd2a4762c11df663efcc6518b6c49b54c87cbba70b260949b8312f",
+        29: "7b77778c31654e397705f3fb6145cb23a6fcd449b588a7951294d030176bca40",
         28: "0fe62946d2e5e7d1e09d1cbf588316f72ffb858315b1505349c4e12a1afafb9d",
         27: "6a26fbdbea6dee0a515345ebb7895234c3977bfe82b1540b77840585527af26a"}
 
 
 def installed(era, mode):
+    if mode == "selected":
+        return dict(mode=mode, policy=Path("records/e30/learning/policy.json"),
+                    expected_policy="0565688bc284f3c574d80ec9a798d7b56a8fea8b4dcd5dd4e82c0dcfeeadb5b7")
     if mode == "revised":
         return dict(mode=mode, policy=Path("records/e29/learning/policy.json"),
                     expected_policy="6b7a8be4bdeafe3026543eb363bdeb1b24bff4b747ca8dbe062b50200f0914d8")
