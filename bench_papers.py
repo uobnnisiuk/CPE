@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic_ns
 
 from audit_e6 import freeze
-from cpe.plant import digest, encode, read, require, save_new
+from cpe.plant import digest, encode, read, require, save_new, version
 
 ORDERS = {27: "museum radio orchard library theatre festival"}
 PINS = {27: "6a26fbdbea6dee0a515345ebb7895234c3977bfe82b1540b77840585527af26a"}
@@ -28,10 +28,13 @@ def run(era, mode, ref, output, review):
             for name in ORDERS[era].split():
                 src = Path(f"examples/e{era}/{name}.json")
                 expected = digest(read(src))
+                frozen = Path(f"examples/e{era}/approvals.txt")
+                approved = dict(line.split() for line in frozen.read_text().splitlines())[name]
+                require(approved == version(dict(pin=PINS[era], order=expected, key=name)), "review mismatch")
                 start = monotonic_ns()
                 row = runtime.submit(plant, name, src, device, **installed(era, mode),
                                      review_file=review, review_pin=PINS[era], review_key=name,
-                                     expected_order=expected)
+                                     expected_order=expected, expected_review=approved)
                 result["orders"][name] = monotonic_ns()-start
                 print(name, row["status"], row["reason"], row["calls"], flush=True)
         save_new(output/"times.json", encode(result))

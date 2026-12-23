@@ -43,6 +43,8 @@ def execute(db, xri, work, args, evaluate, agent, stats):
         db.send("control", "L1", "L1", "Agent", node=work.node, attempt=attempt,
                 device=selected, input=work.inputs, feedback=feedback)
         stats["attempts"] += 1
+        # A composite operation may reserve child calls before returning.
+        reserved = xri.guard.calls + 1
         try:
             result = xri.perform("L1", work.operation, work.node, *deepcopy(args), selected=selected)
         except TimeoutError:
@@ -62,7 +64,7 @@ def execute(db, xri, work, args, evaluate, agent, stats):
                 with xri.guard.commit("L1", "accept-" + work.node):
                     db.send("observation", "L1", "L2", "StageAccepted", node=work.node,
                             target=target, call=xri.guard.calls, device=selected)
-                return result, selected, xri.guard.calls
+                return result, selected, reserved
         db.send("observation", "L1", "L2", "Rejected", node=work.node, cause=feedback,
                 loop=loop, call=xri.guard.calls, device=selected)
         if attempt == work.limit:

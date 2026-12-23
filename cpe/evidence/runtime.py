@@ -1,5 +1,5 @@
 """Submit a version-bound evidence order. No access to a rubric from the planner."""
-from copy import copy
+from copy import copy, deepcopy
 import subprocess
 import time
 
@@ -38,7 +38,8 @@ def produce(cell, order, mode, rules, review, states, stats):
                                     products=contract["products"], review=review,
                                     conditions=["distinct", "verbatim", "supported", "complete"]))
     ranking = cell.perform("L3", "rank", "context", order)
-    plan = planning.design(contract, ranking, mode, rules)
+    plan = planning.design(deepcopy(contract), deepcopy(ranking), mode, deepcopy(rules))
+    require(version(ranking) == version(documents.rank(order)), "unbound ranking")
     require(version(order) == version(decode(pins.raw["order"])), "source drift")
     planning.validate(plan, contract, ranking, mode, rules, cell)
     with cell.guard.commit("L3", "approve"):
@@ -54,7 +55,7 @@ def produce(cell, order, mode, rules, review, states, stats):
 
 
 def submit(plant, name, attachment, model, *, mode, review_file, review_pin, review_key,
-           expected_order, policy=None, expected_policy=None):
+           expected_order, expected_review, policy=None, expected_policy=None):
     with plant.lock("worker", False):
         start = time.monotonic_ns()
         dest = plant.runs/safe_id(name)
@@ -72,12 +73,14 @@ def submit(plant, name, attachment, model, *, mode, review_file, review_pin, rev
         try:
             guard.check()
             approved(model.profile)
-            require(pins.hashes["order"] == expected_order and type(review_pin) is str
+            require(version(approval) == expected_review and pins.hashes["order"] == expected_order and type(review_pin) is str
                     and len(review_pin) == 64 and review_pin.isalnum(), "unapproved review")
             require(expected_policy == pins.hashes.get("policy"), "unapproved method")
             rules = None if policy is None else decode(pins.raw["policy"])
             require(policy is None or type(rules) is dict, "bad policy")
             order = decode(pins.raw["order"])
+            if mode == "index":
+                del cell.bank.items[model.profile["id"]]
             contract, products = produce(cell, order, mode, rules, approval, states, stats)
             candidate = inspect(db, cell, order["request"], order, contract, products)
             require(read(db.path/"candidate.zip") == candidate, "changed submission")

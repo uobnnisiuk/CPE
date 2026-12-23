@@ -1,4 +1,5 @@
 """Existing XRI and inference budget with narrow document equipment."""
+from dataclasses import replace
 import subprocess
 import sys
 import time
@@ -33,6 +34,9 @@ def review(approval, payload):
 class Cell(Meter):
     def __init__(self, guard, model, approval):
         super().__init__(guard, model, 71)
+        # No software execution devices. Only L1 may use the reader.
+        generation = self.bank.items[model.profile["id"]]
+        self.bank.items = {generation.identity: replace(generation, roles=frozenset({"L1"}))}
         functions = dict(rank=documents.rank, bind=bind, read=self.select,
                          join=documents.join, render=documents.render, register=documents.register,
                          verify=lambda data: run_isolated(ROOT/"inspector.py", data),
@@ -75,7 +79,7 @@ class Cell(Meter):
                         and all(type(v) is bool for v in supported)
                         and all(supported) == (result["verdict"] == "Pass"), "review mismatch")
                 # A terminal observation, never a new model input.
-                info.update(supported=supported)
+                info.update(hits=sum(supported))
             info.update(output=version(result), state="ok")
             return result
         finally:

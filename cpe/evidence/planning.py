@@ -9,7 +9,7 @@ def route(mode, features, rules):
     return [mode]*len(features)
 
 
-def design(contract, ranking, mode, rules=None):
+def definition(contract, ranking, mode, rules=None):
     decisions = route(mode, ranking, rules)
     require(len(decisions) == len(contract["order"]["sections"])
             and set(decisions) <= {"reader", "index"}, "incomplete method")
@@ -32,8 +32,11 @@ def design(contract, ranking, mode, rules=None):
                 gates=["local", "verify", "properties", "evidence"], policy=version(rules))
 
 
+design = definition
+
+
 def validate(plan, contract, ranking, mode, rules, xri):
-    require(version(plan) == version(design(contract, ranking, mode, rules)), "unapproved graph")
+    require(version(plan) == version(definition(contract, ranking, mode, rules)), "unapproved graph")
     live = set()
     for node in plan["schedule"]:
         step = plan["steps"][node]
