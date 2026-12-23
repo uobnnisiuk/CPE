@@ -1,0 +1,107 @@
+{
+  "request": "Measure each uphill gain and the total ascent of a hiking trail.",
+  "functions": [
+    {
+      "name": "uphill_gain",
+      "args": [
+        "start",
+        "end"
+      ],
+      "uses": [],
+      "spec": "Inputs start and end are integer elevations in meters, possibly negative. Return the number of meters gained as an integer. A level or downhill leg contributes zero.",
+      "tests": [
+        {
+          "args": [
+            10,
+            13
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            17,
+            5
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            -5,
+            -1
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            8,
+            8
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            -2,
+            4
+          ],
+          "expected": 6
+        }
+      ]
+    },
+    {
+      "name": "total_ascent",
+      "args": [
+        "heights"
+      ],
+      "uses": [
+        "uphill_gain"
+      ],
+      "spec": "Input heights is a list of integer elevations in meters in trail order. For each adjacent pair, call uphill_gain(start, end) with the earlier and later elevations. Return the sum of these gains as an integer. Return 0 for fewer than two elevations. Leave heights unchanged.",
+      "tests": [
+        {
+          "args": [
+            [
+              10,
+              14,
+              9,
+              11
+            ]
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            [
+              7,
+              7,
+              3
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              -3,
+              2
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              5
+            ]
+          ],
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}

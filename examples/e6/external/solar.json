@@ -1,0 +1,97 @@
+{
+  "request": "Return a dictionary summarizing a bank account over a series of transactions.",
+  "interface": {
+    "name": "account_report",
+    "args": [
+      "opening",
+      "changes"
+    ],
+    "spec": "Input opening is the integer starting balance in cents, possibly negative. Input changes is a list of signed integer changes in cents in chronological order. A positive change is a deposit and a negative change is a withdrawal. Zero changes count as transactions. The list may be empty.",
+    "fields": {
+      "closing": "Integer balance in cents at the end of the period.",
+      "minimum": "Lowest integer balance in cents at any point, including the starting balance.",
+      "overdrawn": "List of transaction numbers for which the balance immediately after that transaction is strictly negative. Transactions are numbered from 1 in chronological order. List every such number in ascending order."
+    },
+    "tests": [
+      {
+        "args": [
+          5,
+          [
+            -8,
+            1,
+            2,
+            7
+          ]
+        ],
+        "expected": {
+          "closing": 7,
+          "minimum": -3,
+          "overdrawn": [
+            1,
+            2
+          ]
+        }
+      },
+      {
+        "args": [
+          -2,
+          []
+        ],
+        "expected": {
+          "closing": -2,
+          "minimum": -2,
+          "overdrawn": []
+        }
+      },
+      {
+        "args": [
+          0,
+          [
+            7,
+            3
+          ]
+        ],
+        "expected": {
+          "closing": 10,
+          "minimum": 0,
+          "overdrawn": []
+        }
+      },
+      {
+        "args": [
+          -4,
+          [
+            0,
+            5,
+            -1
+          ]
+        ],
+        "expected": {
+          "closing": 0,
+          "minimum": -4,
+          "overdrawn": [
+            1
+          ]
+        }
+      },
+      {
+        "args": [
+          1,
+          [
+            -1,
+            -1,
+            0
+          ]
+        ],
+        "expected": {
+          "closing": -1,
+          "minimum": -1,
+          "overdrawn": [
+            2,
+            3
+          ]
+        }
+      }
+    ]
+  }
+}
