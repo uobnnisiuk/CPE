@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import time
 
 from audit_e6 import freeze
-from cpe.plant import Plant, audit, decode, encode, read, save_new
+from cpe.plant import audit, decode, encode, read, save_new
 
 OLD = "cd39f2703d3f274c525905b0e738ac9742687d1a"
 NEW = "c9d928f476356fe8cb31750b7fc1a78d07908dfd"
@@ -39,7 +39,7 @@ def area(arm, name):
 def run(dest, root):
     lines = {k: release(root, v) for k, v in (("old", OLD), ("new", NEW))}
     dest.mkdir()
-    stores = {k: Plant(dest/k) for k in ("old", "new", "repeat-old", "repeat-new")}
+    stores = {k: lines[k.removeprefix("repeat-")].Plant(dest/k) for k in ("old", "new", "repeat-old", "repeat-new")}
     log = []
     for arm, name, request, src in instructions():
         line, attachment = lines[arm], DATA/(src+".csv")
