@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from audit_e5 import accept, exposure
 from audit_e6 import freeze, public_grade, untimed
-from audit_e8 import files
+from audit_e8 import compare_trace, files
 from audit_e9 import repeat, rescore
 from cpe.generative import llama, verify
 from cpe.plant import audit, decode, read, require, encode, save_new, version
@@ -47,13 +47,14 @@ def history(path):
     return stats, calls, edits
 
 
-def check_cli(tmp, held, worker, pins):
+def check_cli(tmp, held, worker, pins, *, archive=DEST/"regression"/"cli.zip",
+              revision="750b5975daddc38a620779cc6c92dbabe8a46a15"):
     """A separate integration check. Exclude it from the selection experiment."""
     root = tmp/"cli"
-    unpack(DEST/"regression"/"cli.zip", root)
+    unpack(archive, root)
     path = root/"runs"/"depot"
     src = grade_e10.PUBLIC/"depot.json"
-    release = freeze(tmp, "750b5975daddc38a620779cc6c92dbabe8a46a15")
+    release = freeze(tmp, revision)
     checked = release.verify(path, src, decode(read(src))["request"])
     summary = decode(read(root/"submit.json"))
     startup = summary.pop("startup_ns")
@@ -84,6 +85,9 @@ def check(tmp, held, writing):
             "prior grade pins")
     require(tuple(t for t, _ in different(before, after)) == TASKS, "reorder coverage")
     worker = freeze(tmp, grade_e10.BASE).worker
+    # The installed packaging module is also a pinned input. Compare the
+    # exact historical ledger only with its own version; exercise both.
+    prior_line = freeze(tmp, "f276dad0478d3b47bae52f9d9210621e766bc536")
     replay(before, tmp/"fresh")
     grades = decode(read(after/"grade.json"))
     require(grades.keys() == grade_e10.PUBLIC_HASHES.keys() == original.keys() and
@@ -104,11 +108,20 @@ def check(tmp, held, writing):
         accept(files(old), original[task], False)
         accept(record, grades[task], False)
         public_grade(worker, True, src, record, grades[task], pins)
-        require(untimed(files(tmp/"fresh/runs"/task)) == untimed(record), "normalizer drift")
+
         prior, inputs, _ = history(old)
         stats, used, edits = history(path)
+        require(0 < len(used) <= len(inputs), "unrecorded input")
+        original_run = repeat(prior_line.runtime, prior_line.plant, task, src,
+                              llama.Local("q40").profile, inputs[:len(used)], "clean")
+        require(untimed(original_run) == untimed(record), "historical normalizer drift")
+        installed = tmp/"fresh/runs"/task
+        compare_trace(record, files(installed))
+        require(files(installed)["first.py"] == record["first.py"], "changed first artifact")
         if grades[task]["delivered"]:
-            verify.verify(path, src, decode(read(src))["request"])
+            request = decode(read(src))["request"]
+            require(prior_line.verify(path, src, request) == verify.verify(installed, src, request),
+                    "normalization shipment drift")
         require(previous[task]["accepted"] == original[task]["accepted"], "prior result")
         rows[task] = dict(before=original[task]["accepted"], after=grades[task]["accepted"],
                           first=grades[task]["first"], edits=edits, used=len(used),

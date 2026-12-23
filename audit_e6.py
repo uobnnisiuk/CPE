@@ -2,6 +2,7 @@
 import importlib
 import importlib.util
 import io
+from itertools import count
 import json
 from pathlib import Path
 import subprocess
@@ -18,6 +19,7 @@ from results_e6 import ARMS, ORDERS
 
 
 ROOT = Path(__file__).resolve().parent
+_LOADS = count()
 BASE = "b8c09f8b150ae766eae4470b54a19b80334b0940"
 RELEASE = "90c0263d6116d220c9319d2d8362327e2c32336b"
 PILOT = "569f430458116b54e7b3dc58ac907af1c341f888"
@@ -39,8 +41,10 @@ def ledger(items, prefix):
 
 def freeze(root, ref):
     """Load a controller from a trusted revision fixed independently of the ledgers."""
-    package = "frozen_" + ref
-    dest = root / package
+    dest = root / ("frozen_" + ref)
+    # The same revision may be audited again after the first temporary
+    # source tree was removed. Never reuse its cached child modules.
+    package = f"frozen_{ref}_{next(_LOADS)}"
     data = subprocess.check_output(["git", "archive", ref, "cpe"], cwd=ROOT)
     with tarfile.open(fileobj=io.BytesIO(data)) as source:
         source.extractall(dest, filter="data")
