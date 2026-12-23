@@ -1,0 +1,151 @@
+{
+  "request": "Return a dictionary describing the geometry of ink on a pixel canvas.",
+  "interface": {
+    "name": "ink_report",
+    "args": [
+      "marks"
+    ],
+    "spec": "marks contains 0 to 60 pairs [x, y] of integer coordinates from -8 to 8 on an otherwise blank infinite square grid. A mark fills its unit square with ink. Repeated marks on one square do not change it. Neighbors share a full side. Corner contact does not count.",
+    "fields": {
+      "area": "Number of inked squares.",
+      "isolated": "Number of inked squares with no inked neighbor.",
+      "perimeter": "Number of unit sides separating ink from blank space, including borders of holes."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": {
+          "area": 3,
+          "isolated": 1,
+          "perimeter": 10
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "area": 0,
+          "isolated": 0,
+          "perimeter": 0
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              -2,
+              -1
+            ],
+            [
+              -1,
+              -1
+            ],
+            [
+              -2,
+              0
+            ],
+            [
+              -1,
+              0
+            ]
+          ]
+        ],
+        "expected": {
+          "area": 4,
+          "isolated": 0,
+          "perimeter": 8
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": {
+          "area": 4,
+          "isolated": 4,
+          "perimeter": 16
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": {
+          "area": 8,
+          "isolated": 0,
+          "perimeter": 16
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "request": "Return a dictionary describing the citation performance of a research group.",
+  "interface": {
+    "name": "citation_report",
+    "args": [
+      "citations"
+    ],
+    "spec": "citations is a list of citation counts for 0 to 16 papers in any order. Each count is an integer from 0 to 50. Papers with equal citation counts are distinct. The h-index is the largest nonnegative integer h for which at least h papers each have at least h citations.",
+    "fields": {
+      "h": "The current h-index.",
+      "core": "Number of papers with at least h citations, including all ties and including zero counts when h is zero.",
+      "gap": "Minimum number of extra citations needed in total to increase h by one. They may be distributed freely among existing papers. Return -1 if this is impossible."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            4,
+            0,
+            2,
+            2
+          ]
+        ],
+        "expected": {
+          "h": 2,
+          "core": 3,
+          "gap": 2
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "h": 0,
+          "core": 0,
+          "gap": -1
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": {
+          "h": 0,
+          "core": 2,
+          "gap": 1
+        }
+      },
+      {
+        "args": [
+          [
+            2,
+            5
+          ]
+        ],
+        "expected": {
+          "h": 2,
+          "core": 2,
+          "gap": -1
+        }
+      },
+      {
+        "args": [
+          [
+            1,
+            5,
+            3,
+            4,
+            0
+          ]
+        ],
+        "expected": {
+          "h": 3,
+          "core": 3,
+          "gap": 4
+        }
+      }
+    ]
+  }
+}

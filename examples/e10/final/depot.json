@@ -1,0 +1,118 @@
+{
+  "request": "Return a dictionary describing the cheapest way to stock the depot.",
+  "interface": {
+    "name": "supply_report",
+    "args": [
+      "need",
+      "offers"
+    ],
+    "spec": "need is an integer from 0 to 80. offers contains exactly two pack types, each given as [units, price] with integer units from 1 to 12 and integer price from 1 to 30. Buy any nonnegative integer count of each type so total units are at least need. Oversupply is allowed. A purchase is an ordered pair of counts. The two types are distinct even when their offers are identical.",
+    "fields": {
+      "cost": "Minimum total price.",
+      "surplus": "Smallest number of units above need among purchases with minimum total price.",
+      "choices": "Number of purchases with minimum total price, including those with a larger surplus."
+    },
+    "tests": [
+      {
+        "args": [
+          5,
+          [
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        ],
+        "expected": {
+          "cost": 6,
+          "surplus": 0,
+          "choices": 2
+        }
+      },
+      {
+        "args": [
+          0,
+          [
+            [
+              2,
+              1
+            ],
+            [
+              6,
+              3
+            ]
+          ]
+        ],
+        "expected": {
+          "cost": 0,
+          "surplus": 0,
+          "choices": 1
+        }
+      },
+      {
+        "args": [
+          9,
+          [
+            [
+              2,
+              3
+            ],
+            [
+              5,
+              6
+            ]
+          ]
+        ],
+        "expected": {
+          "cost": 12,
+          "surplus": 0,
+          "choices": 2
+        }
+      },
+      {
+        "args": [
+          7,
+          [
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": {
+          "cost": 10,
+          "surplus": 1,
+          "choices": 3
+        }
+      },
+      {
+        "args": [
+          8,
+          [
+            [
+              5,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": {
+          "cost": 8,
+          "surplus": 2,
+          "choices": 1
+        }
+      }
+    ]
+  }
+}

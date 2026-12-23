@@ -1,0 +1,113 @@
+{
+  "request": "Return a dictionary describing the approval vote for a panel of candidates.",
+  "interface": {
+    "name": "approval_report",
+    "args": [
+      "candidates",
+      "ballots"
+    ],
+    "spec": "Candidates have integer IDs 1 through candidates (1 to 20). Each entry of ballots is one voter and is a list of up to 25 candidate IDs. A voter approves each listed candidate once even if an ID repeats. Identical ballots are separate voters. Empty ballots are voters too. There are 0 to 30 voters.",
+    "fields": {
+      "unlisted": "Number of candidates approved by nobody.",
+      "majority": "Number of candidates approved by strictly more than half of all voters.",
+      "peak": "Highest number of voters approving any one candidate, or 0 if there are no approvals."
+    },
+    "tests": [
+      {
+        "args": [
+          4,
+          [
+            [
+              1,
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2
+            ]
+          ]
+        ],
+        "expected": {
+          "unlisted": 1,
+          "majority": 1,
+          "peak": 3
+        }
+      },
+      {
+        "args": [
+          2,
+          [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [],
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": {
+          "unlisted": 0,
+          "majority": 0,
+          "peak": 2
+        }
+      },
+      {
+        "args": [
+          3,
+          []
+        ],
+        "expected": {
+          "unlisted": 3,
+          "majority": 0,
+          "peak": 0
+        }
+      },
+      {
+        "args": [
+          3,
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": {
+          "unlisted": 0,
+          "majority": 2,
+          "peak": 3
+        }
+      },
+      {
+        "args": [
+          1,
+          [
+            [],
+            []
+          ]
+        ],
+        "expected": {
+          "unlisted": 1,
+          "majority": 0,
+          "peak": 0
+        }
+      }
+    ]
+  }
+}
