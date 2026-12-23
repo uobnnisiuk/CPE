@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from audit_e6 import freeze
 from audit_e9 import rescore
 from audit_e20 import PROFILE, measure, summarize
-from bench_e24 import ORDERS, install
+from bench_e24 import ORDERS, harness, install
 from cpe.plant import decode, digest, encode, read, require, save_new, version
 from recheck_e7 import unpack
 
@@ -19,9 +19,12 @@ ROOT = Path(__file__).resolve().parent
 # Never select controller code, grader, model or QA policy from a trace.
 BASE = "e31f53a679b53950d36929e9666a4779f0779f6d"
 SECOND = "b5bcc9400c4c6b08aaf49317e33dd055e892a722"
-CONTROLLERS = {24: dict(menu=BASE, replan=BASE), 25: dict(menu=SECOND, reuse=SECOND)}
+THIRD = "3e93724f2ed8703b59be7f43227612777038ca9b"
+CONTROLLERS = {24: dict(menu=BASE, replan=BASE), 25: dict(menu=SECOND, reuse=SECOND),
+               26: dict(menu=THIRD, first=THIRD, second=THIRD, compose=THIRD)}
 GRADERS = {24: "1755161992b21414a0b7572bf3a1ef2e83848ae8d10870e47663411dff3e11d2",
-           25: "168087484c80deb6e2902ca7fb3cfee77287a9e7f17b841f31e9748fa58565d7"}
+           25: "168087484c80deb6e2902ca7fb3cfee77287a9e7f17b841f31e9748fa58565d7",
+           26: "568292db9c11055d652cfd3181c769007a00e2c3c15bf9deb26d90904e7b531d"}
 
 
 def qualification(src, qa, grader):
@@ -50,7 +53,7 @@ def observe(line, mode, path, qa, grader, worker, pins, elapsed, grade, options)
                             verify=partial(line.verify, assurance=qa, **trace))
     require(all(type(grade[k]) is bool for k in
                 ("accepted", "delivered", "first", "false_accept", "inconclusive")), "grade type")
-    row = measure(bound, mode, path, grader, worker, pins, elapsed, grade)
+    row = measure(bound, harness(mode), path, grader, worker, pins, elapsed, grade)
     graph = decode(read(path/"g2.json")) if row["revisions"] else None
     terms = graph["revisions"][-1]["terms"] if graph else {}
     proof = decode(read(path/"evidence.json")) if (path/"evidence.json").exists() else None
