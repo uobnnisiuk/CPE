@@ -63,10 +63,10 @@ def execute(db, xri, work, args, evaluate, agent, stats):
             else:
                 with xri.guard.commit("L1", "accept-" + work.node):
                     db.send("observation", "L1", "L2", "StageAccepted", node=work.node,
-                            target=target, call=xri.guard.calls, device=selected)
+                            target=target, call=reserved, device=selected)
                 return result, selected, reserved
         db.send("observation", "L1", "L2", "Rejected", node=work.node, cause=feedback,
-                loop=loop, call=xri.guard.calls, device=selected)
+                loop=loop, call=reserved, device=selected)
         if attempt == work.limit:
             raise Halt("attempt limit " + work.node, "Exhausted")
         require(set(xri.choices("L1", work.operation))-tried, "no qualified alternative")

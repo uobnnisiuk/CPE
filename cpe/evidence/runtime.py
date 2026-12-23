@@ -63,16 +63,16 @@ def submit(plant, name, attachment, model, *, mode, review_file, review_pin, rev
         staging = copy(plant)
         staging.runs = folder(plant.root/".pending")
         pins = Inputs(attachment, policy)
+        approval = dict(pin=review_pin, key=safe_id(review_key), order=expected_order)
+        approved(model.profile)
         db = Ledger(staging, name)
         guard = Guard(db, pins)
         guard.deadline = start/1e9 + LIMITS["seconds"]
-        approval = dict(pin=review_pin, key=safe_id(review_key), order=expected_order)
         cell = Cell(guard, model, (review_file, review_pin, review_key))
         stats = dict(attempts=0, defects=0, rework=0)
         states, reason, status = {}, "", "Blocked"
         try:
             guard.check()
-            approved(model.profile)
             require(version(approval) == expected_review and pins.hashes["order"] == expected_order and type(review_pin) is str
                     and len(review_pin) == 64 and review_pin.isalnum(), "unapproved review")
             require(expected_policy == pins.hashes.get("policy"), "unapproved method")
