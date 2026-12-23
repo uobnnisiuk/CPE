@@ -16,28 +16,32 @@ import grade_e16
 ROOT = Path(__file__).resolve().parent
 
 
+def issue(work, exam, name, request, attachment, expected):
+    def command(action):
+        args = [sys.executable, "-B", "-m", "cpe.orders", action, name,
+                "--request", request, "--attachment", str(attachment)]
+        return decode(subprocess.check_output(args, cwd=work, env={"PYTHONPATH": str(ROOT)}))
+    created = command("submit")
+    proof = command("verify")
+    path = work/".cpe"/"runs"/name
+    bundle = read(path/"delivery.zip")
+    require(created["status"] == "Delivered" and proof["status"] == "Verified"
+            and digest(bundle) == created["sha256"] == proof["package"] == audit(path)["delivery.zip"]
+            and bundle == read(expected/"products"/(name+".zip"))
+            and exam.check(name, attachment, request, bundle), "integration mismatch")
+    return dict(package=proof["package"], products=proof["artifacts"],
+                calls=created["calls"], first=created["first_pass"])
+
+
 def check(work):
     rows = {}
     for era, exam in (("e14", grade_e14), ("e15", grade_e15), ("e16", grade_e16)):
         for name, request in exam.ORDERS.items():
             attachment = exam.PUBLIC/(name+(".csv" if era == "e14" else ".zip"))
-            def command(action):
-                args = [sys.executable, "-B", "-m", "cpe.orders", action, name,
-                        "--request", request, "--attachment", str(attachment)]
-                return decode(subprocess.check_output(args, cwd=work, env={"PYTHONPATH": str(ROOT)}))
-            created = command("submit")
-            proof = command("verify")
-            path = work/".cpe"/"runs"/name
             expected = ROOT/"records"/era
             if era == "e16":
                 expected /= "final"
-            bundle = read(path/"delivery.zip")
-            require(created["status"] == "Delivered" and proof["status"] == "Verified"
-                    and digest(bundle) == created["sha256"] == proof["package"] == audit(path)["delivery.zip"]
-                    and bundle == read(expected/"products"/(name+".zip"))
-                    and exam.check(name, attachment, request, bundle), "integration mismatch")
-            rows[name] = dict(package=proof["package"], products=proof["artifacts"],
-                              calls=created["calls"], first=created["first_pass"])
+            rows[name] = issue(work, exam, name, request, attachment, expected)
     require(len(rows) == 10, "missing job")
     return rows
 
