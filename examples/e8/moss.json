@@ -1,0 +1,74 @@
+{
+  "request": "Return a report of measurements above a threshold.",
+  "interface": {
+    "name": "limit_report",
+    "args": [
+      "samples",
+      "limit"
+    ],
+    "spec": "samples is a possibly empty list of integers in time order. limit is an integer. A breach means strictly greater than limit.",
+    "fields": {
+      "count": "Number of breaches.",
+      "first": "One-based index of the first breach, or 0 if none.",
+      "excess": "Sum of the amounts by which breaching samples exceed limit."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            5,
+            3,
+            6
+          ],
+          3
+        ],
+        "expected": {
+          "count": 2,
+          "first": 2,
+          "excess": 5
+        }
+      },
+      {
+        "args": [
+          [],
+          1
+        ],
+        "expected": {
+          "count": 0,
+          "first": 0,
+          "excess": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -1,
+            0,
+            2
+          ],
+          -2
+        ],
+        "expected": {
+          "count": 3,
+          "first": 1,
+          "excess": 7
+        }
+      },
+      {
+        "args": [
+          [
+            3,
+            3
+          ],
+          3
+        ],
+        "expected": {
+          "count": 0,
+          "first": 0,
+          "excess": 0
+        }
+      }
+    ]
+  }
+}
