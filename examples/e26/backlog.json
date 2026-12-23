@@ -1,0 +1,98 @@
+{
+  "request": "Report the workload at an editing desk over a sequence of shifts.",
+  "interface": {
+    "name": "desk_load",
+    "args": [
+      "movements"
+    ],
+    "spec": "movements lists the net change in pending pages in time order. There are 0 to 32 shifts, each with an integer change from -1000 to 1000. The desk starts on schedule. Work done ahead counts as a negative balance and carries over. Return integers, all zero without shifts.",
+    "fields": {
+      "shifts": "Number of shifts.",
+      "closing": "Signed balance after the last shift.",
+      "unchanged": "Shifts with no net change.",
+      "exposure": "Total page-shifts overdue at shift ends. A pending page still overdue at the next close counts again. Work ahead incurs no exposure."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "shifts": 0,
+          "closing": 0,
+          "unchanged": 0,
+          "exposure": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -2,
+            -3,
+            -2
+          ]
+        ],
+        "expected": {
+          "shifts": 3,
+          "closing": -7,
+          "unchanged": 0,
+          "exposure": 0
+        }
+      },
+      {
+        "args": [
+          [
+            3,
+            6,
+            4,
+            1
+          ]
+        ],
+        "expected": {
+          "shifts": 4,
+          "closing": 14,
+          "unchanged": 0,
+          "exposure": 39
+        }
+      },
+      {
+        "args": [
+          [
+            -4,
+            0,
+            6,
+            0,
+            -2,
+            1
+          ]
+        ],
+        "expected": {
+          "shifts": 6,
+          "closing": 1,
+          "unchanged": 2,
+          "exposure": 5
+        }
+      },
+      {
+        "args": [
+          [
+            6,
+            0,
+            -9,
+            -2,
+            4,
+            4,
+            0,
+            -1
+          ]
+        ],
+        "expected": {
+          "shifts": 8,
+          "closing": 2,
+          "unchanged": 2,
+          "exposure": 20
+        }
+      }
+    ]
+  }
+}
