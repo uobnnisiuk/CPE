@@ -188,7 +188,81 @@ def metrics(request, files, c, db):
     return {'metrics.csv': csv_output([keys + labels, *result])}
 
 
-CHECKS = {'maintenance': maintenance, 'group_sum': grouped, 'metrics': metrics}
+def comparison(request, files, c, db):
+    """Derive the contract from the order, then rejoin the source populations in SQL."""
+    require(len(request) <= 500)
+    body = ''.join(request.split()).removeprefix('添付CSVから、').removesuffix('。')
+    require(body.endswith('を作成してください') and body.count('別に') == 1)
+    by, rest = body.removesuffix('を作成してください').split('別に')
+    value, labels = rest.split('の計画実績を照合し、')
+    keys = by.split('、')
+    require(1 <= len(keys) <= 2 and len(set(keys + [value])) == len(keys) + 1
+            and not set(keys).intersection({'順位', '計画', '実績', '差異', '照合区分'}))
+    mapping = {'差異表': 'comparison.csv', '要確認一覧': 'review.csv', '概況報告': 'brief.txt'}
+    wanted = sorted(mapping[s] for s in labels.split('、'))
+    require(len(set(wanted)) == len(wanted) and set(files) == {'plan.csv', 'actual.csv'}
+            and c == dict(kind='comparison', plan='plan.csv', actual='actual.csv',
+                          groups=keys, column=value, products=wanted))
+
+    # NULL denotes the absent side. An explicit zero is still evidence of presence.
+    db.execute('CREATE TABLE entries (k TEXT, sub TEXT, p INTEGER, a INTEGER)')
+    cell = r'(?:"(?:[^"\r\n]|"")*"|[^",\r\n]*)'
+    record = re.compile(rf'{cell}(?:,{cell})*(?:\r\n?|\n)?')
+    for name, text in files.items():
+        require(type(text) is str and all(record.fullmatch(line) for line in io.StringIO(text, newline='')))
+        columns = next(csv.reader(io.StringIO(text, newline=''), strict=True), [])
+        require(all('別に' not in col and re.fullmatch(
+            r'[a-zA-Z_一-龥ぁ-んァ-ヶ][a-zA-Z0-9_一-龥ぁ-んァ-ヶ]{0,39}', col) for col in columns))
+        require(set(keys + [value]) <= set(columns))
+        rows = list(table(text, set(columns)))
+        require(rows)
+        for row in rows:
+            n = number(row[value])
+            db.execute('INSERT INTO entries VALUES (?,?,?,?)', (
+                row[keys[0]], row[keys[1]] if len(keys) == 2 else '',
+                n if name == 'plan.csv' else None, n if name == 'actual.csv' else None))
+    db.execute("""
+        CREATE TABLE totals AS
+        SELECT k, sub, coalesce(sum(p),0) AS planned, coalesce(sum(a),0) AS actual,
+               coalesce(sum(a),0)-coalesce(sum(p),0) AS delta,
+               CASE WHEN count(a)=0 THEN '計画のみ' WHEN count(p)=0 THEN '実績のみ'
+                    ELSE '両方' END AS category
+        FROM entries GROUP BY k, sub
+    """)
+
+    def cells(row):
+        return list(row[:len(keys)]) + list(row[2:])
+
+    header = keys + ['計画', '実績', '差異', '照合区分']
+    result = {}
+    if 'comparison.csv' in wanted:
+        detail = db.execute('SELECT * FROM totals ORDER BY k, sub')
+        result['comparison.csv'] = csv_output([header] + [cells(r) for r in detail])
+    ranked = list(db.execute("""
+        SELECT * FROM totals WHERE category!='両方' OR delta!=0
+        ORDER BY category='両方', abs(delta) DESC, k, sub
+    """))
+    if 'review.csv' in wanted:
+        result['review.csv'] = csv_output([['順位'] + header] +
+                                         [[i] + cells(r) for i, r in enumerate(ranked, 1)])
+    if 'brief.txt' in wanted:
+        p, a, d, n, both, left, right = db.execute("""
+            SELECT sum(planned), sum(actual), sum(delta), count(*), sum(category='両方'),
+                   sum(category='計画のみ'), sum(category='実績のみ') FROM totals
+        """).fetchone()
+        first = 'なし'
+        if ranked:
+            row = ranked[0]
+            key = json.dumps(row[:len(keys)], ensure_ascii=False, separators=(',', ':'))
+            first = f'{key}（{row[5]}、差異 {row[4]}）'
+        result['brief.txt'] = '\n'.join([
+            f'{value}の計画実績照合', '集計単位 ' + by, f'計画合計 {p}', f'実績合計 {a}', f'差異合計 {d}',
+            f'照合対象 {n}組（両方 {both}、計画のみ {left}、実績のみ {right}）',
+            f'要確認 {len(ranked)}組', '最初の確認対象 ' + first, ''])
+    return result
+
+
+CHECKS = {'maintenance': maintenance, 'group_sum': grouped, 'metrics': metrics, 'comparison': comparison}
 
 
 def inspect(request, files, contract, products):
