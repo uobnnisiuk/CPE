@@ -17,7 +17,7 @@ def installation(line, attachment):
     if line == "default":
         return Local(), Selection()
     station, sep, harness = line.partition("/")
-    require(sep and harness in ("whole", "compact", "recast", "literal", "formula") and
+    require(sep and harness in ("whole", "compact", "recast", "literal", "formula", "series") and
             "interface" in decode(read(attachment)), "unsupported installation")
     return Local(station), Selection(harness=harness)
 
