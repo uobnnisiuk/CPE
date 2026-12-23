@@ -1,0 +1,82 @@
+{
+  "request": "検出ログから、緊急レビュー対象と通常レビュー対象の規模をまとめる関数を作成してください。",
+  "interface": {
+    "name": "review_load",
+    "args": [
+      "scores",
+      "limit"
+    ],
+    "spec": "scores は検出ごとの深刻度（整数0〜1000）を記録した0〜32件のリスト。同じ深刻度でも別件とする。整数 limit（1〜1000）以上なら緊急、それ以外は通常レビュー対象。対象がない項目は0。",
+    "fields": {
+      "urgent": "緊急レビューの件数。",
+      "points": "緊急レビューに該当する深刻度の合計。",
+      "routine": "通常レビューに該当する深刻度の合計。",
+      "peak": "通常レビューの中で最も高い深刻度。"
+    },
+    "tests": [
+      {
+        "args": [
+          [],
+          4
+        ],
+        "expected": {
+          "urgent": 0,
+          "points": 0,
+          "routine": 0,
+          "peak": 0
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            3,
+            1,
+            3
+          ],
+          5
+        ],
+        "expected": {
+          "urgent": 0,
+          "points": 0,
+          "routine": 7,
+          "peak": 3
+        }
+      },
+      {
+        "args": [
+          [
+            7,
+            2,
+            10,
+            7,
+            4
+          ],
+          6
+        ],
+        "expected": {
+          "urgent": 3,
+          "points": 24,
+          "routine": 6,
+          "peak": 4
+        }
+      },
+      {
+        "args": [
+          [
+            20,
+            15,
+            30
+          ],
+          12
+        ],
+        "expected": {
+          "urgent": 3,
+          "points": 65,
+          "routine": 0,
+          "peak": 0
+        }
+      }
+    ]
+  }
+}
