@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from audit_e6 import freeze
 from audit_e9 import rescore
 from audit_e20 import PROFILE, measure, summarize
-from bench_e24 import ORDERS
+from bench_e24 import ORDERS, install
 from cpe.plant import decode, digest, encode, read, require, save_new, version
 from recheck_e7 import unpack
 
@@ -18,8 +18,10 @@ from recheck_e7 import unpack
 ROOT = Path(__file__).resolve().parent
 # Never select controller code, grader, model or QA policy from a trace.
 BASE = "e31f53a679b53950d36929e9666a4779f0779f6d"
-CONTROLLERS = {24: dict(menu=BASE, replan=BASE)}
-GRADERS = {24: "1755161992b21414a0b7572bf3a1ef2e83848ae8d10870e47663411dff3e11d2"}
+SECOND = "b5bcc9400c4c6b08aaf49317e33dd055e892a722"
+CONTROLLERS = {24: dict(menu=BASE, replan=BASE), 25: dict(menu=SECOND, reuse=SECOND)}
+GRADERS = {24: "1755161992b21414a0b7572bf3a1ef2e83848ae8d10870e47663411dff3e11d2",
+           25: "168087484c80deb6e2902ca7fb3cfee77287a9e7f17b841f31e9748fa58565d7"}
 
 
 def qualification(src, qa, grader):
@@ -35,16 +37,17 @@ def qualification(src, qa, grader):
     return digest(approval)
 
 
-def observe(line, mode, path, qa, grader, worker, pins, elapsed, grade):
+def observe(line, mode, path, qa, grader, worker, pins, elapsed, grade, options):
     """Use E20's complete replay with the same additional gate for submit and verify."""
     require(path.name == qa.stem, "order binding")
     src = grader.PUBLIC/qa.name
     approval = qualification(src, qa, grader)
     runtime = SimpleNamespace(plugins=line.runtime.plugins,
                               submit=partial(line.runtime.submit, assurance=qa,
-                                             expected_assurance=approval))
+                                             expected_assurance=approval, **options))
+    trace = dict(stock=line.plant.root/"stock.json") if options else {}
     bound = SimpleNamespace(plant=line.plant, runtime=runtime,
-                            verify=partial(line.verify, assurance=qa))
+                            verify=partial(line.verify, assurance=qa, **trace))
     require(all(type(grade[k]) is bool for k in
                 ("accepted", "delivered", "first", "false_accept", "inconclusive")), "grade type")
     row = measure(bound, mode, path, grader, worker, pins, elapsed, grade)
@@ -60,6 +63,14 @@ def observe(line, mode, path, qa, grader, worker, pins, elapsed, grade):
                 and graph["active"] == row["revisions"][-1]["ref"]
                 and terms.keys() == decode(read(src))["interface"]["fields"].keys(),
                 "incomplete qualification or graph")
+    if options:
+        events = list(map(decode, read(path/"events.jsonl").splitlines()))
+        match, = [e["details"] for e in events if e["event"] == "Matched"]
+        require(match["stock"] == options["expected_stock"], "edition mismatch")
+        selected = match["selected"]
+        row.update(bindings=selected, bound=len(selected), deterministic=row["accepted"] and not row["calls"],
+                   derived=sum(v["op"] != "direct" for v in selected.values()),
+                   mixed=row["accepted"] and bool(row["calls"] and selected))
     return dict(row, approval=approval, terms=terms, public=grade["public"],
                 private=grade["private"], qa_checked=proof["result"]["checked"] if proof else 0)
 
@@ -80,16 +91,21 @@ def cohort(root, dest, era, mode, grader, worker, held):
             and {p.name for p in (root/"qa").iterdir()} == {k+".json" for k in tasks},
             "cohort or controller binding")
     line = freeze(root, ref)
+    options = install(line, line.plant, era, mode)
+    require(times.get("stock") == options.get("expected_stock") and
+            (not options or type(times["install_ns"]) is int and times["install_ns"] > 0), "installation")
     station = import_module(line.runtime.__package__+".llama").Local("q40")
     require(version(station.profile) == version(PROFILE), "model or settings")
     pins, rows = {}, {}
     for task in tasks:
         rows[task] = observe(line, mode, root/"runs"/task, root/"qa"/(task+".json"), grader,
-                             worker, pins, times["orders"][task], grades[task])
+                             worker, pins, times["orders"][task], grades[task], options)
     require(version(pins) == grader.PINS, "blind grade commitment")
     if held is not None:
         rescore(root, grader, held)
     total = summarize(rows, times["startup_ns"])
+    if options:
+        total.update(install_ns=times["install_ns"], stock=times["stock"])
     print(f'{mode}: {total["accepted"]}/{total["n"]} accepted, {total["escapes"]} escapes, '
           f'{total["elapsed_s"]:.3f}s, {total["calls"]} calls, {total["tokens"]} tokens, '
           f'{total["good_per_hour"]:.2f}/h')

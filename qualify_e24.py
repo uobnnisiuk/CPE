@@ -8,7 +8,7 @@ from bench_e24 import ORDERS
 from cpe.experience import acquire
 from cpe.plant import decode, encode, read, require, save_new, version
 
-PRIORITY = {24: ("menu", "replan")}
+PRIORITY = {24: ("menu", "replan"), 25: ("reuse",)}
 
 
 def sources(era, report, roots):
@@ -16,7 +16,7 @@ def sources(era, report, roots):
         for mode in PRIORITY[era]:
             group = report["groups"][mode]
             row = group["runs"][task]
-            if row["accepted"] and row["calls"]:
+            if row["accepted"] and row["calls"] and (era == 24 or row["mixed"]):
                 yield (ROOT/f"examples/e{era}/{task}.json", roots[mode]/"qa"/(task+".json"),
                        roots[mode]/"runs"/task, row, group["grading"])
                 break

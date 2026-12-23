@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from ..plant import Halt, Plant, audit, decode, digest, read, require
-from .plugins import Selection, SINGLE_ONLY
+from .plugins import Selection, SINGLE_ONLY, TRANSFER
 from .llama import Local
 from .runtime import submit
 from .verify import verify
@@ -37,17 +37,27 @@ def main():
     path = os.getenv("CPE_QA_CONTRACT")
     assurance = None if path is None else Path(path)
     require(assurance is None or assurance.is_absolute(), "QA contract path")
-    if args.action == "verify":
-        return verify(plant.lookup(args.id), args.attachment, request, assurance)
     expected = digest(read(assurance)) if assurance is not None else None
-    plant.check()
     line = os.getenv("CPE_GENERATIVE_LINE", "default")
+    if args.action == "verify" and line.partition("/")[2] not in TRANSFER:
+        return verify(plant.lookup(args.id), args.attachment, request, assurance)
+    plant.check()
     equipment, choice = installation(line, args.attachment)
+    pin = None
+    if choice.harness in TRANSFER:
+        from ..stock import current
+        pin = os.getenv("CPE_STOCK_SHA256")
+        require(pin and expected and expected == os.getenv("CPE_QA_SHA256"), "transfer approvals")
+        with plant.lock("boundary"):
+            current(plant, pin)
+    if args.action == "verify":
+        return verify(plant.lookup(args.id), args.attachment, request, assurance,
+                      plant.root/"stock.json" if pin else None)
     with equipment as model:
         stats = submit(plant, args.id, request, args.attachment, model, policy=args.policy,
                        selection=choice, route="auto" if line == "default" else "single",
                        expected_attachment=digest(attachment), assurance=assurance,
-                       expected_assurance=expected)
+                       expected_assurance=expected, expected_stock=pin)
         stats.update(id=args.id, startup_ns=model.startup_ns)
         if stats["status"] == "Delivered":
             stats.update(delivery="delivery.zip", sha256=audit(plant.lookup(args.id))["delivery.zip"])

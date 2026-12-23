@@ -169,6 +169,10 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
             require((transfer and expected_stock == pins.hashes["stock"]
                      and expected_assurance and decode(pins.raw["assurance"])["contract"] == "examples/1")
                     or (not transfer and expected_stock is None), "unapproved transfer")
+            if transfer:
+                from ..stock import current
+                with plant.lock("boundary"):
+                    current(plant, expected_stock)
             require(policy in ("auto", "自動", "自動（CPEに一任）"), "policy")
             order = decode(pins.raw["order"])
             specs = planning.intake(order, request)
@@ -228,6 +232,8 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
         with plant.lock("boundary"):
             if status == "Delivered":
                 guard.check()
+                if transfer:
+                    current(plant, expected_stock)
                 db.verify()
                 require(read(db.path/"delivery.zip") == candidate, "package drift")
             else:

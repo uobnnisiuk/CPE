@@ -31,6 +31,24 @@ class Editions(unittest.TestCase):
         self.assertEqual(read(self.root/"stock.json"), read(path))
         self.assertEqual(read(self.root/"editions"/self.approved), read(FIRST))
 
+    def test_partial_restore_cannot_undo_a_withdrawal(self):
+        stock.install(self.plant, FIRST, self.approved)
+        revoked = stock.edition(self.first, {}, version("reason"), [self.k])
+        path = self.root/"revoked"
+        path.write_bytes(encode(revoked))
+        stock.install(self.plant, path, version(revoked))
+        active = self.root/"stock.json"
+        active.unlink()
+        with self.assertRaises(Halt):
+            stock.install(self.plant, FIRST, self.approved)
+        active.write_bytes(read(FIRST))
+        with self.assertRaises(Halt):
+            stock.current(self.plant, self.approved)
+        active.write_bytes(read(path))
+        (self.root/"editions"/self.approved).write_bytes(b"damaged")
+        with self.assertRaises(Halt):
+            stock.current(self.plant, version(revoked))
+
     def test_descendants_and_reintroduction(self):
         term = "sum(prefix(series))"
         key = stock.identity(term)

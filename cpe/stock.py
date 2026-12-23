@@ -79,6 +79,34 @@ def edition(parent, additions, review, withdraw=()):
                          withdrawn=dead, review=review))
 
 
+def current(plant, expected=None):
+    """Under the plant boundary lock, require one intact chain ending at the head.
+
+    A torn activation or partial restore is not a fresh installation. Stop for
+    operator reconciliation rather than implicitly rolling back a withdrawal.
+    """
+    history, target = folder(plant.root/"editions"), plant.root/"stock.json"
+    remaining = {src.name for src in history.iterdir()}
+    if not os.path.lexists(target):
+        require(not remaining and expected is None, "missing active edition")
+        return None
+    raw = read(target)
+    require(expected is None or digest(raw) == expected, "stale stock")
+    head = validate(decode(raw))
+    require(len(remaining) == head["epoch"], "edition history gap")
+    key = digest(raw)
+    for index in range(len(remaining), 0, -1):
+        require(key in remaining, "invalid edition ancestry")
+        remaining.remove(key)
+        data = read(history/key)
+        require(digest(data) == key, "damaged edition")
+        edition = decode(data)
+        require(edition["epoch"] == index, "broken chain")
+        key = edition["parent"]
+    require(key is None, "missing genesis")
+    return head
+
+
 def install(plant, candidate, approved):
     """Trusted installation only. Compare-and-swap under the same lock as dispatch."""
     raw = read(candidate)
@@ -88,9 +116,7 @@ def install(plant, candidate, approved):
     target = plant.root/"stock.json"
     with plant.lock("boundary"):
         plant.check()
-        previous = None
-        if os.path.lexists(target):
-            previous = validate(decode(read(target)))
+        previous = current(plant)
         old = previous["entries"] if previous else {}
         revoked = previous["withdrawn"] if previous else {}
         new = {k: v for k, v in book["entries"].items() if k not in old}
