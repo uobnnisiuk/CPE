@@ -7,12 +7,13 @@ from .catalog import FAMILIES
 from .harness import Work, arguments, execute
 
 
-def supervise(db, xri, files, contract, steps, topo, stats, states, choose_ready, agent):
+def supervise(db, xri, files, contract, steps, topo, stats, states, choose_ready, agent, *, family=None):
     values, lineage = {}, {}
     # Count users, not reads or attempts. QA keeps the final products live.
     readers = {n: set(s["deps"]).union(s.get("observe", ())) for n, s in steps.items()}
     remaining = Counter(parent for sources in readers.values() for parent in sources)
-    family = FAMILIES[contract["kind"]]
+    if family is None:
+        family = FAMILIES[contract["kind"]]
     while True:
         ready = tuple(n for n in topo if n not in states and
                       all(states.get(p) == "Accepted" for p in steps[n]["deps"]))

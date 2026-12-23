@@ -1,0 +1,47 @@
+"""Run one predeclared arm. The trusted operator supplies the assessment path."""
+import argparse
+from importlib import import_module
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import monotonic_ns
+
+from audit_e6 import freeze
+from cpe.plant import digest, encode, read, require, save_new
+
+ORDERS = {27: "museum radio orchard library theatre festival"}
+PINS = {27: "6a26fbdbea6dee0a515345ebb7895234c3977bfe82b1540b77840585527af26a"}
+
+
+def installed(era, mode):
+    return dict(mode=mode)
+
+
+def run(era, mode, ref, output, review):
+    require(not output.exists() and digest(read(review)) == PINS[era], "fresh arm with correct assessment")
+    with TemporaryDirectory() as tmp:
+        line = freeze(Path(tmp), ref)
+        runtime = import_module(line.runtime.__package__.rsplit(".", 1)[0]+".evidence.runtime")
+        plant = type(line.plant)(output)
+        local = import_module(line.runtime.__package__+".llama").Local
+        with local("q40") as device:
+            result = dict(era=era, mode=mode, ref=ref, startup_ns=device.startup_ns, orders={})
+            for name in ORDERS[era].split():
+                src = Path(f"examples/e{era}/{name}.json")
+                expected = digest(read(src))
+                start = monotonic_ns()
+                row = runtime.submit(plant, name, src, device, **installed(era, mode),
+                                     review_file=review, review_pin=PINS[era], review_key=name,
+                                     expected_order=expected)
+                result["orders"][name] = monotonic_ns()-start
+                print(name, row["status"], row["reason"], row["calls"], flush=True)
+        save_new(output/"times.json", encode(result))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("era", type=int, choices=ORDERS)
+    p.add_argument("mode")
+    p.add_argument("ref")
+    p.add_argument("output", type=Path)
+    p.add_argument("review", type=Path)
+    run(**vars(p.parse_args()))
