@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from cpe.generative import equipment, plugins, relations, runtime, verify
+from cpe.generative import equipment, plugins, relations, runtime, synthesis, verify
 from cpe.generative.llama import Local
 from cpe.plant import Halt, Plant, audit, decode, encode, read, version
 from test_graph_e6 import Inject
@@ -93,10 +93,33 @@ class ReplanControl(unittest.TestCase):
         self.assertEqual(stats["reused"], len(common))
         for key in common:
             self.assertEqual(lowered.count(key), 1)
+        retired = first["nodes"].keys() - last["nodes"].keys()
+        self.assertIn(first["outputs"]["total"], retired)
+        invalidated, = self.events("Invalidated")
+        self.assertEqual(invalidated["sender"], "L2")
+        self.assertEqual(invalidated["details"], dict(previous=version(first), successor=version(last),
+                                                       nodes=sorted(retired), assembly=True))
+        states = decode(read(self.path/"instance.json"))["nodes"]
+        for key in retired:
+            self.assertEqual(states[key], "Invalidated")
         lineage = decode(read(self.path/"g3.json"))["lineage"]
         self.assertEqual(lineage.keys(), last["nodes"].keys())
         self.assertEqual(observed[0]["details"]["target"], version(read(self.path/"first.py").decode()))
         self.assertEqual(observed[1]["details"]["target"], observed[2]["details"]["target"])
+
+    def test_bad_cache_provenance_blocks_reuse(self):
+        original = synthesis.execute
+
+        def stale(meter, graph, ref, api, states, cache):
+            if graph["parent"]:
+                cache[graph["outputs"]["size"]][2]["graph"] = "unrelated"
+            return original(meter, graph, ref, api, states, cache)
+
+        with patch.object(synthesis, "execute", stale):
+            stats = self.submit([WRONG, CHOOSE])
+        self.assertEqual(stats["reason"], "stale intermediate")
+        self.assertEqual(len(self.events("dispatch")), 2)
+        self.assertFalse(self.events("Inspected"))
 
     def test_replay_rejects_substituted_choice(self):
         self.submit([WRONG, CHOOSE], True)
