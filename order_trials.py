@@ -28,7 +28,7 @@ class Case:
                     attachment=digest(read(self.source)), unavailable=list(self.unavailable))
 
 
-def run(dest, cases):
+def run(dest, cases, *, after_seal=None):
     """Run the entire schedule before any external grading. Store every disposition."""
     schedule = list(cases)
     dest.mkdir()
@@ -46,6 +46,8 @@ def run(dest, cases):
             manifest = audit(path)
             results.append(dict(case.stamp(), wall_ns=wall, manifest=version(manifest)))
             print(case.key, stat["status"], stat["reason"], stat["calls"], round(wall/1e6, 2))
+            if after_seal:
+                after_seal(case, path)
         save_new(dest/"times.json", encode(results))
 
 
