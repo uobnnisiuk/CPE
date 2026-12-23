@@ -123,10 +123,11 @@ def check(path, pins, request, profile):
 
 def verify(path, attachment, request):
     from .runtime import Inputs
-    from .llama import PROFILE
+    from .llama import approved
     pins = Inputs(attachment)
     manifest = audit(path)
-    code = check(path, pins, request, PROFILE)
+    profile = approved(decode(read(path/"objective.json"))["equipment"])
+    code = check(path, pins, request, profile)
     order = decode(pins.raw["order"])
     tests = planning.external_functions(order)
     require(passes(inspect(code, tests, external="interface" in order), tests), "public replay")

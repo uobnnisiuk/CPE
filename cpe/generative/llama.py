@@ -1,4 +1,5 @@
 """Local L0 adapter. Start and stop only our own isolated llama.cpp process."""
+from dataclasses import dataclass
 from hashlib import file_digest
 from http.client import HTTPConnection
 import json
@@ -27,14 +28,47 @@ def fingerprint(path):
         return file_digest(f, "sha256").hexdigest()
 
 
+@dataclass(frozen=True)
+class Installation:
+    key: str
+    equipment: str
+    sha: str
+
+    def profile(self):
+        return dict(PROFILE, id=self.equipment, model_sha256=self.sha, settings=dict(SETTINGS))
+
+
+# Installation policy only. Equipment keys are not order fields.
+STATIONS = {
+    "legacy": Installation("E4_MODEL", IDENTITY, MODEL_SHA),
+    "q4km": Installation("E9_MODEL", "qwen3-4b-instruct-2507-q4_k_m",
+                         "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"),
+    "q40": Installation("E9_Q40", "qwen3-4b-instruct-2507-q4_0",
+                        "e0ba675d86ab277c61701c6793659b2ae801d95e3be791464c321e6fbf613be2"),
+}
+
+
+def approved(record):
+    for item in STATIONS.values():
+        if version(record) == version(item.profile()):
+            return item.profile()
+    require(False, "unknown installation")
+
+
 class Local:
-    profile = PROFILE
+    def __init__(self, station="legacy"):
+        require(type(station) is str and station in STATIONS, "unknown equipment")
+        self._installation = STATIONS[station]
+
+    @property
+    def profile(self):
+        return self._installation.profile()
 
     def __enter__(self):
         start = time.monotonic_ns()
-        model = Path(os.environ["E4_MODEL"]).resolve(strict=True)
+        model = Path(os.environ[self._installation.key]).resolve(strict=True)
         server = Path(os.environ["E4_SERVER"]).resolve(strict=True)
-        require(fingerprint(model) == MODEL_SHA and fingerprint(server) == SERVER_SHA,
+        require(fingerprint(model) == self._installation.sha and fingerprint(server) == SERVER_SHA,
                 "equipment revision")
         self.token = secrets.token_hex(32)
         with socket.socket() as sock:
@@ -47,7 +81,7 @@ class Local:
                 [server, "-m", model, "--offline", "--host", "127.0.0.1", "--port", str(self.port),
                  "--api-key-file", secret, "--no-webui", "-np", "1", "-c", "4096",
                  "-t", "4", "-tb", "4", "-ngl", "0", "--threads-http", "1", "--cache-ram", "0",
-                 "-a", IDENTITY], cwd=tmp, env={"LD_LIBRARY_PATH": str(server.parent)},
+                 "-a", self._installation.equipment], cwd=tmp, env={"LD_LIBRARY_PATH": str(server.parent)},
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
                 for _ in range(300):
@@ -108,7 +142,7 @@ class Local:
         if message["format"] == "json":
             body["json_schema"] = message["schema"]
         res = self.http("/completion", body, timeout)
-        require(not res.get("truncated") and res.get("model") == IDENTITY, "model or context")
+        require(not res.get("truncated") and res.get("model") == self._installation.equipment, "model or context")
         return dict(text=res["content"], prompt=version(prompt), input=res["tokens_evaluated"],
                     output=res["tokens_predicted"], limit=res.get("stop_type") == "limit",
                     seed=seed)
