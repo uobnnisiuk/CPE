@@ -32,6 +32,17 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
             and len(items("Recovery")) == stats["recoveries"] and len(items("Repair")) == stats["repairs"],
             "loop totals")
 
+    stages = [n for n in plan["schedule"] if n in specs]
+    boundary = ["g2", "dispatch"]
+    for _ in stages:
+        boundary.extend(["work", "StageAccepted"])
+    if "parts" in plan:
+        boundary.append("Composed")
+    boundary.append("g3")
+    require([e["event"] for e in events if e["event"] in boundary or e["event"] == "Composed"]
+            == boundary, "dispatch sequence")
+    active = None
+    dispatched = False
     adaptive = plan["quality_loop"] == "e5"
     local_id = "public-vector-v2" if adaptive else "public-check-v1"
     require(not adaptive or policy == "bound-v2", "repair contract")
@@ -45,15 +56,27 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
     for e in events:
         data = e["details"]
         kind = e["event"]
+        if kind == "dispatch":
+            require((e["channel"], e["sender"], e["to"]) == ("control", "L3", "L2")
+                    and data == dict(plan=version(plan)), "dispatch binding")
+            dispatched = True
+        if kind == "work":
+            active = data["node"]
+            require((e["channel"], e["sender"], e["to"]) == ("control", "L2", "L1")
+                    and active == stages[len(accepted)], "work authority")
+            contract = data
+        if kind == "Composed":
+            require((e["channel"], e["sender"], e["to"]) == ("observation", "L1", "L2")
+                    and specs.keys() == accepted.keys(), "assembly authority")
         if kind == "PlanRejected":
             issue = data["reason"]
         if kind == "Inference":
             node = data["node"]
             if node == "plan":
                 msg = planning.prompt(plan["route"], request, specs, api, issue)
-                require(e["to"] == "L3" and not first and not accepted, "planner authority")
+                require(e["to"] == "L3" and not first and not accepted and not dispatched, "planner authority")
             else:
-                require(node in specs and e["to"] == "L1" and node not in accepted, "agent authority")
+                require(active == node and node in specs and e["to"] == "L1" and node not in accepted, "agent authority")
                 step = plan["steps"][node]
                 require(set(step["deps"]) <= accepted.keys(), "premature inference")
                 needed = set(step["deps"])
@@ -62,6 +85,9 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
                         needed.update(specs[k]["uses"])
                 parents = [k for k in accepted if k in needed]
                 prefix = workflow.join(accepted[k] for k in parents) if parents else ""
+                require(contract == dict(node=node, operation="generate",
+                        inputs=version([[specs[node]], prefix]), limit=step["attempts"]),
+                        "work binding")
                 if adaptive and feedback:
                     msg = workflow.repair_message(request, specs[node], prefix, observation, decision, feedback)
                 else:
@@ -112,6 +138,7 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
                     and decision["target"] == version(code)), "missing assessment")
             trial, observation, decision = 0, None, None
             accepted[node] = code
+            active = None
             feedback, previous = None, None
     require(repairs == stats["repairs"] and reused == stats["reused"]
             and stats["first"] is (repairs == 0) and accepted.keys() == specs.keys()

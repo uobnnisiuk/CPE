@@ -58,6 +58,20 @@ def authorize(db, guard, candidate):
         db.send("governance", "Release", "Dispatch", "Permitted", permit=permit)
 
 
+def check_proposal(meter, plan):
+    events = [decode(line) for line in read(meter.log.path/"events.jsonl").splitlines()]
+    calls = [e for e in events if e["event"] == "Inference"]
+    require(len(calls) == meter.totals["calls"] == meter.totals["plan_calls"]
+            and all(e["sender"] == "XRI" and e["to"] == "L3" and e["details"]["node"] == "plan"
+                    for e in calls), "plan authority")
+    proposal = None
+    if calls:
+        last = calls[-1]["details"]
+        require(last["state"] == "ok", "missing proposal")
+        proposal = decode(last["response"]["text"].encode())
+    require(version(plan["proposal"]) == version(proposal), "substituted proposal")
+
+
 def produce(meter, order, request, specs, states, first, normalization, route, execution):
     db, guard = meter.log, meter.guard
     obj = dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=meter.seed,
@@ -71,6 +85,7 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
     route = planning.select(route, api)
     plan = planning.design(meter, request, specs, route, api)
     # Verify the executable definition at the L3 dispatch boundary, even for a replacement designer.
+    check_proposal(meter, plan)
     original = decode(guard.pins.raw["order"])
     expected = planning.approve(route, plan["proposal"], planning.intake(original, request),
                                 original.get("interface"), meter.bank, meter.totals["plan_calls"])
@@ -87,6 +102,7 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
         db.send("observation", "L2", "L3", "ReviewGraph", g2=g2, states=dict(states),
                 reason=str(exc), accepted=[n for n in states if states[n] == "Accepted"])
         raise
+    require(len(module.encode()) <= 24000, "module size")
     candidate = package({"solution.py": module})
     artifacts = {"solution.py": digest(module.encode())}
     with guard.commit("L1", "integrate"):

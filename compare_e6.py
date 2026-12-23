@@ -49,6 +49,26 @@ def orders(suite):
                 yield path, seed, (rep+i)%2
 
 
+class ReferenceModel:
+    """Translate the local adapter's interlock to the frozen package's exception type."""
+    def __init__(self, model, control):
+        self.model = model
+        self.profile = model.profile
+        self.halt = control.Halt
+
+    def translate(self, method, *args):
+        try:
+            return method(*args)
+        except plant.Halt as exc:
+            raise self.halt(str(exc), exc.status) from exc
+
+    def generate(self, *args):
+        return self.translate(self.model.generate, *args)
+
+    def count(self, *args):
+        return self.translate(self.model.count, *args)
+
+
 def timed_submit(line, station, name, path, model, seed, arm):
     original = line.planning.design
     plan_ns = 0
@@ -93,7 +113,8 @@ def compare(suite, out):
                 control, line = arms[arm]
                 station = plants[arm]
                 name = f"{arm}-{path.stem}-{seed}"
-                stats = timed_submit(line, station, name, path, model, seed, arm)
+                adapter = ReferenceModel(model, control) if arm == "e5" else model
+                stats = timed_submit(line, station, name, path, adapter, seed, arm)
                 manifest = control.audit(station.lookup(name))
                 row = dict(run=name, delivery=manifest.get("delivery.zip"), **stats)
                 with (out/arm/"timing.jsonl").open("a") as stream:
