@@ -139,6 +139,27 @@ class Episode:
         return dict(source=best["source"], errors=errors[:6] or best["errors"],
                     stable=stable, command=command)
 
+    def condense(self, request, spec, feedback):
+        """A single public API. The locked prefix already supplies the signature."""
+        require(not spec["uses"], "dependency would be omitted")
+        lines = [request, spec["spec"], "Examples (arguments -> result)"]
+        for case in spec["tests"]:
+            lines.append(compact(case["args"]) + " -> " + compact(case["expected"]))
+        if feedback:
+            observation = self.observation
+            require(observation["contract"] == version(spec), "feedback scope")
+            if self.decision["action"] == "revise":
+                lines.extend(["Fix this incorrect version:", feedback["source"]])
+            # Every reference answer is still present above. Avoid duplicating the input.
+            for defect in observation["failures"][:4]:
+                detail = defect.get("diagnostic", defect.get("actual", ""))
+                lines.append(defect["id"] + " " + defect["kind"] + " " + detail[-160:])
+            lines.append("Reconsider the failed logic and cover all edge cases.")
+        lines.append("Complete the Python body. General solution, concise code only. "
+                     "Builtins only. No imports, comments, helpers, raise, input mutation or tests.")
+        start = "def " + spec["name"] + "(" + ", ".join(spec["args"]) + "):\n"
+        return dict(format="python", text="\n".join(lines), start=start)
+
     def message(self, request, spec, prefix, feedback):
         action = self.decision["action"]
         if action in ("sample", "guide"):
@@ -201,7 +222,10 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
             if parents:
                 s["reused"] += len(parents)
             db.send("control", "L1", "L1", "Repair", **feedback["command"])
-        if adaptive and feedback:
+        if choice.harness == "compact":
+            require(adaptive and len(targets) == 1 and not parents and not approach, "compact scope")
+            msg = episode.condense(request, targets[0], feedback)
+        elif adaptive and feedback:
             msg = episode.message(request, targets[0], prefix, feedback)
         else:
             msg = context(request, targets, prefix, approach, feedback,

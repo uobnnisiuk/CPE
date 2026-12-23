@@ -1,13 +1,25 @@
 """A local, opt-in worker. Untrusted input cannot select an arm or endpoint."""
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
-from ..plant import Halt, Plant, audit, decode, read
+from ..plant import Halt, Plant, audit, decode, read, require
+from .plugins import Selection
 from .llama import Local
 from .runtime import submit
 from .verify import verify
+
+
+def installation(line, attachment):
+    # The worker is configured by its owner. An order cannot load a model.
+    if line == "default":
+        return Local(), Selection()
+    station, sep, harness = line.partition("/")
+    require(sep and harness in ("whole", "compact") and
+            "interface" in decode(read(attachment)), "unsupported installation")
+    return Local(station), Selection(harness=harness)
 
 
 def main():
@@ -23,8 +35,10 @@ def main():
     if args.action == "verify":
         return verify(plant.lookup(args.id), args.attachment, request)
     plant.check()
-    with Local() as model:
-        stats = submit(plant, args.id, request, args.attachment, model, policy=args.policy)
+    equipment, choice = installation(os.getenv("CPE_GENERATIVE_LINE", "default"), args.attachment)
+    with equipment as model:
+        stats = submit(plant, args.id, request, args.attachment, model, policy=args.policy,
+                       selection=choice)
         stats.update(id=args.id, startup_ns=model.startup_ns)
         if stats["status"] == "Delivered":
             stats.update(delivery="delivery.zip", sha256=audit(plant.lookup(args.id))["delivery.zip"])
