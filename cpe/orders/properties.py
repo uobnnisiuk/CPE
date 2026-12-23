@@ -307,8 +307,61 @@ def selection_laws(files, contract, products, *, request):
     return selection_valid(products, items, limits, key, cost, score)
 
 
+def investigation_laws(files, contract, products, *, request):
+    """Bind each selected ID to the same raw population as the reconciliation."""
+    keys, value = contract["groups"], contract["column"]
+    cost, limits = contract["cost"], contract["limits"]
+    names = {"brief.txt", "comparison.csv", "review.csv"}
+    if (type(request) is not str or len(request) > 500
+            or type(files) is not dict or set(files) != {"plan.csv", "actual.csv", "effort.csv"}
+            or type(products) is not dict or set(products) != names | {
+                "choices.csv", "decision.txt", "scenarios.csv"}
+            or not all(type(text) is str for text in products.values())
+            or contract.keys() != {"kind", "groups", "column", "plan", "actual", "products",
+                                   "effort", "cost", "limits"}
+            or contract["effort"] != "effort.csv" or contract["plan"] != "plan.csv"
+            or contract["actual"] != "actual.csv"
+            or type(keys) is not list or not 1 <= len(keys) <= 2
+            or len(set(keys + [cost, value])) != len(keys) + 2
+            or any("の上限" in k or "別に" in k or "で" in k for k in keys + [cost, value])
+            or type(limits) is not list or not 1 <= len(limits) <= 5
+            or any(type(n) is not int or not 1 <= n <= 2000 for n in limits)):
+        return False
+    body = re.sub(r"\s", "", request).removeprefix("添付CSVから、").removesuffix("。")
+    prefix = "、".join(keys) + "別に" + value + "の計画実績を照合し、"
+    if body != (prefix + cost + "の上限" + "、".join(map(str, limits))
+                + "で調査対象の差異絶対値の合計を最大化する選定案を作成してください"):
+        return False
+    quoted = re.compile(r'(^|,)"(?:[^"]|"")*"(?=,|$)')
+    for text in files.values():
+        if any('"' in quoted.sub("", line.rstrip("\r\n")) for line in io.StringIO(text, newline="")):
+            return False
+
+    pair = {k: files[k] for k in ("plan.csv", "actual.csv")}
+    sub = dict(kind="comparison", plan="plan.csv", actual="actual.csv", groups=keys,
+               column=value, products=sorted(names))
+    order = "添付CSVから、" + prefix + "差異表、要確認一覧、概況報告を作成してください"
+    if not comparison_laws(pair, sub, {k: products[k] for k in names}, request=order):
+        return False
+    # Count physical effort records before deduplication. Even a zero delta
+    # must have exactly one charge. A missing row cannot be inferred.
+    effort = files["effort.csv"]
+    charges = balances(effort, keys, cost)
+    if len(charges) > 128 or len(charges) + 1 != sum(1 for _ in io.StringIO(effort, newline="")):
+        return False
+    plan = balances(files["plan.csv"], keys, value)
+    actual = balances(files["actual.csv"], keys, value)
+    if charges.keys() != plan.keys() | actual.keys():
+        return False
+    items = {json.dumps(k, ensure_ascii=False, separators=(",", ":")):
+             (charge, abs(actual.get(k, 0) - plan.get(k, 0))) for k, charge in charges.items()}
+    return selection_valid({k: products[k] for k in products.keys() - names},
+                           items, limits, "照合キー", cost, "差異絶対値")
+
+
 RULES = {"maintenance": consistency, "group_sum": conservation,
-         "metrics": metric_laws, "comparison": comparison_laws, "selection": selection_laws}
+         "metrics": metric_laws, "comparison": comparison_laws, "selection": selection_laws,
+         "investigation": investigation_laws}
 
 
 def check(payload):

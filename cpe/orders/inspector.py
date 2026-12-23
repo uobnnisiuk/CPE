@@ -329,8 +329,58 @@ def selection(request, files, c, db):
     return selection_outputs(items, limits, key, cost, score)
 
 
+def investigation(request, files, c, db):
+    """Recompute all six products. Join charges to SQL totals, including zeros."""
+    require(len(request) <= 500 and set(files) == {'plan.csv', 'actual.csv', 'effort.csv'})
+    body = ''.join(request.split()).removeprefix('添付CSVから、').removesuffix('。')
+    end = 'で調査対象の差異絶対値の合計を最大化する選定案を作成してください'
+    require(body.endswith(end))
+    left, right = body.removesuffix(end).split('の計画実績を照合し、')
+    by, column = left.split('別に')
+    keys = by.split('、')
+    cost, bounds = right.split('の上限')
+    require(re.fullmatch('[1-9][0-9]{0,3}(、[1-9][0-9]{0,3}){0,4}', bounds))
+    limits = list(map(int, bounds.split('、')))
+    names = keys + [column, cost]
+    require(1 <= len(keys) <= 2 and len(set(names)) == len(names)
+            and all('の上限' not in name and 'で' not in name for name in names))
+    reports = ['brief.txt', 'comparison.csv', 'review.csv']
+    expected = sorted(reports + ['choices.csv', 'decision.txt', 'scenarios.csv'])
+    require(type(c.get('limits')) is list and all(type(n) is int for n in c['limits'])
+            and c == dict(kind='investigation', plan='plan.csv', actual='actual.csv',
+                          effort='effort.csv', groups=keys, column=column, cost=cost,
+                          limits=limits, products=expected))
+
+    pair = {k: files[k] for k in ('plan.csv', 'actual.csv')}
+    order = f'添付CSVから、{left}の計画実績を照合し、差異表、要確認一覧、概況報告を作成してください'
+    sub = dict(kind='comparison', plan='plan.csv', actual='actual.csv',
+               groups=keys, column=column, products=reports)
+    result = comparison(order, pair, sub, db)
+    count, = db.execute('SELECT count(*) FROM totals').fetchone()
+    require(1 <= count <= 128)
+
+    text = files['effort.csv']
+    cell = r'(?:"(?:[^"\r\n]|"")*"|[^",\r\n]*)'
+    record = re.compile(rf'{cell}(?:,{cell})*(?:\r\n?|\n)?')
+    require(type(text) is str and all(record.fullmatch(line) for line in io.StringIO(text, newline='')))
+    db.execute('CREATE TABLE effort (k TEXT, sub TEXT, charge INTEGER CHECK(charge > 0),'
+               ' PRIMARY KEY(k, sub))')
+    for row in table(text, set(keys + [cost]), extra=True):
+        require(all('別に' not in name and re.fullmatch(
+            r'[a-zA-Z_一-龥ぁ-んァ-ヶ][a-zA-Z0-9_一-龥ぁ-んァ-ヶ]{0,39}', name) for name in row))
+        db.execute('INSERT INTO effort VALUES (?,?,?)', (
+            row[keys[0]], row[keys[1]] if len(keys) == 2 else '', number(row[cost])))
+    items = {}
+    for row in db.execute('SELECT k, sub, charge, abs(delta) FROM totals JOIN effort USING(k, sub)'):
+        label = json.dumps(row[:len(keys)], ensure_ascii=False, separators=(',', ':'))
+        items[label] = row[2:]
+    require(len(items) == count == db.execute('SELECT count(*) FROM effort').fetchone()[0])
+    result.update(selection_outputs(items, limits, '照合キー', cost, '差異絶対値'))
+    return result
+
+
 CHECKS = {'maintenance': maintenance, 'group_sum': grouped, 'metrics': metrics,
-          'comparison': comparison, 'selection': selection}
+          'comparison': comparison, 'selection': selection, 'investigation': investigation}
 
 
 def inspect(request, files, contract, products):
