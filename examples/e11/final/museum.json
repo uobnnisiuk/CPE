@@ -1,0 +1,143 @@
+{
+  "request": "Return a dictionary describing admission pass usage at a museum.",
+  "interface": {
+    "name": "visit_report",
+    "args": [
+      "scans"
+    ],
+    "spec": "scans is a list of 0 to 50 pairs [day, pass_id] in any order. Days are integers from 1 to 14 and pass IDs are integers from 1 to 30. All scans of one pass on the same day count as one visit. The same pass on different days counts separately.",
+    "fields": {
+      "visits": "Total number of visits.",
+      "returning": "Number of distinct passes used on two or more different days.",
+      "busiest": "Greatest number of visits on a single day, or zero for no scans."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": {
+          "visits": 3,
+          "returning": 1,
+          "busiest": 2
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "visits": 0,
+          "returning": 0,
+          "busiest": 0
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              4,
+              7
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              4,
+              7
+            ]
+          ]
+        ],
+        "expected": {
+          "visits": 1,
+          "returning": 0,
+          "busiest": 1
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              9,
+              5
+            ],
+            [
+              9,
+              6
+            ],
+            [
+              8,
+              6
+            ],
+            [
+              8,
+              5
+            ],
+            [
+              7,
+              6
+            ]
+          ]
+        ],
+        "expected": {
+          "visits": 5,
+          "returning": 2,
+          "busiest": 2
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              14,
+              30
+            ],
+            [
+              14,
+              1
+            ],
+            [
+              14,
+              2
+            ],
+            [
+              1,
+              30
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              30
+            ]
+          ]
+        ],
+        "expected": {
+          "visits": 6,
+          "returning": 1,
+          "busiest": 3
+        }
+      }
+    ]
+  }
+}

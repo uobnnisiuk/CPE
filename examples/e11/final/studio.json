@@ -1,0 +1,101 @@
+{
+  "request": "Return a dictionary describing the best two recording sessions for a studio.",
+  "interface": {
+    "name": "session_report",
+    "args": [
+      "scores",
+      "width"
+    ],
+    "spec": "scores lists the integer value of each time slot in chronological order, from -10 to 10. Slots are numbered from 1. width is an integer from 1 to 6. There are at least 2 * width and at most 20 slots. Book exactly two non-overlapping sessions of width consecutive slots each. Adjacent sessions are allowed. A schedule is identified by its two start positions, earlier one first. Its score is the sum of all booked slot values.",
+    "fields": {
+      "best": "Maximum schedule score.",
+      "ways": "Number of different schedules achieving that score.",
+      "second": "Earliest start slot of the second session among all schedules achieving that score."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          2
+        ],
+        "expected": {
+          "best": 10,
+          "ways": 1,
+          "second": 3
+        }
+      },
+      {
+        "args": [
+          [
+            -3,
+            -1,
+            -1
+          ],
+          1
+        ],
+        "expected": {
+          "best": -2,
+          "ways": 1,
+          "second": 3
+        }
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": {
+          "best": 4,
+          "ways": 3,
+          "second": 3
+        }
+      },
+      {
+        "args": [
+          [
+            4,
+            1,
+            1,
+            4,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": {
+          "best": 10,
+          "ways": 2,
+          "second": 3
+        }
+      },
+      {
+        "args": [
+          [
+            5,
+            5,
+            -9,
+            5,
+            5
+          ],
+          2
+        ],
+        "expected": {
+          "best": 20,
+          "ways": 1,
+          "second": 4
+        }
+      }
+    ]
+  }
+}

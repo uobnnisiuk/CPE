@@ -1,0 +1,115 @@
+{
+  "request": "Return a dictionary summarizing a shopping basket including free samples.",
+  "interface": {
+    "name": "basket_report",
+    "args": [
+      "lines"
+    ],
+    "spec": "lines is a list of 0 to 20 entries. Each entry is [quantity, unit_price] where quantity is an integer from 1 to 15 and unit_price is an integer from 0 to 5000 cents. Include every line, even duplicates. Items with unit price zero are free.",
+    "fields": {
+      "items": "Total number of individual items, including free ones.",
+      "charge": "Total amount due in cents.",
+      "free": "Number of individual items supplied free of charge."
+    },
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              2,
+              50
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              25
+            ]
+          ]
+        ],
+        "expected": {
+          "items": 6,
+          "charge": 125,
+          "free": 3
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "items": 0,
+          "charge": 0,
+          "free": 0
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        ],
+        "expected": {
+          "items": 8,
+          "charge": 0,
+          "free": 8
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              19
+            ],
+            [
+              3,
+              19
+            ]
+          ]
+        ],
+        "expected": {
+          "items": 6,
+          "charge": 114,
+          "free": 0
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              3,
+              14
+            ],
+            [
+              6,
+              0
+            ]
+          ]
+        ],
+        "expected": {
+          "items": 12,
+          "charge": 56,
+          "free": 7
+        }
+      }
+    ]
+  }
+}
