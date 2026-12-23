@@ -15,10 +15,12 @@ class Selection:
 
 
 CONDENSED = frozenset({"compact", "literal", "formula", "plain", "example", "clean"})
-SINGLE_ONLY = CONDENSED | {"recast"}
+SYNTHESIS = frozenset({"synthesis"})
+SINGLE_ONLY = SYNTHESIS | CONDENSED | {"recast"}
 
 # id -> (slot, build, capability, permission)
 REGISTRY = {
+    "synthesis": ("harness", "1", "typed dataflow proposal", "propose terms"),
     "clean": ("harness", "1", "plain with bounded suite-comment normalization", "context"),
     "plain": ("harness", "1", "comment-free implementation and per-field feedback", "context"),
     "example": ("harness", "1", "worked example and fresh repair", "context"),
@@ -49,6 +51,8 @@ def manifest(choice):
         _, build, capability, permission = REGISTRY[key]
         rows[slot] = dict(id=key, build=build, capability=capability, permission=permission,
                           status="default" if key == getattr(Selection(), slot) else "research")
+    if choice.harness in SYNTHESIS:
+        require(choice.graph == "serial", "compiler requires serial execution")
     if choice.harness in SINGLE_ONLY:
         require(choice.optimizer == "standard", "incompatible compact loop")
         rows["harness"].update(route="single", policy="bound-v2")

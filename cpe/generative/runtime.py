@@ -6,7 +6,7 @@ import time
 from ..plant import (HERE, Guard, Halt, Ledger, Pins, audit, decode, digest, encode, folder,
                      read, require, safe_id, save_new, sync_dir, version)
 from ..orders.runtime import package, unpack_product
-from . import equipment, planning, plugins, relations, workflow
+from . import equipment, planning, plugins, relations, synthesis, workflow
 from .equipment import LIMITS, Meter, passes
 
 
@@ -74,15 +74,8 @@ def check_proposal(meter, plan):
     require(version(plan["proposal"]) == version(proposal), "substituted proposal")
 
 
-def produce(meter, order, request, specs, states, first, normalization, route, execution, selection):
+def traditional(meter, order, request, specs, states, first, normalization, route, execution, selection, g1):
     db, guard = meter.log, meter.guard
-    obj = dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=meter.seed,
-               equipment=meter.model.profile)
-    parent = db.put("L4", "objective", obj)
-    db.send("control", "L4", "L3", "Start", objective=parent)
-    g1 = db.put("L3", "g1", dict(parent=parent, request=request, functions=list(specs.values()),
-                               products=["solution.py"], inputs=guard.pins.hashes,
-                               ac=relations.criteria(guard.pins)))
     api = order.get("interface")
     route = planning.select(route, api)
     authorized_loop = meter.loop
@@ -109,6 +102,23 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
         db.send("observation", "L2", "L3", "ReviewGraph", g2=g2, states=dict(states),
                 reason=str(exc), accepted=[n for n in states if states[n] == "Accepted"])
         raise
+    return module, lineage, g2
+
+
+def produce(meter, order, request, specs, states, first, normalization, route, execution, selection):
+    db, guard = meter.log, meter.guard
+    obj = dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=meter.seed,
+               equipment=meter.model.profile)
+    parent = db.put("L4", "objective", obj)
+    db.send("control", "L4", "L3", "Start", objective=parent)
+    g1 = db.put("L3", "g1", dict(parent=parent, request=request, functions=list(specs.values()),
+                               products=["solution.py"], inputs=guard.pins.hashes,
+                               ac=relations.criteria(guard.pins)))
+    if selection.harness in plugins.SYNTHESIS:
+        module, lineage, g2 = synthesis.run(meter, order, specs, g1, states, first, selection)
+    else:
+        module, lineage, g2 = traditional(meter, order, request, specs, states, first,
+                                          normalization, route, execution, selection, g1)
     require(len(module.encode()) <= 24000, "module size")
     candidate = package({"solution.py": module})
     artifacts = {"solution.py": digest(module.encode())}

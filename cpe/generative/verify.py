@@ -27,16 +27,18 @@ def check(path, pins, request, profile):
             and a["ac"] == relations.criteria(pins)
             and a["parent"] == version(obj) and b["g1"] == version(a)
             and c["g2"] == version(b), "contract binding")
-    plugins.restore(b["plugins"])
-    bank = install(SimpleNamespace(profile=profile, generate=None), b["quality_loop"], api is not None)
-    approved = planning.approve(b["route"], b["proposal"], specs, api, bank, stats["plan_calls"])
-    approved = relations.bind(approved, pins)
-    require(version(b) == version(dict(g1=version(a), normalization=b["normalization"],
-            quality_loop=b["quality_loop"], plugins=b["plugins"], **approved)), "invalid plan")
-    steps = approved["steps"]
-    specs = approved.get("parts", specs)
-    require(get("instance") == dict(id=path.name, nodes=dict.fromkeys(steps, "Accepted"),
-                                     g2=version(b)), "instance")
+    choice = plugins.restore(b["plugins"])
+    compiled = choice.harness in plugins.SYNTHESIS
+    if not compiled:
+        bank = install(SimpleNamespace(profile=profile, generate=None), b["quality_loop"], api is not None)
+        approved = planning.approve(b["route"], b["proposal"], specs, api, bank, stats["plan_calls"])
+        approved = relations.bind(approved, pins)
+        require(version(b) == version(dict(g1=version(a), normalization=b["normalization"],
+                quality_loop=b["quality_loop"], plugins=b["plugins"], **approved)), "invalid plan")
+        steps = approved["steps"]
+        specs = approved.get("parts", specs)
+        require(get("instance") == dict(id=path.name, nodes=dict.fromkeys(steps, "Accepted"),
+                                         g2=version(b)), "instance")
     events = [decode(line) for line in read(path/"events.jsonl").splitlines()]
     for i, e in enumerate(events, 1):
         require(e["run"] == path.name and e["seq"] == i, "event id")
@@ -45,15 +47,18 @@ def check(path, pins, request, profile):
     reqs = [e for e in events if e["channel"] == "resource"]
     replies = [e for e in events if e["sender"] == "XRI"]
     usage, tests = matches("Inference"), matches("Tested")
+    lowerings = matches("Lowered") if compiled else []
     require(len(usage) == stats["calls"] <= LIMITS["calls"] and
             len(tests) == stats["tools"] <= LIMITS["tools"] and
-            len(reqs) == len(replies) == len(usage)+len(tests), "meter")
+            len(reqs) == len(replies) == len(usage)+len(tests)+len(lowerings), "meter")
     last = 0
     for i, (q, r) in enumerate(zip(reqs, replies), 1):
-        require(r["event"] in ("Inference", "Tested") and r["channel"] == "observation",
+        require(r["event"] in ("Inference", "Tested", "Lowered") and r["channel"] == "observation",
                 "resource observation")
         node = r["details"]["node"]
-        if r["event"] == "Inference":
+        if r["event"] == "Lowered":
+            actor, op = "L1", "lower"
+        elif r["event"] == "Inference":
             actor, op = ("L3" if node == "plan" else "L1"), "generate"
         else:
             actor, op = ("QA", "inspect-code") if node == "qa" else ("L1", "test")
@@ -85,36 +90,42 @@ def check(path, pins, request, profile):
             counts[1] += u.get("maximum", 0)
     require(counts == [stats["input_tokens"], stats["output_tokens"]]
             and sum(counts) <= LIMITS["tokens"] and counts[1] <= LIMITS["output"], "budget")
-    plans = [u for u in usage if u["node"] == "plan"]
-    require(len(plans) == stats["plan_calls"] and
-            (not plans or decode(plans[-1]["response"]["text"].encode()) == b["proposal"]), "plan output")
-    policy = b["normalization"]
-    require(policy in {"prefix-v1", "bound-v2"} and len(plans) <= 2, "production policy")
-    generated, numbers = validate_history(path, events, stats, specs, request, b, policy, api)
-    made, accepted = {}, matches("StageAccepted")
-    require([r["node"] for r in accepted] == [n for n in b["schedule"] if n in specs]
-            and c["lineage"].keys() == steps.keys()-{"qa"}, "stages")
-    for r in accepted:
-        node = r["node"]
-        row = c["lineage"][node]
-        require(type(row["call"]) is int and row["call"] == numbers[node] > 0,
-                "wrong generation call")
-        u = usage[row["call"]-1]
-        code = generated[node]
-        require(u["state"] == "ok" and node == u["node"] and r["target"] == row["output"] == version(code)
-                and row["parents"] == {k: version(made[k]) for k in steps[node]["deps"]},
-                "lineage")
-        local = [x for x in matches("Tested") if x["node"] == node]
-        require(len(local) == r["trial"] <= steps[node]["attempts"]
-                and local[-1]["result"]["verdict"] == "Pass", "stage result")
-        made[node] = code
-    if "parts" in approved:
-        record = composition(approved, made)
-        require(c["lineage"]["compose"] == record and matches("Composed") == [record],
-                "assembly binding")
+    if compiled:
+        from .witness import reconstruct
+        expected, approvals = reconstruct(path, pins, profile, events, stats, specs, a, b, c, choice)
+    else:
+        plans = [u for u in usage if u["node"] == "plan"]
+        require(len(plans) == stats["plan_calls"] and
+                (not plans or decode(plans[-1]["response"]["text"].encode()) == b["proposal"]), "plan output")
+        policy = b["normalization"]
+        require(policy in {"prefix-v1", "bound-v2"} and len(plans) <= 2, "production policy")
+        generated, numbers = validate_history(path, events, stats, specs, request, b, policy, api)
+        made, accepted = {}, matches("StageAccepted")
+        require([r["node"] for r in accepted] == [n for n in b["schedule"] if n in specs]
+                and c["lineage"].keys() == steps.keys()-{"qa"}, "stages")
+        for r in accepted:
+            node = r["node"]
+            row = c["lineage"][node]
+            require(type(row["call"]) is int and row["call"] == numbers[node] > 0,
+                    "wrong generation call")
+            u = usage[row["call"]-1]
+            code = generated[node]
+            require(u["state"] == "ok" and node == u["node"] and r["target"] == row["output"] == version(code)
+                    and row["parents"] == {k: version(made[k]) for k in steps[node]["deps"]},
+                    "lineage")
+            local = [x for x in matches("Tested") if x["node"] == node]
+            require(len(local) == r["trial"] <= steps[node]["attempts"]
+                    and local[-1]["result"]["verdict"] == "Pass", "stage result")
+            made[node] = code
+        if "parts" in approved:
+            record = composition(approved, made)
+            require(c["lineage"]["compose"] == record and matches("Composed") == [record],
+                    "assembly binding")
+        expected = assemble(approved, made)
+        approvals = [("GOV", "L1", "accept-"+n) for n in made]
     blob = read(path/"delivery.zip")
     code = unpack_product(blob, c["artifacts"])["solution.py"]
-    require(c["artifacts"].keys() == {"solution.py"} and code == assemble(approved, made), "integration")
+    require(c["artifacts"].keys() == {"solution.py"} and code == expected, "integration")
     evidence, gate, permit = get("evidence"), get("gate"), get("permit")
     target, pkg = version(c["artifacts"]), digest(blob)
     functions = relations.inspection(pins)
@@ -149,7 +160,7 @@ def check(path, pins, request, profile):
             and gate == dict(evidence=version(evidence), target=target, package=pkg)
             and permit == dict(gate=version(gate), package=pkg), "approval chain")
     auth = [(e["sender"], e["to"], e["details"]["action"]) for e in events if e["event"] == "authorized"]
-    require(auth == [("GOV", "L1", "accept-"+n) for n in made] + [
+    require(auth == approvals + [
         ("GOV", "L1", "integrate"), ("GOV", "QA", "accept"), ("GOV", "Release", "authorize"),
         ("GOV", "Dispatch", "provide")], "authorization")
     return code
