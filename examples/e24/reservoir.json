@@ -1,0 +1,100 @@
+{
+  "request": "Summarize transfers at a water reservoir.",
+  "interface": {
+    "name": "tank_history",
+    "args": [
+      "transfers"
+    ],
+    "spec": "transfers contains 0 to 32 integer transfers in litres, from -1000 to 1000. An inflow is strictly positive, an outflow is strictly negative and a zero means no transfer. Repeated entries count separately. Absent flows contribute zero.",
+    "fields": {
+      "fills": "Number of inflows.",
+      "inbound": "Total litres received.",
+      "draws": "Number of outflows.",
+      "outbound": "Total litres removed, reported as a nonnegative quantity."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "fills": 0,
+          "inbound": 0,
+          "draws": 0,
+          "outbound": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -14
+          ]
+        ],
+        "expected": {
+          "fills": 0,
+          "inbound": 0,
+          "draws": 1,
+          "outbound": 14
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": {
+          "fills": 0,
+          "inbound": 0,
+          "draws": 0,
+          "outbound": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -12,
+            4,
+            4,
+            0,
+            -7,
+            0,
+            -12,
+            11,
+            13,
+            4
+          ]
+        ],
+        "expected": {
+          "fills": 5,
+          "inbound": 36,
+          "draws": 3,
+          "outbound": 31
+        }
+      },
+      {
+        "args": [
+          [
+            29,
+            -2,
+            -2,
+            14,
+            0,
+            19,
+            -11,
+            0,
+            9
+          ]
+        ],
+        "expected": {
+          "fills": 4,
+          "inbound": 71,
+          "draws": 3,
+          "outbound": 15
+        }
+      }
+    ]
+  }
+}
