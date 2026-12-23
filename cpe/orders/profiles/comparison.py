@@ -114,6 +114,10 @@ TOOLS = {"parse": devices.load_table, "measure": metrics.measure, "rank": rank,
          "reconcile": reconcile, "details": details, "review": review, "brief": brief}
 
 
+# Read-only context for in-process inspection, separate from tool arguments.
+OBSERVE = {"joined": ["planned", "observed"], "exceptions": ["joined"]}
+
+
 def local(node, result, values):
     if node in OPTIONS.values():
         require(type(result) is str and result.endswith("\n") and result.strip(), "malformed output")

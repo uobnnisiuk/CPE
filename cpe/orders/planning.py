@@ -24,6 +24,11 @@ def recipes_for(family, contract, method):
     return family.RECIPES
 
 
+def operation(family, name, device, deps, fields):
+    return dict(device=device, deps=deps, fields=fields, attempts=ATTEMPTS,
+                observe=list(getattr(family, "OBSERVE", {}).get(name, ())))
+
+
 def graph(contract, method="base"):
     family = FAMILIES[contract["kind"]]
     recipes = recipes_for(family, contract, method)
@@ -40,7 +45,7 @@ def graph(contract, method="base"):
         for dep in deps:
             add(dep)
         visiting.remove(name)
-        steps[name] = dict(device=device, deps=deps, fields=fields, attempts=ATTEMPTS)
+        steps[name] = operation(family, name, device, deps, fields)
     for product in contract["products"]:
         add(product)
     steps["qa"] = qa_step(contract)
@@ -59,7 +64,7 @@ def validate(contract, steps, objective, calls, choices, method="base"):
             continue
         require(node != "qa" and node in recipes and node in steps, "missing stage")
         op, deps, fields = recipes[node]
-        expected = dict(device=op, deps=deps, fields=fields, attempts=ATTEMPTS)
+        expected = operation(family, node, op, deps, fields)
         require(version(steps[node]) == version(expected) and op in family.TOOLS
                 and choices("L1", op), "unauthorized stage or unavailable equipment")
         seen.add(node)
@@ -71,6 +76,15 @@ def validate(contract, steps, objective, calls, choices, method="base"):
     ranks = {n: steps[n]["deps"] for n in sorted(steps)}
     topo = list(TopologicalSorter(ranks).static_order())
     require(topo[-1] == "qa" and set(topo) == steps.keys(), "invalid graph")
+    # Inspection may read an approved ancestor even if its value is no
+    # longer an input to the device. Never grant access to a sibling.
+    ancestors = {}
+    for node in topo[:-1]:
+        deps = steps[node]["deps"]
+        ancestors[node] = set(deps).union(*(ancestors[p] for p in deps))
+        reads = steps[node]["observe"]
+        require(len(reads) == len(set(reads)) and set(reads) <= ancestors[node],
+                "inspection outside ancestry")
     return topo
 
 

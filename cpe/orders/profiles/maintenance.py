@@ -212,6 +212,10 @@ RECIPES = {
 }
 
 
+# Read-only context for in-process inspection, separate from tool arguments.
+OBSERVE = {"durations": ["master"], "ranked": ["master"]}
+
+
 def local(node, result, values):
     if node in ("master", "events", "durations", "ranked"):
         require(type(result) is list and (node == "events" or len(result) > 0),

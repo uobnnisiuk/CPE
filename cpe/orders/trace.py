@@ -64,14 +64,17 @@ def check_trace(path, bank=None):
     steps, lineage = g2["steps"], g3["lineage"]
     require(lineage.keys() == steps.keys()-{"qa"} and g1["parent"] == version(obj)
             and g2["g1"] == version(g1) and g3["g2"] == version(g2), "graph links")
-    done = {}
+    done, live = {}, {}
     for _ in lineage:
         work = take("control", "L2", "L1", "work")
         node = work["node"]
         require(node in lineage and node not in done, "unknown or duplicate work")
         row, step = lineage[node], steps[node]
         op = step["device"]
-        require(set(step["deps"]) <= done.keys() and row["operation"] == work["allowed"] == op
+        require(set(step["observe"]) <= live.keys()
+                and work["observed"] == row["observed"] == {k: live[k] for k in step["observe"]},
+                "inspection context")
+        require(set(step["deps"]) <= live.keys() and row["operation"] == work["allowed"] == op
                 and work["parents"] == row["parents"] == {k: done[k] for k in step["deps"]}
                 and work["input"] == row["input"] and work["limit"] == step["attempts"], "work")
         tried, feedback = set(), None
@@ -104,6 +107,14 @@ def check_trace(path, bank=None):
             take("control", "L1", "L1", loop, node=node, exclude=device,
                  attempt=attempt, cause=feedback)
         require(node in done, "unaccepted work")
+        # Independently derive the last reader from the unexecuted suffix.
+        live[node] = done[node]
+        needed = {p for n, s in steps.items() if n not in done
+                  for p in s["deps"] + s.get("observe", [])}
+        released = {p: live.pop(p) for p in live.keys()-needed}
+        if released:
+            take("observation", "L2", "DB", "last-use", node=node, released=released)
+    require(live.keys() == set(g1["contract"]["products"]), "unexpected live products")
     auth("L1", "integrate")
     put("L1", "g3")
     target = version(g3["artifacts"])
