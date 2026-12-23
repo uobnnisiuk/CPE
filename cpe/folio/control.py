@@ -20,7 +20,7 @@ from ..orders.supervisor import supervise
 from ..plant import (SECONDS, Guard, Ledger, Plant, audit, decode, digest, folder, read,
                      require, safe_id, save_new, sync_dir, version)
 from .allocation import authorize
-from . import focus
+from . import focus, reread
 
 ROOT = Path(__file__).parent
 PREDICATE = ROOT/"predicate.py"
@@ -31,7 +31,8 @@ def inputs(root, raw):
     pins = Inputs(root/"input.json")
     require(pins.raw["order"] == raw, "attachment changed")
     for name, path in (("properties.py", PREDICATE), ("control", ROOT/"control.py"), ("focus", ROOT/"focus.py"),
-                       ("allocation", ROOT/"allocation.py"), ("memory", ROOT/"memory.py")):
+                       ("signals", ROOT/"signals.py"), ("reread", ROOT/"reread.py"),
+                       ("reconsider", ROOT.parent/"reconsider.py"), ("allocation", ROOT/"allocation.py"), ("memory", ROOT/"memory.py")):
         pins.paths[name] = path
         pins.raw[name] = read(path)
         pins.hashes[name] = digest(pins.raw[name])
@@ -107,7 +108,7 @@ def alternatives(cell, order, missing, available):
 def prepare(root, raw, model, *, principal, ticket, mode, inherited=None):
     """No adjudication API or answer key is available to the generator."""
     start = monotonic_ns()
-    require(mode in ("reader", "paired", "contrast", "focus") and model.profile == PROFILE, "unapproved route")
+    require(mode in ("reader", "paired", "contrast", "focus", "adaptive") and model.profile == PROFILE, "unapproved route")
     safe_id(principal)
     safe_id(ticket)
     order = decode(raw)
@@ -129,15 +130,22 @@ def prepare(root, raw, model, *, principal, ticket, mode, inherited=None):
         missing = [k for k in slots if k not in fixed]
         reserved = {k: x["id"] for k, x in fixed.items()}
         available = [x for x in order["sources"] if x["id"] not in reserved.values()]
-        if mode in ("contrast", "focus"):
+        primary = "contrast" if mode == "adaptive" else mode
+        branch = {}
+        if primary in ("contrast", "focus"):
             base = cell.bank.items.pop("evidence-read-v1")
-            reader = alternatives if mode == "contrast" else focus.propose
-            identity = "folio-read-v1" if mode == "contrast" else "folio-focus-v1"
+            reader = alternatives if primary == "contrast" else focus.propose
+            identity = "folio-read-v1" if primary == "contrast" else "folio-focus-v1"
             device = replace(base, identity=identity, run=lambda *args: reader(cell, *args))
             cell.bank.items[device.identity] = device
+            if mode == "adaptive" and missing:
+                extra = replace(base, identity="folio-reread-v1", run=lambda *args: reread.propose(cell, *args))
+                cell.bank.items[extra.identity] = extra
+                require(extra.identity in cell.choices("L1", "read"), "unqualified reviser")
+                branch["reconsider"] = reread.contract()
         steps = {}
         if missing:
-            steps[mode if mode in ("contrast", "focus") else "consult"] = "read"
+            steps[primary if primary in ("contrast", "focus") else "consult"] = "read"
             if mode == "paired":
                 steps["extract"] = "bind"
         require(all(cell.choices("L1", op) for op in steps.values()), "capability unavailable")
@@ -146,17 +154,23 @@ def prepare(root, raw, model, *, principal, ticket, mode, inherited=None):
             subset = dict(order, sections=[order["sections"][slots.index(k)] for k in missing],
                           sources=available)
             context = cell.perform("L3", "rank", "context", subset)
-        g2 = approve(db, guard, g1, dict(operations=steps, fixed=fixed, missing=missing, context=context,
+        g2 = approve(db, guard, g1, dict(operations=steps, fixed=fixed, missing=missing, context=context, **branch,
                                          gates=["proposal", "independent-review", "qa", "release"]))
         candidates = {slot: [] for slot in slots}
         for slot, ref in reserved.items():
             candidates[slot].append(ref)
+        states = {k: "Proposed" for k in steps}
+        detail = {}
         for node, op in steps.items():
             db.send("control", "L2", "L1", "work", node=node, allowed=op, slots=missing)
             if node in ("contrast", "focus"):
                 rows = cell.perform("L1", op, node, order, missing, available)
-                candidates.update(rows)
                 db.send("observation", "L1", "L2", "Proposed", node=node, choices=rows)
+                if branch:
+                    rows, check = reread.revise(cell, db, order, rows, available, branch["reconsider"])
+                    states["reconsider"] = check["status"]
+                    detail["reconsider"] = check
+                candidates.update(rows)
                 continue
             if op == "read":
                 picks = cell.perform("L1", op, node, reserved, missing, order)
@@ -173,9 +187,9 @@ def prepare(root, raw, model, *, principal, ticket, mode, inherited=None):
                     candidates[slot].append(ref)
             db.send("observation", "L1", "L2", "Proposed", node=node, choices=picks)
         with guard.commit("L1", "seal-offers"):
-            db.put("L1", "g3", dict(g2=g2, offers=[candidates[k] for k in slots]))
+            db.put("L1", "g3", dict(g2=g2, offers=[candidates[k] for k in slots], **detail))
         close(db, "AwaitingQA", dict(**cell.totals, charges=guard.calls, attachment=digest(raw),
-                                     elapsed_ns=monotonic_ns()-start), {k: "Proposed" for k in steps})
+                                     elapsed_ns=monotonic_ns()-start), states)
     return panel(root, raw, digest(read(root/"runs/prepare/manifest.json")))
 
 

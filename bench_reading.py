@@ -7,7 +7,7 @@ from bench_folio import batch, grade, run_one
 from cpe.generative.llama import Local
 from cpe.plant import encode, save_new
 
-ARMS = {35: ("contrast", "focus")}
+ARMS = {35: ("contrast", "focus"), 36: ("contrast", "adaptive")}
 
 
 def run(era, out, held):
