@@ -71,7 +71,7 @@ class Generation(unittest.TestCase):
         for name, reply, ok in (("allowed", proposal, True),
                                 ("extra", dict(proposal, arbitrary="1"), False),
                                 ("statement", dict(proposal, out_days="2; pass"), False),
-                                ("forbidden", dict(proposal, out_longest="eval('2')"), False)):
+                                ("forbidden", dict(proposal, out_longest="eval(2)"), False)):
             model = Inject([reply, reply])
             model.profile = Local("q40").profile
             row = runtime.submit(self.plant, name, order["request"], src, model, selection=choice)
@@ -83,6 +83,12 @@ class Generation(unittest.TestCase):
                 self.assertIn(b"values_ = (list(values))", read(path/"first.py"))
             if name == "forbidden":
                 self.assertGreater(row["tools"], 0)
+
+    def test_expressions_do_not_cross_field_boundaries(self):
+        from cpe.generative.formula import contained
+        self.assertTrue(contained("max([v for v in values if v > 1], default=0)"))
+        for text in ("(]", "2), 1: (3", "2)#(", "2\n", "2\r", "'('", "(1", "2\\", "2;3"):
+            self.assertFalse(contained(text), text)
 
     def test_inspector_cannot_be_downgraded_on_replay(self):
         from audit_e6 import Transcript

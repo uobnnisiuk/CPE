@@ -22,14 +22,32 @@ def message(request, signature, spec):
                 binding=dict(signature=signature, local=intermediate, fields=fields))
 
 
+def contained(value):
+    """One numeric slot cannot close its wrapper or comment out a later field.
+
+    Intentionally exclude string literals, continuations and multi-line input.
+    The isolated worker still owns Python parsing, authorisation and testing.
+    """
+    if type(value) is not str or not value.strip() or "<|" in value:
+        return False
+    closing = {"(": ")", "[": "]", "{": "}"}
+    stack = []
+    for char in value:
+        if not char.isascii() or not char.isprintable() or char in "'\"#;\\":
+            return False
+        if char in closing:
+            stack.append(closing[char])
+        elif char in ")]}" and (not stack or stack.pop() != char):
+            return False
+    return not stack
+
+
 def render(msg, response):
     """Assemble untrusted source as data. The same isolated worker retains veto."""
     binding = msg["binding"]
     data = decode(response.encode())
     require(type(data) is dict and data.keys() == msg["schema"]["properties"].keys()
-            and all(type(v) is str and v.strip() and len(v.splitlines()) == 1
-                    and not any(token in v for token in ("#", ";", "\\", "<|"))
-                    for v in data.values()), "expression contract")
+            and all(map(contained, data.values())), "expression contract")
     first = f"    {binding['local']} = ({data['intermediate']})"
     items = [f"{k!r}: ({data['out_'+k]})" for k in binding["fields"]]
     return binding["signature"] + "\n" + first + "\n    return {" + ", ".join(items) + "}\n"
