@@ -6,13 +6,15 @@ import time
 from ..plant import (HERE, Guard, Halt, Ledger, Pins, audit, decode, digest, encode, folder,
                      read, require, safe_id, save_new, sync_dir, version)
 from ..orders.runtime import package, unpack_product
-from . import equipment, planning, plugins, workflow
+from . import equipment, planning, plugins, relations, workflow
 from .equipment import LIMITS, Meter, passes
 
 
 class Inputs(Pins):
-    def __init__(self, attachment):
+    def __init__(self, attachment, assurance=None):
         self.paths = {"order": attachment}
+        if assurance is not None:
+            self.paths["assurance"] = assurance
         files = list((HERE/"generative").glob("*.py")) + [
             HERE/name for name in ("plant.py", "resources.py", "equipment.py",
                                     "orders/runtime.py", "orders/harness.py")]
@@ -25,7 +27,7 @@ def qa(meter, candidate, artifacts):
     db, guard = meter.log, meter.guard
     code = unpack_product(candidate, artifacts)["solution.py"]
     # Independent process, fresh globals. Re-read the source contract, not L1's case list.
-    functions = planning.external_functions(decode(guard.pins.raw["order"]))
+    functions = relations.inspection(guard.pins)
     result = meter.test("qa", code, functions, final=True)
     ok = passes(result, functions)
     db.send("observation", "QA", "L2", "Inspected", pass_all=ok, target=version(artifacts))
@@ -46,7 +48,7 @@ def authorize(db, guard, candidate):
         g3 = decode(read(db.path/"g3.json"))
         gate = decode(read(db.path/"gate.json"))
         proof = decode(read(db.path/"evidence.json"))
-        functions = planning.external_functions(decode(guard.pins.raw["order"]))
+        functions = relations.inspection(guard.pins)
         require(gate == dict(evidence=version(proof), target=version(g3["artifacts"]),
                              package=digest(candidate)) and proof["package"] == gate["package"]
                 and gate["target"] == proof["target"] and proof["g3"] == version(g3)
@@ -80,7 +82,7 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
     db.send("control", "L4", "L3", "Start", objective=parent)
     g1 = db.put("L3", "g1", dict(parent=parent, request=request, functions=list(specs.values()),
                                products=["solution.py"], inputs=guard.pins.hashes,
-                               ac=planning.acceptance(order)))
+                               ac=relations.criteria(guard.pins)))
     api = order.get("interface")
     route = planning.select(route, api)
     authorized_loop = meter.loop
@@ -92,6 +94,7 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
                                 original.get("interface"), meter.bank, meter.totals["plan_calls"])
     require(version(plan) == version(expected) and meter.totals["plan_ok"], "unapproved definition")
     require(normalization in {"prefix-v1", "bound-v2"}, "installation")
+    plan = relations.bind(plan, guard.pins)
     plan["normalization"] = normalization
     require(meter.loop == authorized_loop, "unauthorized loop")
     plan["quality_loop"] = authorized_loop
@@ -121,7 +124,7 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
 
 def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto",
            normalization="bound-v2", loop=None, route="auto", selection=plugins.Selection(),
-           expected_attachment=None):
+           expected_attachment=None, assurance=None, expected_assurance=None):
     """A is a measurement-only flat agent. The order CLI always uses B."""
     start = time.monotonic()
     with plant.lock("worker", False):
@@ -134,7 +137,7 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
         require(not dest.exists() and not dest.is_symlink(), "duplicate id")
         private = copy(plant)
         private.runs = folder(plant.root/".pending")
-        pins = Inputs(attachment)
+        pins = Inputs(attachment, assurance)
         db = Ledger(private, name)
         guard = Guard(db, pins)
         guard.deadline = start + LIMITS["seconds"]
@@ -145,6 +148,9 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
             guard.check()
             require(expected_attachment is None or expected_attachment == pins.hashes["order"],
                     "attachment changed before intake")
+            require(expected_assurance is None or expected_assurance == pins.hashes.get("assurance"),
+                    "changed QA contract")
+            require(assurance is None or arm == "B", "requires independent inspection")
             require(policy in ("auto", "自動", "自動（CPEに一任）"), "policy")
             order = decode(pins.raw["order"])
             specs = planning.intake(order, request)

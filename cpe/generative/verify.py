@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from ..plant import audit, decode, digest, read, require, version
 from ..orders.runtime import unpack_product
 from .equipment import LIMITS, inspect, install, passes
-from . import planning, plugins
+from . import planning, plugins, relations
 from .workflow import assemble, composition
 from .history import validate_history
 
@@ -24,12 +24,13 @@ def check(path, pins, request, profile):
     require(obj == dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=stats["seed"],
                         equipment=profile) and a["inputs"] == pins.hashes and a["request"] == request
             and a["functions"] == functions and a["products"] == ["solution.py"]
-            and a["ac"] == planning.acceptance(order)
+            and a["ac"] == relations.criteria(pins)
             and a["parent"] == version(obj) and b["g1"] == version(a)
             and c["g2"] == version(b), "contract binding")
     plugins.restore(b["plugins"])
     bank = install(SimpleNamespace(profile=profile, generate=None), b["quality_loop"], api is not None)
     approved = planning.approve(b["route"], b["proposal"], specs, api, bank, stats["plan_calls"])
+    approved = relations.bind(approved, pins)
     require(version(b) == version(dict(g1=version(a), normalization=b["normalization"],
             quality_loop=b["quality_loop"], plugins=b["plugins"], **approved)), "invalid plan")
     steps = approved["steps"]
@@ -103,6 +104,7 @@ def check(path, pins, request, profile):
     require(c["artifacts"].keys() == {"solution.py"} and code == assemble(approved, made), "integration")
     evidence, gate, permit = get("evidence"), get("gate"), get("permit")
     target, pkg = version(c["artifacts"]), digest(blob)
+    functions = relations.inspection(pins)
     verify = matches("Tested")[-1]
     require(verify["device"] == ("isolated-api-v1" if api else "isolated-qa-v1") and verify["target"] == version(code)
             and verify["cases"] == version(functions) and passes(verify["result"], functions)
@@ -124,15 +126,15 @@ def check(path, pins, request, profile):
     return code
 
 
-def verify(path, attachment, request):
+def verify(path, attachment, request, assurance=None):
     from .runtime import Inputs
     from .llama import approved
-    pins = Inputs(attachment)
+    pins = Inputs(attachment, assurance)
     manifest = audit(path)
     profile = approved(decode(read(path/"objective.json"))["equipment"])
     code = check(path, pins, request, profile)
     order = decode(pins.raw["order"])
-    tests = planning.external_functions(order)
+    tests = relations.inspection(pins)
     require(passes(inspect(code, tests, external="interface" in order), tests), "public replay")
     pins.check()
     require(audit(path) == manifest, "changed during verify")

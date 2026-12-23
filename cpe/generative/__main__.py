@@ -33,15 +33,21 @@ def main():
     attachment = read(args.attachment)
     request = args.request if args.request is not None else decode(attachment)["request"]
     plant = Plant()
+    # Only a trusted worker configuration can require extra release checks.
+    path = os.getenv("CPE_QA_CONTRACT")
+    assurance = None if path is None else Path(path)
+    require(assurance is None or assurance.is_absolute(), "QA contract path")
     if args.action == "verify":
-        return verify(plant.lookup(args.id), args.attachment, request)
+        return verify(plant.lookup(args.id), args.attachment, request, assurance)
+    expected = digest(read(assurance)) if assurance is not None else None
     plant.check()
     line = os.getenv("CPE_GENERATIVE_LINE", "default")
     equipment, choice = installation(line, args.attachment)
     with equipment as model:
         stats = submit(plant, args.id, request, args.attachment, model, policy=args.policy,
                        selection=choice, route="auto" if line == "default" else "single",
-                       expected_attachment=digest(attachment))
+                       expected_attachment=digest(attachment), assurance=assurance,
+                       expected_assurance=expected)
         stats.update(id=args.id, startup_ns=model.startup_ns)
         if stats["status"] == "Delivered":
             stats.update(delivery="delivery.zip", sha256=audit(plant.lookup(args.id))["delivery.zip"])

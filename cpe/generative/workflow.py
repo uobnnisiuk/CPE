@@ -165,14 +165,13 @@ class Episode:
                 detail = defect.get("diagnostic", defect.get("actual", ""))
                 lines.append(defect["id"] + " " + defect["kind"] + " " + detail[-160:])
             lines.append("Reconsider the failed logic and cover all edge cases.")
-        lines.append("Complete the Python body. General solution, concise code only. "
-                     "Builtins only. No imports, comments, helpers, raise, input mutation or tests.")
         start = "def " + spec["name"] + "(" + ", ".join(spec["args"]) + "):\n"
-        contract = dict(format="python", text="\n".join(lines), start=start)
         if self.choice.harness == "formula":
             from .formula import message
-            return message(contract, spec)
-        return contract
+            return message("\n".join(lines) + "\n", start.strip(), spec)
+        lines.append("Complete the Python body. General solution, concise code only. "
+                     "Builtins only. No imports, comments, helpers, raise, input mutation or tests.")
+        return dict(format="python", text="\n".join(lines), start=start)
 
     def message(self, request, spec, prefix, feedback):
         action = self.decision["action"]

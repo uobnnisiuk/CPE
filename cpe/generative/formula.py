@@ -2,7 +2,7 @@
 from ..plant import decode, require
 
 
-def message(contract, spec):
+def message(request, signature, spec):
     # The public signature and output labels are fixed, the intermediate is not.
     inputs = spec["args"]
     intermediate = "values"
@@ -10,8 +10,6 @@ def message(contract, spec):
         intermediate += "_"
     fields = list(spec["tests"][0]["expected"])
     columns = ["intermediate"] + ["out_" + key for key in fields]
-    signature = contract["start"].strip()
-    request = contract["text"].rsplit("Complete the Python body.", 1)[0]
     text = request + (
         f"\nFunction: {signature}\nReturn JSON. Each string is ONE Python expression only. "
         f"Put a list comprehension over the inputs in intermediate. It will be assigned to {intermediate}. "
