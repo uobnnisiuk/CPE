@@ -1,0 +1,94 @@
+{
+  "request": "Summarize the vertical corrections in a surveying log.",
+  "interface": {
+    "name": "survey_review",
+    "args": [
+      "adjustments"
+    ],
+    "spec": "adjustments lists 0 to 32 signed integer corrections in millimetres, each from -1000 to 1000. Positive means upward and negative means downward. Repeated corrections are separate events. Return zeros for an empty log.",
+    "fields": {
+      "net": "Signed total correction.",
+      "travel": "Total adjustment distance in either direction, counting every correction by magnitude.",
+      "peak": "Greatest magnitude of a single correction."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "net": 0,
+          "travel": 0,
+          "peak": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -14
+          ]
+        ],
+        "expected": {
+          "net": -14,
+          "travel": 14,
+          "peak": 14
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": {
+          "net": 0,
+          "travel": 0,
+          "peak": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -12,
+            4,
+            4,
+            0,
+            -7,
+            0,
+            -12,
+            11,
+            13,
+            4
+          ]
+        ],
+        "expected": {
+          "net": 5,
+          "travel": 67,
+          "peak": 13
+        }
+      },
+      {
+        "args": [
+          [
+            29,
+            -2,
+            -2,
+            14,
+            0,
+            19,
+            -11,
+            0,
+            9
+          ]
+        ],
+        "expected": {
+          "net": 56,
+          "travel": 86,
+          "peak": 29
+        }
+      }
+    ]
+  }
+}
