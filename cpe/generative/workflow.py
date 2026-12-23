@@ -122,7 +122,7 @@ class Episode:
 
     def repair(self, result, code, prefix, spec):
         command = quality.command(self.observation, self.decision, code, prefix)
-        if self.choice.harness in ("plain", "example"):
+        if self.choice.harness in ("plain", "example", "clean"):
             from .software import differences
             return dict(command=command, source=code, changes=differences(result, spec))
         if command["strategy"] == "guide":
@@ -151,7 +151,7 @@ class Episode:
         lines = [request, spec["spec"], "Examples (arguments -> result)"]
         for case in spec["tests"]:
             lines.append(compact(case["args"]) + " -> " + compact(case["expected"]))
-        if self.choice.harness in ("plain", "example"):
+        if self.choice.harness in ("plain", "example", "clean"):
             start = "def " + spec["name"] + "(" + ", ".join(spec["args"]) + "):\n"
             lines.extend([
                 "Use concise Python. Build the population first with a comprehension.",
@@ -227,7 +227,7 @@ class Episode:
         return repair_message(request, spec, prefix, self.observation, self.decision, feedback)
 
 
-def candidate_text(msg, response, prefix, policy, feedback):
+def candidate_text(msg, response, prefix, policy, feedback, *, harness="whole"):
     if "binding" in msg:
         from .formula import render
         require(not prefix and policy == "bound-v2", "expression scope")
@@ -235,7 +235,12 @@ def candidate_text(msg, response, prefix, policy, feedback):
     if msg.get("start") == aider_edit.SEARCH:
         change = aider_edit.apply(feedback["source"], response)
         return change, "applied" if change else "rejected"
-    return extract(msg.get("start", "") + response, prefix, policy), "none"
+    code = extract(msg.get("start", "") + response, prefix, policy)
+    if harness == "clean":
+        require(not prefix and policy == "bound-v2" and msg["constraint"] == "plain-v1",
+                "normalization outside contract")
+        return software.line_comments(code)
+    return code, "none"
 
 
 def work(meter, request, targets, parents, approach, node, first, *, flat=False, limit=3,
@@ -287,7 +292,7 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
         response = meter.complete("L1", node, msg, 520)
         if racing:
             responses.append(response)
-        code, edit = candidate_text(msg, response, prefix, policy, feedback)
+        code, edit = candidate_text(msg, response, prefix, policy, feedback, harness=choice.harness)
         first.setdefault(node, code)
         candidate = join([prefix, code])
         db.send("data", "L0", "L1", "Generated", node=node, trial=trial,
