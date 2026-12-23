@@ -44,15 +44,28 @@ def check(path, pins, request, profile):
         return [e["details"] for e in events if e["event"] == name]
     reqs = [e for e in events if e["channel"] == "resource"]
     replies = [e for e in events if e["sender"] == "XRI"]
-    require(len(reqs) == len(replies) == stats["calls"]+stats["tools"], "meter")
-    for i, (q, r) in enumerate(zip(reqs, replies), 1):
-        require(q["seq"] < r["seq"] and q["sender"] == r["to"] and q["to"] == "XRI"
-                and q["details"]["call"] == r["details"]["call"] == i
-                and q["event"] == {"Inference": "generate", "Tested":
-                    "inspect-code" if r["to"] == "QA" else "test"}[r["event"]], "resource pair")
-    usage = matches("Inference")
+    usage, tests = matches("Inference"), matches("Tested")
     require(len(usage) == stats["calls"] <= LIMITS["calls"] and
-            len(matches("Tested")) == stats["tools"] <= LIMITS["tools"], "calls")
+            len(tests) == stats["tools"] <= LIMITS["tools"] and
+            len(reqs) == len(replies) == len(usage)+len(tests), "meter")
+    last = 0
+    for i, (q, r) in enumerate(zip(reqs, replies), 1):
+        require(r["event"] in ("Inference", "Tested") and r["channel"] == "observation",
+                "resource observation")
+        node = r["details"]["node"]
+        if r["event"] == "Inference":
+            actor, op = ("L3" if node == "plan" else "L1"), "generate"
+        else:
+            actor, op = ("QA", "inspect-code") if node == "qa" else ("L1", "test")
+        require(last < q["seq"] < r["seq"] and q["sender"] == r["to"] == actor
+                and q["to"] == "XRI" and q["event"] == op
+                and q["details"]["call"] == r["details"]["call"] == i, "resource pair")
+        last = r["seq"]
+    for rows, field in ((usage, "inference_ns"), (tests, "test_ns")):
+        require(all(type(row.get("elapsed_ns")) is int and row["elapsed_ns"] >= 0 for row in rows)
+                and type(stats.get(field)) is int
+                and sum(row["elapsed_ns"] for row in rows) == stats[field], "meter duration")
+    require(stats["inference_ns"] + stats["test_ns"] <= LIMITS["seconds"] * 10**9, "time budget")
     counts = [0, 0]
     for i, u in enumerate(usage):
         require(u["number"] == i+1 and u["seed"] == stats["seed"]+i
@@ -105,7 +118,29 @@ def check(path, pins, request, profile):
     evidence, gate, permit = get("evidence"), get("gate"), get("permit")
     target, pkg = version(c["artifacts"]), digest(blob)
     functions = relations.inspection(pins)
-    verify = matches("Tested")[-1]
+    # Only the independent inspection of this integrated product may open the gate.
+    phases = {
+        "g3": ("data", "L1", "DB"),
+        "Produced": ("observation", "L2", "L3"),
+        "inspect": ("control", "L2", "QA"),
+        "inspect-code": ("resource", "QA", "XRI"),
+        "Tested": ("observation", "XRI", "QA"),
+        "Inspected": ("observation", "QA", "L2"),
+        "evidence": ("data", "QA", "DB"),
+        "gate": ("data", "QA", "DB"),
+        "ProductAccepted": ("control", "QA", "L2"),
+        "permit": ("data", "Release", "DB"),
+        "Permitted": ("governance", "Release", "Dispatch"),
+        "Delivered": ("data", "Dispatch", "Owner"),
+    }
+    actual = [(e["event"], (e["channel"], e["sender"], e["to"])) for e in events
+              if e["event"] in phases and (e["event"] != "Tested" or e["details"]["node"] == "qa")]
+    require(actual == list(phases.items()) and tests[-1]["node"] == "qa"
+            and matches("Produced") == matches("inspect") == [dict(target=target)]
+            and matches("Inspected") == [dict(pass_all=True, target=target)]
+            and matches("ProductAccepted") == [gate] and matches("Permitted") == [dict(permit=version(permit))]
+            and matches("Delivered") == [dict(package=pkg)], "dispatch order")
+    verify = tests[-1]
     require(verify["device"] == ("isolated-api-v1" if api else "isolated-qa-v1") and verify["target"] == version(code)
             and verify["cases"] == version(functions) and passes(verify["result"], functions)
             and evidence == dict(g1=version(a), g3=version(c), target=target, package=pkg,
@@ -113,12 +148,6 @@ def check(path, pins, request, profile):
                                   checks=verify["cases"])
             and gate == dict(evidence=version(evidence), target=target, package=pkg)
             and permit == dict(gate=version(gate), package=pkg), "approval chain")
-    phases = ["Produced", "Inspected", "evidence", "gate", "ProductAccepted",
-              "permit", "Permitted", "Delivered"]
-    require([e["event"] for e in events if e["event"] in phases] == phases
-            and matches("Inspected") == [dict(pass_all=True, target=target)]
-            and matches("ProductAccepted") == [gate] and matches("Permitted") == [dict(permit=version(permit))]
-            and matches("Delivered") == [dict(package=pkg)], "dispatch order")
     auth = [(e["sender"], e["to"], e["details"]["action"]) for e in events if e["event"] == "authorized"]
     require(auth == [("GOV", "L1", "accept-"+n) for n in made] + [
         ("GOV", "L1", "integrate"), ("GOV", "QA", "accept"), ("GOV", "Release", "authorize"),

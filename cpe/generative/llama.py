@@ -30,6 +30,9 @@ expr ::= [^#\r\n`]+
 """
 
 
+DECODERS = {"assign-v1": ASSIGN, "plain-v1": "root ::= [^#]*"}
+
+
 def fingerprint(path):
     with path.open("rb") as f:
         return file_digest(f, "sha256").hexdigest()
@@ -154,9 +157,9 @@ class Local:
             require(type(t) is float and t in (0.35, 0.8, 1.0), "invalid sampling")
             body["temperature"] = t
         if "constraint" in message:
-            require(message["format"] == "python" and message["constraint"] == "assign-v1",
+            require(message["format"] == "python" and message["constraint"] in DECODERS,
                     "unsupported decoding contract")
-            body["grammar"] = ASSIGN
+            body["grammar"] = DECODERS[message["constraint"]]
         if message["format"] == "json":
             body["json_schema"] = message["schema"]
         res = self.http("/completion", body, timeout)

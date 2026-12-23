@@ -122,6 +122,9 @@ class Episode:
 
     def repair(self, result, code, prefix, spec):
         command = quality.command(self.observation, self.decision, code, prefix)
+        if self.choice.harness == "plain":
+            from .software import differences
+            return dict(command=command, source=code, changes=differences(result, spec))
         if command["strategy"] == "guide":
             require(self.selected is not None, "missing selected version")
             basis, test, _ = self.selected
@@ -148,6 +151,23 @@ class Episode:
         lines = [request, spec["spec"], "Examples (arguments -> result)"]
         for case in spec["tests"]:
             lines.append(compact(case["args"]) + " -> " + compact(case["expected"]))
+        if self.choice.harness == "plain":
+            start = "def " + spec["name"] + "(" + ", ".join(spec["args"]) + "):\n"
+            lines.extend([
+                "Use concise Python. Build the population first with a comprehension.",
+                "Count each unit once. Respect duplicates and ties exactly as specified.",
+                "Find extreme values first, then filter the full list to aggregate ties.",
+                "For a minimum, compare all feasible choices. Handle empty inputs.",
+            ])
+            if feedback:
+                require(self.observation["contract"] == version(spec), "feedback scope")
+                if self.decision["action"] == "revise":
+                    lines.extend(["Incorrect code:", feedback["source"]])
+                lines.extend(["Public failures (example numbers start at 1):",
+                              compact(feedback["changes"]), "Change the faulty calculation."])
+            lines.append("Python body only. Use builtins. No imports, comments, helpers, "
+                         "raise, mutation of inputs or tests. Return the exact dictionary.")
+            return dict(format="python", text="\n".join(lines), start=start, constraint="plain-v1")
         if self.choice.harness in ("literal", "formula"):
             lines.extend([
                 "Use the simplest direct definition, not an optimized algorithm.",
@@ -252,7 +272,7 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
             if parents:
                 s["reused"] += len(parents)
             db.send("control", "L1", "L1", "Repair", **feedback["command"])
-        if choice.harness in ("compact", "literal", "formula", "flow"):
+        if choice.harness in ("compact", "literal", "formula", "flow", "plain"):
             require(adaptive and len(targets) == 1 and not parents and not approach, "compact scope")
             msg = episode.condense(request, targets[0], feedback)
         elif adaptive and feedback:

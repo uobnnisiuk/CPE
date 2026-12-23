@@ -89,3 +89,18 @@ def revision(request, spec, prefix, observation, action, rules):
                      ", ".join(k.split("/")[-1] for k in failed[:4]))
     lines.append("Write a general solution. Check all examples mentally. Complete the function body only.")
     return dict(format="python", text="\n".join(lines), start=sig+"\n")
+
+
+def differences(result, spec):
+    """Limited public evidence only. Never infer acceptance from a cell score."""
+    changes = []
+    for cell in result.get("cells", []):
+        index, field = cell["case"], cell["key"]
+        require(type(index) is int and 1 <= index <= len(spec["tests"])
+                and type(cell["pass"]) is bool, "unbound public observation")
+        expected = spec["tests"][index-1]["expected"]
+        require(field in expected and type(cell["actual"]) is str, "unknown field observation")
+        if not cell["pass"]:
+            changes.append(dict(example=index, field=field, expected=repr(expected[field])[:96],
+                                actual=cell["actual"][:96]))
+    return changes[:5] or result["errors"][:1]
