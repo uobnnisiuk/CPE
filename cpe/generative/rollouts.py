@@ -40,6 +40,13 @@ def best(prompt, temperatures, generate, inspect):
 
     class Engine:
         def complete(self, request):
+            # DSPy otherwise translates host stops to generic provider errors.
+            try:
+                return self.once(request)
+            except Exception as exc:
+                raise Abort from exc
+
+        def once(self, request):
             index = len(issued)
             require(index == len(rows) < len(temperatures) and not request.tools
                     and len(request.messages) == 1 and request.messages[0].text == prompt
@@ -82,7 +89,12 @@ def best(prompt, temperatures, generate, inspect):
             sampler = dspy.BestOfN(module=Program(), N=len(temperatures), reward_fn=reward, threshold=1.0)
             prediction = sampler(question=prompt)
     except Abort as exc:
-        raise exc.__cause__
+        cause = exc.__cause__
+        if isinstance(cause, Halt):
+            raise cause
+        raise Halt("candidate operation failed") from cause
+    except Exception as exc:
+        raise Halt("DSPy failed") from exc
     require(prediction is not None and len(issued) == len(rows)
             and prediction.index == max(range(len(rows)), key=rows.__getitem__)
             and 1 not in rows[:-1] and (rows[-1] == 1 or len(rows) == len(temperatures)),
