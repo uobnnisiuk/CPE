@@ -1,0 +1,75 @@
+{
+  "request": "配送車の到着記録から配送間隔の集計を作成してください。",
+  "interface": {
+    "name": "route_times",
+    "args": [
+      "stamps",
+      "window"
+    ],
+    "spec": "stamps は営業開始から各配送先に到着するまでの分数を順番に記録したもの。0〜1000の整数が0〜32件、同値を許す昇順に並ぶ。連続する二つの到着の時間差が1区間の所要分数で、同じ分に到着した場合も1区間。最初の到着までの時間を除く。所要分数が整数 window（1〜1000）以上の区間を長時間区間と呼ぶ。対象のない項目は0。",
+    "fields": {
+      "longlegs": "長時間区間の数。",
+      "duration": "長時間区間の所要分数の合計。",
+      "shortest": "全区間の中で最短の所要分数。"
+    },
+    "tests": [
+      {
+        "args": [
+          [],
+          3
+        ],
+        "expected": {
+          "longlegs": 0,
+          "duration": 0,
+          "shortest": 0
+        }
+      },
+      {
+        "args": [
+          [
+            1,
+            4,
+            12,
+            14
+          ],
+          5
+        ],
+        "expected": {
+          "longlegs": 1,
+          "duration": 8,
+          "shortest": 2
+        }
+      },
+      {
+        "args": [
+          [
+            7,
+            11,
+            17
+          ],
+          3
+        ],
+        "expected": {
+          "longlegs": 2,
+          "duration": 10,
+          "shortest": 4
+        }
+      },
+      {
+        "args": [
+          [
+            8,
+            8,
+            9
+          ],
+          4
+        ],
+        "expected": {
+          "longlegs": 0,
+          "duration": 0,
+          "shortest": 0
+        }
+      }
+    ]
+  }
+}

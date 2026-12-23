@@ -1,0 +1,73 @@
+{
+  "request": "無線局の通信記録から使用状況を報告する関数を作成してください。",
+  "interface": {
+    "name": "radio_report",
+    "args": [
+      "signals"
+    ],
+    "spec": "signals は0〜32件の通信記録。各記録は−1000〜1000の整数で、正なら送信、負なら受信、0なら待機。0以外の絶対値がチャネル番号で、同じ番号の送受信には同じチャネルを使う。",
+    "fields": {
+      "channels": "送信または受信に使った異なるチャネルの数。",
+      "sent": "送信の記録数。",
+      "idle": "待機の記録数。"
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "channels": 0,
+          "sent": 0,
+          "idle": 0
+        }
+      },
+      {
+        "args": [
+          [
+            3,
+            3,
+            9,
+            0
+          ]
+        ],
+        "expected": {
+          "channels": 2,
+          "sent": 3,
+          "idle": 1
+        }
+      },
+      {
+        "args": [
+          [
+            -1,
+            0,
+            0,
+            4,
+            7,
+            -2
+          ]
+        ],
+        "expected": {
+          "channels": 4,
+          "sent": 2,
+          "idle": 2
+        }
+      },
+      {
+        "args": [
+          [
+            -9,
+            -9,
+            -6
+          ]
+        ],
+        "expected": {
+          "channels": 2,
+          "sent": 0,
+          "idle": 0
+        }
+      }
+    ]
+  }
+}

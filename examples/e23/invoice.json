@@ -1,0 +1,74 @@
+{
+  "request": "Prepare a daily reconciliation report for a ticket office.",
+  "interface": {
+    "name": "box_report",
+    "args": [
+      "amounts"
+    ],
+    "spec": "amounts contains 0 to 32 transactions expressed as integer amounts from -1000 to 1000 inclusive. Positive amounts are sales, negative amounts are refunds, and zero indicates a complimentary ticket. Every transaction counts separately. An empty category contributes zero.",
+    "fields": {
+      "sales": "Total money received from sales before refunds.",
+      "refunded": "Total money paid back in refunds, expressed as a nonnegative amount.",
+      "balance": "Net change in cash, which may be negative.",
+      "refunds": "Number of refunds."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "sales": 0,
+          "refunded": 0,
+          "balance": 0,
+          "refunds": 0
+        }
+      },
+      {
+        "args": [
+          [
+            8,
+            0,
+            9,
+            -1
+          ]
+        ],
+        "expected": {
+          "sales": 17,
+          "refunded": 1,
+          "balance": 16,
+          "refunds": 1
+        }
+      },
+      {
+        "args": [
+          [
+            -18
+          ]
+        ],
+        "expected": {
+          "sales": 0,
+          "refunded": 18,
+          "balance": -18,
+          "refunds": 1
+        }
+      },
+      {
+        "args": [
+          [
+            23,
+            4,
+            4,
+            0
+          ]
+        ],
+        "expected": {
+          "sales": 31,
+          "refunded": 0,
+          "balance": 31,
+          "refunds": 0
+        }
+      }
+    ]
+  }
+}
