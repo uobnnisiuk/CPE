@@ -1,0 +1,93 @@
+{
+  "request": "Prepare a parcel surcharge report for one dispatch.",
+  "interface": {
+    "name": "parcel_fees",
+    "args": [
+      "weights",
+      "allowance"
+    ],
+    "spec": "weights contains the integer weights in grams of 0 to 32 parcels, from 1 to 1000 grams each. Each parcel has the same free allowance in grams, an integer from 1 to 1000. Only grams above that parcel's allowance are billable. Unused allowance cannot be transferred.",
+    "fields": {
+      "charged": "Number of parcels with a charge.",
+      "billable": "Total billable grams.",
+      "largest": "Most billable grams on any one parcel, or 0 if none."
+    },
+    "tests": [
+      {
+        "args": [
+          [],
+          5
+        ],
+        "expected": {
+          "charged": 0,
+          "billable": 0,
+          "largest": 0
+        }
+      },
+      {
+        "args": [
+          [
+            5
+          ],
+          5
+        ],
+        "expected": {
+          "charged": 0,
+          "billable": 0,
+          "largest": 0
+        }
+      },
+      {
+        "args": [
+          [
+            2,
+            1,
+            1,
+            4
+          ],
+          5
+        ],
+        "expected": {
+          "charged": 0,
+          "billable": 0,
+          "largest": 0
+        }
+      },
+      {
+        "args": [
+          [
+            20,
+            15,
+            8,
+            14,
+            4
+          ],
+          10
+        ],
+        "expected": {
+          "charged": 3,
+          "billable": 19,
+          "largest": 10
+        }
+      },
+      {
+        "args": [
+          [
+            1,
+            5,
+            1,
+            5,
+            4,
+            3
+          ],
+          1
+        ],
+        "expected": {
+          "charged": 4,
+          "billable": 13,
+          "largest": 4
+        }
+      }
+    ]
+  }
+}
