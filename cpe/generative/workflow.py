@@ -5,7 +5,7 @@ import json
 from ..orders.harness import Work
 from ..plant import Halt, require, version
 from .equipment import LIMITS, passes
-from . import aider_edit, plugins, quality, software
+from . import aider_edit, plugins, portfolio, quality, rollouts, software
 
 RULES = ("Return Python 3 code only. Your code block requests a run of the public test tool. "
          "Implement exactly the listed functions with their exact argument names. No imports, "
@@ -65,13 +65,23 @@ def repair_message(request, spec, prefix, observation, decision, feedback):
 
 
 class Episode:
-    """One work contract. Store only the leading public candidate and last observation."""
+    """State local to one authorized work contract."""
     def __init__(self, choice):
         self.choice = choice
+        self.pool = []
+        self.selected = None
         self.observation = self.decision = self.best = None
 
     def observe(self, result, functions, code, trial, limit, refs):
         seen, decision = assess(result, functions, code, self.observation, trial, limit, refs)
+        if plugins.contest(self.choice):
+            require(not refs and len(functions) == 1 and trial == len(self.pool)+1 <= limit == 3,
+                    "candidate scope")
+            score = portfolio.score(result, functions[0])
+            self.pool.append((code, result, score))
+            decision.update(reward=score, identical=any(row[0] == code for row in self.pool[:-1]))
+            if not passes(result, functions) and trial < limit:
+                decision["action"] = "guide" if trial == portfolio.batch(self.choice.optimizer) else "sample"
         if self.choice.optimizer == "field":
             expected = [t["expected"] for t in functions[-1]["tests"]]
             uniform = len(functions) == 1 and all(
@@ -101,8 +111,19 @@ class Episode:
         self.observation, self.decision = seen, decision
         return seen, decision
 
+    def selection(self, winner, rewards):
+        require(rewards == [row[2] for row in self.pool], "reward drift")
+        record = portfolio.selection(winner, rewards, [row[0] for row in self.pool])
+        self.selected = self.pool[winner]
+        return record
+
     def repair(self, result, code, prefix, spec):
         command = quality.command(self.observation, self.decision, code, prefix)
+        if command["strategy"] == "guide":
+            require(self.selected is not None, "missing selected version")
+            basis, test, _ = self.selected
+            command.update(basis=version(basis), diagnostic=version(test))
+            return dict(source=basis, result=test, command=command)
         if command["strategy"] != "retain":
             return dict(source=code, errors=result["errors"][:4], command=command)
         best = self.best
@@ -120,6 +141,11 @@ class Episode:
 
     def message(self, request, spec, prefix, feedback):
         action = self.decision["action"]
+        if action in ("sample", "guide"):
+            base = context(request, [spec], "", "", None, "bound-v2")
+            if action == "sample":
+                return base
+            return portfolio.revision(base, spec, feedback["source"], feedback["result"])
         if self.choice.harness == "aider" and action in {"revise", "boundary", "retain"}:
             return aider_edit.prompt(request, spec, feedback["source"], prefix, feedback["errors"])
         if action == "retain":
@@ -153,11 +179,13 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
     require(not adaptive or policy == "bound-v2", "unsupported repair contract")
     parent_refs = {f["name"]: version(src) for f, src in parents}
     episode = Episode(choice)
+    racing = plugins.contest(choice)
+    responses = []
     accepted = None
     authorized = True
     feedback, last, trial = None, None, 0
 
-    def attempt():
+    def attempt(temperature=None):
         nonlocal feedback, last, trial, accepted, authorized
         require(authorized, "trial not authorized")
         authorized = False
@@ -165,6 +193,9 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
         require(trial <= limit, "trial ceiling")
         meter.remaining()
         meter.guard.check()
+        if racing and trial > 1:
+            previous, test, _ = episode.pool[-1]
+            feedback = episode.repair(test, previous, prefix, targets[0])
         if feedback:
             s["repairs"] += 1
             if parents:
@@ -175,7 +206,12 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
         else:
             msg = context(request, targets, prefix, approach, feedback,
                           "prefix-v1" if flat else policy)
+        if racing:
+            require(temperature == portfolio.TEMPERATURES[trial-1], "sampling schedule")
+            msg = dict(msg, temperature=temperature)
         response = meter.complete("L1", node, msg, 520)
+        if racing:
+            responses.append(response)
         code, edit = candidate_text(msg, response, prefix, policy, feedback)
         first.setdefault(node, code)
         candidate = join([prefix, code])
@@ -189,7 +225,7 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
             observation, decision = episode.observe(result, validation, code, trial, limit, parent_refs)
             db.send("observation", "L1", "L1", "Assessment", observation=observation, decision=decision)
         if ok:
-            if not flat:
+            if not flat and not racing:
                 with meter.guard.commit("L1", "accept-"+node):
                     db.send("observation", "L1", "L2", "StageAccepted", node=node,
                             target=version(code), trial=trial)
@@ -198,6 +234,9 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
         require(result.get("verdict") == "Fail" and result.get("errors"), "public test unavailable")
         signature = version(result["errors"])
         db.send("observation", "L1", "L1", "Defect", node=node, result=result, trial=trial)
+        if racing:
+            authorized = trial < limit
+            return None
         if adaptive:
             action = decision["action"]
             if action in ("refer-parent", "limit", "stalled"):
@@ -215,7 +254,41 @@ def work(meter, request, targets, parents, approach, node, first, *, flat=False,
         authorized = True
         return None
 
-    result = plugins.trials(choice, limit, attempt)
+    if racing:
+        require(adaptive and not parents and not approach and limit == 3 and len(targets) == 1,
+                "DSPy work contract")
+        batch = portfolio.batch(choice.optimizer)
+
+        def generate(index, temperature):
+            require(index == trial < batch, "rollout order")
+            attempt(temperature)
+            return responses[index]
+
+        def inspect(index, response):
+            require(index == trial-1 and response == responses[index], "candidate drift")
+            return episode.pool[index][2]
+
+        prompt = context(request, targets, "", "", None, policy)
+        winner, rewards = rollouts.best(prompt["text"], portfolio.TEMPERATURES[:batch], generate, inspect)
+        require(trial == batch or (trial < batch and accepted is not None), "incomplete sampling")
+        db.send("observation", "L1", "L1", "Selection", **episode.selection(winner, rewards))
+        if accepted is None and choice.optimizer == "guide":
+            attempt(portfolio.TEMPERATURES[2])
+            rewards = [row[2] for row in episode.pool]
+            if rewards[-1] > rewards[winner]:
+                winner = 2
+        db.send("observation", "L1", "L1", "FinalChoice", **episode.selection(winner, rewards))
+        result, test, _ = episode.selected
+        if accepted is None:
+            db.send("observation", "L1", "L2", "Escalate", node=node, cause="limit",
+                    inspect_parents=[], record=version(episode.decision))
+            raise Halt("repair limit", "Exhausted")
+        require(result == accepted and passes(test, validation), "unverified selection")
+        with meter.guard.commit("L1", "accept-"+node):
+            db.send("observation", "L1", "L2", "StageAccepted", node=node,
+                    target=version(accepted), trial=trial)
+    else:
+        result = plugins.trials(choice, limit, attempt)
     require(accepted is not None and result == accepted, "unverified loop return")
     return accepted
 

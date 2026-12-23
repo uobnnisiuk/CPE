@@ -4,7 +4,7 @@ from importlib import metadata, util
 from copy import deepcopy
 
 from ..plant import Halt, require
-from . import external_graph
+from . import external_graph, portfolio, rollouts
 
 
 @dataclass(frozen=True)
@@ -19,10 +19,16 @@ REGISTRY = {
     "whole": ("harness", "e6", "full function", "context"),
     "aider": ("harness", "0.86.1+cpe1", "exact line edit on value repair", "context"),
     "standard": ("optimizer", "e6", "example progress", "request repair"),
+    "sample": ("optimizer", "1", "DSPy independent candidates", "request candidate"),
+    "guide": ("optimizer", "1", "DSPy selection then directed repair", "request candidate"),
     "field": ("optimizer", "1", "keep partial dictionaries", "request repair"),
     "serial": ("graph", "e6", "approved sequence", "visit ready step"),
     "networkx": ("graph", "1", "DAG ready set", "visit ready step"),
 }
+
+
+def contest(choice):
+    return choice.optimizer in {"sample", "guide"}
 
 
 def manifest(choice):
@@ -33,6 +39,11 @@ def manifest(choice):
         _, build, capability, permission = REGISTRY[key]
         rows[slot] = dict(id=key, build=build, capability=capability, permission=permission,
                           status="default" if key == getattr(Selection(), slot) else "research")
+    if contest(choice):
+        require(choice.harness == "whole", "incompatible candidate harness")
+        rows["optimizer"].update(dependency=["dspy", rollouts.RELEASE], library=rollouts.SOURCE,
+                                 route="single", threshold=1, batch=portfolio.batch(choice.optimizer),
+                                 temperatures=list(portfolio.TEMPERATURES))
     if choice.optimizer == "field":
         rows["optimizer"]["dependency"] = ["tenacity", "9.1.2"]
     if choice.graph == "networkx":
@@ -49,6 +60,8 @@ def restore(record):
 def ready(choice):
     record = manifest(choice)
     try:
+        if contest(choice):
+            rollouts.load()
         if choice.optimizer == "field":
             pkg, release = record["slots"]["optimizer"]["dependency"]
             dist = metadata.distribution(pkg)
@@ -84,6 +97,7 @@ def run_graph(choice, plan, visit):
 
 def trials(choice, limit, attempt):
     """Exactly one driver. None means an L1-authorized repair remains."""
+    require(not contest(choice), "wrong driver")
     if choice.optimizer == "field":
         from tenacity import Retrying, retry_if_result, stop_after_attempt, wait_none
 

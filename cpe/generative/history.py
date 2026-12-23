@@ -1,13 +1,15 @@
 """Successful production record bindings. No sampling during replay."""
 from ..plant import decode, read, require, version
-from . import planning, plugins, workflow
+from . import planning, plugins, portfolio, workflow
 from .equipment import passes
 from .llama import Local
 
 
-def validate_trials(events, adaptive):
+def validate_trials(events, adaptive, choice):
     """Each accepted step has exactly one successful inference and test per trial."""
     authority = {
+        "Selection": ("observation", "L1", "L1"),
+        "FinalChoice": ("observation", "L1", "L1"),
         "work": ("control", "L2", "L1"),
         "Repair": ("control", "L1", "L1"),
         "Generated": ("data", "L0", "L1"),
@@ -31,10 +33,17 @@ def validate_trials(events, adaptive):
             expected.append("work")
             for i in range(limit):
                 if i:
-                    expected.extend(["Defect", "Repair"])
+                    expected.append("Defect")
+                    if choice.optimizer == "guide" and i == 2:
+                        expected.append("Selection")
+                    expected.append("Repair")
                 expected.extend(["Inference", "Generated", "Tested"])
                 if adaptive:
                     expected.append("Assessment")
+            if plugins.contest(choice):
+                if limit <= portfolio.batch(choice.optimizer):
+                    expected.append("Selection")
+                expected.append("FinalChoice")
             expected.append("StageAccepted")
     require(actual == expected, "trial sequence")
 
@@ -84,7 +93,10 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
     active = None
     dispatched = False
     adaptive = plan["quality_loop"] == "e5"
-    validate_trials(events, adaptive)
+    racing = plugins.contest(choice)
+    if racing:
+        require(plan["route"] == "single" and api and len(stages) == 1, "candidate scope")
+    validate_trials(events, adaptive, choice)
     local_id = "public-vector-v2" if adaptive else "public-check-v1"
     require(not adaptive or policy == "bound-v2", "repair contract")
     require(len(items("Assessment")) == (len(items("Generated")) if adaptive else 0), "observations")
@@ -134,6 +146,9 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
                     msg = episode.message(request, specs[node], prefix, feedback)
                 else:
                     msg = workflow.context(request, [specs[node]], prefix, step["approach"], feedback, policy)
+            if racing:
+                require(node != "plan" and trial < 3, "trial number")
+                msg = dict(msg, temperature=portfolio.TEMPERATURES[trial])
             require(data["message"] == msg, "wrong inference context")
             if data["state"] != "ok":
                 continue
@@ -159,6 +174,11 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
             refs = {k: version(accepted[k]) for k in parents}
             observation, decision = episode.observe(previous, functions, code, trial, step["attempts"], refs)
             require(data == dict(observation=observation, decision=decision), "assessment binding")
+        if kind in {"Selection", "FinalChoice"}:
+            values = [r[2] for r in episode.pool]
+            winner = max(range(len(values)), key=values.__getitem__)
+            require(racing and version(data) == version(episode.selection(winner, values)),
+                    "unbound selected candidate")
         if kind == "Defect":
             require(data["node"] == node and data["trial"] == trial and previous is not None
                     and previous == data["result"] and previous["verdict"] == "Fail",
@@ -167,7 +187,7 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
             require(previous is not None and previous["verdict"] == "Fail", "no defect")
             if adaptive:
                 feedback = episode.repair(previous, code, prefix, specs[node])
-                require(decision["action"] in {"revise", "contract", "preserve", "boundary", "format", "retain"}
+                require(decision["action"] in {"revise", "contract", "preserve", "boundary", "format", "retain", "sample", "guide"}
                         and data == feedback["command"], "repair binding")
             else:
                 feedback = dict(source=code, errors=previous["errors"][:4])
@@ -176,6 +196,8 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
             repairs += 1
             reused += len(parents)
         if kind == "StageAccepted":
+            if racing:
+                require(episode.selected == (code, previous, 1.0), "selection did not pass")
             require(passes(previous, functions) and data["target"] == version(code)
                     and data["node"] == node, "no valid local check")
             require(not adaptive or (decision and decision["action"] == "checked"

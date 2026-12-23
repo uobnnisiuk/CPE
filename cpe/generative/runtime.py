@@ -151,6 +151,9 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
                     (arm == "B" and loop == "e5" and normalization == "bound-v2"), "unsupported plugins")
             if arm == "B":
                 db.send("data", "L4", "L3", "PluginSet", record=plugins.manifest(selection))
+                if plugins.contest(selection):
+                    require(external and planning.select(route, order["interface"]) == "single",
+                            "candidate contract")
                 plugins.ready(selection)
             meter = Meter(guard, model, seed, loop, external)
             db.send("data", "Owner", "L3" if arm == "B" else "Agent", "intake",
