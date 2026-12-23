@@ -40,7 +40,7 @@ def brief(api):
 
 def parts(api, groups):
     return {name: function(api, name, fields)
-            for name, fields in zip(HELPERS, groups, strict=False)}
+            for name, fields in zip(HELPERS[:len(groups)], groups, strict=True)}
 
 
 def adapter(api, names):

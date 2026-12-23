@@ -142,6 +142,7 @@ def supervise(meter, request, specs, plan, states, first):
     accepted, lineage = {}, {}
     approved = meter.log.objects["g2"]
     for node in plan["schedule"]:
+        meter.log.verify()
         require(approved == version(dict(g1=meter.log.objects["g1"], **plan)),
                 "changed graph")
         step = plan["steps"][node]

@@ -66,10 +66,15 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
     db.send("control", "L4", "L3", "Start", objective=parent)
     g1 = db.put("L3", "g1", dict(parent=parent, request=request, functions=list(specs.values()),
                                products=["solution.py"], inputs=guard.pins.hashes,
-                               ac=["signature", "dependencies", "pure Python", "all public tests"]))
+                               ac=planning.acceptance(order)))
     api = order.get("interface")
     route = planning.select(route, api)
     plan = planning.design(meter, request, specs, route, api)
+    # Verify the executable definition at the L3 dispatch boundary, even for a replacement designer.
+    original = decode(guard.pins.raw["order"])
+    expected = planning.approve(route, plan["proposal"], planning.intake(original, request),
+                                original.get("interface"), meter.bank, meter.totals["plan_calls"])
+    require(version(plan) == version(expected) and meter.totals["plan_ok"], "unapproved definition")
     require(normalization in {"prefix-v1", "bound-v2"}, "installation")
     plan["normalization"] = normalization
     plan["quality_loop"] = meter.loop

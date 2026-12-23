@@ -24,7 +24,7 @@ def check(path, pins, request, profile):
     require(obj == dict(goal="checked local solution.py", value=1, limits=LIMITS, seed=stats["seed"],
                         equipment=profile) and a["inputs"] == pins.hashes and a["request"] == request
             and a["functions"] == functions and a["products"] == ["solution.py"]
-            and a["ac"] == ["signature", "dependencies", "pure Python", "all public tests"]
+            and a["ac"] == planning.acceptance(order)
             and a["parent"] == version(obj) and b["g1"] == version(a)
             and c["g2"] == version(b), "contract binding")
     bank = install(SimpleNamespace(profile=profile, generate=None), b["quality_loop"], api is not None)

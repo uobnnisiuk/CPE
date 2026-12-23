@@ -61,6 +61,11 @@ def proposal(specs, request, issue):
     return dict(format="json", text=text, schema=schema)
 
 
+def acceptance(order):
+    return ["signature", "output fields" if "interface" in order else "dependencies",
+            "pure Python", "all public tests"]
+
+
 def external_functions(order):
     if "interface" in order:
         return [reports.public(order, identifier)]

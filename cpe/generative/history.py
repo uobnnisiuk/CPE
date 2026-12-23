@@ -51,7 +51,7 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
             node = data["node"]
             if node == "plan":
                 msg = planning.prompt(plan["route"], request, specs, api, issue)
-                require(e["to"] == "L3" and not accepted, "planner authority")
+                require(e["to"] == "L3" and not first and not accepted, "planner authority")
             else:
                 require(node in specs and e["to"] == "L1" and node not in accepted, "agent authority")
                 step = plan["steps"][node]
