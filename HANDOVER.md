@@ -1,5 +1,9 @@
 # 引継ぎと検証報告
 
+## E32 からの引継ぎ
+
+[実測・再現と切戻し](docs/e32.md) ／ [保存記録](records/e32/README.md)。次点の有効性は未確認。
+
 ## E31 からの引継ぎ
 
 [実測・再現と切戻し](docs/e31.md) ／ [保存記録](records/e31/README.md)。[運転手順](docs/e31-service.md) ／ [全体構成図](docs/e31-architecture.md)。増築初版で区切る。設定は試験区画だけに適用して切戻し済み。旧 Core の単独運転と記録は継続利用できる。
