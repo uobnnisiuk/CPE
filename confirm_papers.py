@@ -27,7 +27,7 @@ def comparison(path):
     return outcome
 
 
-def confirm(era, held):
+def confirm(era, held, *, export=None):
     root = Path(f"records/e{era}")
     refs = decode(read(root/"results.json"))
     src = Path(f"examples/e{era}")
@@ -38,7 +38,7 @@ def confirm(era, held):
             archive = root/(mode+".zip")
             require(digest(read(archive)) == refs[mode]["archive"], "changed archive")
             restore(archive, Path(tmp), ORDERS[era].split())
-            plant = Plant(Path(tmp)/"fresh")
+            plant = Plant(Path(tmp)/"fresh" if export is None else export/f"e{era}-{mode}")
             for name in ORDERS[era].split():
                 past = Path(tmp)/"runs"/name
                 profile = decode(read(past/"objective.json"))["equipment"]
