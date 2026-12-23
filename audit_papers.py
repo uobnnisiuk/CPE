@@ -12,6 +12,7 @@ from bench_papers import ORDERS, PINS, installed
 from cpe.plant import audit, decode, digest, encode, read, require, save_new, version
 
 STUDIES = {
+    28: ("76f419ad682fcefb34d56fd357e4b6ab741f6e54", "index reader adaptive"),
     27: ("65cefb9aea4433141c3358edb3e93b964db93cbf", "index reader"),
 }
 
