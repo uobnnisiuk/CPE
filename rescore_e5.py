@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 
-ARCHIVES = ("direct", "known/e4", "known/e5", "final/e4", "final/e5")
+ARCHIVES = ("direct", "known/e4", "known/e5", "final/e4", "final/e5", "release")
 
 
 def restore(archive, runs):
@@ -40,7 +40,7 @@ def normalized(path):
 
 def rescore(name, held):
     folder = Path("records/e5") / name
-    suite = name.split("/")[0]
+    suite = "known" if name == "release" else name.split("/")[0]
     with TemporaryDirectory() as tmp:
         runs = Path(tmp) / "runs"
         scores = Path(tmp) / "scores.json"

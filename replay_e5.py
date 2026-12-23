@@ -21,13 +21,13 @@ def replay(arm, ref):
         subprocess.run(["git", "archive", "--output", archive, ref, "cpe"], check=True)
         with tarfile.open(archive) as z:
             z.extractall(root, filter="data")
-        for suite in ("known", "final"):
-            data = ROOT/suite/arm
+        for suite in (("release",) if arm == "release" else ("known", "final")):
+            data = ROOT/suite if arm == "release" else ROOT/suite/arm
             checkout = root/".cpe"
             runs = checkout/"runs"
             checkout.mkdir()
             restore(data/"ledgers.zip", runs)
-            public = Path("examples/e4/main" if suite == "known" else "examples/e5/final")
+            public = Path("examples/e4/main" if suite != "final" else "examples/e5/final")
             accepted = 0
             for run in sorted(runs.iterdir()):
                 order = json.loads((run/"summary.json").read_bytes())
@@ -45,6 +45,14 @@ def replay(arm, ref):
                 if order["status"] == "Delivered":
                     check(proc.returncode == 0 and result == dict(status="Verified", run=run.name,
                             package=h((run/"delivery.zip").read_bytes())), "public delivery replay")
+                    if arm == "release":
+                        score = json.loads((data/"scores.json").read_bytes())[run.name]
+                        check(h((run/"manifest.json").read_bytes()) == score["manifest"]
+                              and result == json.loads((data/"verified.json").read_bytes())
+                              and result["package"] == h((data/"delivery.zip").read_bytes())
+                              and score["accepted"] and not score["first"] and order["repairs"] == 1
+                              and json.loads((run/"g2.json").read_bytes())["quality_loop"] == "e5",
+                              "default CLI repair")
                     accepted += 1
                 else:
                     check(proc.returncode == 2 and result["status"] == "Blocked", "unexpected release")
@@ -57,4 +65,5 @@ if __name__ == "__main__":
     compare(None)
     replay("e4", BASE)
     replay("e5", CANDIDATE)
+    replay("release", "7f9b9b6041d9a78fbe0649a089240ad52674fce0")
     print("PASS archived controls, costs, public quality transitions and dispatch replays")
