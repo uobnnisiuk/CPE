@@ -57,11 +57,12 @@ def _check_rows(rows, ids, count, limit):
                 and len(set(choices)) == len(choices))
 
 
-def attest(order, offers, allowed):
+def attest(order, offers, allowed, fixed=()):
     """Answer only the proposed candidates. The final product must also use distinct sources."""
     ids = _criteria(order, allowed)
     _check_rows(offers, ids, len(allowed), 3)
-    return [[i in valid for i in row] for row, valid in zip(offers, allowed, strict=True)]
+    return [[i in valid for i in row] for n, (row, valid) in enumerate(zip(offers, allowed, strict=True), 1)
+            if f"q{n}" not in fixed]
 
 
 def _one(path, source, allowed):

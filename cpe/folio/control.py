@@ -30,7 +30,7 @@ def inputs(root, raw):
     pins = Inputs(root/"input.json")
     require(pins.raw["order"] == raw, "attachment changed")
     for name, path in (("properties.py", PREDICATE), ("control", ROOT/"control.py"),
-                       ("allocation", ROOT/"allocation.py")):
+                       ("allocation", ROOT/"allocation.py"), ("memory", ROOT/"memory.py")):
         pins.paths[name] = path
         pins.raw[name] = read(path)
         pins.hashes[name] = digest(pins.raw[name])
@@ -192,7 +192,7 @@ def assembly(selected):
             "evidence.json": step("register", ["join"]), "qa": step("verify", ["brief.txt", "evidence.json"])}
 
 
-def finish(root, raw, seal, receipt, expected):
+def finish(root, raw, seal, receipt, expected, *, inherited=None):
     """Trusted caller supplies an independently stored approval pin. No inference on resume."""
     start = monotonic_ns()
     view = panel(root, raw, seal)
@@ -201,6 +201,12 @@ def finish(root, raw, seal, receipt, expected):
     path = root/"runs/prepare"
     old = decode(read(path/"summary.json"))
     pins = inputs(root, raw)
+    def requalify():
+        if view["fixed"]:
+            require(inherited is not None, "missing publication authority")
+            inherited.validate(view, pins)
+
+    requalify()
     for name, sha in audit(path).items() | {("manifest.json", seal)}:
         key = "prepare/"+name
         pins.paths[key] = path/name
@@ -235,6 +241,7 @@ def finish(root, raw, seal, receipt, expected):
             candidate = inspect(db, cell, order["request"], order, contract, products)
             save_new(db.path/"candidate.zip", candidate)
             states["qa"] = "Accepted"
+            requalify()
             release(db, guard, candidate)
             status = "Delivered"
         else:
@@ -246,6 +253,7 @@ def finish(root, raw, seal, receipt, expected):
         totals.update(reused=len(view["fixed"]), plan_ok=True)
         close(db, status, dict(attachment=digest(raw), charges=guard.calls, assessments=receipt["decisions"],
                                elapsed_ns=old["elapsed_ns"]+monotonic_ns()-start, **stats, **totals), states)
+        requalify()
     return decode(read(root/"runs/job/summary.json"))
 
 
@@ -265,7 +273,7 @@ def verify(root, raw, seal, expected, *, inherited=None):
         replica = Path(tmp)/"reinspect"
         save_new(folder(replica)/"input.json", raw)
         copytree(prep, replica/"runs/prepare")
-        finish(replica, raw, seal, receipt, expected)
+        finish(replica, raw, seal, receipt, expected, inherited=inherited)
         require(equivalent(job, replica/"runs/job", prior=prep), "publication replay")
     require(before == audit(job) and view == panel(root, raw, seal), "replay drift")
     return decode(read(job/"summary.json"))

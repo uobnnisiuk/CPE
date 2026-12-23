@@ -27,20 +27,20 @@ def batch(era):
 def qualify(view, held, pin):
     raw = read(held)
     require(digest(raw) == pin, "study reviewer")
-    flags = grade_e32.attest(view["order"], view["offers"], decode(raw)[view["ticket"]])
+    flags = grade_e32.attest(view["order"], view["offers"], decode(raw)[view["ticket"]], view["fixed"])
     return decide(view, "examiner", flags)
 
 
-def run_one(root, key, raw, model, mode, held, pin):
+def run_one(root, key, raw, model, mode, held, pin, bank=None):
     start = monotonic_ns()
-    view = control.prepare(root, raw, model, principal="desk", ticket=key, mode=mode)
+    view = control.prepare(root, raw, model, principal="desk", ticket=key, mode=mode, inherited=bank)
     prepared = monotonic_ns()
     response = qualify(view, held, pin)
     expected = version(response)
     accepted = monotonic_ns()
-    row = control.finish(root, raw, view["seal"], response, expected)
+    row = control.finish(root, raw, view["seal"], response, expected, inherited=bank)
     end = monotonic_ns()
-    require(control.verify(root, raw, view["seal"], expected) == row, "run verification")
+    require(control.verify(root, raw, view["seal"], expected, inherited=bank) == row, "run verification")
     return dict(checkpoint=view["seal"], approval=expected,
                 manifest=digest(read(root/"runs/job/manifest.json")), proposed_ns=prepared-start,
                 review_ns=accepted-prepared, release_ns=end-accepted, elapsed_ns=end-start,
