@@ -130,7 +130,7 @@ def preserve(dest, source, cases, evaluate, extra=()):
     blob = archive(source, cases, extra) if source else read(dest/"traces.zip")
     with TemporaryDirectory() as tmp:
         area = Path(tmp)
-        unpack(blob, area/"ledger")
+        unpack(BytesIO(blob), area/"ledger")
         data, products = evaluate(area/"ledger", area)
     summary = encode(dict(data, traces=digest(blob)))
     items = dest/"products"
