@@ -49,3 +49,40 @@ def assign(policy, scope, features, rows, cheap, default):
             and rule["minimum"] in GRID and rule["count"] == rule["hits"] >= rule["orders"] >= 3
             and 0 <= rule["baseline"] <= rule["count"], "unsupported policy")
     return [cheap if item[rule["feature"]] >= rule["minimum"] else default for item in rows]
+
+
+def strata(trials, features):
+    """Partition on repeated, pre-action tags. One trial has equal weight in each matched stratum."""
+    groups = {"*": []}
+    for row, tags in trials:
+        require("*" not in tags, "reserved stratum")
+        groups["*"].append(row)
+        for tag in set(tags):
+            groups.setdefault(tag, []).append(row)
+    return {tag: observe(group, features) for tag, group in sorted(groups.items())
+            if len({r[0] for r in group}) >= 3}
+
+
+def combine(scope, features, evidence, sources):
+    """Publish only support and matched guards, never order keys or the cases themselves."""
+    selected = {key: propose(scope, features, rows, sources)["support"] for key, rows in evidence.items()}
+    return dict(contract=2, scope=scope, evidence=version(evidence), sources=sources,
+                rules={key: rule for key, rule in selected.items() if rule is not None})
+
+
+def delegate(policy, scope, features, rows, tags, cheap, default):
+    require(type(policy) is dict and set(policy) == {"contract", "scope", "evidence", "sources", "rules"}
+            and version(policy["contract"]) == version(2) and policy["scope"] == scope
+            and type(policy["rules"]) is dict and len(policy["rules"]) <= 128
+            and len(rows) == len(tags), "conditional method")
+    base = dict(policy)
+    rules = base.pop("rules")
+    base.update(contract=1, support=None)
+    decisions = assign(base, scope, features, rows, cheap, default)
+    for key, rule in rules.items():
+        require(type(key) is str and 0 < len(key) <= 40 and rule is not None, "invalid stratum")
+        options = assign(dict(base, support=rule), scope, features, rows, cheap, default)
+        for i, choice in enumerate(options):
+            if choice == cheap and (key == "*" or key in tags[i]):
+                decisions[i] = choice
+    return decisions

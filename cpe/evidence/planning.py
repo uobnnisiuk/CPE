@@ -1,13 +1,16 @@
 """L3. Split a set of decisions between a proposal device and a reader."""
-from ..methods import assign
+from ..methods import assign, delegate
+from .documents import signals
 from ..plant import require, version
 
-MODES = ("index", "reader", "adaptive")
+MODES = ("index", "reader", "adaptive", "revised")
 FEATURES = ("coverage", "margin")
 SCOPE = "extractive-evidence/unique/grams-v1/q40/reader-v1"
 
 
-def route(mode, features, rules):
+def route(mode, features, rules, order):
+    if mode == "revised":
+        return delegate(rules, SCOPE, FEATURES, features, signals(order, features), "index", "reader")
     if mode == "adaptive":
         return assign(rules, SCOPE, FEATURES, features, "index", "reader")
     require(mode in MODES and rules is None, "unapproved strategy")
@@ -15,7 +18,7 @@ def route(mode, features, rules):
 
 
 def definition(contract, ranking, mode, rules=None):
-    decisions = route(mode, ranking, rules)
+    decisions = route(mode, ranking, rules, contract["order"])
     require(len(decisions) == len(contract["order"]["sections"])
             and set(decisions) <= {"reader", "index"}, "incomplete method")
     groups = {k: [f"q{i}" for i, m in enumerate(decisions, 1) if m == k]

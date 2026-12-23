@@ -6,7 +6,8 @@ from ..plant import require, encode
 
 
 def validate(order):
-    require(type(order) is dict and order.keys() == {"request", "title", "sections", "sources"},
+    require(type(order) is dict and order.keys() - {"pairs"} ==
+            {"request", "title", "sections", "sources"},
             "document contract")
 
     def text(value, limit):
@@ -18,6 +19,12 @@ def validate(order):
     questions, sources = order["sections"], order["sources"]
     require(type(questions) is list and type(sources) is list
             and 1 <= len(questions) <= 6 and len(questions) <= len(sources) <= 16, "document size")
+    if "pairs" in order:
+        pairs = order["pairs"]
+        require(type(pairs) is list and len(pairs) == 2 and len(questions) == 4, "paired sections")
+        for pair in pairs:
+            text(pair, 60)
+        require(pairs[0] != pairs[1], "distinct comparisons")
     for q in questions:
         require(type(q) is dict and q.keys() == {"heading", "question"}, "section")
         text(q["heading"], 60)
@@ -87,7 +94,9 @@ def join(*arguments):
 
 def render(rows, order):
     blocks = [order["title"]]
-    for r in rows:
+    for i, r in enumerate(rows):
+        if "pairs" in order and i % 2 == 0:
+            blocks.append("◆ "+order["pairs"][i//2])
         blocks.append(f'【{r["heading"]}】\n{r["question"]}\n「{r["text"]}」\n出典　{r["origin"]} [{r["id"]}]')
     return "\n\n".join(blocks)+"\n"
 
@@ -104,3 +113,15 @@ def local(node, result, observed):
     else:
         require(type(result) is dict and result and len(result) == len(set(result.values())),
                 "distinct evidence required")
+
+def signals(order, ranking):
+    """Coarse form features. Match on source register, not order, topic or reference ID."""
+    result = []
+    for row in ranking:
+        src = order["sources"][int(row["pick"][1:])-1]
+        marks = []
+        for field in ("origin", "text"):
+            line = unicodedata.normalize("NFKC", src[field]).rstrip("。.!?、 ")
+            marks.extend(f"{field}/{size}/{line[-size:]}" for size in (1, 2) if len(line) >= size)
+        result.append(marks)
+    return result
