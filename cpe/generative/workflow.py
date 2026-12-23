@@ -82,6 +82,9 @@ class Episode:
             decision.update(reward=score, identical=any(row[0] == code for row in self.pool[:-1]))
             if not passes(result, functions) and trial < limit:
                 decision["action"] = "guide" if trial == portfolio.batch(self.choice.optimizer) else "sample"
+        if self.choice.harness == "recast" and decision["action"] == "revise":
+            require(trial == 1 and len(functions) == 1 and not refs, "recast scope")
+            decision["action"] = "recast"
         if self.choice.optimizer == "field":
             expected = [t["expected"] for t in functions[-1]["tests"]]
             uniform = len(functions) == 1 and all(
@@ -162,6 +165,9 @@ class Episode:
 
     def message(self, request, spec, prefix, feedback):
         action = self.decision["action"]
+        if action == "recast":
+            require(not prefix and self.choice.harness == "recast", "recast contract")
+            return self.condense(request, spec, None)
         if action in ("sample", "guide"):
             base = context(request, [spec], "", "", None, "bound-v2")
             if action == "sample":

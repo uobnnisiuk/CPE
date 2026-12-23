@@ -68,3 +68,28 @@ class Line(unittest.TestCase):
                                      selection=choice, route="partition")
             self.assertEqual((refused["status"], refused["calls"]), ("Blocked", 0))
             self.assertNotIn("permit.json", audit(root.lookup("reject")))
+
+    def test_one_recast_only_on_fixable_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Plant(Path(tmp)/"line")
+            query = decode(read(CASE))["request"]
+            choice = plugins.Selection(harness="recast")
+            for name, replies, status in (("fixed", [FIRST, GOOD], "Delivered"),
+                                          ("stall", [FIRST, FIRST], "Exhausted"),
+                                          ("fast", [GOOD], "Delivered"),
+                                          ("contract", ["    raise ValueError()", GOOD], "Delivered")):
+                stats = runtime.submit(root, name, query, CASE, Inject(replies), selection=choice)
+                self.assertEqual((stats["status"], stats["calls"]), (status, len(replies)))
+                path = root.lookup(name)
+                events = list(map(decode, read(path/"events.jsonl").splitlines()))
+                prompts = [e["details"]["message"] for e in events if e["event"] == "Inference"]
+                actions = [e["details"]["strategy"] for e in events if e["event"] == "Repair"]
+                self.assertIn("Implement:", prompts[0]["text"])
+                if name in ("fixed", "stall"):
+                    self.assertEqual(actions, ["recast"])
+                    self.assertNotIn(FIRST, prompts[1]["text"])
+                    self.assertEqual(prompts[0]["start"], prompts[1]["start"])
+                    self.assertIn("Examples (arguments -> result)", prompts[1]["text"])
+                else:
+                    self.assertNotIn("recast", actions)
+                self.assertEqual((path/"permit.json").exists(), status == "Delivered")

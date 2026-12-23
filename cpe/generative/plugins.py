@@ -16,6 +16,7 @@ class Selection:
 
 # id -> (slot, build, capability, permission)
 REGISTRY = {
+    "recast": ("harness", "1", "re-express a failed work contract once", "context"),
     "compact": ("harness", "1", "single public function, compact examples", "context"),
     "whole": ("harness", "e6", "full function", "context"),
     "aider": ("harness", "0.86.1+cpe1", "exact line edit on value repair", "context"),
@@ -40,7 +41,7 @@ def manifest(choice):
         _, build, capability, permission = REGISTRY[key]
         rows[slot] = dict(id=key, build=build, capability=capability, permission=permission,
                           status="default" if key == getattr(Selection(), slot) else "research")
-    if choice.harness == "compact":
+    if choice.harness in ("compact", "recast"):
         require(choice.optimizer == "standard", "incompatible compact loop")
         rows["harness"].update(route="single", policy="bound-v2")
     if contest(choice):
