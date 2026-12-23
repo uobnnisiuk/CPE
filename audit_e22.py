@@ -12,12 +12,11 @@ from audit_e8 import files
 from audit_e9 import rescore
 from audit_e20 import PROFILE, measure, summarize
 from cpe.plant import audit, decode, digest, encode, read, require, save_new, version
-import grade_e22 as grader
+import grade_e22
 from recheck_e7 import unpack
 
 REF = "3e2dccf0b55f3d3eef60276ef8bc292811c7041f"
 DEST = Path(__file__).resolve().parent/"records/e22"
-TASKS = tuple(grader.INITIAL_HASHES)
 COSTS = ("transitions", "reductions", "combinations")
 
 
@@ -32,7 +31,7 @@ def disagreement(clarify, api, choices, args):
     return score
 
 
-def inquiry(line, root, task, mode):
+def inquiry(line, root, task, mode, grader):
     clarify = import_module(line.runtime.__package__+".clarify")
     hypotheses = import_module(line.runtime.__package__+".hypotheses")
     src = grader.INITIAL/(task+".json")
@@ -51,6 +50,11 @@ def inquiry(line, root, task, mode):
             "input candidates")
     scores = [disagreement(clarify, order["interface"], query["candidates"], args) for args in pool]
     require(query["scores"] == list(map(float, scores)), "disagreement scores")
+    if mode == "diverse":
+        for terms in query["candidates"].values():
+            behaviors = {tuple(clarify.vector(term, order["interface"], x) for x in pool)
+                         for term in terms}
+            require(len(behaviors) == len(terms), "duplicate behavioral votes")
     best = scores.index(max(scores))
     require(index == (0 if mode == "passive" else best), "question selection")
     final = decode(read(root/"orders"/(task+".json")))
@@ -78,26 +82,27 @@ def inquiry(line, root, task, mode):
     return query, actual, bound["eliminated"], feasible
 
 
-def cohort(root, mode, worker, held):
-    unpack(DEST/mode/"traces.zip", root)
+def cohort(root, dest, mode, ref, grader, worker, held):
+    tasks = tuple(grader.INITIAL_HASHES)
+    unpack(dest/mode/"traces.zip", root)
     require({p.name for p in root.iterdir()} ==
             {"grade.json", "times.json", "queries", "orders", "runs", ".intake-ask", ".intake-bind"},
             "archive")
     times, grades = (decode(read(root/k)) for k in ("times.json", "grade.json"))
-    require(times["ref"] == REF and times["mode"] == mode
+    require(times["ref"] == ref and times["mode"] == mode
             and type(times["startup_ns"]) is int and times["startup_ns"] > 0
-            and times["orders"].keys() == times["preparation"].keys() == set(TASKS)
+            and times["orders"].keys() == times["preparation"].keys() == set(tasks)
             == grades.keys(), "cohort")
     for folder in ("runs", ".intake-ask", ".intake-bind"):
-        require({p.name for p in (root/folder).iterdir()} == set(TASKS), "run inventory")
+        require({p.name for p in (root/folder).iterdir()} == set(tasks), "run inventory")
     for folder in ("queries", "orders"):
-        require({p.name for p in (root/folder).iterdir()} == {k+".json" for k in TASKS},
+        require({p.name for p in (root/folder).iterdir()} == {k+".json" for k in tasks},
                 "clarification inventory")
     grader.configure(root/"orders")
-    line = freeze(root, REF)
+    line = freeze(root, ref)
     rows, pins = {}, {}
-    for task in TASKS:
-        query, route, eliminated, feasible = inquiry(line, root, task, mode)
+    for task in tasks:
+        query, route, eliminated, feasible = inquiry(line, root, task, mode, grader)
         production = times["orders"][task]
         prep = times["preparation"][task]
         require(type(prep) is int and 0 < prep < 100*10**9, "preparation time")
@@ -132,7 +137,7 @@ def cohort(root, mode, worker, held):
     print(f'{mode}: {total["accepted"]}/{total["n"]} accepted, {total["escapes"]} escapes, '
           f'{total["eliminated"]} excluded, {total["elapsed_s"]:.3f}s, '
           f'{total["tokens"]} tokens, {total["good_per_hour"]:.2f}/h')
-    return dict(controller=REF, total=total, runs=rows)
+    return dict(controller=ref, total=total, runs=rows)
 
 
 def decision(groups):
@@ -146,27 +151,44 @@ def decision(groups):
     return dict(conditional=conditional, improved=improved)
 
 
-def check(held, write):
+def audit_groups(dest, grader, controllers, held):
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         worker = root/"worker.py"
         save_new(worker, grader.inspector()[1])
-        groups = {mode: cohort(root/mode, mode, worker, held) for mode in ("passive", "active")}
+        groups = {mode: cohort(root/mode, dest, mode, ref, grader, worker, held)
+                  for mode, ref in controllers.items()}
     products = {f"{mode}-{task}.zip": row["delivery"] for mode, group in groups.items()
                 for task, row in group["runs"].items() if row["delivered"]}
-    require({p.name: digest(read(p)) for p in (DEST/"products").iterdir()} == products,
+    require({p.name: digest(read(p)) for p in (dest/"products").iterdir()} == products,
             "product inventory")
-    report = encode(dict(groups=groups, decision=decision(groups), model=PROFILE, grading=grader.PINS))
-    target = DEST/"results.json"
+    return groups
+
+
+def audit_experiment(dest, grader, controllers, choose, held, write, **extra):
+    groups = audit_groups(dest, grader, controllers, held)
+    report = encode(dict(groups=groups, decision=choose(groups), model=PROFILE, grading=grader.PINS,
+                         **extra))
+    target = dest/"results.json"
     if write:
         save_new(target, report)
     require(read(target) == report, "changed metrics")
-    print("PASS E22 questions, routing, costs, production and products",
+    print(f"PASS {dest.name.upper()} questions, routing, costs, production and products",
           "including independent regrading and owner replies" if held else "(recorded private verdicts)")
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def arguments(description, *, prior=False):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--held", type=Path)
+    if prior:
+        parser.add_argument("--prior-held", type=Path)
     parser.add_argument("--write", action="store_true")
-    check(**vars(parser.parse_args()))
+    return vars(parser.parse_args())
+
+
+def check(held, write):
+    audit_experiment(DEST, grade_e22, dict(passive=REF, active=REF), decision, held, write)
+
+
+if __name__ == "__main__":
+    check(**arguments(__doc__))
