@@ -59,7 +59,7 @@ def structure(record, mode):
     return result
 
 
-def replay(line, mode, path, src, record, stats):
+def replay(line, mode, path, src, record, stats, *, spent_ns=None):
     """Recheck model request, limits, governance and every decision, even on non-deliveries."""
     events = list(map(decode, record["events.jsonl"].splitlines()))
     calls, tests = exposure(events, stats, {}, 71, profile=PROFILE)
@@ -70,15 +70,16 @@ def replay(line, mode, path, src, record, stats):
     model = Replay(PROFILE, calls)
     request = decode(read(src))["request"]
     choice = line.runtime.plugins.Selection(harness=mode)
+    options = {} if spent_ns is None else dict(spent_ns=spent_ns, expected_attachment=stats["attachment"])
     line.runtime.submit(line.plant, path.name, request, src, model, seed=71,
-                        selection=choice, route="single")
+                        selection=choice, route="single", **options)
     require(next(model.calls, None) is None and
             untimed(files(line.plant.lookup(path.name))) == untimed(record), "public replay drift")
     if stats["status"] == "Delivered":
         require(line.verify(path, src, request) == dict(
             run=path.name, package=digest(record["delivery.zip"]), status="Verified"), "delivery replay")
     details = {}
-    if mode == "replan":
+    if mode in ("replan", "menu"):
         search = [e["details"] for e in events if e["event"] == "Alternatives"]
         require(len(search) <= 1, "search limit")
         details = {k: sum(d[k] for d in search) for k in ("transitions", "reductions", "combinations")}
@@ -92,7 +93,7 @@ def replay(line, mode, path, src, record, stats):
                 if calls else None)
 
 
-def measure(line, mode, path, grader, worker, pins, elapsed, grade):
+def measure(line, mode, path, grader, worker, pins, elapsed, grade, *, spent_ns=None):
     task = path.name
     src = grader.PUBLIC / (task + ".json")
     manifest = audit(path)
@@ -110,7 +111,7 @@ def measure(line, mode, path, grader, worker, pins, elapsed, grade):
     for prefix in ("first_", ""):
         n = grade[prefix + "private_checked"]
         require(n <= 24 and (grade[prefix + "private"] != "Pass" or n == 24), "blind coverage")
-    history = replay(line, mode, path, src, record, stats)
+    history = replay(line, mode, path, src, record, stats, spent_ns=spent_ns)
 
     require(type(elapsed) is int and 0 < stats["inference_ns"] + stats["test_ns"] <= elapsed
             and (elapsed <= 100 * 10**9 or not grade["delivered"])
