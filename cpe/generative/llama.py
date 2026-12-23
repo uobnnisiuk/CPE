@@ -101,6 +101,10 @@ class Local:
         prompt = self.prompt(message)
         body = dict(SETTINGS, prompt=prompt, seed=seed, n_predict=limit,
                     stop=["<|im_end|>", "```"])
+        if "temperature" in message:
+            t = message["temperature"]
+            require(type(t) is float and t in (0.35, 0.8, 1.0), "invalid sampling")
+            body["temperature"] = t
         if message["format"] == "json":
             body["json_schema"] = message["schema"]
         res = self.http("/completion", body, timeout)
