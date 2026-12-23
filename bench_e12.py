@@ -39,7 +39,10 @@ def area(arm, name):
 def run(dest, root):
     lines = {k: release(root, v) for k, v in (("old", OLD), ("new", NEW))}
     dest.mkdir()
-    stores = {k: lines[k.removeprefix("repeat-")].Plant(dest/k) for k in ("old", "new", "repeat-old", "repeat-new")}
+    plants = {k: importlib.import_module(line.__name__.split(".")[0]+".plant").Plant
+              for k, line in lines.items()}
+    stores = {k: plants[k.removeprefix("repeat-")](dest/k)
+              for k in ("old", "new", "repeat-old", "repeat-new")}
     log = []
     for arm, name, request, src in instructions():
         line, attachment = lines[arm], DATA/(src+".csv")
