@@ -73,7 +73,7 @@ class Advice(unittest.TestCase):
         def less(items, cap):
             return [cap, items[:1] if cap == 10 else []]
         with patch.dict(engine.TOOLS, choose=("L1", less)):
-            path = self.run_job("suboptimal")
+            path = self.run_job("suboptimal", offline=["frontier-v1"])
         proof = decode(read(path/"evidence.json"))
         for key in ("result", "properties"):
             self.assertEqual(proof[key]["verdict"], "Fail")

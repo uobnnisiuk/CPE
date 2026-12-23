@@ -43,13 +43,17 @@ def acceptance(contract):
                 key="compact UTF-8 JSON array", checks=contract["products"])
 
 
-def recipes(contract):
+def recipes(contract, *, shared=False):
     return {
         **comparison.recipes(contract),
         "effort": ("parse", [], ["@effort"]),
         "candidates": ("bind_effort", ["joined", "effort"], ["$groups", "$cost"]),
-        **selection.decisions(contract["limits"], ["照合キー", "$cost", "差異絶対値"]),
+        **selection.decisions(contract["limits"], ["照合キー", "$cost", "差異絶対値"], shared=shared),
     }
+
+
+methods = selection.methods
+VARIANTS = {"shared": lambda contract: recipes(contract, shared=True)}
 
 
 def bind_effort(reconciled, rows, groups, cost):
