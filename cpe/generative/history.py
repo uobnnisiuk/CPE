@@ -157,7 +157,8 @@ def validate_history(path, events, stats, specs, request, plan, policy, api=None
             reply = data["response"]
             require(reply["prompt"] == version(Local().prompt(msg)), "wrong prompt")
             if node != "plan":
-                code, edit = workflow.candidate_text(msg, reply["text"], prefix, policy, feedback)
+                code, edit = workflow.candidate_text(
+                    msg, reply["text"], prefix, policy, feedback, harness=choice.harness)
                 numbers[node] = data["number"]
                 first.setdefault(node, code)
                 previous = None

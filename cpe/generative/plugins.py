@@ -14,11 +14,12 @@ class Selection:
     graph: str = "serial"
 
 
-CONDENSED = frozenset({"compact", "literal", "formula", "plain", "example"})
+CONDENSED = frozenset({"compact", "literal", "formula", "plain", "example", "clean"})
 SINGLE_ONLY = CONDENSED | {"recast"}
 
 # id -> (slot, build, capability, permission)
 REGISTRY = {
+    "clean": ("harness", "1", "plain with bounded suite-comment normalization", "context"),
     "plain": ("harness", "1", "comment-free implementation and per-field feedback", "context"),
     "example": ("harness", "1", "worked example and fresh repair", "context"),
     "formula": ("harness", "1", "structured expressions over a shared series", "context"),

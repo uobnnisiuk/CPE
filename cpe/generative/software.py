@@ -104,3 +104,25 @@ def differences(result, spec):
             changes.append(dict(example=index, field=field, expected=repr(expected[field])[:96],
                                 actual=cell["actual"][:96]))
     return changes[:5] or result["errors"][:1]
+
+
+def line_comments(code):
+    """Recognize only a foreign trailing comment in an empty Python suite header.
+
+    A slash pair after the suite colon cannot be an infix operator. Refuse
+    continuations and possible multi-line strings. Do not remove executable
+    statements or attempt to parse or execute code in this process.
+    """
+    import re
+    if any(token in code for token in ("\\", "\r", "'''", '"""', ";", "#")):
+        return code, "none"
+    result = []
+    changed = False
+    for line in code.split("\n"):
+        before, marker, after = line.partition("//")
+        if (marker and re.fullmatch(r" +(?:(?:if|elif|while|for) [^:'\"]+|else): +", before)
+                and re.fullmatch(r" +[A-Za-z][A-Za-z0-9 _()+*,:.=-]{1,119}", after)):
+            line = before + "#" + after
+            changed = True
+        result.append(line)
+    return "\n".join(result), "suite-comment" if changed else "none"
