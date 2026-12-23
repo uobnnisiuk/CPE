@@ -199,8 +199,116 @@ def comparison_laws(files, contract, products, *, request):
     return True
 
 
+def _proposal_rows(text, header):
+    if type(text) is not str:
+        raise ValueError("invalid output")
+    rows = list(csv.reader(io.StringIO(text, newline=""), strict=True))
+    stream = io.StringIO(newline="")
+    csv.writer(stream, lineterminator="\n").writerows(rows)
+    if stream.getvalue() != text or not rows or rows[0] != header.split(","):
+        raise ValueError("noncanonical output")
+    return rows[1:]
+
+
+def selection_valid(products, items, limits, key, cost, score):
+    """Certify a proposed feasible set against a scalar bound for each capacity."""
+    if (type(products) is not dict or set(products) != {"choices.csv", "scenarios.csv", "decision.txt"}
+            or not 1 <= len(items) <= 128 or type(limits) is not list or not 1 <= len(limits) <= 5
+            or not all(type(n) is int and 1 <= n <= 2000 for n in limits)
+            or any(b <= a for a, b in zip(limits, limits[1:]))):
+        return False
+
+    # Each value point outweighs the full possible spend difference.
+    # At equal cost neither list can be a proper prefix (positive costs).
+    # The first differing ID thus decides the tie via its membership bit.
+    cap = max(limits)
+    bound = [0] * (cap + 1)
+    weight = {}
+    for rank, name in enumerate(sorted(items)):
+        charge, gain = items[name]
+        if type(charge) is not int or charge <= 0 or type(gain) is not int or gain < 0:
+            return False
+        bit = 1 << (len(items) - 1 - rank)
+        weight[name] = ((gain * (cap + 1) - charge) << len(items)) + bit
+        for b in range(cap, charge - 1, -1):
+            bound[b] = max(bound[b], bound[b - charge] + weight[name])
+
+    selected = {n: [] for n in limits}
+    last = None
+    for raw, name, charge, gain in _proposal_rows(products["choices.csv"], "上限,候補,消費量,価値"):
+        if raw not in {str(n) for n in limits} or name not in items:
+            return False
+        n = int(raw)
+        if (last is not None and last >= (n, name)) or (charge, gain) != tuple(map(str, items[name])):
+            return False
+        last = n, name
+        selected[n].append(name)
+    rows = _proposal_rows(products["scenarios.csv"], "上限,選定数,消費合計,残枠,価値合計,価値増分")
+    prose = products["decision.txt"]
+    if len(rows) != len(limits) or type(prose) is not str:
+        return False
+    lines = prose.split("\n")
+    if (len(lines) != len(rows) + 4 or lines[0] != score + "の最大化案"
+            or lines[1] != f"候補 {key}（{len(items)}件）／制約 {cost}"
+            or lines[-2:] != ["各上限は独立した提案です。", ""]):
+        return False
+    prev = 0
+    for i, n in enumerate(limits):
+        names = selected[n]
+        used = sum(items[k][0] for k in names)
+        value = sum(items[k][1] for k in names)
+        if used > n or sum(weight[k] for k in names) != bound[n]:
+            return False
+        if (rows[i] != list(map(str, (n, len(names), used, n-used, value, value-prev)))
+                or lines[i+2] != (f"上限 {n}　選定 {len(names)}件　消費 {used}　残枠 {n-used}　"
+                                  f"価値 {value}（増分 {value-prev}）")):
+            return False
+        prev = value
+    return True
+
+
+def selection_laws(files, contract, products, *, request):
+    key, cost, score = contract["key"], contract["cost"], contract["score"]
+    src, limits = contract["csv"], contract["limits"]
+    if (type(request) is not str or len(request) > 500 or type(files) is not dict
+            or type(src) is not str or src[-4:].lower() != ".csv" or set(files) != {src}
+            or type(files[src]) is not str or type(limits) is not list or not 1 <= len(limits) <= 5
+            or any(type(n) is not int or not 1 <= n <= 2000 for n in limits)
+            or contract.keys() != {"kind", "key", "cost", "score", "csv", "limits", "products"}
+            or len({key, cost, score}) != 3
+            or any("の上限" in x or "で" in x for x in (key, cost, score))):
+        return False
+    body = re.sub(r"\s", "", request).removeprefix("添付CSVから、").removesuffix("。")
+    if body != (key + "を候補に、" + cost + "の上限" + "、".join(map(str, limits))
+                + "で" + score + "の合計を最大化する選定案を作成してください"):
+        return False
+
+    # One record per physical line. Reject a quote inside a bare field
+    # (accepted even in strict mode by csv.reader).
+    reader = csv.reader(io.StringIO(files[src], newline=""), strict=True)
+    names = next(reader, [])
+    if (len(names) != len(set(names)) or not {key, cost, score} <= set(names)
+            or not all(re.fullmatch("[A-Za-z一-龥ぁ-んァ-ヶ_][A-Za-z一-龥ぁ-んァ-ヶ_0-9]{0,39}", s)
+                       for s in names)):
+        return False
+    id_col, cost_col, score_col = map(names.index, (key, cost, score))
+    items = {}
+    for row in reader:
+        if (len(items) >= 128 or len(row) != len(names) or row[id_col] in items
+                or not all(0 < len(x) <= 100 and x.isprintable() and x == x.strip()
+                           and x[0] not in "=+-@" for x in row)
+                or any(not re.fullmatch("[0-9]{1,9}", row[i]) for i in (cost_col, score_col))):
+            return False
+        items[row[id_col]] = int(row[cost_col]), int(row[score_col])
+    quoted = re.compile(r'(^|,)"(?:[^"]|"")*"(?=,|$)')
+    for line in io.StringIO(files[src], newline=""):
+        if '"' in quoted.sub("", line.rstrip("\r\n")):
+            return False
+    return selection_valid(products, items, limits, key, cost, score)
+
+
 RULES = {"maintenance": consistency, "group_sum": conservation,
-         "metrics": metric_laws, "comparison": comparison_laws}
+         "metrics": metric_laws, "comparison": comparison_laws, "selection": selection_laws}
 
 
 def check(payload):
