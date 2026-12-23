@@ -10,6 +10,10 @@ SCOPE = "extractive-evidence/unique/grams-v1/q40/reader-v1"
 
 def route(mode, features, rules, order):
     if mode == "revised":
+        require(type(rules) is dict and type(rules.get("rules")) is dict and
+                all(key == "*" or (key.startswith(("origin/1/", "origin/2/", "text/1/", "text/2/"))
+                                  and len(key.split("/", 2)[2]) == int(key.split("/")[1]))
+                    for key in rules["rules"]), "unknown context")
         return delegate(rules, SCOPE, FEATURES, features, signals(order, features), "index", "reader")
     if mode == "adaptive":
         return assign(rules, SCOPE, FEATURES, features, "index", "reader")

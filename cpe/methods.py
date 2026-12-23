@@ -1,4 +1,6 @@
 """IMP fits, L3 applies. Paired outcomes are never available during production."""
+import re
+
 from .plant import require, version
 
 GRID = tuple(range(0, 101, 5))
@@ -39,8 +41,10 @@ def propose(scope, features, evidence, sources):
 def assign(policy, scope, features, rows, cheap, default):
     require(type(policy) is dict and set(policy) == {"contract", "scope", "support", "evidence", "sources"}
             and version(policy["contract"]) == version(1) and policy["scope"] == scope
-            and policy["sources"] and all(type(v) is str and len(v) == 64 for v in
-                                          [policy["evidence"], *policy["sources"]]), "incompatible method")
+            and type(policy["sources"]) is list and 0 < len(policy["sources"]) <= 128
+            and all(type(v) is str and re.fullmatch("[0-9a-f]{64}", v)
+                    for v in [policy["evidence"], *policy["sources"]])
+            and len(set(policy["sources"])) == len(policy["sources"]), "incompatible method")
     rule = policy["support"]
     if rule is None:
         return [default]*len(rows)

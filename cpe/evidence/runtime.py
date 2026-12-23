@@ -18,7 +18,7 @@ class Inputs(Pins):
         self.paths = {"order": attachment, "inspector": ROOT/"inspector.py",
                       "properties.py": ROOT/"reviewer.py"}
         files = list(ROOT.glob("*.py"))
-        for name in ("plant", "resources", "equipment", "generative/equipment", "generative/llama",
+        for name in ("plant", "methods", "resources", "equipment", "generative/equipment", "generative/llama",
                      "orders/engine", "orders/supervisor", "orders/harness", "orders/runtime", "orders/planning"):
             files.append(HERE/(name+".py"))
         self.paths.update({str(src.relative_to(HERE)): src for src in files})

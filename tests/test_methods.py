@@ -34,6 +34,7 @@ class MethodTests(unittest.TestCase):
     def test_no_implicit_transfer_or_privilege(self):
         original = fit(self.rows)
         for change in [dict(scope="other"), dict(contract=True), dict(sources=[]),
+                       dict(sources=["f"*64]*2), dict(sources={"a"*64: "fake"}), dict(evidence="g"*64),
                        dict(support=dict(original["support"], hits=1)), dict(command="infer")]:
             with self.assertRaises(Halt):
                 apply(original | change)
