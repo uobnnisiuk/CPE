@@ -10,9 +10,15 @@ from cpe.plant import audit, decode, digest, read, require, save_new
 from order_trials import Case, run
 
 BEFORE = "afed5cfd69f1ebe3377645aa53513c52f7ab8b4f"
-AFTER = "b6ef8f967a2d913e15ef685b901c29d7efb4eb45"
+INITIAL = "b6ef8f967a2d913e15ef685b901c29d7efb4eb45"
+AFTER = "7b40bedd626ecd14ebede115b286c0a788bf7ac0"
 DATA = Path("examples/e18")
 NAMES = ("scans", "flora", "builds", "transitlog")
+
+
+def cohort(phase):
+    return {"first": (DATA, NAMES, INITIAL, BEFORE), "repeat": (DATA, NAMES, AFTER, AFTER),
+            "confirm": (DATA/"checks", ("ink", "renderfarm"), AFTER, AFTER)}[phase]
 
 
 def pair(source):
@@ -32,9 +38,9 @@ def parts(text):
     return compare, select, by, cost
 
 
-def handoff(path, name):
+def handoff(path, name, data):
     """No scoring information. Consume the released comparison, never intermediates."""
-    request = decode(read(DATA/"orders.json"))[name]
+    request = decode(read(data/"orders.json"))[name]
     _, _, by, cost = parts(request)
     blob = read(path/"delivery.zip")
     require(audit(path)["delivery.zip"] == digest(blob)
@@ -47,7 +53,7 @@ def handoff(path, name):
     def rows(data):
         return csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True)
 
-    with ZipFile(DATA/(name+".zip")) as z:
+    with ZipFile(data/(name+".zip")) as z:
         costs = {identity(row): row[cost] for row in rows(z.read("effort.csv"))}
     out = io.StringIO(newline="")
     writer = csv.writer(out, lineterminator="\n")
@@ -60,34 +66,36 @@ def handoff(path, name):
     return out.getvalue().encode()
 
 
-def schedule(root):
-    jobs = decode(read(DATA/"orders.json"))
-    for name in NAMES:
-        for arm, ref in (("old", BEFORE), ("new", AFTER)):
-            yield Case(arm+"-"+name, DATA/(name+".zip"), jobs[name], ref)
+def schedule(root, phase):
+    data, names, new, split = cohort(phase)
+    jobs = decode(read(data/"orders.json"))
+    for name in names:
+        for arm, ref in (("old", BEFORE), ("new", new)):
+            yield Case(arm+"-"+name, data/(name+".zip"), jobs[name], ref)
     for i in range(2):
-        for name in NAMES:
+        for name in names:
             compare, select, _, _ = parts(jobs[name])
             for arm in (("all", "split") if i else ("split", "all")):
                 key = f"{name}-{i}"
                 if arm == "all":
-                    yield Case(key+"-all", DATA/(name+".zip"), jobs[name], AFTER)
+                    yield Case(key+"-all", data/(name+".zip"), jobs[name], new)
                 else:
-                    yield Case(key+"-pair", root/(name+".zip"), compare, BEFORE)
-                    yield Case(key+"-select", root/(key+".csv"), select, BEFORE)
+                    yield Case(key+"-pair", root/(name+".zip"), compare, split)
+                    yield Case(key+"-select", root/(key+".csv"), select, split)
 
 
-def produce(root):
-    for name in NAMES:
-        save_new(root/(name+".zip"), pair(DATA/(name+".zip")))
+def produce(root, phase):
+    data, names, _, _ = cohort(phase)
+    for name in names:
+        save_new(root/(name+".zip"), pair(data/(name+".zip")))
 
     def bridge(case, path):
         if case.key.endswith("-pair"):
             key = case.key.removesuffix("-pair")
-            save_new(root/(key+".csv"), handoff(path, key.split("-")[0]))
+            save_new(root/(key+".csv"), handoff(path, key.split("-")[0], data))
 
-    run(root/"final", schedule(root), after_seal=bridge)
+    run(root/"final", schedule(root, phase), after_seal=bridge)
 
 
 if __name__ == "__main__":
-    produce(Path(sys.argv[1]))
+    produce(Path(sys.argv[1]), sys.argv[2])
