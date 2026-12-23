@@ -1,0 +1,86 @@
+{
+  "request": "入出庫の記録から、期間末の在庫と期間中の欠品状況を報告する関数を作成してください。",
+  "interface": {
+    "name": "stock_report",
+    "args": [
+      "changes"
+    ],
+    "spec": "開始時の在庫は0個。changesは0〜32日分の日別の純増減数（整数、−1000〜1000）を古い順に記録したもの。在庫が負ならその分は未充足として翌日にそのまま持ち越す。当日の入出庫が終わった時点で未充足がある日を欠品日とする。期間が空なら全項目0。",
+    "fields": {
+      "closing": "期間末の在庫数。負の値もあり得る。",
+      "shortdays": "欠品日数。",
+      "burden": "各日の終了時点の未充足個数を、同じ不足が続く日も含めて全期間分足した延べ個数。"
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "closing": 0,
+          "shortdays": 0,
+          "burden": 0
+        }
+      },
+      {
+        "args": [
+          [
+            5,
+            0,
+            -5
+          ]
+        ],
+        "expected": {
+          "closing": 0,
+          "shortdays": 0,
+          "burden": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -3,
+            0,
+            1
+          ]
+        ],
+        "expected": {
+          "closing": -2,
+          "shortdays": 3,
+          "burden": 8
+        }
+      },
+      {
+        "args": [
+          [
+            3,
+            -5,
+            4,
+            -8,
+            6
+          ]
+        ],
+        "expected": {
+          "closing": 0,
+          "shortdays": 2,
+          "burden": 8
+        }
+      },
+      {
+        "args": [
+          [
+            -2,
+            7,
+            -6,
+            8
+          ]
+        ],
+        "expected": {
+          "closing": 7,
+          "shortdays": 2,
+          "burden": 3
+        }
+      }
+    ]
+  }
+}

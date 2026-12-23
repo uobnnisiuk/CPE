@@ -1,0 +1,95 @@
+{
+  "request": "水位観測の変動と警報に関する集計プログラムを作成してください。",
+  "interface": {
+    "name": "level_report",
+    "args": [
+      "levels",
+      "warning"
+    ],
+    "spec": "levelsは時系列順の水位（整数、−1000〜1000）で、0〜32個。warningは警報基準（整数、1〜1000）。直前の観測からの水位変化の大きさが基準以上なら、その区間は警報対象。開始前と終了後の水位は考慮しない。区間がないときは全項目0。",
+    "fields": {
+      "travel": "上昇と下降の両方を正の距離とした総移動距離。",
+      "alarms": "警報対象となる区間の数。",
+      "largest": "一区間での変化の大きさの最大値。",
+      "ascent": "上昇した距離の合計。"
+    },
+    "tests": [
+      {
+        "args": [
+          [],
+          5
+        ],
+        "expected": {
+          "travel": 0,
+          "alarms": 0,
+          "largest": 0,
+          "ascent": 0
+        }
+      },
+      {
+        "args": [
+          [
+            9
+          ],
+          1
+        ],
+        "expected": {
+          "travel": 0,
+          "alarms": 0,
+          "largest": 0,
+          "ascent": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -2,
+            -2,
+            -2
+          ],
+          1
+        ],
+        "expected": {
+          "travel": 0,
+          "alarms": 0,
+          "largest": 0,
+          "ascent": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -3,
+            0,
+            -4,
+            -2
+          ],
+          3
+        ],
+        "expected": {
+          "travel": 9,
+          "alarms": 2,
+          "largest": 4,
+          "ascent": 5
+        }
+      },
+      {
+        "args": [
+          [
+            12,
+            10,
+            2,
+            0
+          ],
+          2
+        ],
+        "expected": {
+          "travel": 12,
+          "alarms": 3,
+          "largest": 8,
+          "ascent": 0
+        }
+      }
+    ]
+  }
+}
