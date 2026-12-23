@@ -20,6 +20,7 @@ from ..orders.supervisor import supervise
 from ..plant import (SECONDS, Guard, Ledger, Plant, audit, decode, digest, folder, read,
                      require, safe_id, save_new, sync_dir, version)
 from .allocation import authorize
+from . import focus
 
 ROOT = Path(__file__).parent
 PREDICATE = ROOT/"predicate.py"
@@ -29,7 +30,7 @@ PROFILE = Local("q40").profile
 def inputs(root, raw):
     pins = Inputs(root/"input.json")
     require(pins.raw["order"] == raw, "attachment changed")
-    for name, path in (("properties.py", PREDICATE), ("control", ROOT/"control.py"),
+    for name, path in (("properties.py", PREDICATE), ("control", ROOT/"control.py"), ("focus", ROOT/"focus.py"),
                        ("allocation", ROOT/"allocation.py"), ("memory", ROOT/"memory.py")):
         pins.paths[name] = path
         pins.raw[name] = read(path)
@@ -106,7 +107,7 @@ def alternatives(cell, order, missing, available):
 def prepare(root, raw, model, *, principal, ticket, mode, inherited=None):
     """No adjudication API or answer key is available to the generator."""
     start = monotonic_ns()
-    require(mode in ("reader", "paired", "contrast") and model.profile == PROFILE, "unapproved route")
+    require(mode in ("reader", "paired", "contrast", "focus") and model.profile == PROFILE, "unapproved route")
     safe_id(principal)
     safe_id(ticket)
     order = decode(raw)
@@ -128,14 +129,15 @@ def prepare(root, raw, model, *, principal, ticket, mode, inherited=None):
         missing = [k for k in slots if k not in fixed]
         reserved = {k: x["id"] for k, x in fixed.items()}
         available = [x for x in order["sources"] if x["id"] not in reserved.values()]
-        if mode == "contrast":
+        if mode in ("contrast", "focus"):
             base = cell.bank.items.pop("evidence-read-v1")
-            device = replace(base, identity="folio-read-v1",
-                             run=lambda *args: alternatives(cell, *args))
+            reader = alternatives if mode == "contrast" else focus.propose
+            identity = "folio-read-v1" if mode == "contrast" else "folio-focus-v1"
+            device = replace(base, identity=identity, run=lambda *args: reader(cell, *args))
             cell.bank.items[device.identity] = device
         steps = {}
         if missing:
-            steps["contrast" if mode == "contrast" else "consult"] = "read"
+            steps[mode if mode in ("contrast", "focus") else "consult"] = "read"
             if mode == "paired":
                 steps["extract"] = "bind"
         require(all(cell.choices("L1", op) for op in steps.values()), "capability unavailable")
@@ -151,7 +153,7 @@ def prepare(root, raw, model, *, principal, ticket, mode, inherited=None):
             candidates[slot].append(ref)
         for node, op in steps.items():
             db.send("control", "L2", "L1", "work", node=node, allowed=op, slots=missing)
-            if node == "contrast":
+            if node in ("contrast", "focus"):
                 rows = cell.perform("L1", op, node, order, missing, available)
                 candidates.update(rows)
                 db.send("observation", "L1", "L2", "Proposed", node=node, choices=rows)

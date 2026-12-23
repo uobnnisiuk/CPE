@@ -5,11 +5,12 @@ grading reads the delivered text and ledger against the original order again,
 without consulting the proposal ratings or importing the production system.
 """
 from collections import Counter
+from io import BytesIO
 from pathlib import Path
 import json
 import re
 import sys
-from zipfile import BadZipFile
+from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parent
 if __name__ == "__main__":
@@ -96,9 +97,124 @@ def _one(path, source, allowed):
                 manifest=manifest, delivery=delivery)
 
 
+COUNTS = ("questions", "primary_hits", "offer_hits", "duplicates", "delivered_hits")
+
+
+def _pin(value):
+    return digest((json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False,
+                              indent=2)+"\n").encode())
+
+
+def _assignment(offers, allowed):
+    """Independent minimum-rank matching. Retain the best prefix per used source set."""
+    paths = {frozenset(): (0, ())}
+    for row, valid in zip(offers, allowed, strict=True):
+        following = {}
+        for used, (cost, ranks) in paths.items():
+            for i, candidate in enumerate(row):
+                if candidate not in valid or candidate in used:
+                    continue
+                group = used | {candidate}
+                path = cost+i, ranks+(i,)
+                if group not in following or path < following[group]:
+                    following[group] = path
+        paths = following
+    if paths:
+        ranks = min(paths.values())[1]
+        return [row[i] for row, i in zip(offers, ranks, strict=True)]
+    return None
+
+
+def _phase(files, phase, key, order, attachment):
+    """Bind the two graph definitions, their instances and the ledger writes."""
+    g1, g2, summary = (parse(files[n+".json"]) for n in ("g1", "g2", "summary"))
+    require(g1["principal"] == "desk" and g1["ticket"] == key and g1["request"] == order["request"]
+            and g1["products"] == ["brief.txt", "evidence.json"]
+            and g1["conditions"] == ["distinct", "verbatim", "supported", "complete"]
+            and g1["inputs"]["order"] == summary["attachment"] == attachment
+            and g1["parent"] == digest(files["objective.json"])
+            and g2["g1"] == digest(files["g1.json"])
+            and parse(files["instance.json"])["g2"] == digest(files["g2.json"])
+            and parse(files["decision.json"])["summary"] == digest(files["summary.json"]))
+    if "g3.json" in files:
+        require(parse(files["g3.json"])["g2"] == digest(files["g2.json"]))
+    events = [parse(line) for line in files["events.jsonl"].splitlines()]
+    writes = [(r["event"]+".json", r["details"]["sha256"]) for r in events
+              if r["channel"] == "data" and r["to"] == "DB"]
+    require(all(r["run"] == phase and r["seq"] == i for i, r in enumerate(events, 1))
+            and len(writes) == len(dict(writes))
+            and dict(writes) == {n: digest(b) for n, b in files.items() if n.endswith(".json")})
+    return g1, g2, summary
+
+
+def _release(files, order, allowed, g1, offers, receipt):
+    """Inspect original source bytes, then bind the QA input and the exact authorized choice."""
+    blob = files["delivery.zip"]
+    supported = inspect(blob, order, allowed)
+    with ZipFile(BytesIO(blob)) as package:
+        products = {n: package.read(n).decode() for n in g1["products"]}
+    require([r["id"] for r in parse(products["evidence.json"].encode())] == receipt["chosen"])
+    hashes = {k: digest(v.encode()) for k, v in products.items()}
+    attachment = dict(receipt=receipt, offers=offers, seal=receipt["seal"], principal=g1["principal"])
+    contract = dict(kind="evidence", products=g1["products"], order=order, qualification=attachment)
+    payload = dict(request=order["request"], files=order, products=products, contract=contract)
+    proof = parse(files["evidence.json"])
+    passed = dict(checked=g1["products"], errors=[], verdict="Pass")
+    require(parse(files["g3.json"])["artifacts"] == hashes
+            and _pin(hashes) == proof["target"] == parse(files["gate.json"])["target"]
+            and proof["inspector"] == g1["inputs"]["inspector"]
+            and proof["predicates"] == g1["inputs"]["properties.py"]
+            and proof["methods"] == dict(properties="predicates-v1", verify="source-recomputation-v1")
+            and proof["input"] == _pin(payload) and proof["equipment_input"] == _pin([payload])
+            and proof["result"] == proof["properties"] == passed)
+    return sum(supported)
+
+
+def _fresh(root, key, source, allowed, meter):
+    """E35/36. Evaluate even orders without a complete assignment, never emit row labels."""
+    folder = root/key
+    require(read(folder/"input.json") == source)
+    checkpoint, prep = sealed(folder/"runs/prepare")
+    manifest, files = sealed(folder/"runs/job")
+    score = _one(folder/"runs/job", source, allowed)
+    require(checkpoint == meter["checkpoint"] and manifest == meter["manifest"] == score["manifest"])
+    order = parse(source)
+    plan, graph, before = _phase(prep, "prepare", key, order, digest(source))
+    g1, g2, after = _phase(files, "job", key, order, digest(source))
+    inputs = {"prepare/"+k: digest(v) for k, v in prep.items()}
+    inputs["prepare/manifest.json"] = checkpoint
+    require(before["status"] == "AwaitingQA" and graph["fixed"] == {}
+            and graph["missing"] == [f"q{i+1}" for i in range(len(allowed))]
+            and not any(k.startswith("prepare/") for k in plan["inputs"])
+            and g1["inputs"] == plan["inputs"] | inputs and g1["checkpoint"] == checkpoint
+            and g1["review"] == meter["approval"] == digest(files["review.json"])
+            and g2["gates"] == ["verify", "properties", "release"])
+    offers = parse(prep["g3.json"])["offers"]
+    marks = attest(order, offers, allowed)
+    chosen = _assignment(offers, allowed)
+    expected = dict(version=2, reviewer="examiner", seal=checkpoint,
+                    decisions=sum(map(len, offers)), chosen=chosen)
+    require(g1["review"] == _pin(expected) and after["assessments"] == expected["decisions"]
+            and after["reused"] == 0 and meter["status"] == after["status"] ==
+            ("Delivered" if chosen else "Blocked"))
+    release = {"permit.json", "gate.json", "evidence.json", "delivery.zip", "candidate.zip"}
+    require(release.isdisjoint(prep))
+    hits = 0
+    if chosen:
+        require(g2["steps"]["join"]["fields"] == [
+            {f"q{i}": s for i, s in enumerate(chosen, 1)}, "$order"])
+        hits = _release(files, order, allowed, g1, offers, expected)
+    else:
+        require(g2["steps"] == {} and g2["schedule"] == []
+                and (release | {"g3.json"}).isdisjoint(files))
+    return dict(score, questions=len(offers), primary_hits=sum(v[0] for v in marks),
+                offer_hits=sum(any(v) for v in marks),
+                duplicates=len(offers)-len({row[0] for row in offers}), delivered_hits=hits)
+
+
 def grade(era, root, held):
     """Check one frozen cohort. Report outcomes but no criterion or row-level answer."""
-    require(era in (32, 33))
+    require(era in (32, 33, 35, 36))
     root, held = Path(root), Path(held)
     public = ROOT/f"examples/e{era}"
     inventory = read(public/"manifest.json")
@@ -132,17 +248,27 @@ def grade(era, root, held):
                         and {"permit.json", "delivery.zip"}.isdisjoint(p.name for p in prep.iterdir()))
 
     inventory_ok()
-    scores = {k: _one(root/k/"runs/job", order, review[k]) for k, order in orders.items()}
+    if era in (35, 36):
+        meters = {k: read(root/(k+".json")) for k in orders}
+        scores = {k: _fresh(root, k, order, review[k], parse(meters[k])) for k, order in orders.items()}
+    else:
+        scores = {k: _one(root/k/"runs/job", order, review[k]) for k, order in orders.items()}
     inventory_ok()
     require(read(held) == raw and read(public/"manifest.json") == inventory)
     for key, source in orders.items():
         require(read(public/(key+".json")) == source
                 and sealed(root/key/"runs/job")[0] == scores[key]["manifest"])
+        if era in (35, 36):
+            require(read(root/key/"input.json") == source and read(root/(key+".json")) == meters[key]
+                    and sealed(root/key/"runs/prepare")[0] == parse(meters[key])["checkpoint"])
     statuses = Counter(s["status"] for s in scores.values())
     accepted = sum(s["accepted"] for s in scores.values())
     shipped = statuses["Delivered"]
-    return dict(era=era, orders=scores, totals=dict(orders=len(scores), delivered=shipped, accepted=accepted,
-                escapes=shipped-accepted, failed=len(scores)-accepted, statuses=dict(statuses)))
+    totals = dict(orders=len(scores), delivered=shipped, accepted=accepted,
+                  escapes=shipped-accepted, failed=len(scores)-accepted, statuses=dict(statuses))
+    if era in (35, 36):
+        totals.update({k: sum(s[k] for s in scores.values()) for k in COUNTS})
+    return dict(era=era, orders=scores, totals=totals)
 
 
 if __name__ == "__main__":
