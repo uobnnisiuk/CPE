@@ -15,11 +15,13 @@ class Selection:
 
 
 CONDENSED = frozenset({"compact", "literal", "formula", "plain", "example", "clean"})
-SYNTHESIS = frozenset({"synthesis", "replan", "menu"})
+TRANSFER = frozenset({"reuse"})
+SYNTHESIS = frozenset({"synthesis", "replan", "menu"}) | TRANSFER
 SINGLE_ONLY = SYNTHESIS | CONDENSED | {"recast"}
 
 # id -> (slot, build, capability, permission)
 REGISTRY = {
+    "reuse": ("harness", "1", "qualified partial graphs plus residual design", "select"),
     "menu": ("harness", "1", "select from typed alternatives", "select"),
     "replan": ("harness", "1", "example-guided graph revision", "propose terms or select"),
     "synthesis": ("harness", "1", "typed dataflow proposal", "propose terms"),

@@ -3,7 +3,7 @@ from dataclasses import asdict
 import json
 
 from ..plant import Halt, MAX_CALLS, decode, read, require, version
-from . import dataflow, hypotheses, plugins, relations
+from . import dataflow, hypotheses, plugins, relations, transfer
 from .equipment import LIMITS, QA, TEST, passes
 
 
@@ -44,28 +44,37 @@ def propose(meter, message, fields):
     return result
 
 
-def approve(meter, order, g1, reply, previous, options, locked):
+def approve(meter, order, g1, reply, previous, options, locked, assets=None):
     guard = meter.guard
     require(version(order) == version(decode(guard.pins.raw["order"])), "order drift")
-    events = (decode(line) for line in read(meter.log.path/"events.jsonl").splitlines())
-    latest = [e for e in events if e["event"] == "Inference"][-1]
-    row = latest["details"]
-    require(latest["to"] == "L3" and row["state"] == "ok" and row["node"] == "plan"
-            and row["number"] == meter.totals["calls"]
-            and version(decode(row["response"]["text"].encode())) == version(reply),
-            "unbound plan")
+    if assets is not None:
+        require(previous is None and options is not None, "mixed transfer")
+        transfer.check(order["interface"], guard.pins, assets, locked)
+    if assets is not None and not options["options"]:
+        require(not reply and meter.totals["calls"] == 0, "unexpected inference")
+    else:
+        events = (decode(line) for line in read(meter.log.path/"events.jsonl").splitlines())
+        latest = [e for e in events if e["event"] == "Inference"][-1]
+        row = latest["details"]
+        require(latest["to"] == "L3" and row["state"] == "ok" and row["node"] == "plan"
+                and row["number"] == meter.totals["calls"]
+                and version(decode(row["response"]["text"].encode())) == version(reply),
+                "unbound plan")
     if options is None:
         require(not locked and not previous, "unexpected history")
         terms = reply
     else:
         require(not locked.keys() & options["options"].keys(), "protected output")
         terms = dict(locked, **hypotheses.choose(options, reply))
+    if assets is not None:
+        transfer.exclusions(order["interface"], guard.pins, terms)
     plan = dataflow.compile_terms(order["interface"], terms)
     require(guard.calls + len(plan["nodes"]) + 2 <= MAX_CALLS and
             meter.totals["tools"]+2 <= LIMITS["tools"], "graph budget")
     for need, role in ((dataflow.LOWER, "L1"), (TEST, "L1"), (QA, "QA")):
         require(meter.bank.eligible(need, role, 1), "missing equipment")
-    return dict(g1=g1, parent=previous, call=meter.totals["calls"], terms=terms,
+    return dict(**({"assets": assets} if assets is not None else {}),
+                g1=g1, parent=previous, call=meter.totals["calls"], terms=terms,
                 equipment=asdict(dataflow.LOWER), compiler=dataflow.DEVICE.identity,
                 gates=["assembly", "qa"], acceptance=relations.criteria(guard.pins), **plan)
 
@@ -145,13 +154,21 @@ def run(meter, order, specs, g1, states, first, selection):
     dataflow.domain(api)
     adapt = selection.harness == "replan"
     meter.bank.items[dataflow.DEVICE.identity] = dataflow.DEVICE
-    menu = selection.harness == "menu"
+    reuse = selection.harness in plugins.TRANSFER
+    menu = selection.harness == "menu" or reuse
     if adapt or menu:
         meter.bank.items[hypotheses.DEVICE.identity] = hypotheses.DEVICE
     revisions, cache, locked = [], {}, {}
     fields = list(api["fields"])
     options, previous = None, None
-    if menu:
+    assets = None
+    if reuse:
+        assets = transfer.inspect(meter, api)
+        locked = {k: v["term"] for k, v in assets["selected"].items()}
+        fields = [k for k in fields if k not in locked]
+    if menu and not fields:
+        options, message = {"options": {}}, None
+    elif menu:
         options = alternatives(meter, api, fields, {})
         message = hypotheses.decision(order, options, "none, initial design")
     else:
@@ -159,8 +176,9 @@ def run(meter, order, specs, g1, states, first, selection):
     while True:
         reply = {}
         try:
-            reply = propose(meter, message, fields)
-            graph = approve(meter, order, g1, reply, previous, options, locked)
+            if fields:
+                reply = propose(meter, message, fields)
+            graph = approve(meter, order, g1, reply, previous, options, locked, assets)
         except Halt as exc:
             if exc.status != "Blocked" or meter.totals["recoveries"]:
                 raise

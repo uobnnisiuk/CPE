@@ -11,10 +11,12 @@ from .equipment import LIMITS, Meter, passes
 
 
 class Inputs(Pins):
-    def __init__(self, attachment, assurance=None):
+    def __init__(self, attachment, assurance=None, stock=None):
         self.paths = {"order": attachment}
         if assurance is not None:
             self.paths["assurance"] = assurance
+        if stock is not None:
+            self.paths.update({"stock": stock, "stock.py": HERE/"stock.py"})
         files = list((HERE/"generative").glob("*.py")) + [
             HERE/name for name in ("plant.py", "resources.py", "equipment.py",
                                     "orders/runtime.py", "orders/harness.py")]
@@ -134,7 +136,8 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
 
 def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto",
            normalization="bound-v2", loop=None, route="auto", selection=plugins.Selection(),
-           expected_attachment=None, assurance=None, expected_assurance=None, spent_ns=0):
+           expected_attachment=None, assurance=None, expected_assurance=None, spent_ns=0,
+           expected_stock=None):
     """A is a measurement-only flat agent. The order CLI always uses B."""
     require(type(spent_ns) is int and 0 <= spent_ns < LIMITS["seconds"] * 10**9, "preparation budget")
     start = time.monotonic() - spent_ns/1e9
@@ -148,7 +151,8 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
         require(not dest.exists() and not dest.is_symlink(), "duplicate id")
         private = copy(plant)
         private.runs = folder(plant.root/".pending")
-        pins = Inputs(attachment, assurance)
+        transfer = selection.harness in plugins.TRANSFER
+        pins = Inputs(attachment, assurance, plant.root/"stock.json" if transfer else None)
         db = Ledger(private, name)
         guard = Guard(db, pins)
         guard.deadline = start + LIMITS["seconds"]
@@ -162,6 +166,9 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
             require(expected_assurance is None or expected_assurance == pins.hashes.get("assurance"),
                     "changed QA contract")
             require(assurance is None or arm == "B", "requires independent inspection")
+            require((transfer and expected_stock == pins.hashes["stock"]
+                     and expected_assurance and decode(pins.raw["assurance"])["contract"] == "examples/1")
+                    or (not transfer and expected_stock is None), "unapproved transfer")
             require(policy in ("auto", "自動", "自動（CPEに一任）"), "policy")
             order = decode(pins.raw["order"])
             specs = planning.intake(order, request)

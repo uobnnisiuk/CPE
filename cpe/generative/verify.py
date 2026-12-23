@@ -47,16 +47,18 @@ def check(path, pins, request, profile):
     reqs = [e for e in events if e["channel"] == "resource"]
     replies = [e for e in events if e["sender"] == "XRI"]
     usage, tests = matches("Inference"), matches("Tested")
-    lowerings = matches("Lowered") + matches("Alternatives") if compiled else []
+    lowerings = matches("Lowered") + matches("Alternatives") + matches("Matched") if compiled else []
     require(len(usage) == stats["calls"] <= LIMITS["calls"] and
             len(tests) == stats["tools"] <= LIMITS["tools"] and
             len(reqs) == len(replies) == len(usage)+len(tests)+len(lowerings), "meter")
     last = 0
     for i, (q, r) in enumerate(zip(reqs, replies), 1):
-        require(r["event"] in ("Inference", "Tested", "Lowered", "Alternatives") and r["channel"] == "observation",
+        require(r["event"] in ("Inference", "Tested", "Lowered", "Alternatives", "Matched") and r["channel"] == "observation",
                 "resource observation")
         node = r["details"]["node"]
-        if r["event"] == "Alternatives":
+        if r["event"] == "Matched":
+            actor, op = "L3", "match"
+        elif r["event"] == "Alternatives":
             actor, op = "L3", "synthesize"
         elif r["event"] == "Lowered":
             actor, op = "L1", "lower"
@@ -168,10 +170,10 @@ def check(path, pins, request, profile):
     return code
 
 
-def verify(path, attachment, request, assurance=None):
+def verify(path, attachment, request, assurance=None, stock=None):
     from .runtime import Inputs
     from .llama import approved
-    pins = Inputs(attachment, assurance)
+    pins = Inputs(attachment, assurance, stock)
     manifest = audit(path)
     profile = approved(decode(read(path/"objective.json"))["equipment"])
     code = check(path, pins, request, profile)
