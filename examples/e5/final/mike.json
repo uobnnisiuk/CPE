@@ -1,0 +1,162 @@
+{
+  "request": "Choose the nearest entry gate for each seat along a circular stadium walkway.",
+  "functions": [
+    {
+      "name": "ring_distance",
+      "args": [
+        "a",
+        "b",
+        "size"
+      ],
+      "uses": [],
+      "spec": "A ring has size positions numbered from 0 to size - 1. One step moves to either neighbor, with the last and first positions adjacent. Inputs are integers with size >= 1 and both a and b valid positions. Return the minimum integer number of steps from a to b. Equal positions have distance 0.",
+      "tests": [
+        {
+          "args": [
+            2,
+            5,
+            12
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            1,
+            9,
+            10
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            4,
+            4,
+            9
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            5,
+            0,
+            10
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            0,
+            0,
+            1
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "name": "nearest_gates",
+      "args": [
+        "seats",
+        "gates",
+        "size"
+      ],
+      "uses": [
+        "ring_distance"
+      ],
+      "spec": "Input size is a positive integer. Seats and gates are lists of integer positions in 0..size - 1 on the same ring. Seats may repeat. The gates list is nonempty with distinct entries. For each seat, compare gates using ring_distance(seat, gate, size). Choose the gate with the shortest distance, taking the first in the gates list on ties. Return a list of the chosen gate positions in seat order, including repeats. Return [] for an empty seats list. Leave both lists unchanged.",
+      "tests": [
+        {
+          "args": [
+            [
+              0,
+              1,
+              2,
+              3,
+              9
+            ],
+            [
+              8,
+              2
+            ],
+            10
+          ],
+          "expected": [
+            8,
+            2,
+            2,
+            2,
+            8
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              4,
+              7
+            ],
+            [
+              6,
+              2
+            ],
+            8
+          ],
+          "expected": [
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              2,
+              6
+            ],
+            [
+              3
+            ],
+            7
+          ],
+          "expected": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "args": [
+            [],
+            [
+              1,
+              0
+            ],
+            2
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              5,
+              1,
+              4
+            ],
+            [
+              1,
+              5,
+              4
+            ],
+            6
+          ],
+          "expected": [
+            5,
+            1,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

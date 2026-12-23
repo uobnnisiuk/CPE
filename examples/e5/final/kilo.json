@@ -1,0 +1,61 @@
+{
+  "request": "Decode the fields of a message that uses a vertical bar as its separator.",
+  "functions": [
+    {
+      "name": "decode_fields",
+      "args": [
+        "text"
+      ],
+      "uses": [],
+      "spec": "Input text is an ASCII string. Read it left to right. A '|' ends the current field. A '!' consumes the next character and adds that character literally to the field, even for '|' or '!'. If there is no next character, keep the final '!' literally. Keep all other characters including spaces. Return a list of field strings in order, retaining all empty fields. Empty input gives [''].",
+      "tests": [
+        {
+          "args": [
+            "one|two"
+          ],
+          "expected": [
+            "one",
+            "two"
+          ]
+        },
+        {
+          "args": [
+            "a!|b|c"
+          ],
+          "expected": [
+            "a|b",
+            "c"
+          ]
+        },
+        {
+          "args": [
+            "|x||"
+          ],
+          "expected": [
+            "",
+            "x",
+            "",
+            ""
+          ]
+        },
+        {
+          "args": [
+            "a!!|b!"
+          ],
+          "expected": [
+            "a!",
+            "b!"
+          ]
+        },
+        {
+          "args": [
+            ""
+          ],
+          "expected": [
+            ""
+          ]
+        }
+      ]
+    }
+  ]
+}
