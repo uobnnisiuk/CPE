@@ -59,6 +59,32 @@ def recipes(contract):
     return plan
 
 
+def methods(contract, sizes):
+    # Charged proxy for repeatedly serializing the same input into separate jobs.
+    repeats = len(contract["metrics"]) - 1
+    extra = sizes[contract["csv"]] * repeats
+    return (["shared", "base"] if extra >= 8192 else ["base", "shared"],
+            dict(extra_source_bytes=extra, threshold=8192))
+
+
+def shared(contract):
+    # Bind every requested reduction, in order, to one shared partition.
+    return {
+        "table": ("parse", [], ["@csv"]),
+        "measures": ("reduce", ["table"], ["$groups", contract["metrics"]]),
+        "metrics.csv": ("render", ["measures"], ["$groups", "$metrics"]),
+    }
+
+
+def aggregate(rows, groups, terms):
+    buckets = {}
+    for row in rows:
+        key = tuple(row[k] for k in groups)
+        buckets.setdefault(key, []).append(row)
+    return [[list(key), [reduce_rows(buckets[key], term) for term in terms]]
+            for key in sorted(buckets)]
+
+
 def measure(rows, groups, term):
     buckets = {}
     for row in rows:
@@ -91,7 +117,15 @@ def combine(*args):
     return devices._csv(header(groups, terms), records)
 
 
-TOOLS = {"parse": devices.load_table, "measure": measure, "combine": combine}
+def render(parts, groups, terms):
+    require(all(len(key) == len(groups) and len(values) == len(terms)
+                for key, values in parts), "misaligned measures")
+    return devices._csv(header(groups, terms), (key + values for key, values in parts))
+
+
+VARIANTS = {"shared": shared}
+TOOLS = {"parse": devices.load_table, "measure": measure, "combine": combine,
+         "reduce": aggregate, "render": render}
 
 
 def local(node, result, values):
@@ -99,6 +133,10 @@ def local(node, result, values):
         require(type(result) is str and result.endswith("\n"), "malformed report")
     else:
         require(type(result) is list and result, "empty table")
-        if node != "table":
+        if node == "measures":
+            require(all(type(key) is list and type(row) is list and row and
+                        all(type(v) is int and v >= 0 for v in row)
+                        for key, row in result), "invalid shared measure")
+        elif node != "table":
             require(all(type(key) is list and type(value) is int and value >= 0
                         for key, value in result), "invalid measure")

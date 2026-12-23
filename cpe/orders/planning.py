@@ -14,16 +14,19 @@ def qa_step(contract):
     return dict(device="verify", deps=contract["products"], fields=[], attempts=1)
 
 
-def recipes_for(family, contract):
+def recipes_for(family, contract, method):
     # Only the installed family may expand the approved requirements.
+    if method != "base":
+        require(method in getattr(family, "VARIANTS", {}), "unregistered method")
+        return family.VARIANTS[method](deepcopy(contract))
     if hasattr(family, "recipes"):
         return family.recipes(deepcopy(contract))
     return family.RECIPES
 
 
-def graph(contract):
+def graph(contract, method="base"):
     family = FAMILIES[contract["kind"]]
-    recipes = recipes_for(family, contract)
+    recipes = recipes_for(family, contract, method)
     steps = {}
     visiting = set()
 
@@ -44,9 +47,9 @@ def graph(contract):
     return deepcopy(steps)
 
 
-def validate(contract, steps, objective, calls, choices):
+def validate(contract, steps, objective, calls, choices, method="base"):
     family = FAMILIES[contract["kind"]]
-    recipes = recipes_for(family, contract)
+    recipes = recipes_for(family, contract, method)
     require(type(steps) is dict and steps.get("qa") == qa_step(contract), "QA coverage")
     pending = list(contract["products"])
     seen = set()
@@ -71,9 +74,34 @@ def validate(contract, steps, objective, calls, choices):
     return topo
 
 
-def definition(ref, steps, topo, hint, inventory):
-    return dict(g1=ref, steps=steps, schedule=topo, workers=1, proposal=hint,
-                gates=GATES, inspections=METHODS, equipment=inventory)
+def select(contract, files, objective, calls, choices):
+    """Rank reviewed methods. A substitution needs its own proven resource fit."""
+    family = FAMILIES[contract["kind"]]
+    if not hasattr(family, "methods"):
+        return "base", None
+    sizes = {name: len(data.encode()) for name, data in files.items()}
+    order, basis = family.methods(deepcopy(contract), sizes)
+    require(len(set(order)) == len(order) and set(order) == {"base", *family.VARIANTS},
+            "unapproved methods")
+    options = []
+    for key in order:
+        stages = graph(contract, key)
+        reserve = calls + (len(stages)-1)*ATTEMPTS + len(METHODS)
+        ops = {s["device"] for n, s in stages.items() if n != "qa"}
+        missing = sorted(op for op in ops if not choices("L1", op))
+        options.append(dict(method=key, unavailable=missing, max_calls=reserve))
+    feasible = [x["method"] for x in options if not x["unavailable"]
+                and x["max_calls"] <= objective["calls"]]
+    require(feasible and all(choices("QA", op) for op in METHODS), "no eligible plan")
+    return feasible[0], dict(policy="qualified/v1", basis=basis, ranked=options, selected=feasible[0])
+
+
+def definition(ref, steps, topo, hint, inventory, selection=None):
+    result = dict(g1=ref, steps=steps, schedule=topo, workers=1, proposal=hint,
+                  gates=GATES, inspections=METHODS, equipment=inventory)
+    if selection is not None:
+        result["selection"] = selection
+    return result
 
 
 def plan(db, xri, request, files, objective, design):
@@ -84,8 +112,10 @@ def plan(db, xri, request, files, objective, design):
                         sources={n: digest(s.encode()) for n, s in files.items()})
     ref = db.put("L3", "g1", requirements)
     hint = xri.propose("L3", "small batch single worker")
-    steps = deepcopy(design(deepcopy(contract)))
-    topo = validate(contract, steps, objective, xri.guard.calls, xri.choices)
-    plan_id = db.put("L3", "g2", definition(ref, steps, topo, hint, xri.bank.inventory()))
+    method, selection = select(contract, files, objective, xri.guard.calls, xri.choices)
+    steps = (graph(contract, method) if design is graph
+             else deepcopy(design(deepcopy(contract))))
+    topo = validate(contract, steps, objective, xri.guard.calls, xri.choices, method)
+    plan_id = db.put("L3", "g2", definition(ref, steps, topo, hint, xri.bank.inventory(), selection))
     db.send("control", "L3", "L2", "dispatch", plan=plan_id, workers=1)
     return contract, steps, topo

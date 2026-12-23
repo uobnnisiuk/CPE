@@ -199,7 +199,7 @@ def verify(path, attachment, request):
             and g1["ac"] == engine.FAMILIES[contract["kind"]].acceptance(contract)
             and g1["parent"] == version(get("objective"))
             and g1["sources"] == {k: digest(v.encode()) for k, v in files.items()}
-            and g2["g1"] == version(g1) and g2["steps"] == engine.graph(contract)
+            and g2["g1"] == version(g1)
             and g3["g2"] == version(g2), "provenance")
     objective = dict(value="one correct local dispatch", calls=MAX_CALLS, seconds=SECONDS,
                      attempts=ATTEMPTS, workers=1, trials=1, previous=None)
@@ -207,10 +207,14 @@ def verify(path, attachment, request):
             "objective drift")
     offline = [row["id"] for row in g2["equipment"] if not row["available"]]
     bank = engine.install(decode(pins.raw["model"]), offline)
-    topo = planning.validate(contract, g2["steps"], objective, 2,
-                             lambda actor, op: bank.eligible(engine.need(op), actor, MAX_CALLS))
-    require(g2 == planning.definition(version(g1), g2["steps"], topo,
-                                      g2["proposal"], bank.inventory()), "plan drift")
+    def choices(actor, op):
+        return bank.eligible(engine.need(op), actor, MAX_CALLS-2)
+    method, selection = planning.select(contract, files, objective, 2, choices)
+    require(g2["steps"] == engine.graph(contract, method), "unexpected design")
+    topo = planning.validate(contract, g2["steps"], objective, 2, choices, method)
+    expected = planning.definition(version(g1), g2["steps"], topo,
+                                   g2["proposal"], bank.inventory(), selection)
+    require(version(g2) == version(expected), "plan drift")
     instance = get("instance")
     require(instance["g2"] == version(g2) and instance["nodes"] ==
             {n: "Accepted" for n in g2["steps"]}, "unaccepted node")
