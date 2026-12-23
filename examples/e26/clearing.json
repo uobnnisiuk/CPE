@@ -1,0 +1,91 @@
+{
+  "request": "地域通貨の口座に関する取引状況を集計する関数を作成してください。",
+  "interface": {
+    "name": "exchange",
+    "args": [
+      "entries"
+    ],
+    "spec": "entriesは発生順に記録した取引額のリスト。0〜32件、各金額は-1000〜1000の整数。正なら受取、負なら支払、0は記帳のみ。初期残高は0。残高は負でも次の取引へそのまま引き継ぐ。返却値はすべて整数で、取引がなければ全項目0。",
+    "fields": {
+      "overdrawn": "取引直後の残高が負となる記録の件数。負が続く間も毎回数える。",
+      "receipts": "受取額の総額。",
+      "ending": "最後の取引後の残高。負も許す。"
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "overdrawn": 0,
+          "receipts": 0,
+          "ending": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -2,
+            -5,
+            -5
+          ]
+        ],
+        "expected": {
+          "overdrawn": 3,
+          "receipts": 0,
+          "ending": -12
+        }
+      },
+      {
+        "args": [
+          [
+            2,
+            3,
+            5,
+            2
+          ]
+        ],
+        "expected": {
+          "overdrawn": 0,
+          "receipts": 12,
+          "ending": 12
+        }
+      },
+      {
+        "args": [
+          [
+            -4,
+            0,
+            4,
+            -1,
+            2,
+            -1
+          ]
+        ],
+        "expected": {
+          "overdrawn": 3,
+          "receipts": 6,
+          "ending": 0
+        }
+      },
+      {
+        "args": [
+          [
+            7,
+            -2,
+            -4,
+            -9,
+            0,
+            5,
+            2
+          ]
+        ],
+        "expected": {
+          "overdrawn": 4,
+          "receipts": 14,
+          "ending": -1
+        }
+      }
+    ]
+  }
+}

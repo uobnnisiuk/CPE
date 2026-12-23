@@ -1,0 +1,95 @@
+{
+  "request": "Summarize a glider flight from the altimeter log.",
+  "interface": {
+    "name": "flight_profile",
+    "args": [
+      "heights"
+    ],
+    "spec": "heights lists 0 to 32 altitudes in observation order, in integer metres from -1000 to 1000 relative to the airfield. Consider only flight between logged points. Return integers, all zero with no readings.",
+    "fields": {
+      "lost": "Total metres of descent across all descending legs. Climbs do not cancel previous losses.",
+      "span": "Vertical extent of the recorded flight in metres.",
+      "ceiling": "Highest recorded altitude relative to the airfield."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "lost": 0,
+          "span": 0,
+          "ceiling": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -11,
+            -4,
+            -4,
+            -7
+          ]
+        ],
+        "expected": {
+          "lost": 3,
+          "span": 7,
+          "ceiling": -4
+        }
+      },
+      {
+        "args": [
+          [
+            7,
+            5,
+            2,
+            9,
+            5
+          ]
+        ],
+        "expected": {
+          "lost": 9,
+          "span": 7,
+          "ceiling": 9
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            1,
+            -2,
+            0,
+            0,
+            8,
+            -1
+          ]
+        ],
+        "expected": {
+          "lost": 12,
+          "span": 10,
+          "ceiling": 8
+        }
+      },
+      {
+        "args": [
+          [
+            -7,
+            10,
+            -4,
+            0,
+            -3,
+            -3,
+            2,
+            1
+          ]
+        ],
+        "expected": {
+          "lost": 18,
+          "span": 17,
+          "ceiling": 10
+        }
+      }
+    ]
+  }
+}
