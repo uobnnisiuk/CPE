@@ -75,6 +75,7 @@ def submit(plant, name, attachment, model, *, mode, review_file, review_pin, rev
             guard.check()
             require(version(approval) == expected_review and pins.hashes["order"] == expected_order and type(review_pin) is str
                     and len(review_pin) == 64 and review_pin.isalnum(), "unapproved review")
+            require(cell.model.profile["id"] == "qwen3-4b-instruct-2507-q4_0", "unsupported station")
             require(expected_policy == pins.hashes.get("policy"), "unapproved method")
             rules = None if policy is None else decode(pins.raw["policy"])
             require(policy is None or type(rules) is dict, "bad policy")

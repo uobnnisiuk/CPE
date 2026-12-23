@@ -8,11 +8,16 @@ from time import monotonic_ns
 from audit_e6 import freeze
 from cpe.plant import digest, encode, read, require, save_new, version
 
-ORDERS = {27: "museum radio orchard library theatre festival"}
-PINS = {27: "6a26fbdbea6dee0a515345ebb7895234c3977bfe82b1540b77840585527af26a"}
+ORDERS = {28: "archive wetland school cinema garden",
+          27: "museum radio orchard library theatre festival"}
+PINS = {28: "0fe62946d2e5e7d1e09d1cbf588316f72ffb858315b1505349c4e12a1afafb9d",
+        27: "6a26fbdbea6dee0a515345ebb7895234c3977bfe82b1540b77840585527af26a"}
 
 
 def installed(era, mode):
+    if mode == "adaptive":
+        return dict(mode=mode, policy=Path("records/e28/learning/policy.json"),
+                    expected_policy="cb0fa932e80618f21b6e93f92cfd1c11bced182425ac12d1c55179c222bf9f36")
     return dict(mode=mode)
 
 

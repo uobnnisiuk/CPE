@@ -1,0 +1,51 @@
+"""IMP fits, L3 applies. Paired outcomes are never available during production."""
+from .plant import require, version
+
+GRID = tuple(range(0, 101, 5))
+
+
+def observe(trials, features):
+    """Aggregate by candidate, without source material, answer keys or case identifiers."""
+    rows = list(trials)
+    require(rows and len({(run, slot) for run, slot, *_ in rows}) == len(rows), "unpaired experience")
+    for run, slot, signals, inexpensive, baseline in rows:
+        require(type(inexpensive) is bool and type(baseline) is bool and
+                all(type(signals[k]) is int for k in features), "missing observation")
+    result = []
+    for name in features:
+        for lower in GRID:
+            eligible = [row for row in rows if row[2][name] >= lower]
+            result.append(dict(feature=name, minimum=lower, count=len(eligible),
+                               orders=len({row[0] for row in eligible}),
+                               hits=sum(row[3] for row in eligible), baseline=sum(row[4] for row in eligible)))
+    return result
+
+
+def propose(scope, features, evidence, sources):
+    """No deployment rights. Require support across independent orders, no observed errors."""
+    require([(r["feature"], r["minimum"]) for r in evidence] ==
+            [(f, k) for f in features for k in GRID], "incomplete exploration")
+    eligible = []
+    for row in evidence:
+        require(0 <= row["orders"] <= row["count"] and
+                all(0 <= row[k] <= row["count"] for k in ("hits", "baseline")), "invalid outcomes")
+        if row["orders"] >= 3 and row["hits"] == row["count"]:
+            eligible.append(row)
+    best = max(eligible, key=lambda r: (r["count"], -features.index(r["feature"]), r["minimum"]),
+               default=None)
+    return dict(contract=1, scope=scope, support=best, evidence=version(evidence), sources=sources)
+
+
+def assign(policy, scope, features, rows, cheap, default):
+    require(type(policy) is dict and set(policy) == {"contract", "scope", "support", "evidence", "sources"}
+            and version(policy["contract"]) == version(1) and policy["scope"] == scope
+            and policy["sources"] and all(type(v) is str and len(v) == 64 for v in
+                                          [policy["evidence"], *policy["sources"]]), "incompatible method")
+    rule = policy["support"]
+    if rule is None:
+        return [default]*len(rows)
+    require(type(rule) is dict and set(rule) == {"feature", "minimum", "orders", "count", "hits", "baseline"}
+            and rule["feature"] in features and all(type(rule[k]) is int for k in rule if k != "feature")
+            and rule["minimum"] in GRID and rule["count"] == rule["hits"] >= rule["orders"] >= 3
+            and 0 <= rule["baseline"] <= rule["count"], "unsupported policy")
+    return [cheap if item[rule["feature"]] >= rule["minimum"] else default for item in rows]

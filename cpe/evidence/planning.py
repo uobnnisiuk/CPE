@@ -1,10 +1,15 @@
 """L3. Split a set of decisions between a proposal device and a reader."""
+from ..methods import assign
 from ..plant import require, version
 
-MODES = ("index", "reader")
+MODES = ("index", "reader", "adaptive")
+FEATURES = ("coverage", "margin")
+SCOPE = "extractive-evidence/unique/grams-v1/q40/reader-v1"
 
 
 def route(mode, features, rules):
+    if mode == "adaptive":
+        return assign(rules, SCOPE, FEATURES, features, "index", "reader")
     require(mode in MODES and rules is None, "unapproved strategy")
     return [mode]*len(features)
 
