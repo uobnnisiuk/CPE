@@ -45,11 +45,16 @@ def postflight(era, arm, key, archive, checks):
 
 def study():
     checks = dict(before_first_draft={},stress={})
-    costs, fresh, methods = Counter(), {}, {}
     known = {"e64","e67","e68","e69"}
+    return reconcile(("e64","e65","e66","e67","e67x","e68","e68x","e69","e69x"),
+                     known,PAIRS,postflight,checks)
+
+
+def reconcile(phases, known, pairs, inspect, checks):
+    costs, fresh, methods = Counter(), {}, {}
     split = {k:Counter() for k in ("control","experiment","known")}
     equipment, blinded = set(), set()
-    for era in ("e64","e65","e66","e67","e67x","e68","e68x","e69","e69x"):
+    for era in phases:
         root = Path("records",era)
         summary = summarize(root)
         require(summary==decode(read(root/"comparison.json")), "inconsistent summaries")
@@ -58,7 +63,7 @@ def study():
             (name,) = summary["totals"]
             roles = {name:"known"}
         else:
-            control, trial = PAIRS[era]
+            control, trial = pairs[era]
             roles = {control:"control", trial:"experiment"}
         require(roles.keys()==summary["totals"].keys(),"unexpected comparison")
         for arm, total in summary["totals"].items():
@@ -77,7 +82,7 @@ def study():
                 for key,row in summary["orders"].items():
                     segment["failed_first_to_delivery"] += int(row[arm]["first"] is False and row[arm]["delivered"])
                     segment["lost_first"] += int(row[arm]["first"] is True and not row[arm]["delivered"])
-                    postflight(era,arm,key,z,checks)
+                    inspect(era,arm,key,z,checks)
                     goal = decode(z.read(key+"/runs/job/objective.json"))
                     equipment.add(version([goal["installation"],goal["limits"]]))
                     require(all(value<=goal["limits"][k] for k,value in row[arm]["used"].items()),
@@ -93,14 +98,14 @@ def study():
     wins = Counter()
     for key,arms in fresh.items():
         require(len(arms)==2,"unpaired order")
-        control, experiment = PAIRS[key.split("/")[0]]
+        control, experiment = pairs[key.split("/")[0]]
         ok,trial = arms[control],arms[experiment]
         wins["both" if ok and trial else "regressed" if ok else "rescued" if trial else "neither"]+=1
     require(sum(split.values(),Counter())["orders"]==costs["jobs"],"trial count")
     require(split["control"]["orders"]==split["experiment"]["orders"]==len(fresh), "unequal groups")
     return dict(postflight=checks,strata=split,equipment=equipment.pop(), including_known=dict(costs), arms=methods,
-                paired_control_first=[dict(order=k, control=PAIRS[k.split("/")[0]][0],
-                                           experiment=PAIRS[k.split("/")[0]][1],
+                paired_control_first=[dict(order=k, control=pairs[k.split("/")[0]][0],
+                                           experiment=pairs[k.split("/")[0]][1],
                                            delivered=arms) for k,arms in fresh.items()],
                 descriptive_only=dict(wins), anonymous_votes=2*len(blinded))
 

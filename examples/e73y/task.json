@@ -1,0 +1,58 @@
+{
+  "kind": "maintenance",
+  "request": "At our town hall, a neighborhood that signs up as a group can take the microphone for most of the meeting. Change speaker_order to give each neighborhood one turn per round. Keep the existing sign-up cleanup and return just the speakers' names.",
+  "files": {
+    "module.py": "def speaker_order(entries):\n    speakers = []\n    for entry in entries:\n        neighborhood, name = entry.split('|')\n        name = name.strip()\n        if name:\n            speakers.append(name)\n    return speakers\n",
+    "meeting.md": "In each round, one speaker from each neighborhood with people still waiting takes the microphone. Neighborhoods take turns in the order of their first valid sign-up. This order stays the same in every round. Within a neighborhood the earliest sign-up speaks first. Continue until everyone has spoken.",
+    "roster.md": "The input list contains up to 30 sign-ups in arrival order. Each string contains a neighborhood code, a single | and a speaker name. Codes are nonempty uppercase letters. Trim surrounding whitespace from names and ignore entries with an empty name after trimming. Preserve spelling, capitalization and internal spaces. Each valid entry gets a turn, even if names repeat. Return an empty list if nobody signed up."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          "WEST|Maya",
+          "WEST|Amir",
+          "EAST|Li"
+        ]
+      ],
+      "expected": [
+        "Maya",
+        "Li",
+        "Amir"
+      ]
+    },
+    {
+      "args": [
+        [
+          "HILL| Pat ",
+          "LAKE|Jo",
+          "LAKE|Ira",
+          "PARK|May",
+          "HILL|Al"
+        ]
+      ],
+      "expected": [
+        "Pat",
+        "Jo",
+        "May",
+        "Al",
+        "Ira"
+      ]
+    },
+    {
+      "args": [
+        [
+          "NORTH|  ",
+          "SOUTH|Ava",
+          "SOUTH|Bo",
+          "NORTH|Cy"
+        ]
+      ],
+      "expected": [
+        "Ava",
+        "Cy",
+        "Bo"
+      ]
+    }
+  ]
+}

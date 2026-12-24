@@ -98,7 +98,8 @@ def revisit(cell, order, material, infer, dispatch, exercise):
     ws = material["workspace"]
     left = session.allowance(cell)
     mapped = kind in ("writing","investigation") and cell.mode == "bridge"
-    transplant = cell.mode in ("splice","loom")
+    transplant = cell.mode in ("splice","loom","pickup","refit")
+    screen = cell.mode in ("pickup","refit")
     compare_old = kind==io.CODE and (cell.mode=="mirror" or transplant)
     costs = {io.CODE:(2,2) if compare_old else (3,3),"argument":(2,2),"writing":(2,2),"investigation":(2,2)}
     calls, tools = costs[kind]
@@ -229,7 +230,20 @@ def revisit(cell, order, material, infer, dispatch, exercise):
             if not choices:
                 record["outcome"] = "no reusable expression"
                 return material
-            choice = bench.select(brief,body,choices,matches,infer)
+            if screen:
+                from . import edits
+                if not any("value" in w["installed"] and "value" in w["candidate"] for w in matches):
+                    record["outcome"] = "no comparable output"
+                    return material
+                trials = use(edits.DEVICE,order,body,result)
+                parents.append(graph.put("observation",trials,[draft,fact],
+                                         scope="tested modifications, no release authority"))
+                choice = edits.decide(brief,body,choices,trials,infer)
+                if choice is None:
+                    record["outcome"] = "no selected trial"
+                    return material
+            else:
+                choice = bench.select(brief,body,choices,matches,infer)
         else:
             choice = preserve.review(brief,body,matches,infer)
     else:
@@ -274,7 +288,11 @@ def revisit(cell, order, material, infer, dispatch, exercise):
     cell.totals["repairs"] += 1
     if transplant:
         require(result["original"]==version(parent),"wrong comparison parent")
-        check = use(bench.RETRY,order,updated,result,choice["difference"])
+        if screen:
+            check = trials["trials"][choice["patch"]]["check"]
+            require(check["witness"]==choice["difference"], "trial mismatch")
+        else:
+            check = use(bench.RETRY,order,updated,result,choice["difference"])
         require(check["candidate"]==version(updated),"wrong repair")
     else:
         check = exercise(updated)

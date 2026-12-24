@@ -1,0 +1,43 @@
+{
+  "kind": "maintenance",
+  "request": "Our bus pass app charges riders again when they transfer. Update tap_charges in module.py to apply the one-hour transfer policy. Keep the daily cap and show the charge for every tap on the rider's statement.",
+  "files": {
+    "module.py": "def tap_charges(taps):\n    charges = []\n    spent = 0\n    for minute in taps:\n        if minute == -1:\n            spent = 0\n        else:\n            fare = min(250, 600 - spent)\n            charges.append(fare)\n            spent += fare\n    return charges\n",
+    "reader.md": "The list holds up to 30 integers from one rider's card. Each tap gives the minute of the day, from 0 through 1439. Taps arrive in time order within a day and can share a minute. A -1 marks the start of a new day, even if the previous day had no taps. The statement lists amounts in cents in tap order, including zero charges. Day markers have no entry.",
+    "fares.md": "The regular fare is 250 cents. A paid tap covers all further taps that day less than 60 minutes after it, including any in the same minute. Free transfers do not extend this period. At exactly 60 minutes the rider owes a new fare. Daily charges stop at 600 cents, so the last fare may be reduced. Each day starts with no spending and no transfer credit."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          480,
+          505,
+          545
+        ]
+      ],
+      "expected": [
+        250,
+        0,
+        250
+      ]
+    },
+    {
+      "args": [
+        [
+          60,
+          125,
+          145,
+          220,
+          300
+        ]
+      ],
+      "expected": [
+        250,
+        250,
+        0,
+        100,
+        0
+      ]
+    }
+  ]
+}

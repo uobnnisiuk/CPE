@@ -174,7 +174,7 @@ def schedule(ws, left, managed, challenged):
 
 def run(cell, order, infer, dispatch, exercise):
     from . import impasse
-    memory = impasse.installed(cell) if cell.mode in ("redirect","mirror","splice","loom") else None
+    memory = impasse.installed(cell) if cell.mode in ("redirect","mirror","splice","loom","pickup","refit") else None
     reconsidered = 0
     informed = cell.mode == "informed"
     composing = cell.mode in assembly.MODES
@@ -194,7 +194,7 @@ def run(cell, order, infer, dispatch, exercise):
     while not end:
         left = allowance(cell)
         choice = schedule(ws, left, managed, challenged)
-        if cell.mode in ("bridge","redirect","mirror","splice","loom") or (cell.mode == "prior" and order["kind"] == "writing"):
+        if cell.mode in ("bridge","redirect","mirror","splice","loom","pickup","refit") or (cell.mode == "prior" and order["kind"] == "writing"):
             # Budget a diagnostic and possible repair. The first two actions remain free.
             if ws.ready:
                 choice = "finish"
@@ -202,6 +202,15 @@ def run(cell, order, infer, dispatch, exercise):
                 choice = "synthesize" if not ws.current else "repair"
         cause = None
         plans = cell.plan_ceiling-cell.totals["plan_calls"]
+        if (cell.mode=="refit" and choice=="repair" and left["tools"]>=2
+                and ws.current["check"]["verdict"]=="Fail"
+                and not any(h["operation"]=="narrow" for h in ws.history)):
+            from . import edits
+            if edits.moves(ws.shelf[ws.current["name"]]):
+                cell.log.send("control","L3","L2","Route",proposal=dict(action="narrow"),
+                              budget=left,state=version(ws.__dict__))
+                edits.narrow(cell, order, ws, dispatch)
+                continue
         if (choice=="repair" and memory and reconsidered<2
                 and impasse.stalled(ws, left, plans, memory)):
             choice = "reconsider"
@@ -308,7 +317,7 @@ def run(cell, order, infer, dispatch, exercise):
                 cell.totals["rejected"] += 1
                 continue
             op, body = plan["op"], plan["input"]
-            if cell.mode=="loom" and not ws.current and not ws.history:
+            if cell.mode in ("loom","refit") and not ws.current and not ws.history:
                 from . import bench
                 if bench.binding(order,plan) is not None:
                     args = (order,plan)
