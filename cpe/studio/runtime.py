@@ -1,0 +1,135 @@
+"""Studio cell. No model, diagnosis or author can publish a draft."""
+from copy import copy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import time
+
+from ..plant import (HERE, Guard, Halt, Ledger, Pins, Plant, audit, decode, digest, encode,
+                     folder, read, require, save_new, sync_dir, version)
+from ..generative.equipment import LIMITS, Meter
+from ..generative.llama import Local
+from ..generative.witness import Transcript
+from ..playbook.runtime import Inputs, Cell, stable
+from . import instruments, work
+
+MODES = ("agent", "contrast")
+BUDGET = dict(LIMITS, seconds=150)
+
+
+class Sources(Inputs):
+    def __init__(self, root):
+        super().__init__(root)
+        for path in [*sorted((HERE/"studio").glob("*.py")), HERE/"generative/worker.py"]:
+            key = str(path.relative_to(HERE))
+            self.paths[key] = path
+            self.raw[key] = read(path)
+            self.hashes[key] = digest(self.raw[key])
+
+
+class Studio(Meter):
+    tool = Cell.tool
+
+    def __init__(self, guard, model, mode):
+        super().__init__(guard, model, 71, "e5")
+        self.mode = mode
+        self.bank.items = {k: v for k, v in self.bank.items.items() if v.spec.operation == "generate"}
+        for device in work.DEVICES:
+            self.bank.items[device.identity] = device
+
+
+def execute(cell, order, replay=None):
+    db, guard = cell.log, cell.guard
+    objective = db.put("L4", "objective", dict(limits=BUDGET, seed=cell.seed, installation=cell.model.profile,
+                                                mode=cell.mode, permission="prepare for independent review"))
+    contract = db.put("L3", "g1", dict(parent=objective, inputs=guard.pins.hashes, order=order,
+                                        target=order["kind"], gate="technical and independent review"))
+    steps, material, reason = [], None, ""
+    try:
+        material = work.run(cell, order, contract, steps)
+    except (Halt, ValueError, RecursionError) as exc:
+        guard.check()
+        reason = str(exc) if isinstance(exc, Halt) else "invalid response"
+        if reason == "equipment unavailable":
+            raise
+    graph = db.put("L3", "g2", dict(g1=contract, operations=[s["step"] for s in steps]))
+    db.put("L2", "instance", dict(g2=graph, outputs=[s["output"] for s in steps]))
+    with guard.commit("L1", "freeze revisions"):
+        ref = db.put("L1", "g3", dict(g2=graph, material=material))
+    status = "Blocked"
+    if material:
+        product = material["current"]
+        checks = cell.tool("QA", work.ACCEPT, decode(guard.pins.raw["order"]), product)
+        proof = dict(product=digest(product.encode()), g1=contract, g3=ref, result=checks)
+        db.put("QA", "evidence", proof)
+        if (checks["verdict"] == "Pass" and checks["checked"] > 0 and not checks["errors"]
+                and material["diagnostic"]["verdict"] == "Pass"):
+            status = "Review"
+        else:
+            reason = "technical inspection"
+    if replay is not None:
+        for name, key in (("Inference", "inference_ns"), ("Tool", "test_ns")):
+            cell.totals[key] = sum(e["details"]["elapsed_ns"] for e in replay if e["event"] == name)
+    stats = dict(status=status, reason=reason, **cell.totals)
+    ref = db.put("L3", "summary", stats)
+    db.send("observation", "L3", "IMP", "outcome", summary=ref)
+    db.put("L4", "decision", dict(summary=ref, next=status))
+    return stats
+
+
+def replay_at(path, pins, order, mode):
+    manifest = audit(path)
+    events = [decode(line) for line in read(path/"events.jsonl").splitlines()]
+    with TemporaryDirectory() as tmp:
+        db = Ledger(Plant(Path(tmp)), "job")
+        trace = Transcript(Local("q40").profile, events)
+        stats = execute(Studio(Guard(db, pins), trace, mode), order, events)
+        db.seal()
+        rebuilt = audit(db.path)
+        require(not trace.rows and stable(db.path) == stable(path) and manifest.keys() == rebuilt.keys()
+                and all(manifest[k] == rebuilt[k] for k in manifest if k != "events.jsonl"),
+                "studio ledger drift")
+    pins.check()
+    require(manifest == audit(path), "audit drift")
+    return stats
+
+
+def produce(root: Path, raw: bytes, mode: str):
+    start = time.monotonic()
+    require(mode in MODES and len(raw) <= 32000, "installation")
+    order = instruments.validate(decode(raw))
+    plant = Plant(root)
+    with plant.lock("worker", False):
+        plant.check()
+        save_new(root/"input.json", raw)
+        pins = Sources(root)
+        require(pins.raw["order"] == raw, "changed intake")
+        stage = copy(plant)
+        stage.runs = folder(root/".pending")
+        db = Ledger(stage, "job")
+        target = plant.runs/"job"
+        require(not target.exists() and not target.is_symlink(), "duplicate run")
+        guard = Guard(db, pins)
+        guard.deadline = start+BUDGET["seconds"]
+        with Local("q40") as model:
+            guard.check()
+            stats = execute(Studio(guard, model, mode), order)
+        db.seal()
+        snapshot = audit(db.path)
+        require(replay_at(db.path, pins, order, mode) == stats, "not reproducible")
+        with plant.lock("boundary"):
+            guard.check()
+            db.verify()
+            require(audit(db.path) == snapshot, "changed after replay")
+            db.path.rename(target)
+            sync_dir(plant.runs)
+        return stats
+
+
+def verify(root: Path, raw: bytes, mode: str):
+    require(mode in MODES, "installation")
+    plant = Plant(root)
+    with plant.lock("boundary"):
+        plant.check()
+        pins = Sources(root)
+        require(pins.raw["order"] == raw, "order mismatch")
+        return replay_at(plant.lookup("job"), pins, instruments.validate(decode(raw)), mode)

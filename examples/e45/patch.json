@@ -1,0 +1,9 @@
+{
+  "kind": "maintenance",
+  "request": "Our tag importer treats a space-only tag as a real label. Fix the bug without changing the exported API or the treatment of existing nonblank labels.",
+  "files": {
+    "module.py": "def labels(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item and item.casefold() not in seen:\n            seen.add(item.casefold())\n            out.append(item)\n    return out\n",
+    "notes.md": "Clients rely on the first spelling and arrival order. Values are Unicode strings. A surrounding space can be part of a display label."
+  },
+  "examples": [{"args":[["Red","  ","red","Blue"]],"expected":["Red","Blue"]}]
+}

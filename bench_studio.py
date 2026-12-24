@@ -1,0 +1,40 @@
+"""Frozen cohort production. Admission tests are run separately after all candidates seal."""
+from pathlib import Path
+import sys
+from time import monotonic_ns
+from cpe.plant import digest, encode, read, require, save_new
+from bench_playbook import cohort, schedule, cpu
+
+PROTOCOL = "studio-bench/1"
+
+
+def run(source, root, modes):
+    from cpe.studio.runtime import produce, verify
+
+    pin, orders = cohort(source, modes)
+    sequence = schedule(modes, orders)
+    root.mkdir(mode=0o700, parents=True)
+    for mode in modes:
+        (root/mode).mkdir(mode=0o700)
+    for (mode, key), index in sequence.items():
+        room = root/mode/key
+        begin, ticks = monotonic_ns(), cpu()
+        raw = read(source/(key+".json"))
+        require(orders[key] == raw, "order drift")
+        stats = produce(room, raw, mode)
+        start = monotonic_ns()
+        require(encode(verify(room, raw, mode)) == encode(stats), "live verification mismatch")
+        end = monotonic_ns()
+        meter = dict(sequence=index, mode=mode, key=key, cohort=pin, attachment=digest(raw),
+                     production_ns=start-begin, verification_ns=end-start, elapsed_ns=end-begin,
+                     cpu_ns=cpu()-ticks, manifest=digest(read(room/"runs/job/manifest.json")))
+        save_new(root/mode/(key+".json"), encode(meter))
+        print(index, mode, key, stats["status"], stats["calls"], meter["elapsed_ns"], flush=True)
+    require(cohort(source, modes) == (pin, orders), "cohort drift")
+    save_new(root/"campaign.json", encode(dict(protocol=PROTOCOL, cohort=pin, modes=modes)))
+
+
+if __name__ == "__main__":
+    source = Path(sys.argv[1])
+    from cpe.plant import decode
+    run(source, Path(sys.argv[2]), decode(read(source/"manifest.json"))["modes"])
