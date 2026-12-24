@@ -154,5 +154,5 @@ def schedule(cell, order, selected, hints):
     return result
 
 
-DEVICES = (Device("causal-probe/1", MAP, frozenset({"L3"}), probe),
-           Device("permutation/1", ORDER, frozenset({"L3"}), sequence))
+SCHEDULER = Device("permutation/1", ORDER, frozenset({"L3"}), sequence)
+DEVICES = (Device("causal-probe/1", MAP, frozenset({"L3"}), probe), SCHEDULER)

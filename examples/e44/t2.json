@@ -1,0 +1,235 @@
+{
+  "contract": "playbook/1",
+  "request": "A kiosk design team needs an approved preview and a cost estimate before the venue chooses a display. Deliver a portrait or landscape package as requested, including accessible narration and an editable archive. Both releases must be free of draft watermarks and caption lag.",
+  "initial": [
+    "source",
+    "images",
+    "credit"
+  ],
+  "handoff": [
+    "approved",
+    "estimate"
+  ],
+  "budget": 11,
+  "actions": [
+    {
+      "id": "flatten",
+      "needs": [
+        "images",
+        "source"
+      ],
+      "adds": [
+        "preview"
+      ],
+      "drops": [
+        "source"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "estimate_fee",
+      "needs": [
+        "images"
+      ],
+      "adds": [
+        "estimate"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "preview_mock",
+      "needs": [
+        "source",
+        "images"
+      ],
+      "adds": [
+        "preview"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "merge",
+      "needs": [
+        "frame",
+        "voice"
+      ],
+      "adds": [
+        "package",
+        "watermark"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "save",
+      "needs": [
+        "source",
+        "approved"
+      ],
+      "adds": [
+        "archive"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "wide_frame",
+      "needs": [
+        "preview",
+        "wide",
+        "approved"
+      ],
+      "adds": [
+        "frame",
+        "horizontal"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "compose",
+      "needs": [
+        "frame",
+        "voice",
+        "credit"
+      ],
+      "adds": [
+        "package"
+      ],
+      "drops": [
+        "credit"
+      ],
+      "cost": 2
+    },
+    {
+      "id": "narrate",
+      "needs": [
+        "approved",
+        "source"
+      ],
+      "adds": [
+        "voice"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "approve",
+      "needs": [
+        "preview"
+      ],
+      "adds": [
+        "approved"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "auto_audio",
+      "needs": [
+        "approved",
+        "source"
+      ],
+      "adds": [
+        "voice",
+        "lag"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "tall_frame",
+      "needs": [
+        "preview",
+        "tall",
+        "approved"
+      ],
+      "adds": [
+        "frame",
+        "vertical"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "clear_mark",
+      "needs": [
+        "watermark",
+        "credit"
+      ],
+      "adds": [
+        "clean"
+      ],
+      "drops": [
+        "watermark",
+        "credit"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "align",
+      "needs": [
+        "lag",
+        "credit"
+      ],
+      "adds": [
+        "sync"
+      ],
+      "drops": [
+        "lag",
+        "credit"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "rush_quote",
+      "needs": [
+        "images",
+        "credit"
+      ],
+      "adds": [
+        "estimate"
+      ],
+      "drops": [
+        "credit"
+      ],
+      "cost": 1
+    }
+  ],
+  "cases": [
+    {
+      "id": "portrait",
+      "signal": [
+        "tall"
+      ],
+      "goal": [
+        "vertical",
+        "archive",
+        "package",
+        "voice"
+      ],
+      "avoid": [
+        "lag",
+        "watermark"
+      ]
+    },
+    {
+      "id": "landscape",
+      "signal": [
+        "wide"
+      ],
+      "goal": [
+        "horizontal",
+        "archive",
+        "package",
+        "voice"
+      ],
+      "avoid": [
+        "lag",
+        "watermark"
+      ]
+    }
+  ]
+}
