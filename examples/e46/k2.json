@@ -1,0 +1,26 @@
+{
+  "kind": "maintenance",
+  "request": "The waveform cleaner misses double clicks. Also flatten both samples of an equal pair when both immediate outer neighbors exist and are strictly lower. Use the same interpolation as for one-sample clicks. Longer plateaus must stay intact.",
+  "files": {
+    "module.py": "def clean_wave(samples):\n    out = samples.copy()\n    for i in range(1, len(samples) - 1):\n        left, x, right = samples[i-1:i+2]\n        if x > left and x > right:\n            out[i] = (left + right) // 2\n    return out\n",
+    "notes.md": "Samples are signed integers. Compute all repairs from the input waveform. The waveform is not circular."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          1,
+          8,
+          8,
+          5
+        ]
+      ],
+      "expected": [
+        1,
+        3,
+        3,
+        5
+      ]
+    }
+  ]
+}

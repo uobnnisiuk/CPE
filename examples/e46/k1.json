@@ -1,0 +1,20 @@
+{
+  "kind": "maintenance",
+  "request": "Our film index cuts a title short when ' - ' occurs inside parentheses. Only a separator outside parentheses can start a subtitle. Parentheses are balanced and can nest. Keep other index behavior.",
+  "files": {
+    "module.py": "def film_index(lines):\n    seen = set()\n    titles = []\n    for line in lines:\n        title = line.split(\" - \", 1)[0].strip()\n        key = title.casefold()\n        if title and key not in seen:\n            seen.add(key)\n            titles.append(title)\n    return titles\n",
+    "notes.md": "The separator is a hyphen between two ASCII spaces. Omit the first subtitle and everything after it. Preserve spelling and internal spaces."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          "Home (Part A - B) - Replay"
+        ]
+      ],
+      "expected": [
+        "Home (Part A - B)"
+      ]
+    }
+  ]
+}

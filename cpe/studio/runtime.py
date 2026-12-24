@@ -12,7 +12,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import instruments, work
 
-MODES = ("agent", "contrast")
+MODES = ("agent", "contrast", "guided")
 BUDGET = dict(LIMITS, seconds=150)
 
 
