@@ -1,11 +1,12 @@
 """Bridge between the front journal and two separately sealed Core operations."""
 from contextlib import ExitStack
-from time import monotonic_ns
+from time import monotonic_ns, time
 
 from cpe.folio import control, memory
 from cpe.folio.allocation import decide
 from cpe.generative.llama import Local
 from cpe.plant import decode, digest, read, require, version
+from . import effort
 
 REVIEWER = "management"
 WAIT = "AwaitingQA"
@@ -127,7 +128,8 @@ def prepare(root, raw, item, selected):
         view = control.prepare(root, raw, model, principal=item["actor"], ticket=run["root"],
                                mode="contrast", inherited=authority)
     used = {slot["parent"] for slot in view["fixed"].values()}
-    run.update(seal=view["seal"], parents={k: t for k, t in tokens.items() if t in used},
+    run.update(seal=view["seal"], burden=effort.panel_counts(view), waiting_at=time(),
+               parents={k: t for k, t in tokens.items() if t in used},
                effort=decode(read(root/"runs/prepare/summary.json")))
     item.update(status=WAIT, shareable=not used)
 

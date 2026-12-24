@@ -8,7 +8,7 @@ from cpe.plant import Halt, digest, read, require, version
 from . import core, improve
 
 CLIENT = {"withdraw", "go", "sample", "upload", "review", "change", "cancel", "future"}
-OWNER = {"veto", "attest", "experiment", "adopt", "reject", "apply", "measure", "rollback", "stop", "resume"}
+OWNER = {"batch", "veto", "attest", "experiment", "adopt", "reject", "apply", "measure", "rollback", "stop", "resume"}
 BOTH = {"new", "save", "check", "chat", "use"}
 DECISIONS = OWNER | {"withdraw", "go", "review", "change", "cancel"}
 BUSY = {"Queued", "Running", "Checking", "Experiment", "Measuring", "Restoring"}

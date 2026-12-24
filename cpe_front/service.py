@@ -7,7 +7,7 @@ from time import time, monotonic_ns
 from threading import Timer
 
 from cpe.plant import Halt, Plant, digest, folder, require, safe_id, version
-from . import advice, contracts as ct, core, folio, improve
+from . import advice, contracts as ct, core, effort, folio, improve, joint
 from .store import Journal, confirm
 
 
@@ -79,7 +79,7 @@ class Service:
         with self.log.transaction():
             site = self.log.get("site")
             all_items = self.log.items()
-            cards = []
+            cases = []
             for item in all_items:
                 if item["status"] != folio.WAIT:
                     continue
@@ -88,7 +88,7 @@ class Service:
                     require(item["check"]["installation"] == ct.installation(), "審査対象の版変更")
                     folio.parents(self.log, item)
                     if actor == folio.REVIEWER and role == "owner":
-                        cards.append(folio.card(self.work, item))
+                        cases.append((item["actor"], folio.card(self.work, item)))
                 except (Halt, *core.FAULTS) as exc:
                     expired = isinstance(exc, Halt) and exc.status == "Exhausted"
                     self._interrupt(item, "期限を超えました" if expired else "審査対象が失効しました",
@@ -106,7 +106,8 @@ class Service:
                         site=dict(stopped=site["stopped"]), ai=advice.available())
             if role == "owner":
                 if actor == folio.REVIEWER:
-                    data["rubrics"] = cards
+                    data.update(rubrics=[c for _, c in cases], batches=joint.cards(cases))
+                data["effort"] = effort.measure(all_items)
                 data.update(site=dict(site, pin=version(site)), stats=ct.summarize(all_items))
             else:
                 samples = core.examples() | folio.examples(core.EXAMPLES)
@@ -123,13 +124,13 @@ class Service:
         fields = {"chat": {"message", "addressed"}, "save": {"fields"}, "future": {"text"},
                   "upload": {"filename", "data"}, "sample": {"sample"}, "use": {"index"},
                   "review": {"outcome", "score", "note", "fit", "useful"}, "change": {"note"},
-                  "reject": {"note"}, "attest": {"flags"}}
+                  "reject": {"note"}, "attest": {"flags"}, "batch": {"members", "pin", "flags"}}
         required = {"op", "v"} | fields.get(op, set())
         if op == "go" and "consent" in body:
             required.add("consent")
         if op == "review" and "share" in body:
             required.add("share")
-        if op != "new":
+        if op not in ("new", "batch"):
             required.update(("id", "pin", "rev"))
         require(required == body.keys(), "操作項目が一致しません")
         if op == "review":
@@ -150,6 +151,10 @@ class Service:
                     item["facts"] = ct.summarize(self.log.items())
                 self.log.append(item, actor, role, op)
                 ident = item["id"]
+            elif op == "batch":
+                require(not site["stopped"] and actor == folio.REVIEWER, "共同審査の権限がありません")
+                self._batch(actor, body)
+                ident = None
             elif op in ("attest", "veto"):
                 require(not site["stopped"] and actor == folio.REVIEWER, "独立審査の権限がありません")
                 item = self.log.get(safe_id(body["id"]))
@@ -158,6 +163,7 @@ class Service:
                         "有効な審査対象がありません")
                 self._deadline(item)
                 folio.parents(self.log, item)
+                item["runs"][-1].update(reviewed_at=time(), veto=op == "veto")
                 if op == "veto":
                     self._interrupt(item, "独立審査で注文全体が差し戻されました", "Blocked")
                 else:
@@ -194,12 +200,51 @@ class Service:
                     self.pool.submit(self._work, item["id"], item["path"])
         return self.state(actor, role, ident)
 
+    def _batch(self, actor, body):
+        """Rebuild the two live cards and commit both decisions in the action transaction."""
+        members = body["members"]
+        require(type(members) is list and len(members) == 2 and
+                all(type(m) is dict and type(m.get("id")) is str for m in members), "共同審査の対象が不正です")
+        items, cases = [], []
+        installed = ct.installation()
+        for member in members:
+            item = self.log.get(safe_id(member["id"]))
+            require(item.get("status") == folio.WAIT and item["actor"] != actor
+                    and item["check"]["installation"] == installed, "有効な審査対象がありません")
+            confirm(item, member)
+            self._deadline(item)
+            folio.parents(self.log, item)
+            cases.append((item["actor"], folio.card(self.work, item)))
+            items.append(item)
+        matches = joint.cards(cases)
+        require(len(matches) == 1 and matches[0]["pin"] == body["pin"]
+                and matches[0]["members"] == members, "共同審査の版が一致しません")
+        card = matches[0]
+        rows = joint.expand(card, body["flags"])
+        lengths = {s["id"]: len(s["text"]) for s in card["sources"]}
+        at = time()
+        batch = dict(pin=card["pin"], members=[i["id"] for i in items], checks=len(card["checks"]),
+                     negative=body["flags"].count(False), at=at, source_chars=sum(lengths.values()),
+                     candidate_chars=sum(lengths[c["source"]] for c in card["checks"]),
+                     ready=max(i["runs"][-1]["waiting_at"] for i in items))
+        for item, member, flags in zip(items, members, rows, strict=True):
+            decision = confirm(item, member)
+            folio.attest(self.work, item, actor, flags)
+            item["runs"][-1].update(batch=batch, reviewed_at=at)
+            self._deadline(item)
+            self.log.append(item, actor, "owner", "batch", dict(decision, batch=batch["pin"]))
+        # The worker must see the committed status before doing any work.
+        for item in items:
+            self.pool.submit(self._work, item["id"], item["path"])
+
     def _latch(self, site, actor, op, decision):
         require(site["stopped"] == (op == "resume"), "停止状態が変わりました")
         site["stopped"] = op == "stop"
         if site["stopped"]:
             for item in self.log.items():
                 if busy(item) or item["status"] == folio.WAIT:
+                    if item["role"] == "client" and item["runs"] and not item.get("thinking"):
+                        item["runs"][-1]["stopped"] = True
                     self._interrupt(item, "全体停止", "Blocked")
                     self.log.append(item, "system", "core", "stopped")
         self.log.append(site, actor, "owner", op, decision)
@@ -377,6 +422,8 @@ class Service:
             with self.log.transaction():
                 item = self.log.get(ident)
                 if item.get("path") != path or self.log.get("site")["stopped"]:
+                    return
+                if item["status"] == folio.WAIT:
                     return
                 if item["status"] == "Queued":
                     item.update(status="Running")

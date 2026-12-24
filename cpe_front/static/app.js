@@ -7,7 +7,7 @@ const states={Draft:"相談中",Ready:"GO 待ち",Queued:"受注済み",Running:
  Blocked:"保留",Exhausted:"上限到達",Experiment:"隔離実験中",Reviewed:"採用判断待ち",Adopted:"反映待ち",
  Active:"試験反映中",Measuring:"測定中",Measured:"測定済み",Restoring:"切戻し検証中",RolledBack:"切戻し済み",Rejected:"不採用"};
 const words={advice:"助言を記録",go:"生産 GO",review:"検収を記録",change:"変更依頼",cancel:"この注文を中止",experiment:"実験 GO",
- "withdraw-dependent":"引用の失効",prepared:"候補の確定",veto:"審査で差戻し",attest:"独立審査を確定",withdraw:"再利用の許可を撤回",
+ "withdraw-dependent":"引用の失効",prepared:"候補の確定",veto:"審査で差戻し",attest:"独立審査を確定",batch:"まとめて審査を確定",withdraw:"再利用の許可を撤回",
  adopt:"採用 GO",apply:"試験環境に反映",measure:"効果を測定",rollback:"切戻し",reject:"不採用",stop:"緊急停止",resume:"運転を再開",
  start:"生産を開始",inspect:"品質・許可の照合",production:"生産結果を確定",interlock:"提供を遮断",
  "experiment-result":"実験結果を記録",measured:"試験実績を記録",interrupt:"運転中断",stopped:"全体停止"};
@@ -56,7 +56,9 @@ async function refresh(id,watch=false){
  const next=await api("state"+(id?"?id="+encodeURIComponent(id):""));
  if(auth!==snapshot||current!==data||waiting)return;
  data=next;
- if(!watch||draft()?.rev!==current?.case?.rev||data.site.stopped!==current?.site.stopped) render();
+ const queuePins=s=>[...(s?.rubrics||[]),...(s?.batches||[])].map(x=>x.pin).join(",");
+ if(!watch||draft()?.rev!==current?.case?.rev||data.site.stopped!==current?.site.stopped||
+    (canReview()&&queuePins(current)!==queuePins(next))) render();
  else poll();
 }
 function poll(){
@@ -68,13 +70,13 @@ async function act(op,fields={},target=draft()){
  waiting=true;clearTimeout(timer);
  try{
  const b={op,v:1,...fields};
- if(op!=="new")Object.assign(b,{id:target.id,rev:target.rev,pin:target.pin});
+ if(op!=="new"&&op!=="batch")Object.assign(b,{id:target.id,rev:target.rev,pin:target.pin});
  const next=await api("action",b);
  data=next;if(op==="chat")typing="";
- if(["check","go","review","experiment","adopt","apply","measure","rollback","save","sample","upload","use","future","withdraw","attest"].includes(op))tab="side";
+ if(["check","go","review","experiment","adopt","apply","measure","rollback","save","sample","upload","use","future","withdraw","attest","batch"].includes(op))tab="side";
  if(["new","chat"].includes(op))tab="talk";
  render();
- }catch(e){tell(e.message);waiting=false;await refresh(["attest","veto"].includes(op)?draft()?.id:target?.id==="site"?null:target?.id)}
+ }catch(e){tell(e.message);waiting=false;await refresh(["attest","veto","batch"].includes(op)?draft()?.id:target?.id==="site"?null:target?.id)}
  finally{waiting=false;poll()}
 }
 function welcome(c){
@@ -143,11 +145,31 @@ function effects(c){
  return `<div class="note"><b>${result.eligible?"独立検証合格":"採用条件未達"}</b>${card("対照",result.before)}${card("候補",result.after)}
  <div class="code">${esc(result.evidence)}</div>${(c.effects||[]).map(x=>card(`設置版 ${x.generation} · ${x.matched?"一致":"要確認"}`,x)).join("")}</div>`;
 }
+function reviewPanel(){
+ if(!canReview())return "";
+ const summary=data.effort;
+ const stats=summary?`<details><summary>審査実績</summary><dl>
+  ${pair("審査した注文",`${summary.sessions} 件`)}
+  ${pair("審査の確定",`${summary.human_sessions} 回（うち一括 ${summary.group_count} 回）`)}
+  ${pair("注文別の判定項目",`${summary.votes} 件`)}
+  ${pair("入力した判定",`${summary.human_votes} 件（うち否 ${summary.human_negative} 件）`)}
+  ${pair("候補の文字数",`${summary.human_candidate_chars} 字`)}
+  ${pair("原文の文字数",`${summary.human_source_chars} 字`)}
+  </dl></details>`:"";
+ const groups=(data.batches||[]).map((card,i)=>{
+  const uses=card.checks.reduce((n,c)=>n+c.uses.length,0);
+  return `<div class="note"><strong>${esc(card.title)}</strong>
+   <p>${card.members.length} 件で延べ ${uses} 項目。一括審査では ${card.checks.length} 項目を判定します。</p>
+   ${btn("batch:"+i,"共通の候補をまとめて審査","full","book",data.site.stopped)}</div>`;
+ }).join("");
+ return `<section class="box"><div class="spread"><h2>文書の独立審査</h2>${btn("refreshQA","更新","tiny")}</div>
+  <div class="actions">${btn("rubrics",`審査待ちを確認（${data.rubrics.length}件）`,"primary full","book",data.site.stopped||!data.rubrics.length)}</div>
+  ${groups}${stats}</section>`;
+}
 function side(c){
  const edit=editing(c), on=busy(c)||data.site.stopped;
  const run=c.runs?.at(-1);
- return `${canReview()?`<section class="box"><div class="spread"><h2>文書の独立審査</h2>${btn("refreshQA","更新","tiny")}</div>
- <div class="actions">${btn("rubrics",`審査待ちを確認（${data.rubrics.length}件）`,"primary full","book",data.site.stopped||!data.rubrics.length)}</div></section>`:""}
+ return `${reviewPanel()}
  ${!user()?`<section class="box"><div class="spread"><h2>工場状態</h2><span class="badge">${data.site.strategy} · v${data.site.generation}</span></div>${facts(data.stats)}</section>`:""}
  <section class="box"><div class="spread"><h2>${user()?"注文":"改善"}${edit?"ドラフト":"契約"}</h2>${edit?btn("edit","編集","tiny","edit",on):tag(c.status)}</div>
  <small>記録 v${c.rev}　${esc(c.id.slice(0,10))}</small>
@@ -237,12 +259,60 @@ function reviewQueue(){
   };
  });
 }
-function attestation(card){
+function reviewSources(card){
  const sources=new Map(card.sources.map(s=>[s.id,s]));
  const quote=id=>{
   const s=sources.get(id);
   return `<div class="note"><strong>${esc(id)}　${esc(s.origin)}</strong><p class="block">${esc(s.text)}</p></div>`;
  };
+ const context=`<h3>${esc(card.title)}</h3><p class="block">${esc(card.request)}</p>
+  <details><summary>全原文を参照（${sources.size}件）</summary>${card.sources.map(s=>quote(s.id)).join("")}</details>`;
+ return {context,quote};
+}
+function vote(name,id,extra=""){
+ return `<label>${esc(id)} はこの問いに直接答えますか
+  <select name="${name}" data-source="${esc(id)}" ${extra} required>
+   <option value="" disabled selected>判定してください</option>
+   <option value="yes">はい、根拠になる</option>
+   <option value="no">いいえ、または判断できない</option>
+  </select>
+ </label>`;
+}
+function batchReview(card){
+ if(!canReview()||!card||data.site.stopped)return;
+ const {context,quote}=reviewSources(card);
+ const cards=card.members.map(m=>data.rubrics.find(r=>r.pin===m.pin && r.id===m.id));
+ if(cards.some(c=>!c))return;
+ const indices=cards.map((c,i)=>{
+  const ids=c.sources.map(s=>card.sources.find(t=>t.origin===s.origin && t.text===s.text).id);
+  return `<p>注文 ${i+1} の資料順（注文 1 の番号）　${ids.map(esc).join(" → ")}</p>
+   <p>設問順　${c.sections.map(q=>esc(q.heading)).join(" → ")}</p>`;
+ }).join("");
+ const members=card.members.map((m,i)=>`<div class="note">
+  <strong>注文 ${i+1}　v${esc(m.rev)}</strong>　${esc(m.id)}
+  <p>審査期限　${esc(new Date(m.until*1000).toLocaleString("ja-JP"))}</p>
+  <div class="code">${esc(m.pin)}</div></div>`).join("");
+ const checks=card.checks.map((check,i)=>{
+  const uses=check.uses.map(u=>`注文 ${esc(u.order)} の設問 ${esc(u.section)}（${esc(u.source)}）`);
+  return `<section class="box"><h3>${i+1}. ${esc(check.heading)}</h3>
+   <p class="block">${esc(check.question)}</p>${quote(check.source)}
+   <p>判定の適用先　${uses.join("、")}</p>${vote("group-"+i,check.source)}</section>`;
+ }).join("");
+ sheet("引用候補の一括審査",`<section class="box">${context}
+  <p>原文と候補は注文 1 の資料番号で表示します。適用先には各注文での設問と資料の番号を示します。</p>
+  <details><summary>各注文の資料順と設問順を照合する</summary>${indices}</details>
+  ${members}<small>一括審査の版</small><div class="code">${esc(card.pin)}</div></section>
+  <p>各判定を記載の適用先すべてに使います。注文によって読み方が異なる場合や差し戻す場合は、閉じて「審査待ちを確認」から個別に審査してください。</p>
+  <p>確定後は再回答できません。品質検査と出荷の判定は注文ごとに行います。</p>${checks}`,
+  words.batch,fields=>{
+   if(!canReview()||data.site.stopped)return;
+   // The dialog is bound to the original members, regardless of queue refreshes.
+   const flags=card.checks.map((_,i)=>fields["group-"+i]==="yes");
+   act("batch",{pin:card.pin,members:card.members,flags});
+  });
+}
+function attestation(card){
+ const {context:sourceContext,quote}=reviewSources(card);
  const votes=[];
  const sections=card.sections.map((section,i)=>{
   const fixed=card.fixed[`q${i+1}`];
@@ -251,19 +321,11 @@ function attestation(card){
   else{
    const names=card.offers[i].map((id,j)=>`vote-${i}-${j}`);
    votes.push(names);
-   rows=card.offers[i].map((id,j)=>`${quote(id)}
-    <label>${esc(id)} はこの問いに直接答えますか
-     <select name="${names[j]}" data-section="${i}" data-source="${esc(id)}" required>
-      <option value="" disabled selected>判定してください</option>
-      <option value="yes">はい、根拠になる</option>
-      <option value="no">いいえ、または判断できない</option>
-     </select>
-    </label>`).join("");
+   rows=card.offers[i].map((id,j)=>quote(id)+vote(names[j],id,`data-section="${i}"`)).join("");
   }
   return `<section class="box"><h3>${i+1}. ${esc(section.heading)}</h3><p class="block">${esc(section.question)}</p>${rows}</section>`;
  }).join("");
- const context=`<section class="box"><h3>${esc(card.title)}</h3><p class="block">${esc(card.request)}</p>
-  <details><summary>全原文を参照（${sources.size}件）</summary>${card.sources.map(s=>quote(s.id)).join("")}</details>
+ const context=`<section class="box">${sourceContext}
   <small>審査期限　${esc(new Date(card.until*1000).toLocaleString("ja-JP"))}　·　v${esc(card.rev)}</small>
   <div class="code">${esc(card.pin)}</div></section>`;
  sheet("引用候補の独立審査",context+
@@ -298,6 +360,7 @@ function formal(cmd,c){
  let extra="";
  if(cmd==="go"&&folio(c))extra=`<label class="box"><span><input type="checkbox" name="consent" required></span>
   独立審査のため、添付した依頼・設問・原文を審査権限のある管理者に開示することに同意します。
+  <small>ご自身の注文が同時に審査待ちの場合、同じ依頼・資料に対する共通の設問と引用候補を同じ管理者がまとめて審査することがあります。最終検査は注文ごとに行い、この同意だけで将来の再利用は許可されません。</small>
   <small>会話や検討メモは開示しません。過去にご自身が許可した引用は、条件が一致する場合に限り利用します。審査待ちも予算時間に含みます。今回の引用の再利用は検収時に別途選べます。</small></label>`;
  if(cmd==="review"){
   const yesno={yes:"はい",no:"いいえ"};
@@ -346,6 +409,7 @@ async function dispatch(key){
  }
  if(cmd==="refresh"||cmd==="refreshQA")return refresh(c.id);
  if(cmd==="rubrics")return reviewQueue();
+ if(cmd==="batch")return batchReview(data.batches?.[arg]);
  if(cmd==="tab"){tab=arg;return render()}
  if(cmd==="thread"){tab="talk";return refresh(arg)}
  if(cmd==="focus"){addressed=arg;$("#speaker").value=arg;$("#speak textarea").focus();return}
