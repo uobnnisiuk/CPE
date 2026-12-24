@@ -95,6 +95,18 @@ def investigate(cell, order, ws, graph, root, infer, dispatch):
     ref = graph.put("probe", dict(source=attempt,observation=result), [inputs],
                     scope="finite local measurements, not a proof")
     if result["status"] != "observed":
+        if cell.mode == "capture":
+            from . import witnesses
+            route(cell, ws, "recover from prior computation")
+            def run(source, sample):
+                return dispatch("capture","L1",lambda:cell.tool("L1",VARY.spec,source,sample),
+                                [source,sample])
+            attempt = witnesses.recover(program, obs, points, run)
+            if attempt:
+                ws.record("capture", ws.remember("p", attempt["source"]), attempt["observation"])
+                recovered = graph.put("witnesses",attempt,[origin,ref],scope="matched finite traces")
+                if attempt["usable"]:
+                    return [origin,recovered], witnesses.display(attempt,obs)
         return [origin], handoff
     return [origin, ref], (handoff+"\nA second experiment. Independently check that each witness "
             "obeys the conditions. None alone does not prove impossibility.\n"+attempt+
