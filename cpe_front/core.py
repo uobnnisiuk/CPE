@@ -13,7 +13,8 @@ import zipfile
 import zlib
 
 from cpe import line
-from cpe.generative import planning, runtime as generate, verify as software
+from . import qualification
+from cpe.generative import dispatch, planning, runtime as generate, verify as software
 from cpe.generative.llama import Local
 from cpe.orders import devices, intake, runtime as sheets
 from cpe.orders.catalog import FAMILIES
@@ -51,8 +52,10 @@ def catalog():
                              limits=[limit, "表は1,000行まで"], blocked=["列・要求の不一致、未対応の条件"]))
     rows.append(dict(kind="software", title="小規模ソフトウェア", formats=["JSON"],
                      description="関数仕様と公開例からPythonモジュールを作成します。",
-                     limits=["外部仕様1件または関数3件まで", "隔離した実行環境で検査"],
-                     blocked=["公開検査例の不足", "設備が未設定"] if not _available() else ["公開検査例の不足"]))
+                     limits=["外部仕様1件または関数3件まで", "隔離した実行環境で検査",
+                             "追加検査を必須にするときは承認済み資料を .verified.json 名で添付",
+                             "全項目を承認資産から作れる場合はモデル不要"],
+                     blocked=["公開検査例の不足", "推論が必要で設備が未設定"] if not _available() else ["公開検査例の不足"]))
     return rows
 
 
@@ -91,6 +94,9 @@ def _check(request, filename, data, *, live):
     if suffix == "json":
         require(len(data) <= 200_000, "JSONは200 KB以内で指定してください。")
         obj = decode(data)
+        mandatory = filename.lower().endswith(".verified.json")
+        require(not mandatory or (type(obj) is dict and "interface" in obj
+                and not {"tickets", "sections"} & obj.keys()), qualification.EXPIRED)
         if type(obj) is dict and "tickets" in obj:
             require(request == TICKETS, "登録済みの依頼文を指定してください。「"+TICKETS+"」")
             line.validate(obj)
@@ -106,6 +112,12 @@ def _check(request, filename, data, *, live):
                         criteria=["全問に別々の原文を引用し、出典と一致",
                                   "管理者が期限内に独立審査、別工程で原文と承認を照合"])
         specs = planning.intake(obj, request)
+        authority = qualification.resolve(data, mandatory, live)
+        if authority:
+            return dict(kind="software", profile="software", products=["solution.py"],
+                        seconds=generate.LIMITS["seconds"], authority=authority,
+                        criteria=["関数の宣言・依存・操作制限を検査", "公開5例と設置側の追加12例を全件照合",
+                                  "生成設備を使用" if authority["requires_model"] else "承認済み資産で全項目を合成"])
         if live:
             require(_available(), "生成用の設備が未設定です。設置者にご確認ください。")
         examples_count = sum(len(item["tests"]) for item in specs.values())
@@ -136,13 +148,18 @@ def _source(root, filename):
     return root/("input."+filename.rpartition(".")[2].lower())
 
 
-def _produce(root, request, filename, data, strategy):
+def _produce(root, request, filename, data, strategy, authority=None):
     contract = check(request, filename, data)
     require(contract["kind"] != "folio", "独立審査が必要です。")
     plant = Plant(root)
     plant.check()
     path = _source(root, filename)
     require(strategy in ("title-first", "coverage"), "未承認の構成です。")
+    require(contract.get("authority") == authority, qualification.EXPIRED)
+    if authority:
+        checks = qualification.approved(data, authority)
+        dispatch.produce(root, data, checks, authority["assurance"], "adaptive")
+        return verify(root, request, filename, data, strategy, authority)
     save_new(path, data)
     if contract["kind"] == "tickets":
         line.run(plant, "job", path, _gold(data), line.Recipe(strategy=strategy))
@@ -151,12 +168,12 @@ def _produce(root, request, filename, data, strategy):
             generate.submit(plant, "job", request, path, model, expected_attachment=digest(data))
     else:
         sheets.submit(plant, "job", request, path)
-    return verify(root, request, filename, data, strategy)
+    return verify(root, request, filename, data, strategy, authority)
 
 
-def produce(root, request, filename, data, strategy="title-first"):
+def produce(root, request, filename, data, strategy="title-first", authority=None):
     try:
-        return _produce(root, request, filename, data, strategy)
+        return _produce(root, request, filename, data, strategy, authority)
     except (Halt, *FAULTS):
         raise Halt("注文を完了できませんでした。設備・停止状態・入力の版を確認してください。") from None
 
@@ -173,10 +190,12 @@ def _tickets(path, source, gold, strategy, hashes, stats):
             "unbound ticket order")
 
 
-def _verified(root, request, filename, data, strategy):
+def _verified(root, request, filename, data, strategy, authority=None):
     plant = Plant(root)
     plant.check()
     contract = _check(request, filename, data, live=False)
+    require(contract.get("authority") == authority, qualification.EXPIRED)
+    receipt = dispatch.verify(root, data, authority["assurance"], "adaptive") if authority else None
     kind = contract["kind"]
     src = _source(root, filename)
     require(read(src) == data, "changed attachment")
@@ -199,7 +218,7 @@ def _verified(root, request, filename, data, strategy):
         output = "delivery.json"
     else:
         package = software.verify if kind == "software" else sheets.verify
-        checked = package(path, src, request)
+        checked = receipt if authority else package(path, src, request)
         output = "delivery.zip"
         require(checked["status"] == "Verified" and checked["package"] == manifest[output], "invalid package")
     blob = read(path/output)
@@ -210,18 +229,18 @@ def _verified(root, request, filename, data, strategy):
     return result, blob
 
 
-def _replay(root, request, filename, data, strategy):
+def _replay(root, request, filename, data, strategy, authority=None):
     try:
-        return _verified(root, request, filename, data, strategy)
+        return _verified(root, request, filename, data, strategy, authority)
     except (Halt, *FAULTS):
         raise Halt("元資料、検査、出荷許可の照合が完了しませんでした。") from None
 
 
-def verify(root, request, filename, data, strategy="title-first"):
-    return _replay(root, request, filename, data, strategy)[0]
+def verify(root, request, filename, data, strategy="title-first", authority=None):
+    return _replay(root, request, filename, data, strategy, authority)[0]
 
 
-def delivery(root, request, filename, data, strategy="title-first"):
-    _, blob = _replay(root, request, filename, data, strategy)
+def delivery(root, request, filename, data, strategy="title-first", authority=None):
+    _, blob = _replay(root, request, filename, data, strategy, authority)
     require(blob is not None, "検査済みの納品物がありません。")
     return blob

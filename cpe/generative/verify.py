@@ -31,6 +31,9 @@ def check(path, pins, request, profile):
     if "routing" in pins.raw:
         from .dispatch import authorize
         authorize(pins, choice, profile, stats["seed"])
+        require(b["quality_loop"] == "e5" and b["normalization"] == "bound-v2"
+                and b["route"] == ("single" if choice.harness == "whole" else "synthesis"),
+                "wrong dispatch controller")
     compiled = choice.harness in plugins.SYNTHESIS
     if not compiled:
         bank = install(SimpleNamespace(profile=profile, generate=None), b["quality_loop"], api is not None)

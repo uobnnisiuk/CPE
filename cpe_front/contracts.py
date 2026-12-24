@@ -130,7 +130,7 @@ def public(item, journal):
         exposed["frozen"] = version(item["contract"])
     if item["role"] == "client":
         if item["check"]:
-            exposed["check"] = {k: v for k, v in item["check"].items() if k != "installation"}
+            exposed["check"] = {k: v for k, v in item["check"].items() if k not in ("installation", "authority")}
         exposed["runs"] = []
         for run in item["runs"]:
             result = run.get("result", {})

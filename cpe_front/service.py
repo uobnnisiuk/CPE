@@ -7,7 +7,7 @@ from time import time, monotonic_ns
 from threading import Timer
 
 from cpe.plant import Halt, Plant, digest, folder, require, safe_id, version
-from . import advice, contracts as ct, core, effort, folio, improve, joint
+from . import qualification, advice, contracts as ct, core, effort, folio, improve, joint
 from .store import Journal, confirm
 
 
@@ -355,6 +355,7 @@ class Service:
             self._interrupt(item, "発注者がこの注文を中止しました", "Cancelled")
         elif op in ("change", "review"):
             if op == "review":
+                qualification.confirm(item["contract"])
                 result = ct.feedback(item, actor, body)
                 if folio.is_folio(item):
                     folio.parents(self.log, item)
@@ -472,6 +473,7 @@ class Service:
                     Plant(room).check()
                 if item["role"] == "client" and action in ("production", "prepared"):
                     self._deadline(item)
+                    qualification.confirm(item["contract"])
                     if folio.is_folio(item):
                         folio.parents(self.log, item)
                 if action != "prepared":
@@ -509,6 +511,8 @@ class Service:
                 with self.log.transaction():
                     selected = folio.parents(self.log, item)
                 return folio.produce(room, args[3], item, selected)
+            if "authority" in item["contract"]["requirements"]:
+                args += (item["contract"]["requirements"]["authority"],)
             result = core.produce(*args)
             self._deadline(item)
             with self.log.transaction():
@@ -545,11 +549,14 @@ class Service:
             d = contract["draft"]
             args = (self.work/run["root"], d["request"], d["attachment"]["name"],
                     self.log.load(d["attachment"]["sha256"]), contract["deployment"]["strategy"])
+            if "authority" in contract["requirements"]:
+                args += (contract["requirements"]["authority"],)
             selected = folio.parents(self.log, item) if folio.is_folio(item) else None
         # Replay the actual Core inspection without blocking a concurrent STOP.
         blob = (core.delivery(*args) if selected is None else
                 folio.delivery(self.work, args[3], item, selected))
         with self.log.transaction():
+            qualification.confirm(contract)
             if selected is not None:
                 folio.parents(self.log, item)
             require(self.log.get(ident) == item and not self.log.get("site")["stopped"]

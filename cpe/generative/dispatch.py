@@ -75,6 +75,10 @@ def produce(root, raw, checks, approval, policy):
     plant = Plant(root)
     plant.check()
     require(digest(checks) == approval, "unapproved tests")
+    record = decode(checks)
+    require(record.keys() == {"contract", "attachment", "policy"} and
+            record["contract"] == "examples/1" and record["attachment"] == digest(raw), "wrong scope")
+    relations.supplement(decode(raw), record["policy"])
     src, qa, proof = root/"input.json", root/"assurance.json", root/"route.json"
     save_new(src, raw)
     save_new(qa, checks)
@@ -118,4 +122,25 @@ def verify(root, raw, qa_pin, policy):
             return replay(path, src, decode(raw)["request"], qa, book, proof)
         require(status in ("Blocked", "Exhausted") and not
                 {"permit.json", "gate.json", "delivery.zip"} & seal.keys(), "bad refusal")
+        stats = decode(read(path/"summary.json"))
+        events = [decode(row) for row in read(path/"events.jsonl").splitlines()]
+        stops = [e["details"] for e in events if e["event"] == "interlock" and e["sender"] == "GOV"]
+        sets = [e["details"]["record"] for e in events if e["event"] == "PluginSet"]
+        require(stops == [dict(reason=stats["reason"], status=status)]
+                and not any(e["event"] == "Delivered" for e in events)
+                and stats["arm"] == "B" and stats["attachment"] == digest(raw)
+                and stats["profile"] == version(Local("q40").profile) and stats["seed"] == 71
+                and sets == [plugins.manifest(plugins.Selection(harness=plan["route"]))]
+                and decode(read(path/"decision.json")) == dict(summary=seal["summary.json"], next="Review"),
+                "refusal drift")
+        if stats["reason"] == "QA denied":
+            from .equipment import passes
+            evidence = decode(read(path/"evidence.json"))
+            tests = relations.inspection(pins)
+            require(evidence["g1"] == seal["g1.json"] and evidence["g3"] == seal["g3.json"]
+                    and evidence["inspector"] == pins.hashes["generative/worker.py"]
+                    and evidence["checks"] == version(tests) and not passes(evidence["result"], tests),
+                    "missing QA refusal")
+        pins.check()
+        require(audit(path) == seal, "changed refusal")
         return dict(status=status)
