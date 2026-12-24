@@ -115,6 +115,21 @@ def run(cell, order, g1, steps):
             result = exercise(draft)
         if result["verdict"] == "Pass":
             break
+    alternative = None
+    if cell.mode == "reconcile":
+        from . import reconcile
+        card = experience.recall("module.py" in order["files"])
+        outline = infer("reinterpret", "L3", reconcile.obligations(order, card), 132)
+        prompt = reconcile.reconcile(order, draft, result, outline)
+        response = content(infer("reconcile", "L1", prompt, 280), order)
+        alternative = dict(parent=draft, diagnostic=result, advice=outline, result="keep")
+        if response.strip() != "KEEP":
+            cell.totals["repairs"] += 1
+            fresh = exercise(response)
+            draft, result, selected = reconcile.select(draft, result, response, fresh)
+            alternative.update(attempt=response, check=fresh, result=selected)
+        cell.log.send("observation", "L1", "L2", "Reconciliation", trace=version(alternative))
     return dict(first=first, current=draft, diagnostic=result, challenge=review,
+                reconciliation=alternative,
                 technique=card, recommendation=decision,
                 changed=digest(first.encode()) != digest(draft.encode()))

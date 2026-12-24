@@ -1,0 +1,26 @@
+{
+  "kind": "maintenance",
+  "request": "Our impact logger sometimes counts a single hammer strike twice when the sensor rings. After a hit, ignore further peaks until the magnitude falls to 30 or below. Keep the existing trigger threshold and index format.",
+  "files": {
+    "module.py": "def hit_indices(samples):\n    hits = []\n    previous = 0\n    for i, value in enumerate(samples):\n        if abs(value) >= 80 and previous < 80:\n            hits.append(i)\n        previous = abs(value)\n    return hits\n",
+    "notes.md": "Each recording starts ready to detect a hit. Samples are signed integers. A hit starts at the first sample with magnitude at least 80 while ready. The export lists zero-based sample indices."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          5,
+          94,
+          62,
+          86,
+          14,
+          91
+        ]
+      ],
+      "expected": [
+        1,
+        5
+      ]
+    }
+  ]
+}

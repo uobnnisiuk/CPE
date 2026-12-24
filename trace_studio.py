@@ -12,7 +12,7 @@ def audit_traces(root):
     measures = {}
     totals = Counter()
     reviews = {}
-    for era in (45, 46, 47):
+    for era in (45, 46, 47, 48):
         base = root/f"records/e{era}"
         data = decode(read(base/"results.json"))
         paired = summarize(base)
