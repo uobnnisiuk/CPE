@@ -8,6 +8,10 @@ CODE = "maintenance"
 
 
 def validate(order):
+    if type(order) is dict and order.get("kind") == "investigation":
+        from . import tables
+        tables.catalog(order)
+        return order
     require(type(order) is dict and order.get("kind") in (CODE, "writing", "argument"), "unsupported work")
     code = order["kind"] == CODE
     require(order.keys() == {"kind", "request", "files"} | ({"examples"} if code else set()), "scope")
@@ -44,6 +48,9 @@ def signature(order):
 
 
 def incident(order, product):
+    if order["kind"] == "investigation":
+        from . import tables
+        return tables.diagnosis(product)
     if order["kind"] == CODE:
         spec = dict(signature(order), tests=order["examples"])
         return inspect(product, [spec], observe=True)

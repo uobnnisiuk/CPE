@@ -11,9 +11,9 @@ from ..generative.equipment import LIMITS, Meter
 from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
-from . import assembly, instruments, lab, methods, work
+from . import assembly, instruments, lab, methods, work, desk, tables
 
-MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES)
+MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES, *desk.MODES)
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -21,7 +21,7 @@ EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_c
 
 def allocation(mode):
     require(mode in MODES, "installation")
-    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES) else BUDGET
+    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES, *desk.MODES) else BUDGET
 
 
 class Sources(Inputs):
@@ -46,8 +46,12 @@ class Studio(Meter):
         self.bank.items = {
             k: replace(v, capacity=self.inference_limits["calls"])
             for k, v in self.bank.items.items() if v.spec.operation == "generate"}
-        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES):
+        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES, *desk.MODES):
             self.bank.items[lab.DEVICE.identity] = lab.DEVICE
+        if mode in desk.MODES:
+            for op, device in tables.DEVICES.items():
+                if op == "python" or mode != "desk":
+                    self.bank.items[device.identity] = device
         for device in work.DEVICES:
             self.bank.items[device.identity] = device
 
@@ -59,6 +63,7 @@ class Studio(Meter):
 
 
 def execute(cell, order, replay=None):
+    require((order["kind"] == "investigation") == (cell.mode in desk.MODES), "incompatible installation")
     db, guard = cell.log, cell.guard
     objective = db.put("L4", "objective", dict(limits=cell.inference_limits, seed=cell.seed, installation=cell.model.profile,
                                                 mode=cell.mode, permission="prepare for independent review"))

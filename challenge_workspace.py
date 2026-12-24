@@ -13,11 +13,14 @@ def exercise_workspace(source, records):
     modes = decode(read(source/"manifest.json"))["modes"]
     _, orders = cohort(source, modes)
     outcomes = exercise(source, records)
-    for mode in (m for m in modes if m in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "fluid", "transfer", "workshop")):
+    for mode in (m for m in modes if m in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "fluid", "transfer", "workshop", "desk", "query")):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             extract(read(records/(mode+".zip")), root, orders)
-            key = next(k for k in orders if decode(read(root/k/"runs/job/g3.json"))["material"])
+            key = next((k for k in orders if decode(read(root/k/"runs/job/g3.json"))["material"]), None)
+            if not key:
+                outcomes[mode] = dict(skipped="no candidate")
+                continue
             room = root/key
             job = room/"runs/job"
 
@@ -57,5 +60,5 @@ def exercise_workspace(source, records):
 if __name__ == "__main__":
     import sys
     era = sys.argv[1] if len(sys.argv) > 1 else "e50"
-    require(era in ("e50", "e51", "e52", "e53", "e54", "e54x", "e55", "e55x", "e56", "e57", "e58", "e58x"), "cohort")
+    require(era in ("e50", "e51", "e52", "e53", "e54", "e54x", "e55", "e55x", "e56", "e57", "e58", "e58x", "e59"), "cohort")
     print(json.dumps(exercise_workspace(Path("examples")/era, Path("records")/era), indent=2, sort_keys=True))

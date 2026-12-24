@@ -7,6 +7,7 @@ import time
 
 from bench_playbook import cohort, extract, pack, schedule
 from bench_studio import PROTOCOL
+from cpe.studio import packet
 from cpe.studio.work import content
 from cpe.plant import (Halt, Guard, Ledger, Plant, audit, decode, digest, encode, read, require,
                        save_new, version, sync_dir)
@@ -96,7 +97,16 @@ def campaigns(source, root, sealed):
 
 
 def product_name(raw):
-    return {"writing":"article.txt", "argument":"argument.txt", "maintenance":"module.py.txt"}[decode(raw)["kind"]]
+    return {"writing":"article.txt", "argument":"argument.txt", "maintenance":"module.py.txt",
+            "investigation":"packet.json"}[decode(raw)["kind"]]
+
+
+def _deliverables(filename, candidate):
+    files = {filename: candidate}
+    if filename == "packet.json":
+        require(packet.check(candidate.decode())["verdict"] == "Pass", "invalid packet")
+        files.update({name: value.encode() for name, value in decode(candidate).items()})
+    return files
 
 
 def label(key, raw, product, pins):
@@ -176,12 +186,16 @@ def release(room, source, raw, mode, key, proof, destination, exam):
             guard.check()
             guard.db.verify()
             file = product_name(raw)
-            guard.db.send("data", "Dispatch", "Client", "Delivered", permit=permit,
-                          file=file, product=digest(candidate))
-            save_new(guard.db.path/file, candidate)
+            for name, data in _deliverables(file, candidate).items():
+                guard.db.send("data", "Dispatch", "Client", "Delivered", permit=permit,
+                              file=name, product=digest(data))
+                save_new(guard.db.path/name, data)
             guard.db.seal()
             sync_dir(guard.db.path)
-            audit(guard.db.path)
+            seal = audit(guard.db.path)
+            if file == "packet.json":
+                require(seal[file] == digest(candidate), "changed packet")
+                check_dispatch(guard.db.path, seal, file)
             guard.check()
             plant.check()
             (staging/"boundary").unlink()
@@ -256,8 +270,16 @@ def check_dispatch(path, seal, filename):
     written("Release", "permit")
     written("L3", "summary")
     written("L4", "decision")
-    add("data", "Dispatch", "Client", "Delivered", permit=seal["permit.json"],
-        file=filename, product=seal[filename])
+    delivered = {filename: seal[filename]}
+    if filename == "packet.json":
+        parts = _deliverables(filename, read(path/filename))
+        delivered = {name: digest(data) for name, data in parts.items()}
+        require(all(seal.get(name) == value for name, value in delivered.items()), "changed packet files")
+    require(set(seal) == {*delivered, "events.jsonl", "gate.json", "permit.json",
+                          "evidence.json", "summary.json", "decision.json"}, "dispatch files")
+    for name, value in delivered.items():
+        add("data", "Dispatch", "Client", "Delivered", permit=seal["permit.json"],
+            file=name, product=value)
     actual = [decode(line) for line in read(path/"events.jsonl").splitlines()]
     require(encode(actual) == encode(expected), "dispatch event mismatch")
 
@@ -321,8 +343,7 @@ def check(source, destination, exam=None):
                              manifest=meter["manifest"], mode=mode, key=key)
                 proof["reviews"] = reviews
                 filename = product_name(raw)
-                require(row["file"] == filename and set(seal) == {filename,"events.jsonl","gate.json",
-                        "permit.json","evidence.json","summary.json","decision.json"} and read(out/"evidence.json") == encode(proof)
+                require(row["file"] == filename and read(out/"evidence.json") == encode(proof)
                         and read(out/"gate.json") == encode(dict(evidence=version(proof), product=proof["product"]))
                         and read(out/"permit.json") == encode(dict(gate=seal["gate.json"], product=proof["product"]))
                         and read(out/"summary.json") == encode(dict(accept=seal["gate.json"]))

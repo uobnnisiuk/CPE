@@ -6,6 +6,7 @@ import subprocess
 
 from ..generative import equipment
 from ..plant import Halt
+from . import packet
 
 
 _CITE = re.compile(r"\[([a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}\.md)\] *")
@@ -91,6 +92,8 @@ def inspect(order, product: str) -> dict:
     invalid = _result("Inconclusive", reason="invalid inspection input")
     if type(order) is not dict or type(order.get("files")) is not dict:
         return invalid
+    if order.get("kind") == "investigation":
+        return packet.check(product)
     if type(product) is not str or not product.strip() or len(product) > 16384:
         return _result("Fail", reason="invalid product")
     files = order["files"]

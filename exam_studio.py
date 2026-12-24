@@ -4,6 +4,7 @@ import re
 import subprocess
 
 from cpe.generative.equipment import inspect
+from cpe.studio import packet
 
 
 def result(verdict, checked, *errors):
@@ -77,6 +78,11 @@ def writing(files, product):
 
 def evaluate(order, product, tests=None):
     """Return generic findings only. Never substitute mechanical checks for meaning."""
+    if type(order) is dict and order.get("kind") == "investigation":
+        receipt = packet.check(product)
+        if receipt["verdict"] == "Pass":
+            return result("Review", receipt["checked"])
+        return receipt
     if type(product) is not str or not product.strip() or len(product) > 16000:
         return result("Fail", 0, "product")
     try:
