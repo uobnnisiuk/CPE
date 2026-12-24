@@ -11,9 +11,9 @@ from ..generative.equipment import LIMITS, Meter
 from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
-from . import assembly, instruments, lab, methods, work, desk, tables, field
+from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse
 
-MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", *assembly.MODES, *desk.MODES)
+MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect", *assembly.MODES, *desk.MODES)
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -21,13 +21,13 @@ EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_c
 
 def allocation(mode):
     require(mode in MODES, "installation")
-    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", *assembly.MODES, *desk.MODES) else BUDGET
+    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect", *assembly.MODES, *desk.MODES) else BUDGET
 
 
 class Sources(Inputs):
     def __init__(self, root):
         super().__init__(root)
-        for path in [*sorted((HERE/"studio").glob("*.py")), HERE/"generative/worker.py", HERE/methods.SLOT, HERE/field.SLOT]:
+        for path in [*sorted((HERE/"studio").glob("*.py")), HERE/"generative/worker.py", HERE/methods.SLOT, HERE/field.SLOT, HERE/impasse.SLOT]:
             key = str(path.relative_to(HERE))
             self.paths[key] = path
             self.raw[key] = read(path)
@@ -46,9 +46,9 @@ class Studio(Meter):
         self.bank.items = {
             k: replace(v, capacity=self.inference_limits["calls"])
             for k, v in self.bank.items.items() if v.spec.operation == "generate"}
-        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", *assembly.MODES, *desk.MODES):
+        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect", *assembly.MODES, *desk.MODES):
             self.bank.items[lab.DEVICE.identity] = lab.DEVICE
-        if mode in ("bridge", "revisit"):
+        if mode in ("bridge", "revisit", "redirect"):
             from . import differential, grounds
             for device in (differential.DEVICE, grounds.AXES, grounds.INDEX):
                 self.bank.items[device.identity] = device
@@ -68,6 +68,7 @@ class Studio(Meter):
 
 
 def execute(cell, order, replay=None):
+    require(cell.mode!="redirect" or order["kind"]==instruments.CODE, "maintenance trial only")
     require(cell.mode in ("bridge","prior") or (order["kind"] == "investigation") == (cell.mode in desk.MODES), "incompatible installation")
     db, guard = cell.log, cell.guard
     objective = db.put("L4", "objective", dict(limits=cell.inference_limits, seed=cell.seed, installation=cell.model.profile,

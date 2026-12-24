@@ -173,6 +173,9 @@ def schedule(ws, left, managed, challenged):
 
 
 def run(cell, order, infer, dispatch, exercise):
+    from . import impasse
+    memory = impasse.installed(cell) if cell.mode=="redirect" else None
+    reconsidered = 0
     informed = cell.mode == "informed"
     composing = cell.mode in assembly.MODES
     prospective = composing or cell.mode in ("prospective", "rebuild")
@@ -191,7 +194,7 @@ def run(cell, order, infer, dispatch, exercise):
     while not end:
         left = allowance(cell)
         choice = schedule(ws, left, managed, challenged)
-        if cell.mode == "bridge" or (cell.mode == "prior" and order["kind"] == "writing"):
+        if cell.mode in ("bridge","redirect") or (cell.mode == "prior" and order["kind"] == "writing"):
             # Budget a diagnostic and possible repair. The first two actions remain free.
             if ws.ready:
                 choice = "finish"
@@ -199,6 +202,9 @@ def run(cell, order, infer, dispatch, exercise):
                 choice = "synthesize" if not ws.current else "repair"
         cause = None
         plans = cell.plan_ceiling-cell.totals["plan_calls"]
+        if (choice=="repair" and memory and reconsidered<2
+                and impasse.stalled(ws, left, plans, memory)):
+            choice = "reconsider"
         if composing and not ws.current and (ws.repeated or adaptive.needs_reader(ws, left, plans)) and choice == "act":
             choice = "synthesize"
         if not composing and (informed or scoped or cell.mode == "recast") and memo is None:
@@ -335,6 +341,14 @@ def run(cell, order, infer, dispatch, exercise):
             end = "reserve"
             break
         prepared = None
+        prefix = ""
+        if choice=="reconsider":
+            with cell.guard.commit("L3", "change repair method"):
+                cell.log.send("control","L3","L2","Composition",
+                              plan=version(memory),parent=ws.current["digest"],
+                              stages=["obligations","reconsider","check"],attempt=reconsidered)
+            prefix, prepared = impasse.prepare(order,ws,infer,reconsidered)
+            reconsidered += 1
         if composing and choice != "resolve":
             plan = assembly.propose(cell, order, ws, bank, "repair" if ws.current else "create", allowance(cell))
             if plan["method"] == "assay":
@@ -358,7 +372,7 @@ def run(cell, order, infer, dispatch, exercise):
         node = "draft" if not ws.current else choice if choice != "act" else "revise"
         raw = infer(node, "L1", prompt, 960)
         try:
-            response = content(raw, order)
+            response = content(prefix+raw, order)
         except Halt:
             if not (scoped and choice == "resolve" and ws.ready and allowance(cell)["tools"]):
                 raise

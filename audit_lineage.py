@@ -117,10 +117,11 @@ def study(era):
         with ZipFile(root/(arm+".zip")) as z:
             for key,group in stats["orders"].items():
                 out.setdefault(key,{})[arm] = material(z,key,group[arm])
-    if "bridge" in stats["totals"]:
-        control, = set(stats["totals"])-{"bridge"}
+    if len(stats["totals"])==2 and "bridge" in stats["totals"]:
+        experiment = "redirect" if "redirect" in stats["totals"] else "bridge"
+        control, = set(stats["totals"])-{experiment}
         for key,variants in out.items():
-            a,b = variants[control],variants["bridge"]
+            a,b = variants[control],variants[experiment]
             variants["matched_before"] = bool("after" in a and "before" in b and a["after"]==b["before"])
             if "after" in b and b["changed"] and b["prior_pass"] is None and variants["matched_before"]:
                 b["prior_pass"] = a["final"]
