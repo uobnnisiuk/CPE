@@ -10,12 +10,12 @@ from ..generative.equipment import LIMITS, Meter
 from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..resources import Device, Need
-from . import causal, inspector, loop, problem
+from . import causal, intent, inspector, loop, problem
 
 
 SIM = Need("simulate", "state", "paths/1", "diagnostic", "production")
 QA = Need("qualify", "policy", "policy/1", "all-paths/1", "independent")
-MODES = ("agent", "adaptive", "causal")
+MODES = ("agent", "adaptive", "causal", "intent")
 
 
 class Inputs(Pins):
@@ -43,7 +43,8 @@ class Cell(Meter):
     def __init__(self, guard, model, mode):
         super().__init__(guard, model, 71, "e5")
         self.mode = mode
-        for device in [*(causal.DEVICES if mode == "causal" else ()),
+        extra = {"causal": causal.DEVICES, "intent": (*intent.DEVICES, causal.DEVICES[1])}
+        for device in [*extra.get(mode, ()),
                        Device("state-simulator/1", SIM, frozenset({"L1"}), phases),
                        Device("policy-inspector/1", QA, frozenset({"QA"}), inspector.inspect)]:
             self.bank.items[device.identity] = device

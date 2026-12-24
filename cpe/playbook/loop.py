@@ -1,6 +1,8 @@
 """Bounded generation, simulation and replanning; no inference or release authority here."""
+from copy import deepcopy
+
 from ..plant import Halt, decode, require, version
-from . import causal, problem as p
+from . import causal, intent, problem as p
 
 
 def scope(mode, order, last, previous):
@@ -88,23 +90,38 @@ def run(cell, order, g1, history):
     for attempt in range(3):
         last = history[-1] if history else None
         guided = last is not None and cell.mode == "causal"
-        if guided:
+        assign = last is not None and cell.mode == "intent"
+        if assign:
+            strategy, keys = ("assign" if attempt == 1 else "revise"), p.slots(order)
+            hints = cell.tool("L3", intent.BOARD, order)
+            if not hints["questions"] and attempt > 1:
+                reason = "no alternative method"
+                break
+            context = intent.context(order, hints, last, attempt) if hints["questions"] else None
+        elif guided:
             strategy, keys = ("map" if attempt == 1 else "remap"), p.slots(order)
             hints = cell.tool("L3", causal.MAP, order)
             context = causal.context(order, hints, last, attempt)
         else:
             strategy, keys = scope(cell.mode, order, last, history[-2] if len(history) > 1 else None)
             context = message(order, last, strategy, keys)
-        replan = strategy in ("redesign", "map") and cell.totals["plan_calls"] < 2
+        replan = strategy in ("redesign", "map", "assign") and cell.totals["plan_calls"] < 2
         role = "L3" if not attempt or replan else "L1"
         if attempt:
             cell.totals["repairs"] += 1
-        raw = cell.complete(role, strategy, context, 280)
-        try:
-            proposal = decode(raw.encode())
-        except (ValueError, RecursionError):
-            raise Halt("malformed proposal") from None
-        if guided:
+        if context is None:
+            proposal = {}
+        else:
+            raw = cell.complete(role, strategy, context, 280)
+            try:
+                proposal = decode(raw.encode())
+            except (ValueError, RecursionError):
+                raise Halt("malformed proposal") from None
+        if assign:
+            intent.validate(hints, proposal)
+            nomination = cell.tool("L3", intent.LINK, deepcopy(order), deepcopy(hints), deepcopy(proposal))
+            proposal = intent.check(hints, proposal, nomination)
+        if assign or guided:
             require(p.valid(order, proposal, keys), "invalid commitments")
             proposal = causal.schedule(cell, order, proposal, hints)
         graph = approve(order, last, proposal, keys, strategy, g1)
