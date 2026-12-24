@@ -1,0 +1,16 @@
+def tap_charges(taps):
+    charges = []
+    spent = 0
+    last_tap = None
+    for minute in taps:
+        if minute == -1:
+            spent = 0
+            last_tap = None
+        elif last_tap is not None and minute - last_tap < 60:
+            charges.append(0)
+        else:
+            fare = min(250, 600 - spent)
+            charges.append(fare)
+            spent += fare
+            last_tap = minute
+    return charges

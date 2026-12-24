@@ -2,6 +2,10 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E73 からの引継ぎ
+
+[実測・再現と切戻し](docs/e73.md) ／ [保存記録](records/e73/README.md)。未使用の停止は records/e73y に隔離。正規受入に流用しない。
+
 ## E72 からの引継ぎ
 
 [実測・再現と切戻し](docs/e72.md) ／ [保存記録](records/e72/README.md)。式を直すときに規則の欠落と列の有効範囲の両方を扱う。

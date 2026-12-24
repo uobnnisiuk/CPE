@@ -67,14 +67,15 @@ def inspect(era, arm, key, archive, checks):
 
 def study():
     pairs = {"e70x":("mirror","loom"),"e71":("wide","compose"),
-             "e72":("prior","pattern"),"e73y":("loom","refit")}
+             "e72":("prior","pattern")}
     known = {"e70","e71x","e73","e73x"}
-    phases = ["e70","e70x","e71","e71x","e72","e73","e73x","e73y"]
+    phases = ["e70","e70x","e71","e71x","e72","e73","e73x"]
     out = reconcile(phases,known,pairs,inspect,{})
     out["matched"] = [
         compare(("e70","splice","repair"),("e73","pickup","repair")),
-        compare(("e70x","loom","feature"),("e73x","refit","feature")),
-        compare(("e73y","loom","task"),("e73y","refit","task"))]
+        compare(("e70x","loom","feature"),("e73x","refit","feature"))]
+    from quarantine_e73 import add_stops
+    add_stops(out)
     return out
 
 
