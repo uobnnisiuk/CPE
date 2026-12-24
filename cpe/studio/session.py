@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 
 from ..plant import Halt, decode, require, version
-from . import findings, handoff, instruments as io, lab
+from . import adaptive, experience, findings, handoff, instruments as io, lab
 from .work import content
 
 
@@ -79,10 +79,13 @@ class Notebook(Workspace):
     findings: list = field(default_factory=list)
     pair: dict = field(default_factory=dict)
 
-    def observe(self, order, plan, result, before):
+    def observe(self, order, plan, result, before, scoped=False):
         op = plan["op"]
         target = version(before or order["files"]["module.py"]) if op == "test" else version(order)
-        row = findings.classify(plan, result, target, self.findings)
+        if scoped:
+            row = adaptive.project(order, plan, result, target, self.findings)
+        else:
+            row = findings.classify(plan, result, target, self.findings)
         self.findings.append(row)
         # Preserve raw inputs in XRI events and the ledger. Only project scoped
         # facts into working context. A new prediction is not a new experiment.
@@ -90,10 +93,11 @@ class Notebook(Workspace):
         if row["repeat_of"] is not None:
             brief["duplicate"] = True
         prior = self.repeated
-        self.record(op, dict(input=row["method"], intent=row["intent"]), brief)
+        self.record(op, dict(input=row["method"], intent="withheld" if scoped else row["intent"]), brief)
         repeated = row["repeat_of"] is not None
         self.history[-1].update(signal=row["method"], repeat=repeated)
         self.repeated = prior+1 if repeated else 0
+        return row
 
 
 def request(order, ws, budget, challenge=False):
@@ -170,8 +174,9 @@ def schedule(ws, left, managed, challenged):
 
 def run(cell, order, infer, dispatch, exercise):
     informed = cell.mode == "informed"
-    ws = Notebook() if informed else Workspace()
-    managed = informed or cell.mode in ("supervised", "recast")
+    scoped = cell.mode == "adaptive"
+    ws = Notebook() if informed or scoped else Workspace()
+    managed = informed or scoped or cell.mode in ("supervised", "recast")
     memo = None
     challenged = False
     end = ""
@@ -180,15 +185,19 @@ def run(cell, order, infer, dispatch, exercise):
         left = allowance(cell)
         choice = schedule(ws, left, managed, challenged)
         cause = None
-        if (informed or cell.mode == "recast") and memo is None:
-            plans = cell.plan_ceiling-cell.totals["plan_calls"]
+        plans = cell.plan_ceiling-cell.totals["plan_calls"]
+        if (informed or scoped or cell.mode == "recast") and memo is None:
             cause = handoff.cause(order, ws, left, plans)
-            if informed and findings.candidate(ws, order, left, plans):
+            if scoped and adaptive.needs_reader(ws, left, plans):
+                choice, cause = "handoff", "no controlled observation"
+            elif informed and findings.candidate(ws, order, left, plans):
                 choice = "measure"
             elif informed and ws.pair and not ws.current and plans and choice not in ("close", "exhausted"):
                 choice, cause = "handoff", "unverified premise"
             elif cause:
                 choice = "handoff"
+        if scoped and choice == "challenge":
+            choice = "audit" if adaptive.can_audit(left, plans) else "finish"
         cell.log.send("control", "L3", "L2", "Route", proposal=dict(action=choice),
                       budget=left, state=version(ws.__dict__), stagnation=ws.repeated)
         if choice == "finish":
@@ -208,6 +217,10 @@ def run(cell, order, infer, dispatch, exercise):
             continue
         if choice == "handoff":
             message = handoff.analyze(order, ws, cause)
+            if scoped and cause == "no controlled observation":
+                message["text"] += ("\nThe previous check could not distinguish a prediction from reality. "
+                                    "Work from first principles. Test the proposed solution against each requirement. "
+                                    "Trace one concrete counterexample or check a consequence by a second method.")
             if informed and ws.pair:
                 message["text"] += "\n"+findings.report(ws.pair)
             advice = infer("design", "L3", message, 640).strip()
@@ -218,6 +231,35 @@ def run(cell, order, infer, dispatch, exercise):
             if left["calls"] < 1 or left["output"] < 32 or left["tokens"] < 64:
                 end = "limit"
                 break
+        elif choice == "audit":
+            draft = ws.shelf[ws.current["name"]]
+            card = experience.recall(order["kind"] == io.CODE)
+            message = adaptive.audit_request(order, draft, brief, card)
+            plan = parse(infer("audit", "L3", message, 320), message)
+            ref = adaptive.anchor(order, plan)
+            row = None
+            if ref:
+                op = plan["op"]
+                args = (order, op, plan["input"], plan["prediction"], ws.shelf, draft)
+                observed = dispatch(op, "L1", lambda: cell.tool("L1", lab.LAB, *args), args)
+                row = ws.observe(order, plan, observed, draft, True)
+            else:
+                cell.totals["rejected"] += 1
+            packet, message = adaptive.counsel(order, draft, card, ref, row, brief)
+            decision = adaptive.route(infer("consider", "L3", message, 240))
+            review = dict(plan=plan, packet=packet, technique=card, decision=decision,
+                          parent=ws.current["digest"])
+            if not decision:
+                cell.totals["rejected"] += 1
+            action = decision["action"] if decision else "no usable advice"
+            cell.log.send("control", "L3", "L2", "Disposition", action=action, review=version(review))
+            if not decision or action == "KEEP":
+                end = action
+                break
+            # Only editing scope is delegated. A fresh candidate always needs fresh inspection.
+            advice = decision["instruction"]
+            choice = "resolve"
+            challenged = True
         elif choice in ("act", "challenge"):
             challenge = choice == "challenge"
             message = request(order, ws, left, challenge)
@@ -240,8 +282,8 @@ def run(cell, order, infer, dispatch, exercise):
                 previous = ws.shelf[ws.current["name"]] if ws.current else ""
                 args = (order, op, body, plan["prediction"], ws.shelf, previous)
                 observed = dispatch(op, "L1", lambda: cell.tool("L1", lab.LAB, *args), args)
-                if informed:
-                    ws.observe(order, plan, observed, previous)
+                if informed or scoped:
+                    ws.observe(order, plan, observed, previous, scoped)
                 else:
                     ws.record(op, plan, observed)
                 if challenge:
@@ -260,12 +302,27 @@ def run(cell, order, infer, dispatch, exercise):
         if choice == "close" and ws.ready:
             end = "reserve"
             break
-        if choice == "handoff":
+        if scoped and choice == "resolve":
+            if review["decision"]["action"] == "RETHINK":
+                prompt = handoff.compose(order, brief, advice, None)
+            else:
+                prompt = writing(order, ws, "Correct only demonstrated defects. "+advice, False)
+        elif choice == "handoff":
             prompt = handoff.compose(order, brief, advice, ws.current and ws.current["check"])
         else:
             prompt = writing(order, ws, advice, choice == "reframe")
         node = "draft" if not ws.current else choice if choice != "act" else "revise"
-        response = content(infer(node, "L1", prompt, 960), order)
+        raw = infer(node, "L1", prompt, 960)
+        try:
+            response = content(raw, order)
+        except Halt:
+            if not (scoped and choice == "resolve" and ws.ready and allowance(cell)["tools"]):
+                raise
+            cell.totals["rejected"] += 1
+            parent = ws.shelf[ws.current["name"]]
+            ws.save(parent, exercise(parent))
+            end = "restore after unusable proposal" if ws.ready else "limit"
+            break
         if response.strip() == "KEEP" and ws.ready:
             end = "keep"
             break
