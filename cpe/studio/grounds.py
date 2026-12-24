@@ -17,9 +17,10 @@ def search(order, query):
     rows = []
     for name, text in sorted(order["files"].items()):
         if name.endswith(".md"):
-            for match in re.finditer(r"[^\n.!?]+(?:[.!?]+|$|\n)", text):
+            for match in re.finditer(r"[^\n]+?(?:[.!?]+(?=\s|$)|(?=\n|$))", text):
                 start = match.start()
-                rows.append((name, start, match.group()[:420]))
+                if len(match.group()) <= 420:
+                    rows.append((name, start, match.group()))
     hits = []
     if terms and rows:
         with closing(sqlite3.connect(":memory:")) as db:
@@ -65,7 +66,7 @@ def axis(csv, claim):
                 excluded=max(0,len(matched)-12)+max(0,len(alternatives)-12), source=version(csv))
 
 
-INDEX = Device("passages/1", Need("retrieve","fts5","documents/1","source-offset/1","production"),
+INDEX = Device("passages/2", Need("retrieve","fts5","documents/1","source-offset/1","production"),
                frozenset({"L1"}), search)
 AXES = Device("axes/1", Need("contrast","cell-pairs","csv-report/1","operands/1","production"),
               frozenset({"L1"}), axis)

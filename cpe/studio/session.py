@@ -191,7 +191,7 @@ def run(cell, order, infer, dispatch, exercise):
     while not end:
         left = allowance(cell)
         choice = schedule(ws, left, managed, challenged)
-        if cell.mode == "bridge":
+        if cell.mode == "bridge" or (cell.mode == "prior" and order["kind"] == "writing"):
             # Budget a diagnostic and possible repair. The first two actions remain free.
             if ws.ready:
                 choice = "finish"

@@ -74,7 +74,7 @@ class Evidence(TestCase):
         ws = Workspace()
         passed = dict(verdict="Pass")
         ws.save(old,passed)
-        cell = SimpleNamespace(inference_limits=dict(calls=5,tools=5,output=2000,tokens=9999),
+        cell = SimpleNamespace(mode="revisit",inference_limits=dict(calls=5,tools=5,output=2000,tokens=9999),
                                totals=dict(calls=0,tools=0,output_tokens=0,input_tokens=0,
                                            plan_calls=0,repairs=0),
                                plan_ceiling=4, log=SimpleNamespace(send=lambda *a,**kw:None),

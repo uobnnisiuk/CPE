@@ -2,7 +2,7 @@
 import re
 
 from ..plant import Halt, decode, require, version
-from . import desk, differential, grounds, instruments as io, packet, session, tables
+from . import desk, differential, grounds, instruments as io, links, packet, session, tables
 from .lineage import Lineage
 from .work import content
 
@@ -97,7 +97,8 @@ def revisit(cell, order, material, infer, dispatch, exercise):
     record = material["reasoning"] = dict(graph=graph.__dict__, before=parent, outcome="reserve")
     ws = material["workspace"]
     left = session.allowance(cell)
-    costs = {io.CODE:(3,3),"argument":(2,2),"writing":(1,2),"investigation":(1,2)}
+    mapped = kind in ("writing","investigation") and cell.mode == "bridge"
+    costs = {io.CODE:(3,3),"argument":(2,2),"writing":(2,2),"investigation":(2,2)}
     calls, tools = costs[kind]
     last = ws["versions"][-1]
     require(ws["shelf"][last["name"]] == parent and last["digest"] == version(parent)
@@ -178,12 +179,43 @@ def revisit(cell, order, material, infer, dispatch, exercise):
     fact = graph.put("observation",result,basis,scope={
         io.CODE:"only these inputs, no correctness verdict", "argument":"matches are not entailment",
         "writing":"quoted passages only", "investigation":"arithmetic, not applicability"}[kind])
-    choice = conflict(order,brief,body,view,infer)
+    parents = [draft, fact]
+    if mapped:
+        units = parts(kind, body)
+        if "".join(units) != body:
+            record["outcome"] = "unbound units"
+            return material
+        refs = links.bindings(order, sheet if report else None)
+        mapping = links.inspect(units, refs, view, infer)
+        if not mapping:
+            record["outcome"] = "no usable links"
+            return material
+        refs_by_unit = {}
+        for key, assessment in mapping.items():
+            anchor = assessment["source"]
+            supplier = source.get(anchor, root)
+            if anchor.startswith("row") and not anchor.endswith(".md"):
+                supplier = table
+            evidence = graph.put("basis", dict(address=anchor, digest=version(refs[anchor])),
+                                 [supplier], scope="address and bytes only")
+            ref = graph.put("claim", dict(unit=key, text=units[int(key[1:])-1], review=assessment),
+                            [draft, fact, evidence], scope="hypothesis, no entailment guarantee")
+            refs_by_unit[key] = (ref, evidence)
+        key = links.choose(mapping)
+        record["priority"] = key
+        if not key:
+            record["outcome"] = "no actionable contradiction"
+            return material
+        parents.append(refs_by_unit[key][0])
+        route("reconsider against premise")
+        choice = links.propose(key, mapping, refs, units, not report, infer)
+    else:
+        choice = conflict(order,brief,body,view,infer)
     if not choice:
         record["outcome"] = "unusable advice"
         cell.totals["rejected"] += 1
         return material
-    judgment = graph.put("interpretation",choice,[draft,fact],scope="tentative, specific to this draft")
+    judgment = graph.put("interpretation",choice,parents,scope="tentative, specific to this draft")
     record.update(judgment=judgment, outcome="retain")
     if choice["action"]=="keep":
         return material
@@ -223,6 +255,9 @@ def revisit(cell, order, material, infer, dispatch, exercise):
     next_ref = graph.put("candidate",version(updated), inputs + ([table] if report else []),
                          scope="revised, pending QA")
     graph.put("exercise",check,[next_ref],scope="local checks only")
+    if mapped:
+        graph.put("edit",dict(previous=draft, unit=key, replacement=choice["revision"]),
+                  [next_ref, refs_by_unit[key][1]], scope="editorial link only, meaning unverified")
     graph.check()
     record.update(outcome="revised", successor=next_ref)
     name = "v"+str(len(ws["versions"])+1)
