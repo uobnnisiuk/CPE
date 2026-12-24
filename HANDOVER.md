@@ -2,6 +2,10 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E74 からの引継ぎ
+
+[実測・再現と切戻し](docs/e74.md) ／ [保存記録](records/e74/README.md)。E70〜74の追加方式は研究用。未使用7対のうちE73の1対は未確定で隔離し、再利用不可。原票は別保管。全タグを取得した信頼済みクローンで `bash verify_e74_series.sh`。
+
 ## E73 からの引継ぎ
 
 [実測・再現と切戻し](docs/e73.md) ／ [保存記録](records/e73/README.md)。未使用の停止は records/e73y に隔離。正規受入に流用しない。
