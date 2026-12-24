@@ -23,12 +23,12 @@ def controls():
     return checks
 
 
-def study(root):
+def study(root, mode):
     bank = read(HERE/field.SLOT)
     require(bank == encode(extract("e59")), "incorrect historical basis")
     counts = summarize(root)
     result = {}
-    with ZipFile(root/"field.zip") as z:
+    with ZipFile(root/(mode+".zip")) as z:
         for key, group in counts["orders"].items():
             prefix = key+"/runs/job/"
             order = decode(z.read(key+"/input.json"))
@@ -87,9 +87,11 @@ def study(root):
             result[key] = dict(receipts=len(prior), route=route, measurements=measures, reviews=review,
                                equipment_changes=sum(a["action"]!=a["cold"] for a in attempts),
                                relations=derived, writing=len(writing), untraced=warnings,
-                               delivered=group["field"]["delivered"])
+                               delivered=group[mode]["delivered"])
     return dict(e59_controls_remeasured=controls(), jobs=result)
 
 
 if __name__ == "__main__":
-    sys.stdout.buffer.write(encode(study(Path(sys.argv[1]))))
+    root = Path(sys.argv[1])
+    modes = decode(read(root/"campaign.json"))["modes"]
+    sys.stdout.buffer.write(encode({mode: study(root,mode) for mode in modes if mode in ("field","lens")}))

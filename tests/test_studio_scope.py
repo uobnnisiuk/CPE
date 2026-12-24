@@ -1,0 +1,41 @@
+import unittest
+from cpe.plant import Halt
+from cpe.studio import desk, field, scope, tables
+
+
+class ScopedWork(unittest.TestCase):
+    def test_distinct_contracts(self):
+        args = scope.request("request", desk.Desk(), "propose")
+        response = scope.writer("write")
+        self.assertEqual(args["schema"]["required"], ["goal", "sql"])
+        self.assertEqual(response["schema"]["required"], ["report"])
+        self.assertEqual(scope.paragraph('{"report":"x"}'), "x")
+        self.assertEqual(scope.argument('{"goal":"what","sql":" SELECT 1 " }'), ("what","SELECT 1"))
+        for data in ('{}','{"goal": "y", "sql":"", "permit":1}', '{"sql":false,"goal":"x"}',
+                     '{"goal":"<|end","sql":"SELECT 1"}','{"report":"x"}'):
+            with self.assertRaises(Halt):
+                scope.argument(data)
+        for data in ('{}','{"report":1}', '{"report":"x","report":"y"}','{"report":"x","table":"other"}'):
+            with self.assertRaises(Halt):
+                scope.paragraph(data)
+
+    def test_tool_diagnostic_not_failed_draft(self):
+        ws = desk.Desk()
+        order = dict(kind="investigation", request="count", files={"d.csv":"t\na\nb\n"})
+        _, program = scope.argument('{"goal":"count","sql":"DELETE FROM d"}')
+        response = tables.run(order, "sql", program)
+        self.assertEqual(response["status"], "invalid")
+        ws.save_probe(order, "sql", program, "hypothesis", response)
+        msg = scope.request("count", ws, "retry")["text"]
+        self.assertNotIn("DELETE FROM d", msg)
+        self.assertIn("invalid", msg)
+        self.assertNotIn("hypothesis", msg)
+
+    def test_operands_stay_together_and_advice_has_no_authority(self):
+        data = dict(kind="investigation", request="compare", files={"d.csv":"label,n\nA,9\nB,3\n"})
+        program = "SELECT label,n FROM d"
+        observation = tables.run(data,"sql",program)
+        record = tables.record(data, "sql", program, "assume 12", observation)
+        text = field.handoff(field.relations(data, record, record["ref"]))
+        self.assertIn("n: row 1 (A) = 9 minus row 2 (B) = 3 gives 6", text)
+        self.assertNotIn("assume", text)

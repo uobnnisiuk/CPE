@@ -5,7 +5,7 @@ import sys
 from zipfile import ZipFile
 
 from cpe.plant import Halt, decode, encode, require, version
-from cpe.studio import field, packet, tables
+from cpe.studio import field, packet, scope, tables
 from cpe.studio.work import content
 from study_freedom import summarize
 
@@ -38,6 +38,7 @@ def linkage(archive, key):
     require(order == decode(archive.read(key+"/input.json")), "attachment")
     programs, reports, observations = [], [], []
     checks, handoffs, cards = [], [], []
+    scoped = {}
     for e in events:
         row = e["details"]
         if e["event"] == "Inference" and row["state"] == "ok":
@@ -54,7 +55,16 @@ def linkage(archive, key):
                     if v in row["message"]["text"]:
                         handoffs.append(dict(node=row["node"],field=k,number=row["number"]))
             if row["node"] == "program":
-                programs.append(row["message"].get("start", "")+row["response"]["text"].rstrip())
+                if row["message"]["format"] == "json":
+                    try:
+                        goal, sql = scope.argument(row["response"]["text"])
+                    except (Halt, ValueError, RecursionError):
+                        programs.append(None)
+                    else:
+                        scoped[len(programs)+1] = goal
+                        programs.append(sql)
+                else:
+                    programs.append(row["message"].get("start", "")+row["response"]["text"].rstrip())
             if row["node"] == "report":
                 reports.append(row)
         if e["event"] == "Tool" and row["device"].startswith("measure-"):
@@ -73,7 +83,7 @@ def linkage(archive, key):
                  unmeasured_programs=len(programs)-len(observations),
                  unsaved_reports=len(reports)-len(material["workspace"]["versions"] if material else []),
                  direct_projections_rejected=projections(order, observations),
-                 reports=[])
+                 scoped_calls=sorted(scoped), reports=[])
     require(len(observations) <= len(programs), "missing program")
     for event, program in zip(observations, programs):
         op = event["device"].split("-")[1].split("/")[0]
@@ -88,6 +98,8 @@ def linkage(archive, key):
         entry = ws["observations"]["m"+str(i)]
         data = entry["data"]
         op = data["method"]
+        if i in scoped:
+            require(op=="sql" and scoped[i]==data["hypothesis"],"changed tool argument")
         require(entry == tables.record(order, op, program, data["hypothesis"], event["result"]),
                 "record binding")
     for card in cards:
@@ -103,10 +115,13 @@ def linkage(archive, key):
         raw = ws["shelf"][name]
         files = decode(raw.encode())
         report = files["report.txt"]
+        reply = call["response"]["text"]
+        if call["message"]["format"] == "json":
+            reply = scope.paragraph(reply)
         require(raw == packet.make(report, result["columns"], result["rows"])
                 and files["table.csv"] in call["message"]["text"]
                 and version(report) == link["report"]
-                and report == content(call["response"]["text"], order), "writer handoff")
+                and report == content(reply, order), "writer handoff")
         for card in cards:
             require(link["ref"] == card["parent"] and field.handoff(card) in call["message"]["text"],
                     "comparison not transferred")

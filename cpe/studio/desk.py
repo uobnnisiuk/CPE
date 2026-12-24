@@ -5,7 +5,7 @@ from . import instruments as io, lab, packet, tables
 from .session import Workspace, allowance, parse
 from .work import content
 
-MODES = ("desk", "query", "field")
+MODES = ("desk", "query", "field", "lens")
 
 
 @dataclass
@@ -85,6 +85,7 @@ def measure(cell, order, ws, brief, plan, infer, dispatch):
     prefix = brief+"\nPrevious observations:\n"+ws.view()+"\nTentative plan: "+plan["intent"][:450]
     text = (prefix+"\nCompute the exact requested table.csv, including column names and order, from the "
             "complete input. Preserve names and case. Max 16 rows. Return only code, no commentary.")
+    intent = plan["intent"]
     if op == "python":
         message = dict(format="python", start="def trial(data):\n", text=text+
                        "\nImplement def trial(data): where data maps each table name to a list of row dicts "
@@ -96,12 +97,17 @@ def measure(cell, order, ws, brief, plan, infer, dispatch):
         message = dict(format="text", start="SELECT ", text=text+
                        "\nOne SQLite SELECT only. Give output aliases with AS, use single quotes for "
                        "text values. Aggregates, joins and CASE expressions are available.")
-    code = message["start"] + infer("program", "L1", message, 650).rstrip()
+    if cell.mode == "lens" and op == "sql":
+        from . import scope
+        args = scope.request(brief, ws, intent)
+        intent, code = scope.argument(infer("program", "L1", args, 650))
+    else:
+        code = message["start"] + infer("program", "L1", message, 650).rstrip()
     require("<|" not in code and "\x00" not in code and len(code) <= 3200, "invalid program")
     device = tables.DEVICES[op]
     outcome = dispatch("measure", "L1", lambda: cell.tool("L1", device.spec, order, code),
                        [op, code, version(order)])
-    ws.save_probe(order, op, code, plan["intent"], outcome)
+    ws.save_probe(order, op, code, intent, outcome)
 
 
 def compose(order, ws, name, brief, infer, exercise, advice=""):
@@ -117,7 +123,12 @@ def compose(order, ws, name, brief, infer, exercise, advice=""):
     if ws.current:
         prompt += ("\nRepair these defects: "+io.compact(ws.current["check"])+
                    "\nPrior draft: "+decode(ws.shelf[ws.current["name"]].encode())["report.txt"][:800])
-    report = content(infer("report", "L1", dict(format="text", text=prompt), 390), order)
+    if cell.mode == "lens":
+        from . import scope
+        reply = scope.paragraph(infer("report", "L1", scope.writer(prompt), 390))
+    else:
+        reply = infer("report", "L1", dict(format="text", text=prompt), 390)
+    report = content(reply, order)
     product = packet.make(report, table["columns"], table["rows"])
     ws.save(product, exercise(product))
     ws.bindings[ws.current["name"]] = dict(measurement=name, ref=ref, report=version(report))
@@ -127,7 +138,7 @@ def run(cell, order, infer, dispatch, exercise):
     ws, brief = Desk(), briefing(order)
     interrupted = ""
     try:
-        if cell.mode == "field":
+        if cell.mode in ("field", "lens"):
             from . import field
             field.supervise(cell, order, ws, brief, infer, dispatch, exercise)
         else:
