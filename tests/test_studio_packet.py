@@ -80,13 +80,16 @@ class PacketRelease(unittest.TestCase):
         (source/"criteria.json").write_bytes(encode(pins))
         (exam/"k.exam.md").write_bytes(b"rubric")
         code = grading.label("k", raw, PRODUCT, pins)
-        (source/"blind.json").write_bytes(encode({code: {}}))
+        display = {code: dict(input=ORDER, product=PRODUCT, rubric="rubric")}
+        (source/"blind.json").write_bytes(encode(display))
         votes = [{code: dict(accept=True, reason=k)} for k in "ab"]
         for k, vote in zip("ab", votes):
             (source/f"review-{k}.json").write_bytes(encode(vote))
         grading.opinions(exam, close=True)
-        def decide(reviews):
-            return grading.decide(ORDER, "k", PRODUCT, {}, pins, reviews, raw)
+        def decide(reviews, shown=display):
+            return grading.decide(ORDER, "k", PRODUCT, {"k.exam.md":b"rubric"}, pins, reviews, raw, shown)
+        with self.assertRaisesRegex(Halt, "reviewed content mismatch"):
+            decide(votes, {code: {}})
         self.assertFalse(decide(votes[:1])["passed"])
         self.assertFalse(decide([votes[0], {code: dict(accept=False, reason="unsupported")}])["passed"])
         proof = dict(**decide(votes), registry=version(pins), source=digest(raw), mode="m", key="k",
@@ -100,6 +103,8 @@ class PacketRelease(unittest.TestCase):
         for name, value in decode(PRODUCT.encode()).items():
             self.assertEqual(read(out/name), value.encode())
         events = read(out/"events.jsonl")
+        self.assertEqual([e["details"]["file"] for e in map(decode, events.splitlines())
+                          if e["event"] == "Delivered"], ["report.txt", "table.csv"])
         (out/"events.jsonl").write_bytes(events.replace(b"table.csv", b"report.txt"))
         with self.assertRaisesRegex(Halt, "event mismatch"):
             grading.check_dispatch(out, seal, file)

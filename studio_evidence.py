@@ -15,7 +15,7 @@ from cpe.studio.runtime import Sources, allocation, verify
 from exam_studio import evaluate
 
 
-def opinions(exam, *, close=False):
+def opinions(exam, *, close=False, display=None):
     """The trusted assessment operator closes a batch after both reviewers finish."""
     root = exam.parent
     seal = root/"reviews.sealed.json"
@@ -34,6 +34,8 @@ def opinions(exam, *, close=False):
         save_new(seal, receipt)
         sync_dir(root)
     require(read(seal) == receipt, "unconfirmed review revision")
+    if display is not None:
+        display.update(packets)
     return votes
 
 
@@ -135,12 +137,14 @@ def blind(source, root, exam, destination):
     print(len(cases), "unique review packets")
 
 
-def decide(order, key, product, exam, pins, votes, raw):
+def decide(order, key, product, exam, pins, votes, raw, display):
     tests = decode(exam[key+".exam.json"]) if order["kind"] == "maintenance" else None
     result = evaluate(order, product, tests)
     observations = []
     if order["kind"] != "maintenance":
         identity = label(key, raw, product, pins)
+        require(encode(display.get(identity)) == encode(dict(input=decode(raw), product=product,
+                rubric=exam[key+".exam.md"].decode())), "reviewed content mismatch")
         for opinion in votes:
             verdict = opinion[identity]
             require(type(verdict["accept"]) is bool and type(verdict["reason"]) is str
@@ -168,8 +172,9 @@ def release(room, source, raw, mode, key, proof, destination, exam):
         _, orders = cohort(source, modes)
         require(mode in modes and orders[key] == raw == read(room/"input.json"), "wrong order")
         pins = criteria(source, orders)
-        votes = opinions(exam)
-        current = decide(decode(raw), key, candidate.decode(), snapshot(exam, pins), pins, votes, raw)
+        display = {}
+        votes = opinions(exam, display=display)
+        current = decide(decode(raw), key, candidate.decode(), snapshot(exam, pins), pins, votes, raw, display)
         attested = dict(**current, registry=version(pins), source=digest(raw), reviews=[version(v) for v in votes],
                         manifest=digest(read(job/"manifest.json")), mode=mode, key=key)
         require(current["passed"] is True and encode(proof) == encode(attested), "receipt mismatch")
@@ -187,8 +192,9 @@ def release(room, source, raw, mode, key, proof, destination, exam):
             guard.db.verify()
             file = product_name(raw)
             for name, data in _deliverables(file, candidate).items():
-                guard.db.send("data", "Dispatch", "Client", "Delivered", permit=permit,
-                              file=name, product=digest(data))
+                if name != "packet.json":
+                    guard.db.send("data", "Dispatch", "Client", "Delivered", permit=permit,
+                                  file=name, product=digest(data))
                 save_new(guard.db.path/name, data)
             guard.db.seal()
             sync_dir(guard.db.path)
@@ -221,7 +227,8 @@ def grade(source, root, exam, destination):
 
 
 def _grade(source, root, exam, destination):
-    votes = opinions(exam)
+    display = {}
+    votes = opinions(exam, display=display)
     runs = {}
     orders, archives = campaigns(source, root, runs)
     pins = criteria(source, orders)
@@ -235,7 +242,7 @@ def _grade(source, root, exam, destination):
         start = time.monotonic_ns()
         raw = orders[key]
         order = decode(raw)
-        graded = {k: decide(order, key, material[k], files, pins, votes, raw)
+        graded = {k: decide(order, key, material[k], files, pins, votes, raw, display)
                   for k in ("first", "current") if k in material} if material else {}
         delivered = None
         if stats["status"] == "Review" and graded["current"]["passed"]:
@@ -278,8 +285,9 @@ def check_dispatch(path, seal, filename):
     require(set(seal) == {*delivered, "events.jsonl", "gate.json", "permit.json",
                           "evidence.json", "summary.json", "decision.json"}, "dispatch files")
     for name, value in delivered.items():
-        add("data", "Dispatch", "Client", "Delivered", permit=seal["permit.json"],
-            file=name, product=value)
+        if name != "packet.json":
+            add("data", "Dispatch", "Client", "Delivered", permit=seal["permit.json"],
+                file=name, product=value)
     actual = [decode(line) for line in read(path/"events.jsonl").splitlines()]
     require(encode(actual) == encode(expected), "dispatch event mismatch")
 
@@ -294,7 +302,8 @@ def check(source, destination, exam=None):
         type(h) is str and re.fullmatch("[a-f0-9]{64}", h) for h in reviews), "opinion identifiers")
     if exam:
         files = snapshot(exam, pins)
-        votes = opinions(exam)
+        display = {}
+        votes = opinions(exam, display=display)
         require(results["reviews"] == [version(v) for v in votes], "review revision")
     require(results["criteria"] == pins and set(modes) == results["archives"].keys() == results["arms"].keys(),
             "report versions")
@@ -318,7 +327,7 @@ def check(source, destination, exam=None):
             for k, result in row["grades"].items():
                 require(result["product"] == digest(material[k].encode()), "candidate")
                 if exam:
-                    require(encode(result) == encode(decide(decode(raw), key, material[k], files, pins, votes, raw)),
+                    require(encode(result) == encode(decide(decode(raw), key, material[k], files, pins, votes, raw, display)),
                             "independent score")
                 if decode(raw)["kind"] != "maintenance":
                     tech = evaluate(decode(raw), material[k])

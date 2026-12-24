@@ -67,7 +67,7 @@ def exercise(source, records):
         rows = result/"results.json"
         raw = read(rows)
         report = decode(raw)
-        row = next(r for arm in report["arms"].values() for r in arm.values() if "current" in r["grades"])
+        row = next(r for arm in report["arms"].values() for r in arm.values())
         row["file"] = None if row["file"] else "article.txt"
         rows.write_bytes(encode(report))
         outcomes["false_dispatch_claim"] = reject(review, "dispatch")
