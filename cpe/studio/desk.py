@@ -5,7 +5,7 @@ from . import instruments as io, lab, packet, tables
 from .session import Workspace, allowance, parse
 from .work import content
 
-MODES = ("desk", "query", "field", "lens", "split", "revisit", "stress")
+MODES = ("desk", "query", "field", "lens", "split", "revisit", "stress", "pattern")
 
 
 @dataclass
@@ -98,7 +98,7 @@ def measure(cell, order, ws, brief, plan, infer, dispatch):
         message = dict(format="text", start="SELECT ", text=text+
                        "\nOne SQLite SELECT only. Give output aliases with AS, use single quotes for "
                        "text values. Aggregates, joins and CASE expressions are available.")
-    if cell.mode in ("lens", "split", "revisit", "prior", "bridge", "stress") and op == "sql":
+    if cell.mode in ("lens", "split", "revisit", "prior", "bridge", "stress", "pattern") and op == "sql":
         from . import scope
         args = scope.request(brief, ws, intent)
         intent, code = scope.argument(infer("program", "L1", args, 650))
@@ -124,7 +124,7 @@ def compose(cell, order, ws, name, brief, infer, exercise, advice=""):
     if ws.current:
         prompt += ("\nRepair these defects: "+io.compact(ws.current["check"])+
                    "\nPrior draft: "+decode(ws.shelf[ws.current["name"]].encode())["report.txt"][:800])
-    if cell.mode in ("lens", "split", "revisit", "prior", "bridge", "stress"):
+    if cell.mode in ("lens", "split", "revisit", "prior", "bridge", "stress", "pattern"):
         from . import scope
         reply = scope.paragraph(infer("report", "L1", scope.writer(prompt), 390))
     else:
@@ -139,7 +139,7 @@ def run(cell, order, infer, dispatch, exercise):
     ws, brief = Desk(), briefing(order)
     interrupted = ""
     try:
-        if cell.mode in ("field", "lens", "split", "revisit", "prior", "bridge", "stress"):
+        if cell.mode in ("field", "lens", "split", "revisit", "prior", "bridge", "stress", "pattern"):
             from . import field
             field.supervise(cell, order, ws, brief, infer, dispatch, exercise)
         else:

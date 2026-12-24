@@ -73,9 +73,14 @@ def plan(cell, order, ws, left, prior, failures):
     return action
 
 
-def review(brief, data, infer):
-    text = (brief+"\nA proposed table came from this program:\n"+data["program"][:1500]+
-            "\nActual output:\n"+io.compact(data["result"])[:1300]+
+def review(brief, data, infer, *, complete=False):
+    if complete:
+        from .pattern import view
+        code, observed = data["program"], io.compact(view(data["result"], 1400))
+    else:
+        code, observed = data["program"][:1500], io.compact(data["result"])[:1300]
+    text = (brief+"\nA proposed table came from this program:\n"+code+
+            "\nActual output:\n"+observed+
             "\nReview ONLY table correctness against the request, including headers, units, source "
             "coverage, filters and ordering. Removal sensitivity is not proof. If there is a "
             "specific defect set action to replace and state a correction. Otherwise keep. "
@@ -149,7 +154,12 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
         ws.record("allocate", version(request), selected)
         cell.log.send("control", "L3", "L2", "Allocation", selection=selected,
                       context=version(analysis), budget=allowance(cell))
+    if cell.mode == "pattern":
+        from . import pattern
+        chosen = pattern.solution(cell, order, brief, ws, infer, dispatch, review)
     for turn in range(4):
+        if chosen or (cell.mode == "pattern" and cell.totals["plan_calls"] >= cell.plan_ceiling):
+            break
         left = allowance(cell)
         if left["calls"] < 3 or left["tools"] < 3 or left["tokens"] < 4096:
             break
