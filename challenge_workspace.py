@@ -13,7 +13,7 @@ def exercise_workspace(source, records):
     modes = decode(read(source/"manifest.json"))["modes"]
     _, orders = cohort(source, modes)
     outcomes = exercise(source, records)
-    for mode in (m for m in modes if m in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild")):
+    for mode in (m for m in modes if m in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "fluid", "transfer")):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             extract(read(records/(mode+".zip")), root, orders)
@@ -57,5 +57,5 @@ def exercise_workspace(source, records):
 if __name__ == "__main__":
     import sys
     era = sys.argv[1] if len(sys.argv) > 1 else "e50"
-    require(era in ("e50", "e51", "e52", "e53", "e54", "e54x", "e55", "e55x"), "cohort")
+    require(era in ("e50", "e51", "e52", "e53", "e54", "e54x", "e55", "e55x", "e56", "e57"), "cohort")
     print(json.dumps(exercise_workspace(Path("examples")/era, Path("records")/era), indent=2, sort_keys=True))

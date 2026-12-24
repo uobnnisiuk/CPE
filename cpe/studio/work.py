@@ -3,7 +3,7 @@ import re
 from . import experience
 from ..plant import decode, digest, require, version
 from ..resources import Device, Need
-from . import inspection, instruments as io
+from . import assembly, inspection, instruments as io
 
 CHECK = Need("exercise", "draft", "content/1", "diagnostic", "production")
 PROBE = Need("challenge", "evidence", "question/1", "observation", "production")
@@ -62,7 +62,7 @@ def run(cell, order, g1, steps):
     def exercise(text):
         return dispatch("check", "L1", lambda: cell.tool("L1", CHECK, order, text), text)
 
-    if cell.mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild"):
+    if cell.mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES):
         from . import session
         return session.run(cell, order, infer, dispatch, exercise)
 

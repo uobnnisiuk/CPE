@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 
 from ..plant import Halt, decode, require, version
-from . import adaptive, experience, findings, forecast, handoff, instruments as io, lab
+from . import adaptive, assembly, methods, experience, findings, forecast, handoff, instruments as io, lab
 from .work import content
 
 
@@ -174,10 +174,16 @@ def schedule(ws, left, managed, challenged):
 
 def run(cell, order, infer, dispatch, exercise):
     informed = cell.mode == "informed"
-    prospective = cell.mode in ("prospective", "rebuild")
+    composing = cell.mode in assembly.MODES
+    prospective = composing or cell.mode in ("prospective", "rebuild")
     scoped = prospective or cell.mode == "adaptive"
     ws = Notebook() if informed or scoped else Workspace()
     managed = informed or scoped or cell.mode in ("supervised", "recast")
+    bank = None
+    if composing:
+        ws.decisions = []
+        if cell.mode == "transfer":
+            bank = methods.install(cell.guard.pins, cell.model.profile, cell.inference_limits)
     memo = None
     challenged = False
     end = ""
@@ -187,7 +193,9 @@ def run(cell, order, infer, dispatch, exercise):
         choice = schedule(ws, left, managed, challenged)
         cause = None
         plans = cell.plan_ceiling-cell.totals["plan_calls"]
-        if (informed or scoped or cell.mode == "recast") and memo is None:
+        if composing and not ws.current and (ws.repeated or adaptive.needs_reader(ws, left, plans)) and choice == "act":
+            choice = "synthesize"
+        if not composing and (informed or scoped or cell.mode == "recast") and memo is None:
             cause = handoff.cause(order, ws, left, plans)
             if scoped and adaptive.needs_reader(ws, left, plans):
                 choice, cause = "handoff", "no controlled observation"
@@ -239,6 +247,8 @@ def run(cell, order, infer, dispatch, exercise):
             draft = ws.shelf[ws.current["name"]]
             card = experience.recall(order["kind"] == io.CODE)
             if prospective:
+                if composing:
+                    assembly.propose(cell, order, ws, bank, "inspect", left)
                 def measure(op, body, source):
                     args = (order, op, body, "", ws.shelf, source)
                     return dispatch(op, "L1", lambda: cell.tool("L1", lab.LAB, *args), args)
@@ -318,8 +328,15 @@ def run(cell, order, infer, dispatch, exercise):
         if choice == "close" and ws.ready:
             end = "reserve"
             break
-        if scoped and choice == "resolve":
-            if cell.mode == "rebuild" and review["decision"]["action"] == "PATCH":
+        prepared = None
+        if composing and choice != "resolve":
+            plan = assembly.propose(cell, order, ws, bank, "repair" if ws.current else "create", allowance(cell))
+            prepared = assembly.prepare(order, ws, plan, infer, brief)
+        if prepared:
+            prompt = prepared
+        elif scoped and choice == "resolve":
+            reset = cell.mode == "rebuild" or (composing and ws.decisions[-1]["view"] == "fresh")
+            if reset and review["decision"]["action"] == "PATCH":
                 prompt = handoff.rebuild(order, brief, advice)
             elif review["decision"]["action"] == "RETHINK":
                 prompt = handoff.compose(order, brief, advice, None)

@@ -124,7 +124,7 @@ def summarize(root):
     results = json.loads((root / "results.json").read_bytes())
     modes, arms = campaign["modes"], results["arms"]
     require(modes in (MODES[:2], MODES[:3], MODES, ["supervised", "recast"], ["informed"], ["wide", "recast", "adaptive"],
-                     ["prospective"], ["wide", "prospective"], ["rebuild"],
+                     ["prospective"], ["wide", "prospective"], ["rebuild"], ["transfer"], ["wide", "fluid", "transfer"],
                      ["wide", "prospective", "rebuild"]) and set(modes) == arms.keys() == results["archives"].keys(), root)
     orders = {key: {} for key in sorted(arms[modes[0]])}
     counts, traces, inputs = {}, {}, {}

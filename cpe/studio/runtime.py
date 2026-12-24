@@ -11,9 +11,9 @@ from ..generative.equipment import LIMITS, Meter
 from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
-from . import instruments, lab, work
+from . import assembly, instruments, lab, methods, work
 
-MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild")
+MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES)
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -21,13 +21,13 @@ EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_c
 
 def allocation(mode):
     require(mode in MODES, "installation")
-    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild") else BUDGET
+    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES) else BUDGET
 
 
 class Sources(Inputs):
     def __init__(self, root):
         super().__init__(root)
-        for path in [*sorted((HERE/"studio").glob("*.py")), HERE/"generative/worker.py"]:
+        for path in [*sorted((HERE/"studio").glob("*.py")), HERE/"generative/worker.py", HERE/methods.SLOT]:
             key = str(path.relative_to(HERE))
             self.paths[key] = path
             self.raw[key] = read(path)
@@ -46,7 +46,7 @@ class Studio(Meter):
         self.bank.items = {
             k: replace(v, capacity=self.inference_limits["calls"])
             for k, v in self.bank.items.items() if v.spec.operation == "generate"}
-        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild"):
+        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES):
             self.bank.items[lab.DEVICE.identity] = lab.DEVICE
         for device in work.DEVICES:
             self.bank.items[device.identity] = device
