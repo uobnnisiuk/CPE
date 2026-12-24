@@ -62,6 +62,10 @@ def run(cell, order, g1, steps):
     def exercise(text):
         return dispatch("check", "L1", lambda: cell.tool("L1", CHECK, order, text), text)
 
+    if cell.mode in ("wide", "supervised"):
+        from . import session
+        return session.run(cell, order, infer, dispatch, exercise)
+
     exploratory = cell.mode == "inquiry"
     card = (experience.recall("module.py" in order["files"])
             if cell.mode in ("guided", "inquiry") else None)

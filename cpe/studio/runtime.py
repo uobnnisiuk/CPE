@@ -11,9 +11,9 @@ from ..generative.equipment import LIMITS, Meter
 from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
-from . import instruments, work
+from . import instruments, lab, work
 
-MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room")
+MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised")
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -21,7 +21,7 @@ EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_c
 
 def allocation(mode):
     require(mode in MODES, "installation")
-    return EXTENDED if mode == "room" else BUDGET
+    return EXTENDED if mode in ("room", "wide", "supervised") else BUDGET
 
 
 class Sources(Inputs):
@@ -46,6 +46,8 @@ class Studio(Meter):
         self.bank.items = {
             k: replace(v, capacity=self.inference_limits["calls"])
             for k, v in self.bank.items.items() if v.spec.operation == "generate"}
+        if mode in ("wide", "supervised"):
+            self.bank.items[lab.DEVICE.identity] = lab.DEVICE
         for device in work.DEVICES:
             self.bank.items[device.identity] = device
 
@@ -80,7 +82,9 @@ def execute(cell, order, replay=None):
         checks = cell.tool("QA", work.ACCEPT, decode(guard.pins.raw["order"]), product)
         proof = dict(product=digest(product.encode()), g1=contract, g3=ref, result=checks)
         db.put("QA", "evidence", proof)
-        if (checks["verdict"] == "Pass" and checks["checked"] > 0 and not checks["errors"]
+        if material.get("terminal") == "limit":
+            reason = "unresolved at work limit"
+        elif (checks["verdict"] == "Pass" and checks["checked"] > 0 and not checks["errors"]
                 and material["diagnostic"]["verdict"] == "Pass"):
             status = "Review"
         else:

@@ -96,12 +96,14 @@ class Meter(XRI):
                        message=message, seed=seed, state="denied", call=self.guard.calls)
             try:
                 count = self.model.count(message, min(self.remaining(), 4))
+                # A pre-generation denial also needs its measured count on replay.
+                row["count"] = count
                 space = min(limits["context"]-count, limits["tokens"]-s["input_tokens"]
                             -s["output_tokens"]-count, limits["output"]-s["output_tokens"])
                 if space < 16:
                     raise Halt("token budget", "Exhausted")
                 limit = min(maximum, space)
-                row.update(count=count, maximum=limit)
+                row["maximum"] = limit
                 self.guard.check()
                 response = device.run(message, limit, seed, min(self.remaining(), timeout))
                 row.update(response=response, state="ok")
