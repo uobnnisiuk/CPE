@@ -1,0 +1,93 @@
+{
+  "request": "Report which size bands are represented in a set of display headlines for the typesetting desk.",
+  "interface": {
+    "name": "galley",
+    "args": [
+      "deviations"
+    ],
+    "spec": "deviations gives each headline width minus the available space in whole typographic points. A negative value means space remains. The desk accepts deviations of up to seven points in either direction. The input is a list of 0 to 32 integers from -1000 to 1000 inclusive. Return integer fields, all zero when the list is empty.",
+    "fields": {
+      "short": "Number of headlines more than seven points too narrow.",
+      "long": "Number of headlines more than seven points too wide.",
+      "fits": "Number of headlines within the accepted band, including both limits."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "short": 0,
+          "long": 0,
+          "fits": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -14,
+            -8,
+            -7,
+            -3
+          ]
+        ],
+        "expected": {
+          "short": 2,
+          "long": 0,
+          "fits": 2
+        }
+      },
+      {
+        "args": [
+          [
+            2,
+            4,
+            7,
+            7,
+            9
+          ]
+        ],
+        "expected": {
+          "short": 0,
+          "long": 1,
+          "fits": 4
+        }
+      },
+      {
+        "args": [
+          [
+            -7,
+            7,
+            0,
+            0
+          ]
+        ],
+        "expected": {
+          "short": 0,
+          "long": 0,
+          "fits": 4
+        }
+      },
+      {
+        "args": [
+          [
+            -24,
+            8,
+            15,
+            -1,
+            19,
+            0,
+            -7,
+            1,
+            -15
+          ]
+        ],
+        "expected": {
+          "short": 2,
+          "long": 3,
+          "fits": 4
+        }
+      }
+    ]
+  }
+}

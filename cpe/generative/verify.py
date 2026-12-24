@@ -28,6 +28,9 @@ def check(path, pins, request, profile):
             and a["parent"] == version(obj) and b["g1"] == version(a)
             and c["g2"] == version(b), "contract binding")
     choice = plugins.restore(b["plugins"])
+    if "routing" in pins.raw:
+        from .dispatch import authorize
+        authorize(pins, choice, profile, stats["seed"])
     compiled = choice.harness in plugins.SYNTHESIS
     if not compiled:
         bank = install(SimpleNamespace(profile=profile, generate=None), b["quality_loop"], api is not None)
@@ -170,10 +173,10 @@ def check(path, pins, request, profile):
     return code
 
 
-def verify(path, attachment, request, assurance=None, stock=None):
+def verify(path, attachment, request, assurance=None, stock=None, routing=None):
     from .runtime import Inputs
     from .llama import approved
-    pins = Inputs(attachment, assurance, stock)
+    pins = Inputs(attachment, assurance, stock, routing)
     manifest = audit(path)
     profile = approved(decode(read(path/"objective.json"))["equipment"])
     code = check(path, pins, request, profile)

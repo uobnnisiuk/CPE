@@ -1,0 +1,99 @@
+{
+  "request": "Produce a departure reliability report for the regional railway timetable team.",
+  "interface": {
+    "name": "departures",
+    "args": [
+      "offsets"
+    ],
+    "spec": "offsets gives actual departure time minus scheduled departure time, in minutes, for each train. Negative means early and positive means late. The input is a list of 0 to 32 integers from -1000 to 1000 inclusive. Return integer fields, all zero when the list is empty.",
+    "fields": {
+      "trips": "Number of trains in the report.",
+      "early": "Number of trains that departed before their scheduled time.",
+      "delay": "Total minutes of lateness, without credit for early departures.",
+      "worst": "Greatest departure error in minutes, regardless of direction."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "trips": 0,
+          "early": 0,
+          "delay": 0,
+          "worst": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -12,
+            -3,
+            -12
+          ]
+        ],
+        "expected": {
+          "trips": 3,
+          "early": 3,
+          "delay": 0,
+          "worst": 12
+        }
+      },
+      {
+        "args": [
+          [
+            8,
+            13,
+            4,
+            1
+          ]
+        ],
+        "expected": {
+          "trips": 4,
+          "early": 0,
+          "delay": 26,
+          "worst": 13
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            -22,
+            5,
+            5,
+            -1,
+            0,
+            9
+          ]
+        ],
+        "expected": {
+          "trips": 7,
+          "early": 2,
+          "delay": 19,
+          "worst": 22
+        }
+      },
+      {
+        "args": [
+          [
+            4,
+            0,
+            -6,
+            19,
+            -6,
+            2,
+            -3,
+            -1
+          ]
+        ],
+        "expected": {
+          "trips": 8,
+          "early": 4,
+          "delay": 25,
+          "worst": 19
+        }
+      }
+    ]
+  }
+}

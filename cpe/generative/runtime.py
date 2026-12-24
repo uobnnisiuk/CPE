@@ -11,10 +11,12 @@ from .equipment import LIMITS, Meter, passes
 
 
 class Inputs(Pins):
-    def __init__(self, attachment, assurance=None, stock=None):
+    def __init__(self, attachment, assurance=None, stock=None, routing=None):
         self.paths = {"order": attachment}
         if assurance is not None:
             self.paths["assurance"] = assurance
+        if routing is not None:
+            self.paths.update({"routing": routing, "stock.py": HERE/"stock.py"})
         if stock is not None:
             self.paths.update({"stock": stock, "stock.py": HERE/"stock.py"})
         files = list((HERE/"generative").glob("*.py")) + [
@@ -137,7 +139,7 @@ def produce(meter, order, request, specs, states, first, normalization, route, e
 def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy="auto",
            normalization="bound-v2", loop=None, route="auto", selection=plugins.Selection(),
            expected_attachment=None, assurance=None, expected_assurance=None, spent_ns=0,
-           expected_stock=None):
+           expected_stock=None, routing=None, expected_routing=None):
     """A is a measurement-only flat agent. The order CLI always uses B."""
     require(type(spent_ns) is int and 0 <= spent_ns < LIMITS["seconds"] * 10**9, "preparation budget")
     start = time.monotonic() - spent_ns/1e9
@@ -153,7 +155,7 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
         private.runs = folder(plant.root/".pending")
         transfer = (type(selection) is plugins.Selection and type(selection.harness) is str
                     and selection.harness in plugins.TRANSFER)
-        pins = Inputs(attachment, assurance, plant.root/"stock.json" if transfer else None)
+        pins = Inputs(attachment, assurance, plant.root/"stock.json" if transfer else None, routing)
         db = Ledger(private, name)
         guard = Guard(db, pins)
         guard.deadline = start + LIMITS["seconds"]
@@ -166,6 +168,12 @@ def submit(plant, name, request, attachment, model, seed=71, *, arm="B", policy=
                     "attachment changed before intake")
             require(expected_assurance is None or expected_assurance == pins.hashes.get("assurance"),
                     "changed QA contract")
+            if routing is not None or expected_routing is not None:
+                from .dispatch import authorize as authorize_route
+                require(expected_routing and expected_routing == pins.hashes.get("routing")
+                        and expected_attachment and expected_assurance and arm == "B"
+                        and route == "single" and loop == "e5", "dispatch scope")
+                authorize_route(pins, selection, model.profile, seed)
             require(assurance is None or arm == "B", "requires independent inspection")
             require((transfer and expected_stock == pins.hashes["stock"]
                      and expected_assurance and decode(pins.raw["assurance"])["contract"] == "examples/1")

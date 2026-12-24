@@ -1,0 +1,96 @@
+{
+  "request": "Summarize night-to-night changes at a bird roost for a wetland survey team.",
+  "interface": {
+    "name": "roost",
+    "args": [
+      "counts"
+    ],
+    "spec": "counts gives a nightly census in chronological order, expressed as the signed number of birds above or below a fixed reference count. Compare each night after the first with the immediately preceding night. There are no comparisons for a single night. The input is a list of 0 to 32 integers from -1000 to 1000 inclusive. Return integer fields, all zero when the list is empty.",
+    "fields": {
+      "higher": "Number of comparisons where the later census was higher.",
+      "lower": "Number of comparisons where the later census was lower.",
+      "variety": "Number of distinct signed changes in the census. A rise and a fall of equal size are different, and no change counts as one distinct value if it occurs."
+    },
+    "tests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "higher": 0,
+          "lower": 0,
+          "variety": 0
+        }
+      },
+      {
+        "args": [
+          [
+            -2
+          ]
+        ],
+        "expected": {
+          "higher": 0,
+          "lower": 0,
+          "variety": 0
+        }
+      },
+      {
+        "args": [
+          [
+            6,
+            1,
+            1,
+            7,
+            -1,
+            -1
+          ]
+        ],
+        "expected": {
+          "higher": 1,
+          "lower": 2,
+          "variety": 4
+        }
+      },
+      {
+        "args": [
+          [
+            -4,
+            -2,
+            0,
+            -2,
+            -4,
+            3,
+            3
+          ]
+        ],
+        "expected": {
+          "higher": 3,
+          "lower": 2,
+          "variety": 4
+        }
+      },
+      {
+        "args": [
+          [
+            11,
+            9,
+            7,
+            5,
+            5,
+            5,
+            8,
+            8,
+            11,
+            14,
+            12
+          ]
+        ],
+        "expected": {
+          "higher": 3,
+          "lower": 4,
+          "variety": 3
+        }
+      }
+    ]
+  }
+}
