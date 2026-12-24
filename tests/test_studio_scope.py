@@ -39,3 +39,21 @@ class ScopedWork(unittest.TestCase):
         text = field.handoff(field.relations(data, record, record["ref"]))
         self.assertIn("n: row 1 (A) = 9 minus row 2 (B) = 3 gives 6", text)
         self.assertNotIn("assume", text)
+
+    def test_real_dispatch_boundary_for_each_writer(self):
+        from types import SimpleNamespace
+        from cpe.plant import decode, encode
+        order = dict(kind="investigation", request="compare", files={"d.csv":"label,n\nA,9\nB,3\n"})
+        program = "SELECT label,n FROM d"
+        result = tables.run(order, "sql", program)
+        text = "The following report summarizes observations in the original table. " * 6
+        for mode in desk.MODES:
+            ws = desk.Desk()
+            ws.save_probe(order, "sql", program, "count", result)
+            def infer(action, role, message, limit):
+                self.assertEqual(message["format"], "json" if mode == "lens" else "text")
+                return encode(dict(report=text)).decode() if mode == "lens" else text
+            desk.compose(
+                SimpleNamespace(mode=mode), order, ws, "m1", "request", infer, tables.diagnosis)
+            self.assertTrue(ws.ready)
+            self.assertEqual(decode(ws.shelf["v1"].encode())["report.txt"].strip(), text.strip())

@@ -110,7 +110,7 @@ def measure(cell, order, ws, brief, plan, infer, dispatch):
     ws.save_probe(order, op, code, intent, outcome)
 
 
-def compose(order, ws, name, brief, infer, exercise, advice=""):
+def compose(cell, order, ws, name, brief, infer, exercise, advice=""):
     ref = ws.available()[name]
     entry = ws.observations[name]
     table = tables.retrieve(order, entry, ref)
@@ -184,7 +184,7 @@ def explore(cell, order, ws, brief, infer, dispatch, exercise):
                 cell.totals["repairs"] += 1
             if op.startswith("rank_"):
                 advice = field.handoff(field.evidence(cell, order, ws, name, dispatch))
-            compose(order, ws, name, brief, infer, exercise, advice)
+            compose(cell, order, ws, name, brief, infer, exercise, advice)
         elif op in tables.DEVICES:
             measure(cell, order, ws, brief, plan, infer, dispatch)
         else:

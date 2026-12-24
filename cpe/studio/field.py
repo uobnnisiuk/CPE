@@ -175,7 +175,7 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
             break
         if attempt:
             cell.totals["repairs"] += 1
-        compose(order, ws, chosen, brief, infer, exercise, advice)
+        compose(cell, order, ws, chosen, brief, infer, exercise, advice)
         product = ws.shelf[ws.current["name"]]
         extra = unsupported(product, table, cards, brief)
         ws.record("inspect figures", version(product), dict(untraced=extra))
