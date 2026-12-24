@@ -2,6 +2,10 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E51 からの引継ぎ
+
+[実測・再現と切戻し](docs/e51.md) ／ [保存記録](records/e51/README.md)。recast は限定的な研究候補。追加対照は [E51補足](records/e51x/README.md)に分離。
+
 ## E50 からの引継ぎ
 
 [実測・再現と切戻し](docs/e50.md) ／ [保存記録](records/e50/README.md)。[作業域](docs/workspace.md)の2方式は研究用。

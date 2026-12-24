@@ -1,0 +1,16 @@
+def job_minutes(rows):
+    total = 0
+    for row in rows:
+        row = row.strip()
+        if not row:
+            continue
+        start, end = row.split('-')
+        start_h, start_m = map(int, start.split(':'))
+        end_h, end_m = map(int, end.split(':'))
+        start_total = start_h * 60 + start_m
+        end_total = end_h * 60 + end_m
+        if end_total < start_total:
+            total += 1440 + (end_total - start_total)
+        else:
+            total += end_total - start_total
+    return total
