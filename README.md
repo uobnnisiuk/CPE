@@ -1,5 +1,7 @@
 # Cognitive Production Engineering | CPE
 
+[恒常的研究指針](docs/standing-research.md) ／ [能力・課題台帳](docs/backlog.md)
+
 CPE は知的成果物の生産工程を設計・実行・検査する研究用システム。FA・生産工学・制御工学を設計原理として使う。E2 では日本語要求と添付から業務を識別し、要求された製品を作るための工程を組み立てる。
 
 ## E40 · 推論と並行して、別の設備を使う注文を完遂
