@@ -4,7 +4,7 @@ import sys
 from zipfile import ZipFile
 
 from cpe.plant import encode, decode, require, version
-from cpe.studio import packet, tables
+from cpe.studio import packet, tables, links, semantic
 from cpe.studio.lineage import Lineage
 from study_freedom import summarize
 
@@ -47,6 +47,35 @@ def material(archive, key, row):
                   actions=[r["value"]["action"] for r in claims],
                   evidence=[], withdrawals=len(g.withdrawals))
     expired = {k for w in g.withdrawals for k in w["affected"]}
+    if "priority" in trace:
+        report = order["kind"]=="investigation"
+        sheet = decode(before.encode())["table.csv"] if report else None
+        body = decode(before.encode())["report.txt"] if report else before
+        units = semantic.parts(order["kind"],body)
+        refs = links.bindings(order,sheet)
+        indexed = {}
+        for ref,r in g.nodes.items():
+            if r["kind"]!="claim":
+                continue
+            val = r["value"]
+            item = val["review"]
+            anchor = item["source"]
+            unit = val["unit"]
+            require(val["text"]==units[int(unit[1:])-1] and unit not in indexed, "stale claim")
+            parent = g.nodes[r["parents"][-1]]
+            require(parent["kind"]=="basis" and parent["value"]==dict(
+                address=anchor,digest=version(refs[anchor])), "stale address")
+            require((ref in expired)==result["changed"], "claim expiry")
+            indexed[unit] = item
+        require(set(indexed)=={"u"+str(i) for i,s in enumerate(units,1) if s.strip()}
+                and trace["priority"]==links.choose(indexed), "coverage")
+        result["claims"] = {k:[a["relation"],a["source"]] for k,a in indexed.items()}
+        result["priority"] = trace["priority"]
+        if result["changed"]:
+            decision = g.nodes[trace["judgment"]]["value"]
+            updated = decode(after.encode())["report.txt"] if report else after
+            require(result["priority"]=="u"+decision["unit"] and
+                    semantic.replace_part(order["kind"],body,decision)==updated, "out of scope")
     for ref,r in g.nodes.items():
         if r["kind"]=="observation":
             value = r["value"]
