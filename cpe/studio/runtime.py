@@ -48,6 +48,9 @@ class Studio(Meter):
             for k, v in self.bank.items.items() if v.spec.operation == "generate"}
         if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect", *assembly.MODES, *desk.MODES):
             self.bank.items[lab.DEVICE.identity] = lab.DEVICE
+        if mode == "stress":
+            from . import perturb
+            self.bank.items[perturb.DEVICE.identity] = perturb.DEVICE
         if mode in ("bridge", "revisit", "redirect"):
             from . import differential, grounds
             for device in (differential.DEVICE, grounds.AXES, grounds.INDEX):

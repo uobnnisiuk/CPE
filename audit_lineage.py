@@ -117,8 +117,8 @@ def study(era):
         with ZipFile(root/(arm+".zip")) as z:
             for key,group in stats["orders"].items():
                 out.setdefault(key,{})[arm] = material(z,key,group[arm])
-    if len(stats["totals"])==2 and "bridge" in stats["totals"]:
-        experiment = "redirect" if "redirect" in stats["totals"] else "bridge"
+    if len(stats["totals"])==2:
+        experiment = list(stats["totals"])[-1]
         control, = set(stats["totals"])-{experiment}
         for key,variants in out.items():
             a,b = variants[control],variants[experiment]

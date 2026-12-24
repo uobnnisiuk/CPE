@@ -5,12 +5,13 @@ from . import instruments as io, lab, packet, tables
 from .session import Workspace, allowance, parse
 from .work import content
 
-MODES = ("desk", "query", "field", "lens", "split", "revisit")
+MODES = ("desk", "query", "field", "lens", "split", "revisit", "stress")
 
 
 @dataclass
 class Desk(Workspace):
     observations: dict = field(default_factory=dict)
+    withdrawn: dict = field(default_factory=dict)
     bindings: dict = field(default_factory=dict)
 
     def save_probe(self, order, op, program, intent, result):
@@ -21,7 +22,7 @@ class Desk(Workspace):
 
     def available(self):
         return {k: v["ref"] for k, v in self.observations.items()
-                if v["data"]["result"]["status"] == "sensitive"}
+                if k not in self.withdrawn and v["data"]["result"]["status"] == "sensitive"}
 
     def view(self):
         visible = []
@@ -97,7 +98,7 @@ def measure(cell, order, ws, brief, plan, infer, dispatch):
         message = dict(format="text", start="SELECT ", text=text+
                        "\nOne SQLite SELECT only. Give output aliases with AS, use single quotes for "
                        "text values. Aggregates, joins and CASE expressions are available.")
-    if cell.mode in ("lens", "split", "revisit", "prior", "bridge") and op == "sql":
+    if cell.mode in ("lens", "split", "revisit", "prior", "bridge", "stress") and op == "sql":
         from . import scope
         args = scope.request(brief, ws, intent)
         intent, code = scope.argument(infer("program", "L1", args, 650))
@@ -123,7 +124,7 @@ def compose(cell, order, ws, name, brief, infer, exercise, advice=""):
     if ws.current:
         prompt += ("\nRepair these defects: "+io.compact(ws.current["check"])+
                    "\nPrior draft: "+decode(ws.shelf[ws.current["name"]].encode())["report.txt"][:800])
-    if cell.mode in ("lens", "split", "revisit", "prior", "bridge"):
+    if cell.mode in ("lens", "split", "revisit", "prior", "bridge", "stress"):
         from . import scope
         reply = scope.paragraph(infer("report", "L1", scope.writer(prompt), 390))
     else:
@@ -138,7 +139,7 @@ def run(cell, order, infer, dispatch, exercise):
     ws, brief = Desk(), briefing(order)
     interrupted = ""
     try:
-        if cell.mode in ("field", "lens", "split", "revisit", "prior", "bridge"):
+        if cell.mode in ("field", "lens", "split", "revisit", "prior", "bridge", "stress"):
             from . import field
             field.supervise(cell, order, ws, brief, infer, dispatch, exercise)
         else:

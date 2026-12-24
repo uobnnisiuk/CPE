@@ -138,6 +138,7 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
     prior = memory(cell, order)
     failures, intent = [], "Calculate the table from all applicable records using the source definitions."
     chosen = None
+    prediction = None
     analysis = brief
     if cell.mode in ("split","revisit"):
         from . import obligations
@@ -152,6 +153,9 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
         left = allowance(cell)
         if left["calls"] < 3 or left["tools"] < 3 or left["tokens"] < 4096:
             break
+        if cell.mode=="stress" and (cell.totals["plan_calls"]>=cell.plan_ceiling or
+                left["tokens"]<8192 or left["output"]<1300):
+            break
         op = plan(cell, order, ws, left, prior, failures)
         measure(cell, order, ws, analysis, dict(op=op, intent=intent), infer, dispatch)
         name = next(reversed(ws.observations))
@@ -165,6 +169,31 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
         review_note = review(analysis, entry["data"], infer)
         ws.record("review", entry["ref"], review_note)
         if review_note["action"] == "keep":
+            if cell.mode=="stress":
+                from . import perturb
+                left = allowance(cell)
+                if not prediction:
+                    reason = "reserve"
+                    if not perturb.options(order):
+                        reason = "no numeric field"
+                    elif (left["calls"]>=2 and left["tools"]>=2 and left["tokens"]>=5500
+                          and left["output"]>=566 and cell.totals["plan_calls"]<cell.plan_ceiling):
+                        prediction = perturb.hypothesis(brief, order, infer)
+                        reason = "selected" if prediction else "no usable nomination"
+                    ws.record("prediction",version(order),dict(reason=reason, proposal=prediction))
+                if prediction:
+                    require(left["tools"]>=2,"insufficient contrast budget")
+                    if not perturb.check(cell,ws,order,name,prediction,dispatch):
+                        key = prediction["field"]
+                        why = ws.withdrawn[name]["reason"]
+                        cell.log.send("observation","L2","L3","Reopen measurement",
+                                      cause=why, source=entry["ref"], field=key)
+                        intent = ("Rebuild. Field contrast was "+why+" for "+key+
+                                  ". Recheck how source values determine the result. "
+                                  "Possible rule to verify: "+prediction["rule"])
+                        if len(ws.withdrawn)>1:
+                            failures.append(op)
+                        continue
             chosen = name
             break
         # A suspect table stays in G3, never used as accepted evidence.
