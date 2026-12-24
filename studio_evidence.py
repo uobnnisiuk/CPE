@@ -1,23 +1,33 @@
 """Keep blinded work, technical acceptance and final release in separate trust domains."""
 import argparse
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory, mkdtemp
 import time
 
 from bench_playbook import cohort, extract, pack, schedule
 from bench_studio import PROTOCOL
-from cpe.plant import (Guard, Ledger, Plant, audit, decode, digest, encode, read, require,
+from cpe.studio.work import content
+from cpe.plant import (Halt, Guard, Ledger, Plant, audit, decode, digest, encode, read, require,
                        save_new, version, sync_dir)
-from cpe.studio.runtime import Sources, verify
+from cpe.studio.runtime import BUDGET, Sources, verify
 from exam_studio import evaluate
 
 
-def reviewers(source, exam):
+def criteria(source, orders):
     pins = decode(read(source/"criteria.json"))
-    for name, sha in pins.items():
-        require(Path(name).name == name and name.endswith((".exam.md", ".exam.json"))
-                and digest(read(exam/name)) == sha, "unfixed exam")
+    expected = {key+(".exam.json" if decode(raw)["kind"] == "maintenance" else ".exam.md")
+                for key, raw in orders.items()}
+    require(type(pins) is dict and pins.keys() == expected and
+            all(type(h) is str and re.fullmatch("[a-f0-9]{64}", h) for h in pins.values()),
+            "exam coverage")
     return pins
+
+
+def snapshot(exam, pins):
+    files = {name: read(exam/name) for name in pins}
+    require(all(digest(v) == pins[k] for k, v in files.items()), "unfixed exam")
+    return files
 
 
 def campaigns(source, root, sealed):
@@ -39,11 +49,26 @@ def campaigns(source, root, sealed):
                     and ticket["mode"] == mode and ticket["key"] == key
                     and ticket["sequence"] == sequence[mode, key], "job binding")
             elapsed, cpu = ticket["elapsed_ns"], ticket["cpu_ns"]
+            require(all(type(ticket[k]) is int for k in ("production_ns","verification_ns","cpu_ns","elapsed_ns","sequence"))
+                    and ticket["production_ns"] <= BUDGET["seconds"]*10**9, "resource limit")
             require(elapsed == ticket["production_ns"]+ticket["verification_ns"] and
                     min(ticket["production_ns"], ticket["verification_ns"], cpu) > 0, "timer")
+            require(len(raw) <= 32000, "oversize order")
             stats = verify(room, raw, mode)
+            require(ticket["production_ns"] >= stats["inference_ns"] + stats["test_ns"], "resource accounting")
             require(encode(stats) == read(job/"summary.json"), "stats")
             data = decode(read(job/"g3.json"))["material"]
+            # A failed later operation cannot erase an already observed first attempt.
+            # Recover it for measurement only. It is never a substitute for "current".
+            if not data and stats["status"] == "Blocked":
+                for event in map(decode, read(job/"events.jsonl").splitlines()):
+                    row = event["details"]
+                    if event["event"] == "Inference" and row["node"] == "draft" and row["state"] == "ok":
+                        try:
+                            data = dict(first=content(row["response"]["text"], decode(raw)))
+                        except Halt:
+                            pass
+                        break
             sealed[mode, key] = (room, ticket, stats, data)
     return orders, archives
 
@@ -55,24 +80,27 @@ def label(key, raw, product, pins):
 
 def blind(source, root, exam, destination):
     """Two independent opinion files can be collected after production. Deduplicate by content."""
-    pins = reviewers(source, exam)
     runs, cases = {}, {}
     orders, _ = campaigns(source, root, runs)
+    pins = criteria(source, orders)
+    files = snapshot(exam, pins)
     for (_, key), (_, _, _, data) in runs.items():
         raw = orders[key]
         if not data or decode(raw)["kind"] != "writing":
             continue
         for phase in ("first", "current"):
+            if phase not in data:
+                continue
             product = data[phase]
             code = label(key, raw, product, pins)
             cases[code] = dict(input=decode(raw), product=product,
-                               rubric=read(exam/(key+".exam.md")).decode())
+                               rubric=files[key+".exam.md"].decode())
     save_new(destination, encode(cases))
     print(len(cases), "unique review packets")
 
 
 def decide(order, key, product, exam, pins, votes, raw):
-    tests = decode(read(exam/(key+".exam.json"))) if order["kind"] == "maintenance" else None
+    tests = decode(exam[key+".exam.json"]) if order["kind"] == "maintenance" else None
     result = evaluate(order, product, tests)
     observations = []
     if order["kind"] == "writing":
@@ -88,7 +116,7 @@ def decide(order, key, product, exam, pins, votes, raw):
     return dict(product=digest(product.encode()), technical=result, votes=observations, passed=success)
 
 
-def release(room, source, raw, mode, proof, destination):
+def release(room, source, raw, mode, key, proof, destination, exam):
     """Trusted research adjudication only; the producer never sees the exam or this decision."""
     plant = Plant(room)
     with plant.lock("worker", False):
@@ -100,9 +128,15 @@ def release(room, source, raw, mode, proof, destination):
         job = room/"runs/job"
         check = audit(job)
         candidate = decode(read(job/"g3.json"))["material"]["current"].encode()
-        require(proof["manifest"] == digest(read(job/"manifest.json"))
-                and proof["product"] == digest(candidate) and proof["passed"] is True
-                and proof["source"] == digest(raw) and raw == read(room/"input.json"), "receipt mismatch")
+        modes = decode(read(source/"manifest.json"))["modes"]
+        _, orders = cohort(source, modes)
+        require(mode in modes and orders[key] == raw == read(room/"input.json"), "wrong order")
+        pins = criteria(source, orders)
+        votes = [decode(read(exam.parent/("review-"+k+".json"))) for k in ("a", "b")]
+        current = decide(decode(raw), key, candidate.decode(), snapshot(exam, pins), pins, votes, raw)
+        attested = dict(**current, registry=version(pins), source=digest(raw), reviews=[version(v) for v in votes],
+                        manifest=digest(read(job/"manifest.json")), mode=mode, key=key)
+        require(current["passed"] is True and encode(proof) == encode(attested), "receipt mismatch")
         evidence = guard.db.put("QA", "evidence", proof)
         with guard.commit("QA", "independent acceptance"):
             gate = guard.db.put("QA", "gate", dict(evidence=evidence, product=digest(candidate)))
@@ -124,16 +158,33 @@ def release(room, source, raw, mode, proof, destination):
             audit(guard.db.path)
             guard.check()
             plant.check()
+            (staging/"boundary").unlink()
             staging.rename(destination)
             sync_dir(destination.parent)
             return file
 
 
 def grade(source, root, exam, destination):
-    pins = reviewers(source, exam)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    require(not destination.exists() and not destination.is_symlink(), "destination in use")
+    with TemporaryDirectory(dir=destination.parent, prefix=".staged-") as tmp:
+        work = Path(tmp)/"report"
+        report = _grade(source, root, exam, work)
+        check(source, work, exam)
+        for mode, rows in report["arms"].items():
+            for key in rows:
+                Plant(root/mode/key).check()
+        work.rename(destination)
+        sync_dir(destination.parent)
+        return report
+
+
+def _grade(source, root, exam, destination):
     votes = [decode(read(exam.parent/("review-"+k+".json"))) for k in ("a", "b")]
     runs = {}
     orders, archives = campaigns(source, root, runs)
+    pins = criteria(source, orders)
+    files = snapshot(exam, pins)
     destination.mkdir(mode=0o700, parents=True)
     save_new(destination/"campaign.json", read(root/"campaign.json"))
     rows = {}
@@ -143,13 +194,14 @@ def grade(source, root, exam, destination):
         start = time.monotonic_ns()
         raw = orders[key]
         order = decode(raw)
-        graded = {k: decide(order, key, material[k], exam, pins, votes, raw)
-                  for k in ("first", "current")} if material else {}
+        graded = {k: decide(order, key, material[k], files, pins, votes, raw)
+                  for k in ("first", "current") if k in material} if material else {}
         delivered = None
         if stats["status"] == "Review" and graded["current"]["passed"]:
             proof = dict(**graded["current"], registry=version(pins), source=digest(raw),
                          manifest=meter["manifest"], mode=mode, key=key)
-            delivered = release(room, source, raw, mode, proof, destination/"products"/mode/key)
+            proof["reviews"] = [version(v) for v in votes]
+            delivered = release(room, source, raw, mode, key, proof, destination/"products"/mode/key, exam)
         row = dict(manifest=meter["manifest"], elapsed_ns=meter["elapsed_ns"], cpu_ns=meter["cpu_ns"],
                    usage=stats, grades=graded, file=delivered, exam_ns=time.monotonic_ns()-start)
         rows.setdefault(mode, {})[key] = row
@@ -159,15 +211,42 @@ def grade(source, root, exam, destination):
     return report
 
 
+def check_dispatch(path, seal, filename):
+    """Check the order of QA, authority and dispatch even if a manifest was resealed."""
+    expected = []
+
+    def add(channel, sender, to, event, **details):
+        expected.append(dict(run="dispatch", seq=len(expected)+1, channel=channel, sender=sender,
+                             to=to, event=event, details=details))
+
+    def written(actor, kind):
+        add("data", actor, "DB", kind, sha256=seal[kind+".json"])
+
+    written("QA", "evidence")
+    add("governance", "GOV", "QA", "authorized", action="independent acceptance")
+    written("QA", "gate")
+    add("governance", "GOV", "Release", "authorized", action="authorize")
+    written("Release", "permit")
+    written("L3", "summary")
+    written("L4", "decision")
+    add("data", "Dispatch", "Client", "Delivered", permit=seal["permit.json"],
+        file=filename, product=seal[filename])
+    actual = [decode(line) for line in read(path/"events.jsonl").splitlines()]
+    require(encode(actual) == encode(expected), "dispatch event mismatch")
+
+
 def check(source, destination, exam=None):
     results = decode(read(destination/"results.json"))
-    pins = decode(read(source/"criteria.json"))
-    if exam:
-        reviewers(source, exam)
-        votes = [decode(read(exam.parent/("review-"+k+".json"))) for k in ("a","b")]
-        require(results["reviews"] == [version(v) for v in votes], "review revision")
     modes = decode(read(source/"manifest.json"))["modes"]
     pin, originals = cohort(source, modes)
+    pins = criteria(source, originals)
+    reviews = results["reviews"]
+    require(type(reviews) is list and len(reviews) == 2 and all(
+        type(h) is str and re.fullmatch("[a-f0-9]{64}", h) for h in reviews), "opinion identifiers")
+    if exam:
+        files = snapshot(exam, pins)
+        votes = [decode(read(exam.parent/("review-"+k+".json"))) for k in ("a","b")]
+        require(results["reviews"] == [version(v) for v in votes], "review revision")
     require(results["criteria"] == pins and set(modes) == results["archives"].keys() == results["arms"].keys(),
             "report versions")
     deliveries = set()
@@ -186,18 +265,23 @@ def check(source, destination, exam=None):
                     and all(row[k] == meter[k] for k in ("manifest", "elapsed_ns", "cpu_ns"))
                     and row["usage"] == stats and row["exam_ns"] > 0, "results")
             raw = orders[key]
-            require(set(row["grades"]) == ({"first","current"} if material else set()), "attempts")
+            require(set(row["grades"]) == ({"first","current"}.intersection(material or {})), "attempts")
             for k, result in row["grades"].items():
                 require(result["product"] == digest(material[k].encode()), "candidate")
                 if exam:
-                    require(encode(result) == encode(decide(decode(raw), key, material[k], exam, pins, votes, raw)),
+                    require(encode(result) == encode(decide(decode(raw), key, material[k], files, pins, votes, raw)),
                             "independent score")
                 if decode(raw)["kind"] == "writing":
                     tech = evaluate(decode(raw), material[k])
-                    require(tech == result["technical"] and len(result["votes"]) == 2 and
+                    require(tech == result["technical"] and len(result["votes"]) == 2
+                            and all(type(v) is bool for v in result["votes"]) and
                             result["passed"] is (tech["verdict"] == "Review" and result["votes"] == [True, True]),
                             "review decision")
                 else:
+                    technical = result["technical"]
+                    require(type(technical["checked"]) is int and
+                            (technical["verdict"] != "Pass" or (technical["errors"] == []
+                             and technical["checked"] > len(decode(raw)["examples"]))), "maintenance receipt")
                     require(result["passed"] is (result["technical"]["verdict"] == "Pass")
                             and not result["votes"], "code decision")
             success = stats["status"] == "Review" and row["grades"]["current"]["passed"]
@@ -208,6 +292,7 @@ def check(source, destination, exam=None):
                 seal = audit(out)
                 proof = dict(**row["grades"]["current"], registry=version(pins), source=digest(raw),
                              manifest=meter["manifest"], mode=mode, key=key)
+                proof["reviews"] = reviews
                 filename = "module.py.txt" if decode(raw)["kind"] == "maintenance" else "article.txt"
                 require(row["file"] == filename and set(seal) == {filename,"events.jsonl","gate.json",
                         "permit.json","evidence.json","summary.json","decision.json"} and read(out/"evidence.json") == encode(proof)
@@ -216,7 +301,14 @@ def check(source, destination, exam=None):
                         and read(out/"summary.json") == encode(dict(accept=seal["gate.json"]))
                         and read(out/"decision.json") == encode(dict(summary=seal["summary.json"], permit=seal["permit.json"]))
                         and seal[filename] == proof["product"], "permit")
-    require(deliveries == set((destination/"products").glob("*/*/runs/dispatch")), "outside release")
+                check_dispatch(out, seal, filename)
+    products = destination/"products"
+    require(not products.is_symlink(), "invalid product root")
+    allowed = set()
+    for out in deliveries:
+        allowed.update([out, out.parent, out.parents[1], out.parents[2], *out.iterdir()])
+    require(allowed == set(products.rglob("*")) and all(not path.is_symlink() for path in allowed),
+            "outside release")
     print("Verified", len(runs), "orders,", len(deliveries), "deliveries")
 
 
