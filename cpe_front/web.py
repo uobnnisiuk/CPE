@@ -112,7 +112,7 @@ class Console(ThreadingHTTPServer):
                 self.root_fd = None
 
 
-def make_server(root, port=0, *, service=None):
+def make_server(root, port=0, *, service=None, lanes=True):
     """Lock the installation before constructing the service (which may start a worker)."""
     root = Path(root)
     keys = credentials(root)
@@ -130,7 +130,7 @@ def make_server(root, port=0, *, service=None):
         server.sessions = Sessions(keys)
         if service is None:
             from .service import Service
-            service = Service(root)
+            service = Service(root, lanes=lanes)
         server.service = service
         return server
     except BaseException:

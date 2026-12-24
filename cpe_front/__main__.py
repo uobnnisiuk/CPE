@@ -15,12 +15,13 @@ def main():
         cmd.add_argument("--root", type=Path, required=True)
         if mode == "serve":
             cmd.add_argument("--port", type=int, default=8765)
+            cmd.add_argument("--fifo", action="store_true", help="全注文を単一の待ち行列で処理する")
     args = cli.parse_args()
     try:
         if args.command == "init":
             print(encode(initialize(args.root)).decode(), end="")
         else:
-            with make_server(args.root, args.port) as server:
+            with make_server(args.root, args.port, lanes=not args.fifo) as server:
                 print(f"http://{server.authority}/", flush=True)
                 try:
                     server.serve_forever()

@@ -133,3 +133,67 @@ class Lanes(TestCase):
             self.assertEqual(self.state(job)["status"], "Blocked")
             with self.assertRaises(Halt):
                 self.app.download("alice", "client", job["id"], 1)
+
+    def test_stop_signals_both_occupied_plants_before_either_worker_drains(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from cpe.plant import Plant
+        self.start()
+        release, signalled = Event(), Event()
+        busy = {kind: Event() for kind in ("tickets", "metrics")}
+        rooms = {}
+        real = Plant.request_stop
+
+        def enter(room, request, name, data, strategy):
+            kind = core.check(request, name, data)["kind"]
+            rooms[kind] = room
+            with Plant(room).lock("worker"):
+                busy[kind].set()
+                release.wait(15)
+            raise Halt("test interruption")
+
+        def latch(plant):
+            real(plant)
+            if all(Plant(root).stop_file.is_file() for root in rooms.values()):
+                signalled.set()
+
+        with patch.object(core, "produce", side_effect=enter), patch.object(Plant, "request_stop", latch):
+            with ThreadPoolExecutor(max_workers=1) as operator:
+                try:
+                    jobs = [self.act(self.ready(k), "go") for k in ("ops", "metrics")]
+                    self.assertTrue(all(e.wait(5) for e in busy.values()))
+                    site = self.app.state("management", "owner")["site"]
+                    stop = operator.submit(self.app.action, "management", "owner", command(site, "stop"))
+                    self.assertTrue(signalled.wait(5))
+                    self.assertFalse(stop.done())
+                finally:
+                    release.set()
+                self.assertTrue(stop.result(timeout=5)["site"]["stopped"])
+            self.app.pool.submit(lambda: None).result(timeout=10)
+        for job in jobs:
+            self.assertEqual(self.state(job)["status"], "Blocked")
+
+    def test_fully_covered_contract_rechecks_authority_and_requires_no_model_reservation(self):
+        import os
+        from cpe_front import qualification
+        from cpe.generative.dispatch import OnDemand
+        from test_dispatch import sample
+        from bench_qualification import check
+        raw, qa = sample()
+        book = Path(self.enterContext(TemporaryDirectory()))/"book"
+        blob = qualification.build([(raw, qa)])
+        book.write_bytes(blob)
+        with patch.dict(os.environ, {qualification.BOOK: str(book),
+                                    qualification.APPROVAL: digest(blob), "E4_SERVER": ""}):
+            self.start()
+            with self.stalled_advice():
+                item = check(self.app, "backlog", raw)
+                self.assertEqual(item["status"], "Ready")
+                from bench_qualification import act, CLIENT
+                order = act(self.app, item, "go")
+                self.app.pool.sheets.submit(lambda: None).result(timeout=10)
+                with self.app.log.transaction():
+                    active = self.app.log.get(order["id"])
+                    self.assertEqual(active["runs"][0]["lane"], "sheets")
+                self.assertEqual(self.app.state(*CLIENT, order["id"])["case"]["status"], "Delivered")
+                with self.assertRaises(Halt):
+                    OnDemand(None, False).count("not authorized", 1)
