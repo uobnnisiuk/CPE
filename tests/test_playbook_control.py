@@ -130,6 +130,25 @@ class PlaybookControl(TestCase):
         self.assertEqual(self.row("g3")["attempts"][0]["results"]["paper"]["defect"], {"missing": ["saved"]})
         self.assert_no_publication(self.job)
 
+    def test_repair_asks_only_for_tradeoffs_and_charges_all_tools(self):
+        stats = self.exercise(dict(GOOD, prep=["close"]), {"0_make_ready": "close"},
+                              {"0_make_ready": "hold"}, mode="intent")
+        self.assertEqual(self.requests[1]["schema"]["required"], ["0_make_ready"])
+        self.assertIn("Failed plan", self.requests[2]["text"])
+        self.assertEqual(stats["status"], "Delivered")
+        self.assertEqual(stats["calls"], 3)
+        self.assertEqual(stats["tools"], 10)
+        self.assertEqual(self.row("g2")["versions"][-1]["proposed"], GOOD)
+
+    def test_bad_assignment_is_not_silently_replaced(self):
+        for index, wrong in enumerate(({}, {"0_make_ready": "file"},
+                                       {"0_make_ready": "hold", "extra": "send"})):
+            root = self.root/str(index)
+            stats = self.exercise(dict(GOOD, prep=[]), wrong, mode="intent", root=root)
+            self.assertEqual(stats["status"], "Blocked")
+            self.assertEqual(stats["tools"], 2)
+            self.assert_no_publication(root/"runs/job")
+
     def test_final_inspector_rejects_wrong_product_even_if_presented_for_release(self):
         # Inject a defective candidate directly at the handoff, without changing the inspector.
         plant = Plant(self.root)

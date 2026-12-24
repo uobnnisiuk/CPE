@@ -1,0 +1,161 @@
+{
+  "contract": "playbook/1",
+  "request": "Prepare a warranty case for the assessor. The customer needs a case number and a verified purchase before a verdict. Provide a matching receipt and close the case whether the verdict calls for shipment or workshop return. Return paperwork must not contain a home address.",
+  "initial": [
+    "order",
+    "stub",
+    "stamp"
+  ],
+  "handoff": [
+    "case_no",
+    "verified"
+  ],
+  "budget": 8,
+  "actions": [
+    {
+      "id": "close",
+      "needs": [
+        "case_no",
+        "receipt"
+      ],
+      "adds": [
+        "closed"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "waybill",
+      "needs": [
+        "case_no",
+        "verified",
+        "ship",
+        "stamp"
+      ],
+      "adds": [
+        "booked"
+      ],
+      "drops": [
+        "stamp"
+      ],
+      "cost": 2
+    },
+    {
+      "id": "copy_label",
+      "needs": [
+        "case_no",
+        "return_ok",
+        "order"
+      ],
+      "adds": [
+        "form",
+        "address"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "issue_ticket",
+      "needs": [
+        "order"
+      ],
+      "adds": [
+        "case_no"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "return_slip",
+      "needs": [
+        "return_ok",
+        "form",
+        "verified"
+      ],
+      "adds": [
+        "receipt"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "track_notice",
+      "needs": [
+        "booked",
+        "order"
+      ],
+      "adds": [
+        "receipt"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "store_form",
+      "needs": [
+        "case_no",
+        "return_ok",
+        "stub"
+      ],
+      "adds": [
+        "form"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "mail_check",
+      "needs": [
+        "stamp",
+        "order"
+      ],
+      "adds": [
+        "verified"
+      ],
+      "drops": [
+        "stamp"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "match_stub",
+      "needs": [
+        "stub",
+        "order"
+      ],
+      "adds": [
+        "verified"
+      ],
+      "drops": [],
+      "cost": 2
+    }
+  ],
+  "cases": [
+    {
+      "id": "replacement",
+      "signal": [
+        "ship"
+      ],
+      "goal": [
+        "booked",
+        "receipt",
+        "closed"
+      ],
+      "avoid": []
+    },
+    {
+      "id": "repair",
+      "signal": [
+        "return_ok"
+      ],
+      "goal": [
+        "form",
+        "receipt",
+        "closed"
+      ],
+      "avoid": [
+        "address"
+      ]
+    }
+  ]
+}

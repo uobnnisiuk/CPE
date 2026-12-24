@@ -1,0 +1,225 @@
+{
+  "contract": "playbook/1",
+  "request": "A library consortium wants a checked intake bundle before it decides on a participation tier. Full members need a local catalog and a lending index. Partners receive a summary without patron fields. Withdrawing libraries receive a deletion certificate. Keep an audit trail in all outcomes.",
+  "initial": [
+    "dataset",
+    "patrons",
+    "serial"
+  ],
+  "handoff": [
+    "checked",
+    "bundle"
+  ],
+  "budget": 10,
+  "actions": [
+    {
+      "id": "summary",
+      "needs": [
+        "partner",
+        "totals"
+      ],
+      "adds": [
+        "report"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "roundtrip",
+      "needs": [
+        "bundle"
+      ],
+      "adds": [
+        "checked"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "local_copy",
+      "needs": [
+        "full",
+        "bundle",
+        "patrons"
+      ],
+      "adds": [
+        "catalog"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "aggregate",
+      "needs": [
+        "bundle"
+      ],
+      "adds": [
+        "totals"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "seal",
+      "needs": [
+        "serial",
+        "checked"
+      ],
+      "adds": [
+        "audit"
+      ],
+      "drops": [
+        "serial"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "remove_fields",
+      "needs": [
+        "patrons"
+      ],
+      "adds": [
+        "redacted"
+      ],
+      "drops": [
+        "patrons"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "lend",
+      "needs": [
+        "catalog",
+        "checked"
+      ],
+      "adds": [
+        "loans"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "wipe",
+      "needs": [
+        "withdraw",
+        "bundle",
+        "dataset"
+      ],
+      "adds": [
+        "erased"
+      ],
+      "drops": [
+        "bundle",
+        "dataset"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "pack",
+      "needs": [
+        "dataset"
+      ],
+      "adds": [
+        "bundle"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "fast_export",
+      "needs": [
+        "bundle",
+        "partner"
+      ],
+      "adds": [
+        "report",
+        "patron_fields"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "confirm",
+      "needs": [
+        "erased",
+        "audit",
+        "redacted"
+      ],
+      "adds": [
+        "certificate"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "copy_summary",
+      "needs": [
+        "totals",
+        "partner",
+        "redacted"
+      ],
+      "adds": [
+        "report"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "quick_check",
+      "needs": [
+        "bundle",
+        "serial"
+      ],
+      "adds": [
+        "checked"
+      ],
+      "drops": [
+        "serial"
+      ],
+      "cost": 1
+    }
+  ],
+  "cases": [
+    {
+      "id": "local",
+      "signal": [
+        "full"
+      ],
+      "goal": [
+        "catalog",
+        "loans",
+        "audit"
+      ],
+      "avoid": []
+    },
+    {
+      "id": "associate",
+      "signal": [
+        "partner"
+      ],
+      "goal": [
+        "report",
+        "audit"
+      ],
+      "avoid": [
+        "patrons",
+        "patron_fields"
+      ]
+    },
+    {
+      "id": "former",
+      "signal": [
+        "withdraw"
+      ],
+      "goal": [
+        "certificate",
+        "audit"
+      ],
+      "avoid": [
+        "bundle",
+        "dataset",
+        "patrons"
+      ]
+    }
+  ]
+}
