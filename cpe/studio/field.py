@@ -106,6 +106,23 @@ def evidence(cell, order, ws, name, dispatch):
     return cards
 
 
+def handoff(cards):
+    """Only linked observations enter the new context. No free-text reviewer claims."""
+    lines = []
+    for card in cards["columns"]:
+        for a,b,gap in zip(card["descending"][:-1],card["descending"][1:],
+                           card["adjacent_differences"],strict=True):
+            line = f'{card["column"]}: {a} minus {b} gives {gap}'
+            if sum(map(len,lines))+len(line)+len(lines) > 1400:
+                break
+            lines.append(line)
+    if not lines:
+        return ""
+    return ("\nVerified arithmetic within the table. Rows below are in descending order "
+            "WITHIN each named column. Use only relevant comparisons in the right units.\n"+
+            "\n".join(lines))
+
+
 def unsupported(product, table, cards, context):
     def numbers(txt):
         return set(re.findall(r"(?<![\w.])-?\d+(?:\.\d+)?(?!\w)",txt.replace(",", "")))
@@ -120,7 +137,7 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
     from .desk import measure, compose
     prior = memory(cell, order)
     failures, intent = [], "Calculate the table from all applicable records using the source definitions."
-    chosen, focus = None, ""
+    chosen = None
     for turn in range(4):
         left = allowance(cell)
         if left["calls"] < 3 or left["tools"] < 3 or left["tokens"] < 4096:
@@ -138,7 +155,7 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
         review_note = review(brief, entry["data"], infer)
         ws.record("review", entry["ref"], review_note)
         if review_note["action"] == "keep":
-            chosen, focus = name, review_note["focus"]
+            chosen = name
             break
         # A suspect table stays in G3, never used as accepted evidence.
         failures.append(op)
@@ -152,11 +169,7 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
     cell.log.send("control", "L3", "L2", "Route", proposal=dict(action="derive" if derive else "write",
                   source=entry["ref"]), budget=left, state=version(ws.__dict__), stagnation=ws.repeated)
     cards = evidence(cell, order, ws, chosen, dispatch) if derive else dict(columns=[])
-    advice = "\nCheck customer constraints, including: "+focus[:480]
-    if cards["columns"]:
-        advice += ("\nRead each column independently. Ranked within each column. Subtract each next "
-                   "value from the previous one to get adjacent differences. Use only meaningful "
-                   "comparisons, do not invent units.\n"+io.compact(cards["columns"])[:1400])
+    advice = handoff(cards)
     for attempt in range(3):
         if min(allowance(cell)[k] for k in ("tools","calls")) < 1:
             break

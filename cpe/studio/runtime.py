@@ -52,7 +52,6 @@ class Studio(Meter):
             for op, device in tables.DEVICES.items():
                 if op == "python" or mode != "desk":
                     self.bank.items[device.identity] = device
-        if mode == "field":
             self.bank.items[field.DEVICE.identity] = field.DEVICE
         for device in work.DEVICES:
             self.bank.items[device.identity] = device

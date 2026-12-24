@@ -63,8 +63,10 @@ def choose(brief, ws, left, sql):
                    search="look up a short phrase across the files", read="inspect a file by exact name")
     for name in ws.available():
         actions[name] = "use table "+name+" exactly as computed and write the report"
+        if left["tools"] >= 2:
+            actions["rank_"+name] = "use "+name+" with automatic per-column differences and write the report"
     if left["calls"] <= 3 and ws.available():
-        actions = {k: actions[k] for k in ws.available()}
+        actions = {k:v for k,v in actions.items() if k in ws.available() or k.startswith("rank_")}
     text = (brief+"\nWork so far:\n"+ws.view()+"\nActions:\n" +
             "\n".join(k+" = "+v for k,v in actions.items())+
             "\nPlan the next action. Obtain an accurate table early. If already correct choose its m-number now. "
@@ -143,7 +145,8 @@ def run(cell, order, infer, dispatch, exercise):
 
 
 def explore(cell, order, ws, brief, infer, dispatch, exercise):
-    name = None
+    from . import field
+    name, advice = None, ""
     while not ws.ready:
         left = allowance(cell)
         if left["tools"] < 1 or left["calls"] < 1 or left["tokens"] < 512:
@@ -159,14 +162,18 @@ def explore(cell, order, ws, brief, infer, dispatch, exercise):
                 ws.record("invalid", "", {"reason":"shorten intent"})
                 continue
             op = plan["op"]
-            if op in ws.available():
-                name = op
-        cell.log.send("control", "L3", "L2", "Route", proposal=dict(action=name or op),
+            if op.removeprefix("rank_") in ws.available():
+                name = op.removeprefix("rank_")
+        else:
+            op = name
+        cell.log.send("control", "L3", "L2", "Route", proposal=dict(action=op),
                       budget=left, state=version(ws.__dict__), stagnation=ws.repeated)
         if name:
             if ws.current:
                 cell.totals["repairs"] += 1
-            compose(order, ws, name, brief, infer, exercise)
+            if op.startswith("rank_"):
+                advice = field.handoff(field.evidence(cell, order, ws, name, dispatch))
+            compose(order, ws, name, brief, infer, exercise, advice)
         elif op in tables.DEVICES:
             measure(cell, order, ws, brief, plan, infer, dispatch)
         else:

@@ -80,8 +80,7 @@ def study(root):
                     entry = next(x for x in ws["observations"].values() if x["ref"] == selected)
                     require(derived == field.relations(order, entry, selected), "wrong parent")
                     if derived["columns"]:
-                        from cpe.studio.instruments import compact
-                        require(writing and all(compact(derived["columns"])[:1400] in p for p in writing),
+                        require(writing and all(field.handoff(derived) in p for p in writing),
                                 "handoff missing")
                 warnings = [h["observation"]["untraced"] for h in ws["history"]
                             if h["operation"] == "inspect figures"]
