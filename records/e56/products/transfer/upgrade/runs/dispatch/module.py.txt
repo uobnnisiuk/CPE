@@ -1,0 +1,16 @@
+def receipt(scans):
+    result = []
+    for scan in scans:
+        scan = scan.strip()
+        if not scan:
+            continue
+        if scan.startswith('-'):
+            code = scan[1:]
+            # Find and remove the most recent (last) occurrence of this code
+            for i in range(len(result) - 1, -1, -1):
+                if result[i] == code:
+                    result.pop(i)
+                    break
+        else:
+            result.append(scan)
+    return result
