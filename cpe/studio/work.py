@@ -70,10 +70,10 @@ def run(cell, order, g1, steps):
             return revisit(cell, order, material, infer, dispatch, exercise)
         return material
 
-    if cell.mode in ("bridge", "prior", "redirect","mirror"):
+    if cell.mode in ("bridge", "prior", "redirect","mirror","splice","loom"):
         from . import session
         material = session.run(cell, order, infer, dispatch, exercise)
-        if cell.mode in ("bridge","redirect","mirror"):
+        if cell.mode in ("bridge","redirect","mirror","splice","loom"):
             from .semantic import revisit
             return revisit(cell, order, material, infer, dispatch, exercise)
         return material

@@ -1,0 +1,42 @@
+{
+  "kind": "maintenance",
+  "request": "Our greenhouse chart keeps using old temperatures after the logger misses a day. Fix the three-day trend so a reading drops out on time even when the logger has gaps. Keep the existing rounding and one chart point per day.",
+  "files": {
+    "module.py": "def trend(readings):\n    values = []\n    points = []\n    for reading in readings:\n        if reading != -999:\n            values.append(reading)\n        window = values[-3:]\n        if window:\n            points.append(sum(window) // len(window))\n        else:\n            points.append(-999)\n    return points\n",
+    "chart.md": "The logger sends one integer per calendar day, oldest first. Temperatures range from -500 to 500 in tenths of a degree. A missing reading is marked -999. Each point shows the mean of the available temperatures from that day and the preceding two calendar days, rounded down to a whole tenth. The first two points use only days on file. A day with no reading can still have a point based on earlier days. The chart shows -999 only if the entire window has no readings."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          10,
+          -999,
+          14,
+          18
+        ]
+      ],
+      "expected": [
+        10,
+        10,
+        12,
+        16
+      ]
+    },
+    {
+      "args": [
+        [
+          9,
+          -999,
+          -999,
+          -999
+        ]
+      ],
+      "expected": [
+        9,
+        9,
+        9,
+        -999
+      ]
+    }
+  ]
+}

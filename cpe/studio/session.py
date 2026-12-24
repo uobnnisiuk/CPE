@@ -174,7 +174,7 @@ def schedule(ws, left, managed, challenged):
 
 def run(cell, order, infer, dispatch, exercise):
     from . import impasse
-    memory = impasse.installed(cell) if cell.mode in ("redirect","mirror") else None
+    memory = impasse.installed(cell) if cell.mode in ("redirect","mirror","splice","loom") else None
     reconsidered = 0
     informed = cell.mode == "informed"
     composing = cell.mode in assembly.MODES
@@ -194,7 +194,7 @@ def run(cell, order, infer, dispatch, exercise):
     while not end:
         left = allowance(cell)
         choice = schedule(ws, left, managed, challenged)
-        if cell.mode in ("bridge","redirect","mirror") or (cell.mode == "prior" and order["kind"] == "writing"):
+        if cell.mode in ("bridge","redirect","mirror","splice","loom") or (cell.mode == "prior" and order["kind"] == "writing"):
             # Budget a diagnostic and possible repair. The first two actions remain free.
             if ws.ready:
                 choice = "finish"
@@ -308,6 +308,19 @@ def run(cell, order, infer, dispatch, exercise):
                 cell.totals["rejected"] += 1
                 continue
             op, body = plan["op"], plan["input"]
+            if cell.mode=="loom" and not ws.current and not ws.history:
+                from . import bench
+                if bench.binding(order,plan) is not None:
+                    args = (order,plan)
+                    result = dispatch("reproduce","L1",
+                                      lambda:cell.tool("L1",bench.REPLAY.spec,*args),args)
+                    ws.record("reproduce",plan,result)
+                    if result["status"]=="measured" and plans and allowance(cell)["calls"]>=2:
+                        design = bench.design(order,result,infer)
+                        if design:
+                            name = ws.remember("n",design)
+                            ws.record("note",version(result),dict(name=name,text=design))
+                    continue
             if op == "submit":
                 require(ws.ready, "unqualified submission")
                 end = "submit"

@@ -98,7 +98,8 @@ def revisit(cell, order, material, infer, dispatch, exercise):
     ws = material["workspace"]
     left = session.allowance(cell)
     mapped = kind in ("writing","investigation") and cell.mode == "bridge"
-    compare_old = kind==io.CODE and cell.mode=="mirror"
+    transplant = cell.mode in ("splice","loom")
+    compare_old = kind==io.CODE and (cell.mode=="mirror" or transplant)
     costs = {io.CODE:(2,2) if compare_old else (3,3),"argument":(2,2),"writing":(2,2),"investigation":(2,2)}
     calls, tools = costs[kind]
     last = ws["versions"][-1]
@@ -222,7 +223,15 @@ def revisit(cell, order, material, infer, dispatch, exercise):
         if not matches:
             record["outcome"] = "no usable divergence"
             return material
-        choice = preserve.review(brief,body,matches,infer)
+        if transplant:
+            from . import bench
+            choices = bench.options(hypothesis,body)
+            if not choices:
+                record["outcome"] = "no reusable expression"
+                return material
+            choice = bench.select(brief,body,choices,matches,infer)
+        else:
+            choice = preserve.review(brief,body,matches,infer)
     else:
         choice = conflict(order,brief,body,view,infer)
     if not choice:
@@ -235,7 +244,9 @@ def revisit(cell, order, material, infer, dispatch, exercise):
         return material
     route("repair interpretation")
     try:
-        if kind==io.CODE:
+        if transplant:
+            next_body = choices[choice["patch"]]["source"]
+        elif kind==io.CODE:
             message = dict(format="python",text=brief+"\nCurrent candidate:\n"+parent+
                            "\nPossible issue:\n"+io.compact(choice)+"\n"+view+
                            "\nCheck this advice. Preserve working behavior and return the complete function.")
@@ -261,7 +272,12 @@ def revisit(cell, order, material, infer, dispatch, exercise):
         record["outcome"] = "no change"
         return material
     cell.totals["repairs"] += 1
-    check = exercise(updated)
+    if transplant:
+        require(result["original"]==version(parent),"wrong comparison parent")
+        check = use(bench.RETRY,order,updated,result,choice["difference"])
+        require(check["candidate"]==version(updated),"wrong repair")
+    else:
+        check = exercise(updated)
     record.update(attempt=updated, check=check)
     if check["verdict"]!="Pass":
         record["outcome"] = "public regression, retain"
@@ -272,6 +288,9 @@ def revisit(cell, order, material, infer, dispatch, exercise):
     next_ref = graph.put("candidate",version(updated), inputs + ([table] if report else []),
                          scope="revised, pending QA")
     graph.put("exercise",check,[next_ref],scope="local checks only")
+    if transplant:
+        graph.put("restored",dict(prior=draft, operation=choice["operation"], witness=check["witness"]),
+                  [next_ref,source["module.py"]],scope="same input on this version only")
     if mapped:
         graph.put("edit",dict(previous=draft, unit=key, replacement=choice["revision"]),
                   [next_ref, refs_by_unit[key][1]], scope="editorial link only, meaning unverified")
