@@ -62,6 +62,10 @@ def run(cell, order, g1, steps):
     def exercise(text):
         return dispatch("check", "L1", lambda: cell.tool("L1", CHECK, order, text), text)
 
+    if cell.mode == "rehearse":
+        from . import rehearsal
+        return rehearsal.run(cell, order, infer, dispatch, exercise)
+
     if cell.mode in ("compose","make"):
         from . import compose
         return compose.run(cell, order, infer, dispatch, exercise)
