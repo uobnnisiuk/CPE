@@ -2,6 +2,10 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E67 からの引継ぎ
+
+[実測・再現と切戻し](docs/e67.md) ／ [保存記録](records/e67/README.md)。redirect は保守実験用。既定に反映しない。
+
 ## E66 からの引継ぎ
 
 [実測・再現と切戻し](docs/e66.md) ／ [保存記録](records/e66/README.md)。照合のみでの受入は禁止。両方式とも未使用0/2。
