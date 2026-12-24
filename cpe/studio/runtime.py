@@ -12,7 +12,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import instruments, work
 
-MODES = ("agent", "contrast", "guided")
+MODES = ("agent", "contrast", "guided", "inquiry")
 BUDGET = dict(LIMITS, seconds=150)
 
 
@@ -126,7 +126,7 @@ def produce(root: Path, raw: bytes, mode: str):
 
 
 def verify(root: Path, raw: bytes, mode: str):
-    require(mode in MODES, "installation")
+    require(mode in MODES and len(raw) <= 32000, "installation")
     plant = Plant(root)
     with plant.lock("boundary"):
         plant.check()

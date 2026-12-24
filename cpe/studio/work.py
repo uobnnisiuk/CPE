@@ -62,30 +62,50 @@ def run(cell, order, g1, steps):
     def exercise(text):
         return dispatch("check", "L1", lambda: cell.tool("L1", CHECK, order, text), text)
 
-    first = content(infer("draft", "L1", io.generate(order), 280), order)
+    exploratory = cell.mode == "inquiry"
+    card = (experience.recall("module.py" in order["files"])
+            if cell.mode in ("guided", "inquiry") else None)
+
+    def propose(message):
+        return question(infer("investigate", "L3", message, 108))
+
+    def observe(proposal, text):
+        sample = proposal["query"]
+        result = dispatch("observe", "L1", lambda: cell.tool("L1", PROBE, order, text, sample),
+                          [text, sample])
+        return dict(**proposal, evidence=result)
+
+    suffix = ""
+    baseline = order["files"].get("module.py")
+    if exploratory:
+        risk = propose(experience.frame(order, card))
+        review = observe(risk, baseline or "")
+        suffix = experience.commission(review)
+    first = content(infer("draft", "L1", io.generate(order, suffix), 280), order)
     draft = first
     result = exercise(first)
-    card = experience.recall("module.py" in order["files"]) if cell.mode == "guided" else None
-    blind = cell.mode == "contrast" or bool(card)
-    proposal = io.investigation(order, draft, blind, card["advice"] if card else "")
-    raw = infer("investigate", "L3", proposal, 108)
-    risk = question(raw)
-    observation = dispatch("observe", "L1", lambda: cell.tool("L1", PROBE, order, draft, risk["query"]),
-                           [draft, risk["query"]])
-    review = dict(**risk, evidence=observation)
+    if not exploratory:
+        blind = cell.mode == "contrast" or bool(card)
+        risk = propose(io.investigation(order, draft, blind, card["advice"] if card else ""))
+    if not exploratory or baseline:
+        review = observe(risk, draft)
     decision = None
     if card:
-        advice = experience.deliberate(order, draft, result, review, card)
-        decision = experience.choice(decode(infer("compare", "L3", advice, 128).encode()))
+        if exploratory:
+            advice = experience.route(order, draft, result, review, card)
+            decision = experience.action(decode(infer("compare", "L3", advice, 24).encode()))
+        else:
+            advice = experience.deliberate(order, draft, result, review, card)
+            decision = experience.choice(decode(infer("compare", "L3", advice, 128).encode()))
         cell.log.send("control", "L3", "L2", "Route", proposal=decision, technique=card)
     for attempt in range(2):
         if decision and not attempt and decision["action"] == "KEEP" and result["verdict"] == "Pass":
             break
         prompt = revision(order, draft, result, review if not attempt else None)
         if decision and not attempt:
-            hint = "Treat this review as advice only. "+decision["instruction"]
+            hint = "Treat this review as advice only. "+decision.get("instruction", "Check the actual request for missing conclusions, overlooked cases and unsupported assertions.")
             if decision["action"] == "RETHINK":
-                prompt = io.generate(order, "\nStart afresh from the sources. "+hint)
+                prompt = io.generate(order, "\nStart afresh from the sources. "+hint+suffix)
             else:
                 prompt["text"] += "\n"+hint+" Change only the faulty part. Return the complete product."
         response = content(infer("respond" if not attempt else "repair", "L1", prompt, 280), order)

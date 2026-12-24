@@ -82,6 +82,12 @@ def evaluate(order, product, tests=None):
     try:
         if order["kind"] == "maintenance":
             return maintenance(order, product, tests)
+        if order["kind"] == "argument":
+            if (any(not (c.isprintable() or c == "\n") for c in product)
+                    or re.search(r"https?:|file:|www[.]|<[/!]?(?:script|html|iframe|img|a)\b[^>]*>|```", product, re.I)
+                    or not 15 <= len(product.split()) <= 230):
+                return result("Fail", 1, "plain proof")
+            return result("Review", 1)
         if order["kind"] == "writing":
             return writing(order["files"], product)
     except (KeyError, TypeError, ValueError, RecursionError):

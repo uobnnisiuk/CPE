@@ -1,0 +1,24 @@
+{
+  "kind": "maintenance",
+  "request": "The thumbnail picker puts take10 before take2. Sort names by base first, then by the numeric value of the suffix. Put a bare base before its numbered variants. Keep the existing cleanup, text comparison and order of ties.",
+  "files": {
+    "module.py": "def thumbnail_order(names):\n    clean = [name.strip() for name in names if name.strip()]\n    return sorted(clean, key=lambda name: name.casefold())\n",
+    "notes.md": "A suffix is the whole run of ASCII digits at the end of a cleaned name. Everything else belongs to the base, even digits in the middle. The base can be empty. Leading zeros in a suffix don't break ties."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          "take10",
+          "take2",
+          "take"
+        ]
+      ],
+      "expected": [
+        "take",
+        "take2",
+        "take10"
+      ]
+    }
+  ]
+}

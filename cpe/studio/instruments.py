@@ -8,11 +8,11 @@ CODE = "maintenance"
 
 
 def validate(order):
-    require(type(order) is dict and order.get("kind") in (CODE, "writing"), "unsupported work")
+    require(type(order) is dict and order.get("kind") in (CODE, "writing", "argument"), "unsupported work")
     code = order["kind"] == CODE
     require(order.keys() == {"kind", "request", "files"} | ({"examples"} if code else set()), "scope")
     files = order["files"]
-    require(type(files) is dict and 2 <= len(files) <= 6 and
+    require(type(files) is dict and (1 if order["kind"] == "argument" else 2) <= len(files) <= 6 and
             all(re.fullmatch(r"[a-z][a-z0-9_]{0,23}\.md", k)
                 or (code and k == "module.py") for k in files), "source names")
     texts = [order["request"], *files.values()]
@@ -47,6 +47,9 @@ def incident(order, product):
     if order["kind"] == CODE:
         spec = dict(signature(order), tests=order["examples"])
         return inspect(product, [spec], observe=True)
+    if order["kind"] == "argument":
+        issues = [] if 15 <= len(product.split()) <= 230 else ["use 15-230 words"]
+        return dict(verdict="Fail" if issues else "Pass", errors=issues, checked=1)
     issues = []
     sources = order["files"]
     coverage = set()
@@ -86,8 +89,14 @@ def probe(order, product, query):
             if report["verdict"] == "Pass":
                 return "returned None"
             return report["errors"][:1] or ["unavailable"]
+        if product == order["files"]["module.py"]:
+            return dict(original=readout(product), note="Original only. A difference from None is not a defect.")
         return dict(original=readout(order["files"]["module.py"]), draft=readout(product),
                     note="expected=None is a diagnostic sentinel only; compare actuals, not verdicts")
+    if order["kind"] == "argument":
+        from .rational import probe as calculate
+        require(type(query) is list and len(query) == 2, "invalid experiment")
+        return dict(observed=calculate(*query), note="Only these two numerical values. Check assumptions and prove general claims.")
     require(type(query) is str and 1 <= len(query.strip()) <= 70 and "<|" not in query, "bad search")
     tokens = set(re.findall(r"[a-z0-9%]+", query.lower()))
     hits = {}
@@ -110,7 +119,11 @@ def brief(order):
         lines.extend(["Regression incident "+compact(order["examples"]),
                       "Return the entire fixed Python function. Retain its name, parameter, and unrelated behavior.",
                       "One plain def only. No imports, annotations, exceptions, helpers or mutation of arguments.",
-                      "Use simple builtins, string/list/dict methods. No commentary or fences."])
+                      "Use simple builtins, string/list/dict methods. Keep under 180 tokens. No comments or fences."])
+    elif order["kind"] == "argument":
+        lines.extend(["Write a concise English mathematical reply. Give the conclusion, address the note and justify each key step.",
+                      "Plain text only, no links, code, or headings. Aim under 110 words. Use compact notation.",
+                      "Check hypotheses. A numerical example cannot prove a general claim."])
     else:
         lines.extend(["Write the requested English prose, 45 to 90 words. Cite at least two files overall.",
                       "One sentence per line, end EACH line after punctuation with [filename.md] or several such citations.",
@@ -132,10 +145,15 @@ def investigation(order, draft, blind=False, technique=""):
         item = next((x for case in order["examples"] for x in case["args"][0]), "")
         parameter = dict(type="array", items=dict(type="integer" if type(item) is int else "string"), maxItems=7)
         text += (" Choose a fresh small input list that tests a subtle compatibility concern outside the incident."
-                 " Return JSON risk (one short sentence), query (input list).")
+                 " Return JSON risk (under 15 words), query (input list).")
+    elif order["kind"] == "argument":
+        parameter = dict(type="array", items=dict(type="string"), minItems=2, maxItems=2)
+        text += (" Test a boundary or suspicious step on a concrete small example."
+                 " Return JSON risk (under 15 words), query (two short arithmetic expressions as strings to compare,"
+                 " substitute actual integers, use only + - * / ** with powers 1 to 4 and parentheses, no variables).")
     else:
         parameter = dict(type="string")
         text += (" Find a possible misleading interpretation. Choose a few exact words or figures to look up across files."
-                 " Return JSON risk (one short sentence), query (space-separated search terms).")
+                 " Return JSON risk (under 15 words), query (two to four search terms, under 60 characters).")
     return dict(format="json", text=text, schema=dict(type="object", required=["risk", "query"],
                 properties=dict(risk=dict(type="string"), query=parameter), additionalProperties=False))

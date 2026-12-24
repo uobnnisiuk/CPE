@@ -73,6 +73,10 @@ def campaigns(source, root, sealed):
     return orders, archives
 
 
+def product_name(raw):
+    return {"writing":"article.txt", "argument":"argument.txt", "maintenance":"module.py.txt"}[decode(raw)["kind"]]
+
+
 def label(key, raw, product, pins):
     return version(dict(task=key, order=digest(raw), content=digest(product.encode()),
                         criteria=pins[key+".exam.md"]))
@@ -86,7 +90,7 @@ def blind(source, root, exam, destination):
     files = snapshot(exam, pins)
     for (_, key), (_, _, _, data) in runs.items():
         raw = orders[key]
-        if not data or decode(raw)["kind"] != "writing":
+        if not data or decode(raw)["kind"] == "maintenance":
             continue
         for phase in ("first", "current"):
             if phase not in data:
@@ -103,7 +107,7 @@ def decide(order, key, product, exam, pins, votes, raw):
     tests = decode(exam[key+".exam.json"]) if order["kind"] == "maintenance" else None
     result = evaluate(order, product, tests)
     observations = []
-    if order["kind"] == "writing":
+    if order["kind"] != "maintenance":
         identity = label(key, raw, product, pins)
         for opinion in votes:
             verdict = opinion[identity]
@@ -149,7 +153,7 @@ def release(room, source, raw, mode, key, proof, destination, exam):
             guard.db.put("L4", "decision", dict(summary=summary, permit=permit))
             guard.check()
             guard.db.verify()
-            file = "module.py.txt" if decode(raw)["kind"] == "maintenance" else "article.txt"
+            file = product_name(raw)
             guard.db.send("data", "Dispatch", "Client", "Delivered", permit=permit,
                           file=file, product=digest(candidate))
             save_new(guard.db.path/file, candidate)
@@ -271,7 +275,7 @@ def check(source, destination, exam=None):
                 if exam:
                     require(encode(result) == encode(decide(decode(raw), key, material[k], files, pins, votes, raw)),
                             "independent score")
-                if decode(raw)["kind"] == "writing":
+                if decode(raw)["kind"] != "maintenance":
                     tech = evaluate(decode(raw), material[k])
                     require(tech == result["technical"] and len(result["votes"]) == 2
                             and all(type(v) is bool for v in result["votes"]) and
@@ -293,7 +297,7 @@ def check(source, destination, exam=None):
                 proof = dict(**row["grades"]["current"], registry=version(pins), source=digest(raw),
                              manifest=meter["manifest"], mode=mode, key=key)
                 proof["reviews"] = reviews
-                filename = "module.py.txt" if decode(raw)["kind"] == "maintenance" else "article.txt"
+                filename = product_name(raw)
                 require(row["file"] == filename and set(seal) == {filename,"events.jsonl","gate.json",
                         "permit.json","evidence.json","summary.json","decision.json"} and read(out/"evidence.json") == encode(proof)
                         and read(out/"gate.json") == encode(dict(evidence=version(proof), product=proof["product"]))
