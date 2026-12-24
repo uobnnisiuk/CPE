@@ -40,7 +40,7 @@ def study(era, exam):
                 for item in g.get("nodes",{}).values():
                     if item["kind"]=="alternative":
                         summary["alternative"] = inspect(item["value"])
-                if arm=="mirror" and work.get("reasoning"):
+                if arm in ("mirror","splice","loom") and work.get("reasoning"):
                     trace = work["reasoning"]
                     for item in g.get("nodes",{}).values():
                         if item["kind"]!="interpretation":
