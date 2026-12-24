@@ -3,13 +3,13 @@ from pathlib import Path
 import sys
 from zipfile import ZipFile
 
-from cpe.plant import encode, decode, read, require, version
+from cpe.plant import encode, decode, require, version
 from cpe.studio import packet, tables
 from cpe.studio.lineage import Lineage
 from study_freedom import summarize
 
 
-def material(archive, key, arm, row):
+def material(archive, key, row):
     work = decode(archive.read(key+"/runs/job/g3.json"))["material"]
     order = decode(archive.read(key+"/input.json"))
     if not work:
@@ -52,6 +52,23 @@ def material(archive, key, arm, row):
             value = r["value"]
             require(value in observations, "unobserved")
             result["evidence"].append(dict(ref=ref, expired=ref in expired, scope=r["scope"]))
+            if "hits" in value:
+                for hit in value["hits"]:
+                    text = order["files"][hit["file"]]
+                    require(hit["source"]==version(text) and
+                            text.startswith(hit["quote"],hit["offset"]), "lost source")
+                result["search"] = dict(count=len(value["hits"]),engine=value["engine"])
+            if "comparisons" in value:
+                require(value["original"] == version(before), "wrong hypothesis")
+                require(any(n["kind"]=="alternative" and version(n["value"])==value["alternative"]
+                            for n in g.nodes.values()), "wrong alternative")
+                require(value["trials"]==len(value["comparisons"]), "trial count")
+                first = next((x for x in value["comparisons"] if x["equal"] is False), None)
+                require(value["witness"]==first, "unobserved witness")
+                result["probe"] = {k:value[k] for k in
+                                   ("executions","compared","probes","status","errors")}
+                result["probe"]["disagreements"] = sum(
+                    x["equal"] is False for x in value["comparisons"])
         if r["kind"]=="attachment":
             name,h = r["value"]
             require(version(order["files"][name])==h, "source")
@@ -70,7 +87,14 @@ def study(era):
     for arm in stats["totals"]:
         with ZipFile(root/(arm+".zip")) as z:
             for key,group in stats["orders"].items():
-                out.setdefault(key,{})[arm] = material(z,key,arm,group[arm])
+                out.setdefault(key,{})[arm] = material(z,key,group[arm])
+    if "bridge" in stats["totals"]:
+        control, = set(stats["totals"])-{"bridge"}
+        for key,variants in out.items():
+            a,b = variants[control],variants["bridge"]
+            variants["matched_before"] = bool("after" in a and "before" in b and a["after"]==b["before"])
+            if "after" in b and b["changed"] and b["prior_pass"] is None and variants["matched_before"]:
+                b["prior_pass"] = a["final"]
     if era == "e64":
         with ZipFile("records/e63/split.zip") as z, ZipFile(root/"revisit.zip") as z2:
             def calls(archive):
