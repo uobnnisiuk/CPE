@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse
 
-MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom", *assembly.MODES, *desk.MODES)
+MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","compose", *assembly.MODES, *desk.MODES)
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -21,7 +21,7 @@ EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_c
 
 def allocation(mode):
     require(mode in MODES, "installation")
-    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom", *assembly.MODES, *desk.MODES) else BUDGET
+    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","compose", *assembly.MODES, *desk.MODES) else BUDGET
 
 
 class Sources(Inputs):
@@ -46,8 +46,11 @@ class Studio(Meter):
         self.bank.items = {
             k: replace(v, capacity=self.inference_limits["calls"])
             for k, v in self.bank.items.items() if v.spec.operation == "generate"}
-        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom", *assembly.MODES, *desk.MODES):
+        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","compose", *assembly.MODES, *desk.MODES):
             self.bank.items[lab.DEVICE.identity] = lab.DEVICE
+        if mode == "compose":
+            from . import compose
+            self.bank.items[compose.DEVICE.identity] = compose.DEVICE
         if mode in ("splice","loom"):
             from . import bench
             self.bank.items[bench.RETRY.identity] = bench.RETRY
