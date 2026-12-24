@@ -191,6 +191,12 @@ def run(cell, order, infer, dispatch, exercise):
     while not end:
         left = allowance(cell)
         choice = schedule(ws, left, managed, challenged)
+        if cell.mode == "bridge":
+            # Budget a diagnostic and possible repair. The first two actions remain free.
+            if ws.ready:
+                choice = "finish"
+            elif choice == "act" and (len(ws.history) >= 2 or ws.current):
+                choice = "synthesize" if not ws.current else "repair"
         cause = None
         plans = cell.plan_ceiling-cell.totals["plan_calls"]
         if composing and not ws.current and (ws.repeated or adaptive.needs_reader(ws, left, plans)) and choice == "act":

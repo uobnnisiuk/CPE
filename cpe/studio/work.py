@@ -64,7 +64,19 @@ def run(cell, order, g1, steps):
 
     if order["kind"] == "investigation":
         from . import desk
-        return desk.run(cell, order, infer, dispatch, exercise)
+        material = desk.run(cell, order, infer, dispatch, exercise)
+        if cell.mode in ("bridge","revisit"):
+            from .semantic import revisit
+            return revisit(cell, order, material, infer, dispatch, exercise)
+        return material
+
+    if cell.mode in ("bridge", "prior"):
+        from . import session
+        material = session.run(cell, order, infer, dispatch, exercise)
+        if cell.mode == "bridge":
+            from .semantic import revisit
+            return revisit(cell, order, material, infer, dispatch, exercise)
+        return material
 
     if cell.mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES):
         from . import session

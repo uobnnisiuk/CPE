@@ -161,10 +161,79 @@ def result(verdict, n=0, *errors):
     return dict(verdict=verdict, checked=n, errors=list(errors))
 
 
+def observed_value(value):
+    """Keep only complete, bounded JSON values. Never coerce tuples or keys."""
+    remaining = 256
+
+    def check(x, depth):
+        nonlocal remaining
+        remaining -= 1
+        require(remaining >= 0 and depth <= 8, 'output limit')
+        if type(x) is list:
+            for item in x:
+                check(item, depth + 1)
+        elif type(x) is dict:
+            for key, item in x.items():
+                require(type(key) is str, 'key')
+                check(key, depth + 1)
+                check(item, depth + 1)
+        elif type(x) is str:
+            require(len(x) <= 4096 and '<|' not in x, 'string')
+        else:
+            require(type(x) in (int, float, bool, type(None)), 'type')
+
+    try:
+        check(value, 0)
+        require(len(json.dumps(value, allow_nan=False, ensure_ascii=False).encode()) <= 4096,
+                'output limit')
+    except (ValueError, OverflowError):
+        return dict(error='unsupported or oversized return')
+    return dict(value=value)
+
+
+def observe_probes(source, spec):
+    """Single-function differential observation. No expectation or QA verdict."""
+    try:
+        name, args, probes = spec['name'], spec['args'], spec['probes']
+        require(name.isidentifier() and not keyword.iskeyword(name) and not name.startswith('__')
+                and type(args) is list and len(args) == 1 and spec['uses'] == []
+                and type(source) is str and len(source) <= 8192
+                and type(probes) is list and 1 <= len(probes) <= 16, 'probe contract')
+        for seq in probes:
+            require(type(seq) is list and len(seq) <= 30 and all(
+                (type(x) is int and abs(x) <= 1000000) or
+                (type(x) is str and len(x) <= 80 and '<|' not in x) for x in seq), 'probe input')
+        tree = ast.parse(source)
+        validate(tree, {name: spec})
+        env = {'__builtins__': BUILTINS.copy()}
+        exec(compile(tree, '<candidate>', 'exec'), env)
+    except Exception:
+        return dict(error='invalid candidate or probe contract')
+    rows = []
+    for seq in probes:
+        sample = seq.copy()
+        try:
+            actual = env[name](sample)
+        except (MemoryError, RecursionError):
+            return dict(error='candidate resource limit')
+        except Exception as exc:
+            row = dict(error='raised ' + type(exc).__name__)
+        else:
+            row = observed_value(actual)
+        if not exact(sample, seq):
+            row = dict(error='modified input arguments')
+        rows.append(row)
+    return dict(observations=rows)
+
+
 def evaluate(payload):
     checked = 0
     try:
         funcs = payload['functions']
+        if (payload.get('observe') is True and payload.get('external') is False
+                and type(funcs) is list and len(funcs) == 1 and type(funcs[0]) is dict
+                and funcs[0].keys() == {'name', 'args', 'uses', 'probes'}):
+            return observe_probes(payload['source'], funcs[0])
         contracts = {f['name']: f for f in funcs}
         require(contracts and len(contracts) == len(funcs), 'contract')
         for name, spec in contracts.items():

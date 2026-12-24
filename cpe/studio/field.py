@@ -139,7 +139,7 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
     failures, intent = [], "Calculate the table from all applicable records using the source definitions."
     chosen = None
     analysis = brief
-    if cell.mode == "split":
+    if cell.mode in ("split","revisit"):
         from . import obligations
         request = order["request"]
         proposal = infer("allocate", "L3", obligations.ask(request), 96)
