@@ -60,5 +60,5 @@ def exercise_workspace(source, records):
 if __name__ == "__main__":
     import sys
     era = sys.argv[1] if len(sys.argv) > 1 else "e50"
-    require(era in ("e50", "e51", "e52", "e53", "e54", "e54x", "e55", "e55x", "e56", "e57", "e58", "e58x", "e59", "e60", "e61", "e61x", "e62", "e62x", "e63", "e64", "e65", "e66", "e67", "e67x", "e68", "e68x", "e69", "e69x", "e70", "e70x", "e71"), "cohort")
+    require(era in ("e50", "e51", "e52", "e53", "e54", "e54x", "e55", "e55x", "e56", "e57", "e58", "e58x", "e59", "e60", "e61", "e61x", "e62", "e62x", "e63", "e64", "e65", "e66", "e67", "e67x", "e68", "e68x", "e69", "e69x", "e70", "e70x", "e71", "e71x"), "cohort")
     print(json.dumps(exercise_workspace(Path("examples")/era, Path("records")/era), indent=2, sort_keys=True))
