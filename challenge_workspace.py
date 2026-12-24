@@ -30,6 +30,22 @@ def exercise_workspace(source, records):
             normal = confirm()
             seal = audit(job)
             changed = {}
+            snapshot = read(job/"g3.json")
+            if "attempts" in decode(snapshot)["material"]:
+                for label in ("trial_choice", "trial_measurement"):
+                    record = decode(snapshot)
+                    book = record["material"]["attempts"]
+                    if label == "trial_choice":
+                        book[-1]["selected"] = 2 if book[-1]["selected"] == 1 else 1
+                    else:
+                        book[0]["screen"]["checked"] += 1
+                    forged = encode(record)
+                    (job/"g3.json").write_bytes(forged)
+                    (job/"manifest.json").write_bytes(encode({**seal, "g3.json": digest(forged)}))
+                    audit(job)
+                    changed[label] = reject(confirm, "studio ledger drift")
+                    (job/"g3.json").write_bytes(snapshot)
+                    (job/"manifest.json").write_bytes(encode(seal))
             for name in ("g3.json", "objective.json", "events.jsonl"):
                 file = job/name
                 raw = read(file)

@@ -16,6 +16,16 @@ def material(archive, key, row):
         return dict(outcome="no candidate")
     ws = work["workspace"]
     trace = work.get("reasoning")
+    if "attempts" in work:
+        trial = Lineage(**work["trial_graph"])
+        trial.check()
+        require(trial.get(work["attempts"][-1]["decision"])["kind"]=="retain", "final selection")
+        before, after = work["first"], work["current"]
+        require(after == ws["shelf"][ws["versions"][-1]["name"]], "changed final")
+        return dict(before=version(before), after=version(after), before_is_first=True,
+                    changed=before!=after, outcome="retained trial "+str(work["attempts"][-1]["selected"]),
+                    nodes=len(trial.nodes), links=sum(len(n["parents"]) for n in trial.nodes.values()),
+                    prior_pass=row["first"], final=row["current"])
     after = work["current"]
     before = trace["before"] if trace else after
     require(after == ws["shelf"][ws["versions"][-1]["name"]], "changed final")
