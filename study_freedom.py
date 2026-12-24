@@ -1,4 +1,4 @@
-"""Describe E49–51 public receipts offline, after the campaign's own receipt check.
+"""Describe E49–52 public receipts offline, after the campaign's own receipt check.
 
 Prefix lengths count consecutive complete calls. Requests match on seed, prompt
 digest and input count. Responses must also match raw text. Neither test uses
@@ -83,6 +83,12 @@ def run(archive, cohort, mode, key, record):
                limit=[r["limit"] if r else None for r in responses],
                output=[r["output"] if r else None for r in responses], capped=capped,
                used=used, limits=objective["limits"], resources=costs)
+    if workspace and "findings" in workspace:
+        pair = workspace["pair"]
+        row["observations"] = dict(scopes=Counter(f["scope"] for f in workspace["findings"]),
+                                   measurement=pair.get("state"),
+                                   intervention_calls=sum(c["node"] == "instrument" for c in calls),
+                                   measurement_runs=row["operations"].count("measure"))
     return row, responses, ticket["attachment"]
 
 
@@ -117,7 +123,7 @@ def summarize(root):
     campaign = json.loads((root / "campaign.json").read_bytes())
     results = json.loads((root / "results.json").read_bytes())
     modes, arms = campaign["modes"], results["arms"]
-    require(modes in (MODES[:2], MODES[:3], MODES, ["supervised", "recast"]) and set(modes) == arms.keys() == results["archives"].keys(), root)
+    require(modes in (MODES[:2], MODES[:3], MODES, ["supervised", "recast"], ["informed"]) and set(modes) == arms.keys() == results["archives"].keys(), root)
     orders = {key: {} for key in sorted(arms[modes[0]])}
     counts, traces, inputs = {}, {}, {}
     for mode in modes:

@@ -2,6 +2,10 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E52 からの引継ぎ
+
+[実測・再現と切戻し](docs/e52.md) ／ [保存記録](records/e52/README.md)。比較用の診断は研究限定。予測一致や入力感度から妥当性を推定しない。
+
 ## E51 からの引継ぎ
 
 [実測・再現と切戻し](docs/e51.md) ／ [保存記録](records/e51/README.md)。recast は限定的な研究候補。追加対照は [E51補足](records/e51x/README.md)に分離。
