@@ -2,6 +2,10 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E43 からの引継ぎ
+
+[実測・再現と切戻し](docs/e43.md) ／ [保存記録](records/e43/README.md)。intent の採否は対象契約の範囲。固定選択とモデル選択の寄与は記録で区別する。
+
 ## E42 からの引継ぎ
 
 [実測・再現と切戻し](docs/e42.md) ／ [保存記録](records/e42/README.md)。causal は研究用。探索と未使用の比較群を混ぜない。
