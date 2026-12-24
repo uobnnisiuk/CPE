@@ -32,7 +32,7 @@ class PlaybookControl(TestCase):
         self.enterContext(patch.object(Local, "__exit__", lambda *_: None))
         self.count = self.enterContext(patch.object(Local, "count", return_value=100))
 
-    def exercise(self, *answers, mode="adaptive", root=None):
+    def exercise(self, *answers, mode="adaptive", root=None, raw=SOURCE):
         replies = iter(answers)
 
         def generate(model, message, limit, seed, timeout):
@@ -47,8 +47,8 @@ class PlaybookControl(TestCase):
 
         root = root or self.root
         with patch.object(Local, "generate", generate):
-            stats = runtime.produce(root, SOURCE, mode)
-            self.assertEqual(stats, runtime.verify(root, SOURCE, mode))
+            stats = runtime.produce(root, raw, mode)
+            self.assertEqual(stats, runtime.verify(root, raw, mode))
         self.assertEqual(stats["calls"], len(answers))
         return stats
 
@@ -148,6 +148,25 @@ class PlaybookControl(TestCase):
             self.assertEqual(stats["status"], "Blocked")
             self.assertEqual(stats["tools"], 2)
             self.assert_no_publication(root/"runs/job")
+
+    def test_replenishment_requires_a_new_authorized_choice_and_reinspection(self):
+        from test_playbook_causal import example
+        order = example()
+        order["initial"].append("held")
+        order["handoff"] = ["held"]
+        raw = encode(order)
+        first = dict(prep=[], sun=["close"], rain=["close"])
+        base = self.exercise(first, mode="intent", raw=raw, root=self.root/"old")
+        self.assertEqual(base["status"], "Blocked")
+        choice = dict(sun="add_regain", rain="add_regain")
+        trial = self.exercise(first, choice, mode="conflict", raw=raw)
+        self.assertEqual((trial["calls"], trial["attempts"], trial["status"]), (2, 3, "Delivered"))
+        before, linked, edited = self.row("g2")["versions"]
+        self.assertEqual(edited["strategy"], "edit")
+        self.assertEqual(edited["parent"], version(linked))
+        self.assertEqual(self.row("policy")["branches"]["sun"], ["open", "regain", "close"])
+        self.assertEqual(self.row("evidence")["result"]["checked"], 2)
+        self.assertEqual(self.row("instance")["attempts"][-1]["retained"], ["prep"])
 
     def test_final_inspector_rejects_wrong_product_even_if_presented_for_release(self):
         # Inject a defective candidate directly at the handoff, without changing the inspector.
