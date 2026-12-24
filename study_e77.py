@@ -80,7 +80,7 @@ def measure(z, key, mode, status, grades, seen):
             note = g.get(parent)
             memo, design = note["value"]["prior"], note["value"]["record"]
             previous_draft = book[book[i-2]["selected"]-1]["text"]
-            require(note["kind"]=="investigation" and bool(memo)==(mode=="accumulate")
+            require(note["kind"]=="investigation" and bool(memo)==(mode in ("accumulate","isolate"))
                     and bool(memo)==item["memory_used"] and memo in plan["message"]["text"]
                     and note["value"]["note"]==item["lesson"] and item["lesson"] in draft["message"]["text"]
                     and (book[i-2]["decision"] in note["parents"])==bool(memo), "context mismatch")
