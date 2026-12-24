@@ -10,12 +10,12 @@ from ..generative.equipment import LIMITS, Meter
 from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..resources import Device, Need
-from . import inspector, loop, problem
+from . import causal, inspector, loop, problem
 
 
 SIM = Need("simulate", "state", "paths/1", "diagnostic", "production")
 QA = Need("qualify", "policy", "policy/1", "all-paths/1", "independent")
-MODES = ("agent", "adaptive")
+MODES = ("agent", "adaptive", "causal")
 
 
 class Inputs(Pins):
@@ -43,7 +43,8 @@ class Cell(Meter):
     def __init__(self, guard, model, mode):
         super().__init__(guard, model, 71, "e5")
         self.mode = mode
-        for device in [Device("state-simulator/1", SIM, frozenset({"L1"}), phases),
+        for device in [*(causal.DEVICES if mode == "causal" else ()),
+                       Device("state-simulator/1", SIM, frozenset({"L1"}), phases),
                        Device("policy-inspector/1", QA, frozenset({"QA"}), inspector.inspect)]:
             self.bank.items[device.identity] = device
 
@@ -67,6 +68,7 @@ class Cell(Meter):
 def release(cell, order, candidate):
     guard, db = cell.guard, cell.log
     blob = encode(candidate)
+    require(decode(read(db.path/"g3.json"))["product"] == digest(blob), "candidate drift")
     checks = cell.tool("QA", QA, decode(guard.pins.raw["order"]), decode(blob))
     proof = dict(g1=db.objects["g1"], g3=db.objects["g3"], product=digest(blob), result=checks,
                  inspector=guard.pins.hashes["playbook/inspector.py"])
@@ -91,7 +93,7 @@ def execute(cell, order, replay=None):
                                 "every outcome", "one use per path", "budget", "terminal goal and exclusions"]))
     history, candidate, reason = [], None, ""
     try:
-        history, candidate, reason = loop.run(cell, order, g1)
+        history, candidate, reason = loop.run(cell, order, g1, history)
     except Halt as exc:
         # Normal refusals are sealed. A latched stop or deadline cannot commit a release.
         guard.check()
@@ -181,11 +183,12 @@ def produce(root: Path, raw: bytes, mode: str):
             guard.check()
             stats = execute(Cell(guard, model, mode), order)
         db.seal()
+        snapshot = audit(db.path)
         require(replay_at(db.path, pins, order, mode) == stats, "not reproducible")
         with plant.lock("boundary"):
             guard.check()
             db.verify()
-            audit(db.path)
+            require(audit(db.path) == snapshot, "changed after replay")
             db.path.rename(target)
             sync_dir(plant.runs)
         return stats

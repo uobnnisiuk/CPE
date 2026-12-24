@@ -1,0 +1,161 @@
+{
+  "contract": "playbook/1",
+  "request": "A bird survey team needs a reporting plan while it awaits an independent assessment of coverage. Funders expect a map for representative results and a limitations bulletin for sparse observations. Both must be backed by a checked count and stay within the fieldwork allowance.",
+  "initial": [
+    "sightings",
+    "grid",
+    "credit"
+  ],
+  "handoff": [
+    "count",
+    "check"
+  ],
+  "budget": 10,
+  "actions": [
+    {
+      "id": "plot",
+      "needs": [
+        "wide",
+        "sample_map"
+      ],
+      "adds": [
+        "atlas"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "audit",
+      "needs": [
+        "sightings"
+      ],
+      "adds": [
+        "check"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "locate",
+      "needs": [
+        "grid",
+        "count"
+      ],
+      "adds": [
+        "sample_map"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "fast_count",
+      "needs": [
+        "credit",
+        "sightings"
+      ],
+      "adds": [
+        "count",
+        "check"
+      ],
+      "drops": [
+        "credit"
+      ],
+      "cost": 2
+    },
+    {
+      "id": "brief",
+      "needs": [
+        "thin",
+        "count"
+      ],
+      "adds": [
+        "caveat"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "print",
+      "needs": [
+        "atlas",
+        "credit"
+      ],
+      "adds": [
+        "map_copy"
+      ],
+      "drops": [
+        "credit"
+      ],
+      "cost": 2
+    },
+    {
+      "id": "release",
+      "needs": [
+        "credit",
+        "caveat",
+        "check"
+      ],
+      "adds": [
+        "bulletin"
+      ],
+      "drops": [
+        "credit"
+      ],
+      "cost": 3
+    },
+    {
+      "id": "tally",
+      "needs": [
+        "sightings"
+      ],
+      "adds": [
+        "count"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "estimate",
+      "needs": [
+        "count",
+        "grid"
+      ],
+      "adds": [
+        "forecast"
+      ],
+      "drops": [],
+      "cost": 1
+    }
+  ],
+  "cases": [
+    {
+      "id": "sufficient",
+      "signal": [
+        "wide"
+      ],
+      "goal": [
+        "check",
+        "count",
+        "map_copy"
+      ],
+      "avoid": [
+        "forecast"
+      ]
+    },
+    {
+      "id": "insufficient",
+      "signal": [
+        "thin"
+      ],
+      "goal": [
+        "check",
+        "count",
+        "bulletin"
+      ],
+      "avoid": [
+        "forecast",
+        "atlas"
+      ]
+    }
+  ]
+}

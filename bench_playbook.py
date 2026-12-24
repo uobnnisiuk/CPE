@@ -25,10 +25,11 @@ def label(value):
     return type(value) is str and re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", value)
 
 
-def cohort(source):
+def cohort(source, modes):
     raw = read(source/"manifest.json")
     manifest = decode(raw)
-    require(manifest.keys() == {"orders"} and type(manifest["orders"]) is list
+    require(manifest.keys() == {"orders", "modes"} and manifest["modes"] == modes
+            and type(manifest["orders"]) is list
             and 1 <= len(manifest["orders"]) <= 64, "cohort")
     orders = {}
     for row in manifest["orders"]:
@@ -54,7 +55,7 @@ def cpu():
 def run(source, root, modes):
     from cpe.playbook.runtime import produce, verify
 
-    pin, orders = cohort(source)
+    pin, orders = cohort(source, modes)
     sequence = schedule(modes, orders)
     root.mkdir(mode=0o700, parents=True)
     for mode in modes:
@@ -73,7 +74,7 @@ def run(source, root, modes):
                      cpu_ns=cpu()-ticks, manifest=digest(read(room/"runs/job/manifest.json")))
         save_new(root/mode/(key+".json"), encode(meter))
         print(index, mode, key, stats["status"], stats["calls"], meter["elapsed_ns"], flush=True)
-    require(cohort(source) == (pin, orders), "cohort drift")
+    require(cohort(source, modes) == (pin, orders), "cohort drift")
     save_new(root/"campaign.json", encode(dict(protocol=PROTOCOL, cohort=pin, modes=modes)))
 
 
@@ -170,10 +171,10 @@ def summarize(rows):
 
 
 def review(source, destination, root=None):
-    pin, orders = cohort(source)
     archived = root is None
     header = decode(read(destination/"summary.json" if archived else root/"campaign.json"))
     modes = header["modes"]
+    pin, orders = cohort(source, modes)
     sequence = schedule(modes, orders)
     report = dict(protocol=PROTOCOL, cohort=pin, modes=modes)
     if not archived:
@@ -196,7 +197,7 @@ def review(source, destination, root=None):
                               header["arms"][mode]["orders"][k] if archived else None)
                     for k, raw in orders.items()}
         report["arms"][mode] = dict(archive=digest(blob), orders=rows, totals=summarize(rows.values()))
-    require(cohort(source) == (pin, orders), "changed cohort")
+    require(cohort(source, modes) == (pin, orders), "changed cohort")
     if archived:
         require(encode(header) == encode(report) and {p.name for p in destination.glob("*.zip")} ==
                 {k+".zip" for k in modes}, "report drift")

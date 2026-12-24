@@ -1,6 +1,6 @@
 """Bounded generation, simulation and replanning; no inference or release authority here."""
 from ..plant import Halt, decode, require, version
-from . import problem as p
+from . import causal, problem as p
 
 
 def scope(mode, order, last, previous):
@@ -83,14 +83,20 @@ def supervise(cell, order, graph, parent):
                 retained=retained, invalidated=invalid)
 
 
-def run(cell, order, g1):
-    history = []
+def run(cell, order, g1, history):
     candidate, reason = None, "attempt limit"
     for attempt in range(3):
         last = history[-1] if history else None
-        strategy, keys = scope(cell.mode, order, last, history[-2] if len(history) > 1 else None)
-        context = message(order, last, strategy, keys)
-        role = "L3" if not attempt or (strategy == "redesign" and cell.totals["plan_calls"] < 2) else "L1"
+        guided = last is not None and cell.mode == "causal"
+        if guided:
+            strategy, keys = ("map" if attempt == 1 else "remap"), p.slots(order)
+            hints = cell.tool("L3", causal.MAP, order)
+            context = causal.context(order, hints, last, attempt)
+        else:
+            strategy, keys = scope(cell.mode, order, last, history[-2] if len(history) > 1 else None)
+            context = message(order, last, strategy, keys)
+        replan = strategy in ("redesign", "map") and cell.totals["plan_calls"] < 2
+        role = "L3" if not attempt or replan else "L1"
         if attempt:
             cell.totals["repairs"] += 1
         raw = cell.complete(role, strategy, context, 280)
@@ -98,6 +104,9 @@ def run(cell, order, g1):
             proposal = decode(raw.encode())
         except (ValueError, RecursionError):
             raise Halt("malformed proposal") from None
+        if guided:
+            require(p.valid(order, proposal, keys), "invalid commitments")
+            proposal = causal.schedule(cell, order, proposal, hints)
         graph = approve(order, last, proposal, keys, strategy, g1)
         with cell.guard.commit("L3", "approve simulation"):
             cell.log.send("control", "L3", "L2", "Execute", graph=version(graph),
