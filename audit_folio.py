@@ -16,6 +16,7 @@ STUDIES = {
     32: ("0c066b183cdefb48f7e442b9d9259af91728974d", ("reader", "paired", "contrast")),
     33: ("2fa7b17e7fea6980d1c971889d1ff4fe4908a447", ("fresh", "reuse")),
     35: ("c9535ba64c047d518f8ebe447f54329e73754440", ("contrast", "focus")),
+    36: ("b82c78e86d292c2af8fc2b1d61a6e5630a258417", ("contrast", "adaptive")),
 }
 BURDEN = ("source_chars", "question_chars", "candidate_chars", "review_sessions", "inference_ns")
 
