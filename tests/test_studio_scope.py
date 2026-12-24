@@ -51,8 +51,8 @@ class ScopedWork(unittest.TestCase):
             ws = desk.Desk()
             ws.save_probe(order, "sql", program, "count", result)
             def infer(action, role, message, limit):
-                self.assertEqual(message["format"], "json" if mode == "lens" else "text")
-                return encode(dict(report=text)).decode() if mode == "lens" else text
+                self.assertEqual(message["format"], "json" if mode in ("lens", "split") else "text")
+                return encode(dict(report=text)).decode() if mode in ("lens", "split") else text
             desk.compose(
                 SimpleNamespace(mode=mode), order, ws, "m1", "request", infer, tables.diagnosis)
             self.assertTrue(ws.ready)

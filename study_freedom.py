@@ -123,7 +123,7 @@ def summarize(root):
     campaign = json.loads((root / "campaign.json").read_bytes())
     results = json.loads((root / "results.json").read_bytes())
     modes, arms = campaign["modes"], results["arms"]
-    require(modes in (["lens"], ["field","lens"], ["query","field","lens"], ["desk", "query"], ["field"], ["desk", "query", "field"], ["query", "field"], MODES[:2], MODES[:3], MODES, ["supervised", "recast"], ["informed"], ["wide", "recast", "adaptive"],
+    require(modes in (["lens","split"], ["lens"], ["field","lens"], ["query","field","lens"], ["desk", "query"], ["field"], ["desk", "query", "field"], ["query", "field"], MODES[:2], MODES[:3], MODES, ["supervised", "recast"], ["informed"], ["wide", "recast", "adaptive"],
                      ["prospective"], ["wide", "prospective"], ["rebuild"], ["transfer"], ["wide", "fluid", "transfer"],
                      ["workshop"], ["wide", "transfer", "workshop"],
                      ["wide", "prospective", "rebuild"]) and set(modes) == arms.keys() == results["archives"].keys(), root)

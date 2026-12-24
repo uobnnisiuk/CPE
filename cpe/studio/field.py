@@ -138,12 +138,22 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
     prior = memory(cell, order)
     failures, intent = [], "Calculate the table from all applicable records using the source definitions."
     chosen = None
+    analysis = brief
+    if cell.mode == "split":
+        from . import obligations
+        request = order["request"]
+        proposal = infer("allocate", "L3", obligations.ask(request), 96)
+        selected = obligations.bind(request, proposal)
+        analysis = obligations.focus(brief, request, selected)
+        ws.record("allocate", version(request), selected)
+        cell.log.send("control", "L3", "L2", "Allocation", selection=selected,
+                      context=version(analysis), budget=allowance(cell))
     for turn in range(4):
         left = allowance(cell)
         if left["calls"] < 3 or left["tools"] < 3 or left["tokens"] < 4096:
             break
         op = plan(cell, order, ws, left, prior, failures)
-        measure(cell, order, ws, brief, dict(op=op, intent=intent), infer, dispatch)
+        measure(cell, order, ws, analysis, dict(op=op, intent=intent), infer, dispatch)
         name = next(reversed(ws.observations))
         entry = ws.observations[name]
         if name not in ws.available():
@@ -152,7 +162,7 @@ def supervise(cell, order, ws, brief, infer, dispatch, exercise):
             continue
         if cell.totals["plan_calls"] >= cell.plan_ceiling or allowance(cell)["calls"] < 2:
             break
-        review_note = review(brief, entry["data"], infer)
+        review_note = review(analysis, entry["data"], infer)
         ws.record("review", entry["ref"], review_note)
         if review_note["action"] == "keep":
             chosen = name

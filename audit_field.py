@@ -94,4 +94,4 @@ def study(root, mode):
 if __name__ == "__main__":
     root = Path(sys.argv[1])
     modes = decode(read(root/"campaign.json"))["modes"]
-    sys.stdout.buffer.write(encode({mode: study(root,mode) for mode in modes if mode in ("field","lens")}))
+    sys.stdout.buffer.write(encode({mode: study(root,mode) for mode in modes if mode in ("field","lens","split")}))
