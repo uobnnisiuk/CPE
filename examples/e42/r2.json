@@ -1,0 +1,176 @@
+{
+  "contract": "playbook/1",
+  "request": "A wayfinding team needs a plan for a festival map with two potential street layouts. Each route must produce visitor directions consistent with the street ruling and an accessible copy before print time. No temporary detour marks may remain on a normal-day map.",
+  "initial": [
+    "base",
+    "legend",
+    "credit",
+    "draft"
+  ],
+  "handoff": [
+    "key",
+    "roads"
+  ],
+  "budget": 12,
+  "actions": [
+    {
+      "id": "detour",
+      "needs": [
+        "closed",
+        "roads"
+      ],
+      "adds": [
+        "reroute",
+        "marks"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "finish",
+      "needs": [
+        "draft",
+        "key"
+      ],
+      "adds": [
+        "final"
+      ],
+      "drops": [
+        "draft"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "plot",
+      "needs": [
+        "base"
+      ],
+      "adds": [
+        "roads"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "normal",
+      "needs": [
+        "open",
+        "roads"
+      ],
+      "adds": [
+        "directions"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "colors",
+      "needs": [
+        "base",
+        "legend"
+      ],
+      "adds": [
+        "roads",
+        "key",
+        "marks"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "translate",
+      "needs": [
+        "legend"
+      ],
+      "adds": [
+        "key"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "tactile",
+      "needs": [
+        "directions",
+        "credit",
+        "key"
+      ],
+      "adds": [
+        "raised"
+      ],
+      "drops": [
+        "credit"
+      ],
+      "cost": 3
+    },
+    {
+      "id": "rewrite",
+      "needs": [
+        "reroute",
+        "key"
+      ],
+      "adds": [
+        "directions"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "erase",
+      "needs": [
+        "marks",
+        "open"
+      ],
+      "adds": [
+        "reset"
+      ],
+      "drops": [
+        "marks"
+      ],
+      "cost": 2
+    },
+    {
+      "id": "decorate",
+      "needs": [
+        "legend"
+      ],
+      "adds": [
+        "banner"
+      ],
+      "drops": [],
+      "cost": 1
+    }
+  ],
+  "cases": [
+    {
+      "id": "ordinary",
+      "signal": [
+        "open"
+      ],
+      "goal": [
+        "directions",
+        "raised",
+        "final"
+      ],
+      "avoid": [
+        "marks",
+        "draft"
+      ]
+    },
+    {
+      "id": "blocked",
+      "signal": [
+        "closed"
+      ],
+      "goal": [
+        "directions",
+        "raised",
+        "marks",
+        "final"
+      ],
+      "avoid": [
+        "draft"
+      ]
+    }
+  ]
+}

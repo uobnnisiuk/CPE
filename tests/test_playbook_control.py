@@ -116,6 +116,20 @@ class PlaybookControl(TestCase):
         with self.assertRaises(Halt):
             runtime.produce(self.root, SOURCE, "unapproved")
 
+    def test_causal_approvals_and_replay(self):
+        stats = self.exercise(dict(GOOD, prep=["close"]), GOOD, mode="causal")
+        self.assertEqual(stats["status"], "Delivered")
+        self.assertEqual(stats["tools"], 5)
+        self.assertEqual(self.row("instance")["attempts"][1]["retained"], [])
+        self.assertEqual([v["strategy"] for v in self.row("g2")["versions"]], ["design", "map"])
+
+    def test_late_rejected_nomination_preserves_prior_failures(self):
+        result = self.exercise(dict(GOOD, paper=[]), dict(GOOD, wire=["file"]), mode="causal")
+        self.assertEqual(result["status"], "Blocked")
+        self.assertEqual(result["attempts"], 1)
+        self.assertEqual(self.row("g3")["attempts"][0]["results"]["paper"]["defect"], {"missing": ["saved"]})
+        self.assert_no_publication(self.job)
+
     def test_final_inspector_rejects_wrong_product_even_if_presented_for_release(self):
         # Inject a defective candidate directly at the handoff, without changing the inspector.
         plant = Plant(self.root)

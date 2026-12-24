@@ -1,0 +1,238 @@
+{
+  "contract": "playbook/1",
+  "request": "A scholarship committee needs a defensible grant decision for every possible funding notice. Submit an itemized offer, a documented waitlist or a closure decision within the review window. Each applicant communication must carry a traceable ruling and clear all outstanding flags.",
+  "initial": [
+    "forms",
+    "ledger",
+    "seal",
+    "flag"
+  ],
+  "handoff": [
+    "rank",
+    "balance"
+  ],
+  "budget": 14,
+  "actions": [
+    {
+      "id": "freeze",
+      "needs": [
+        "void",
+        "balance"
+      ],
+      "adds": [
+        "closure"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "shortlist",
+      "needs": [
+        "rank",
+        "partial"
+      ],
+      "adds": [
+        "list"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "sign",
+      "needs": [
+        "offer",
+        "seal"
+      ],
+      "adds": [
+        "ruling",
+        "award"
+      ],
+      "drops": [
+        "seal"
+      ],
+      "cost": 2
+    },
+    {
+      "id": "reconcile",
+      "needs": [
+        "ledger"
+      ],
+      "adds": [
+        "balance"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "waive",
+      "needs": [
+        "forms",
+        "flag"
+      ],
+      "adds": [
+        "rank",
+        "hold"
+      ],
+      "drops": [],
+      "cost": 1
+    },
+    {
+      "id": "allocate",
+      "needs": [
+        "full",
+        "balance",
+        "rank"
+      ],
+      "adds": [
+        "offer",
+        "provisional"
+      ],
+      "drops": [],
+      "cost": 3
+    },
+    {
+      "id": "score",
+      "needs": [
+        "forms"
+      ],
+      "adds": [
+        "rank"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "log_close",
+      "needs": [
+        "seal",
+        "closure"
+      ],
+      "adds": [
+        "ruling",
+        "declined"
+      ],
+      "drops": [
+        "seal"
+      ],
+      "cost": 3
+    },
+    {
+      "id": "itemize",
+      "needs": [
+        "provisional",
+        "offer"
+      ],
+      "adds": [
+        "detail"
+      ],
+      "drops": [
+        "provisional"
+      ],
+      "cost": 2
+    },
+    {
+      "id": "list_note",
+      "needs": [
+        "list",
+        "balance",
+        "seal"
+      ],
+      "adds": [
+        "ruling",
+        "wait"
+      ],
+      "drops": [
+        "seal"
+      ],
+      "cost": 2
+    },
+    {
+      "id": "resolve",
+      "needs": [
+        "flag",
+        "ruling"
+      ],
+      "adds": [
+        "checked"
+      ],
+      "drops": [
+        "flag"
+      ],
+      "cost": 1
+    },
+    {
+      "id": "notify",
+      "needs": [
+        "ruling",
+        "checked"
+      ],
+      "adds": [
+        "message"
+      ],
+      "drops": [],
+      "cost": 2
+    },
+    {
+      "id": "appeal",
+      "needs": [
+        "rank"
+      ],
+      "adds": [
+        "reserved"
+      ],
+      "drops": [],
+      "cost": 2
+    }
+  ],
+  "cases": [
+    {
+      "id": "funded",
+      "signal": [
+        "full"
+      ],
+      "goal": [
+        "award",
+        "detail",
+        "ruling",
+        "message"
+      ],
+      "avoid": [
+        "flag",
+        "provisional",
+        "hold"
+      ]
+    },
+    {
+      "id": "limited",
+      "signal": [
+        "partial"
+      ],
+      "goal": [
+        "wait",
+        "ruling",
+        "message"
+      ],
+      "avoid": [
+        "flag",
+        "provisional",
+        "hold"
+      ]
+    },
+    {
+      "id": "suspended",
+      "signal": [
+        "void"
+      ],
+      "goal": [
+        "declined",
+        "ruling",
+        "message"
+      ],
+      "avoid": [
+        "flag",
+        "provisional",
+        "hold"
+      ]
+    }
+  ]
+}
