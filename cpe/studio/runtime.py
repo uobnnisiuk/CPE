@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse
 
-MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture", *assembly.MODES, *desk.MODES)
+MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate", *assembly.MODES, *desk.MODES)
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -21,7 +21,7 @@ EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_c
 
 def allocation(mode):
     require(mode in MODES, "installation")
-    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture", *assembly.MODES, *desk.MODES) else BUDGET
+    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate", *assembly.MODES, *desk.MODES) else BUDGET
 
 
 class Sources(Inputs):
@@ -46,12 +46,12 @@ class Studio(Meter):
         self.bank.items = {
             k: replace(v, capacity=self.inference_limits["calls"])
             for k, v in self.bank.items.items() if v.spec.operation == "generate"}
-        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture", *assembly.MODES, *desk.MODES):
+        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate", *assembly.MODES, *desk.MODES):
             self.bank.items[lab.DEVICE.identity] = lab.DEVICE
         if mode in ("rehearse","capture"):
             from . import rehearsal
             self.bank.items[rehearsal.VARY.identity] = rehearsal.VARY
-        if mode in ("compose","make","rehearse","capture"):
+        if mode in ("compose","make","rehearse","capture","resample","accumulate"):
             from . import compose
             self.bank.items[compose.DEVICE.identity] = compose.DEVICE
         if mode in ("splice","loom","pickup","refit"):
@@ -144,7 +144,7 @@ def replay_at(path, pins, order, mode):
     return stats
 
 
-def produce(root: Path, raw: bytes, mode: str):
+def produce(root: Path, raw: bytes, mode: str, *, times=None):
     start = time.monotonic()
     require(mode in MODES and len(raw) <= 32000, "installation")
     order = instruments.validate(decode(raw))
@@ -163,7 +163,9 @@ def produce(root: Path, raw: bytes, mode: str):
         guard.deadline = start+allocation(mode)["seconds"]
         with Local("q40") as model:
             guard.check()
-            stats = execute(Studio(guard, model, mode), order)
+            cell = Studio(guard, model, mode)
+            cell.times = times
+            stats = execute(cell, order)
         db.seal()
         snapshot = audit(db.path)
         require(replay_at(db.path, pins, order, mode) == stats, "not reproducible")

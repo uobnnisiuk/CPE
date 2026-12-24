@@ -116,6 +116,25 @@ def label(key, raw, product, pins):
                         criteria=pins[key+".exam.md"]))
 
 
+def candidates(data):
+    """The grading side may examine earlier proposals but only current can ship."""
+    if not data:
+        return {}
+    result = {k:data[k] for k in ("first","current") if k in data}
+    if "attempts" in data:
+        book = data["attempts"]
+        require(type(book) is list and 1<=len(book)<=3, "trial count")
+        selected = 1
+        for i,item in enumerate(book,1):
+            require(item["number"]==i and type(item["selected"]) is int
+                    and item["selected"] in (selected, i), "trial order")
+            selected = item["selected"]
+            result["trial"+str(i)] = item["text"]
+        require(data["first"]==book[0]["text"] and
+                data["current"]==book[selected-1]["text"], "trial versions")
+    return result
+
+
 def blind(source, root, exam, destination):
     """Two independent opinion files can be collected after production. Deduplicate by content."""
     runs, cases = {}, {}
@@ -126,10 +145,7 @@ def blind(source, root, exam, destination):
         raw = orders[key]
         if not data or decode(raw)["kind"] == "maintenance":
             continue
-        for phase in ("first", "current"):
-            if phase not in data:
-                continue
-            product = data[phase]
+        for product in candidates(data).values():
             code = label(key, raw, product, pins)
             cases[code] = dict(input=decode(raw), product=product,
                                rubric=files[key+".exam.md"].decode())
@@ -242,8 +258,12 @@ def _grade(source, root, exam, destination):
         start = time.monotonic_ns()
         raw = orders[key]
         order = decode(raw)
-        graded = {k: decide(order, key, material[k], files, pins, votes, raw, display)
-                  for k in ("first", "current") if k in material} if material else {}
+        grades = {}
+        graded = {}
+        for k, product in candidates(material).items():
+            if product not in grades:
+                grades[product] = decide(order, key, product, files, pins, votes, raw, display)
+            graded[k] = grades[product]
         delivered = None
         if stats["status"] == "Review" and graded["current"]["passed"]:
             proof = dict(**graded["current"], registry=version(pins), source=digest(raw),
@@ -323,14 +343,17 @@ def check(source, destination, exam=None):
                     and all(row[k] == meter[k] for k in ("manifest", "elapsed_ns", "cpu_ns"))
                     and row["usage"] == stats and row["exam_ns"] > 0, "results")
             raw = orders[key]
-            require(set(row["grades"]) == ({"first","current"}.intersection(material or {})), "attempts")
+            items = candidates(material)
+            require(row["grades"].keys()==items.keys(), "attempts")
+            decisions = {}
             for k, result in row["grades"].items():
-                require(result["product"] == digest(material[k].encode()), "candidate")
+                require(result["product"] == digest(items[k].encode()), "candidate")
+                require(decisions.setdefault(items[k],result)==result, "inconsistent duplicate grade")
                 if exam:
-                    require(encode(result) == encode(decide(decode(raw), key, material[k], files, pins, votes, raw, display)),
+                    require(encode(result) == encode(decide(decode(raw), key, items[k], files, pins, votes, raw, display)),
                             "independent score")
                 if decode(raw)["kind"] != "maintenance":
-                    tech = evaluate(decode(raw), material[k])
+                    tech = evaluate(decode(raw), items[k])
                     require(tech == result["technical"] and len(result["votes"]) == 2
                             and all(type(v) is bool for v in result["votes"]) and
                             result["passed"] is (tech["verdict"] == "Review" and result["votes"] == [True, True]),

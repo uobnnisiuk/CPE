@@ -21,13 +21,16 @@ def run(source, root, modes):
         begin, ticks = monotonic_ns(), cpu()
         raw = read(source/(key+".json"))
         require(orders[key] == raw, "order drift")
-        stats = produce(room, raw, mode)
+        times = []
+        stats = produce(room, raw, mode, times=times) if mode in ("resample","accumulate") else produce(room, raw, mode)
         start = monotonic_ns()
         require(encode(verify(room, raw, mode)) == encode(stats), "live verification mismatch")
         end = monotonic_ns()
         meter = dict(sequence=index, mode=mode, key=key, cohort=pin, attachment=digest(raw),
                      production_ns=start-begin, verification_ns=end-start, elapsed_ns=end-begin,
                      cpu_ns=cpu()-ticks, manifest=digest(read(room/"runs/job/manifest.json")))
+        if times:
+            meter["trial_ns"] = [n-begin for n in times]
         save_new(root/mode/(key+".json"), encode(meter))
         print(index, mode, key, stats["status"], stats["calls"], meter["elapsed_ns"], flush=True)
     require(cohort(source, modes) == (pin, orders), "cohort drift")
