@@ -174,7 +174,7 @@ def schedule(ws, left, managed, challenged):
 
 def run(cell, order, infer, dispatch, exercise):
     from . import impasse
-    memory = impasse.installed(cell) if cell.mode=="redirect" else None
+    memory = impasse.installed(cell) if cell.mode in ("redirect","mirror") else None
     reconsidered = 0
     informed = cell.mode == "informed"
     composing = cell.mode in assembly.MODES
@@ -194,7 +194,7 @@ def run(cell, order, infer, dispatch, exercise):
     while not end:
         left = allowance(cell)
         choice = schedule(ws, left, managed, challenged)
-        if cell.mode in ("bridge","redirect") or (cell.mode == "prior" and order["kind"] == "writing"):
+        if cell.mode in ("bridge","redirect","mirror") or (cell.mode == "prior" and order["kind"] == "writing"):
             # Budget a diagnostic and possible repair. The first two actions remain free.
             if ws.ready:
                 choice = "finish"

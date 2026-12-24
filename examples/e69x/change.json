@@ -1,0 +1,34 @@
+{
+  "kind": "maintenance",
+  "request": "Our print shop has been printing backup files along with customer proofs. Update proof_queue to leave out filenames ending in .bak, in any mix of upper and lower case. Keep the existing queue rules.",
+  "files": {
+    "module.py": "def proof_queue(lines):\n    queue = []\n    for line in lines:\n        name = line.strip()\n        if name:\n            queue.append(name)\n    return queue\n",
+    "queue.md": "Each string in the input list represents one requested print. The queue drops surrounding whitespace before checking a filename and ignores blank lines. It returns the remaining filenames in request order, preserving spelling, capitalization and internal spaces. Repeated names request multiple copies."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          "Menu.pdf",
+          "Menu.pdf.bak",
+          "Cards.pdf"
+        ]
+      ],
+      "expected": [
+        "Menu.pdf",
+        "Cards.pdf"
+      ]
+    },
+    {
+      "args": [
+        [
+          "  cover.BaK  ",
+          "  Title Page.pdf "
+        ]
+      ],
+      "expected": [
+        "Title Page.pdf"
+      ]
+    }
+  ]
+}

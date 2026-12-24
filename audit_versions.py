@@ -39,6 +39,25 @@ def study(era, exam):
                 for item in g.get("nodes",{}).values():
                     if item["kind"]=="alternative":
                         summary["alternative"] = inspect(item["value"])
+                if arm=="mirror" and work.get("reasoning"):
+                    trace = work["reasoning"]
+                    for item in g.get("nodes",{}).values():
+                        if item["kind"]!="interpretation":
+                            continue
+                        decision = item["value"]
+                        if "difference" not in decision:
+                            continue
+                        from cpe.studio import differential, preserve
+                        witness = decision["difference"]
+                        after = differential.contrast(order, work["current"], order["files"]["module.py"],
+                                                      preserve.probes(order))
+                        matches = [r for r in after["comparisons"] if r["input"]==witness["input"]]
+                        require(len(matches)==1 and matches[0]["alternative"]==witness["installed"],
+                                "installed behavior unavailable")
+                        summary["selected"] = dict(
+                            input=witness["input"], modified=trace["before"]!=work["current"],
+                            changed_output=matches[0]["original"]!=witness["candidate"],
+                            restored=matches[0]["equal"], trial_executions=after["executions"])
                 for field,i in (("first",0),("current",-1)):
                     item = summary["versions"][i]
                     require(version(work[field])==item["candidate"] and

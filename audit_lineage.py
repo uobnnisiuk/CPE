@@ -89,8 +89,16 @@ def material(archive, key, row):
                 result["search"] = dict(count=len(value["hits"]),engine=value["engine"])
             if "comparisons" in value:
                 require(value["original"] == version(before), "wrong hypothesis")
-                require(any(n["kind"]=="alternative" and version(n["value"])==value["alternative"]
+                require(any(n["kind"] in ("alternative","reference") and version(n["value"])==value["alternative"]
                             for n in g.nodes.values()), "wrong alternative")
+                if any(n["kind"]=="reference" for n in g.nodes.values()):
+                    from cpe.studio import preserve
+                    shown = preserve.witnesses(value)
+                    for claim in claims:
+                        advice = claim["value"]
+                        if advice["action"]=="revise":
+                            require(advice["difference"] in shown,"not a presented difference")
+                    result["shown"] = len(shown)
                 require(value["trials"]==len(value["comparisons"]), "trial count")
                 first = next((x for x in value["comparisons"] if x["equal"] is False), None)
                 require(value["witness"]==first, "unobserved witness")
@@ -98,6 +106,8 @@ def material(archive, key, row):
                                    ("executions","compared","probes","status","errors")}
                 result["probe"]["disagreements"] = sum(
                     x["equal"] is False for x in value["comparisons"])
+        if r["kind"]=="reference":
+            require(r["value"]==order["files"]["module.py"], "wrong installed module")
         if r["kind"]=="attachment":
             name,h = r["value"]
             require(version(order["files"][name])==h, "source")

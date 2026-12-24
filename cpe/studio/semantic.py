@@ -2,7 +2,7 @@
 import re
 
 from ..plant import Halt, decode, require, version
-from . import desk, differential, grounds, instruments as io, links, packet, session, tables
+from . import desk, differential, grounds, instruments as io, links, preserve, packet, session, tables
 from .lineage import Lineage
 from .work import content
 
@@ -98,14 +98,15 @@ def revisit(cell, order, material, infer, dispatch, exercise):
     ws = material["workspace"]
     left = session.allowance(cell)
     mapped = kind in ("writing","investigation") and cell.mode == "bridge"
-    costs = {io.CODE:(3,3),"argument":(2,2),"writing":(2,2),"investigation":(2,2)}
+    compare_old = kind==io.CODE and cell.mode=="mirror"
+    costs = {io.CODE:(2,2) if compare_old else (3,3),"argument":(2,2),"writing":(2,2),"investigation":(2,2)}
     calls, tools = costs[kind]
     last = ws["versions"][-1]
     require(ws["shelf"][last["name"]] == parent and last["digest"] == version(parent)
             and material["diagnostic"] == last["check"], "stale work item")
     if (material["terminal"]=="limit" or
             material["diagnostic"]["verdict"]!="Pass" or left["calls"]<calls or left["tools"]<tools
-            or cell.totals["plan_calls"]>=cell.plan_ceiling or left["output"] < (1650 if kind==io.CODE else calls*480)
+            or cell.totals["plan_calls"]>=cell.plan_ceiling or left["output"] < (1650 if kind==io.CODE and not compare_old else calls*480)
             or left["tokens"]<calls*3200):
         return material
 
@@ -145,6 +146,14 @@ def revisit(cell, order, material, infer, dispatch, exercise):
         result = use(grounds.AXES,sheet,body)
         view = ("Full data from the candidate table:\n"+sheet+"\n"+
                 evidence_view(result, ("reported_differences","other_within_row"), 1650))
+    elif compare_old:
+        route("compare behavior against installed code")
+        hypothesis = order["files"]["module.py"]
+        basis.extend([draft, graph.put("reference", hypothesis, [source["module.py"]],
+                                      scope="installed behavior, known defect")])
+        result = use(differential.DEVICE, order, parent, hypothesis, preserve.probes(order))
+        matches = preserve.witnesses(result)
+        view = "Only revert behavior the requirements say to preserve."
     elif kind == io.CODE:
         route("alternate implementation")
         message = dict(format="python",text=brief+"\nImplement independently from requirements. "
@@ -209,6 +218,11 @@ def revisit(cell, order, material, infer, dispatch, exercise):
         parents.append(refs_by_unit[key][0])
         route("reconsider against premise")
         choice = links.propose(key, mapping, refs, units, not report, infer)
+    elif compare_old:
+        if not matches:
+            record["outcome"] = "no usable divergence"
+            return material
+        choice = preserve.review(brief,body,matches,infer)
     else:
         choice = conflict(order,brief,body,view,infer)
     if not choice:
@@ -225,6 +239,9 @@ def revisit(cell, order, material, infer, dispatch, exercise):
             message = dict(format="python",text=brief+"\nCurrent candidate:\n"+parent+
                            "\nPossible issue:\n"+io.compact(choice)+"\n"+view+
                            "\nCheck this advice. Preserve working behavior and return the complete function.")
+            if compare_old and (len(message["text"]) > 8200 or "<|" in message["text"]):
+                record["outcome"] = "unusable repair context"
+                return material
             next_body = content(infer("correct","L1",message,620),order)
         else:
             next_body = replace_part(kind,body,choice)

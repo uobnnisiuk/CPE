@@ -68,6 +68,8 @@ if __name__=="__main__":
     trials = {
         "e67":[(("e65","bridge","patch"),("e67","redirect","patch")),
                (("e67x","bridge","repair"),("e67x","redirect","repair"))],
+        "e69":[(("e67x","redirect","repair"),("e69","mirror","repair")),
+               (("e69x","redirect","change"),("e69x","mirror","change"))],
         "e68":[(("e66","prior","plan"),("e68","stress","plan")),
                (("e68x","prior","decision"),("e68x","stress","decision"))]
     }
