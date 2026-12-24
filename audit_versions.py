@@ -1,4 +1,5 @@
 """Run the original hidden inspection on ALL sealed maintenance drafts. No feedback or permit."""
+import ast
 from pathlib import Path
 import sys
 from zipfile import ZipFile
@@ -56,6 +57,7 @@ def study(era, exam):
                                 "installed behavior unavailable")
                         summary["selected"] = dict(
                             input=witness["input"], modified=trace["before"]!=work["current"],
+                            changed_ast=ast.dump(ast.parse(trace["before"]))!=ast.dump(ast.parse(work["current"])),
                             changed_output=matches[0]["original"]!=witness["candidate"],
                             restored=matches[0]["equal"], trial_executions=after["executions"])
                 for field,i in (("first",0),("current",-1)):
