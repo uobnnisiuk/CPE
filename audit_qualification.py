@@ -29,7 +29,8 @@ def products(keys):
         require(type(row["installed"]) is bool and type(row["equipment"]) is bool and case in expected)
         expected.remove(case)
         if case not in DELIVERIES:
-            require(row["status"] == "Draft" and row["product"] is None and row["manifest"] is None)
+            require(row.get("rejected_go") is True and row["status"] == "Draft"
+                    and row["product"] is None and row["manifest"] is None)
             continue
         seal = row["manifest"]
         require(row["status"] == "Delivered" and type(seal) is str and re.fullmatch("[0-9a-f]{64}", seal)

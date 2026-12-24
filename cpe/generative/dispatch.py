@@ -52,13 +52,15 @@ def authorize(pins, selection, profile, seed):
 
 class OnDemand:
     """A fully reused graph never needs to boot the local model."""
-    def __init__(self, stack):
+    def __init__(self, stack, enabled):
+        self.enabled = enabled
         self.stack = stack
         self.model = Local("q40")
         self.profile = self.model.profile
         self.live = False
 
     def count(self, message, timeout):
+        require(self.enabled, "no model reservation")
         if not self.live:
             self.stack.enter_context(self.model)
             self.live = True
@@ -89,7 +91,7 @@ def produce(root, raw, checks, approval, policy):
         for path, pin in EDITS:
             stock.install(plant, path, pin)
     with ExitStack() as stack:
-        model = OnDemand(stack)
+        model = OnDemand(stack, not reuse or bool(plan["evidence"]["residual"]))
         design_ns = monotonic_ns() - begin
         stats = submit(plant, "job", decode(raw)["request"], src, model, route="single",
                        selection=plugins.Selection(harness=plan["route"]),

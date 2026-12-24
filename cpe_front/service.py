@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from secrets import token_hex
 from time import time, monotonic_ns
-from threading import Timer
+from threading import Lock, Timer
 
 from cpe.plant import Halt, Plant, digest, folder, require, safe_id, version
 from . import qualification, advice, contracts as ct, core, effort, folio, improve, joint
@@ -52,12 +52,64 @@ def halt_job(item, reason, status="Blocked"):
     item.pop("path", None)
 
 
+class _Workers:
+    """Two serial queues at most. Only reviewed routes without an LLM may leave the main queue."""
+    SHEETS = frozenset({"group_sum", "metrics", "comparison", "selection", "investigation", "maintenance"})
+
+    def __init__(self, lanes):
+        self.lock = Lock()
+        self.main = ThreadPoolExecutor(max_workers=1)
+        self.sheets = ThreadPoolExecutor(max_workers=1) if lanes else None
+
+    def lane(self, item):
+        # GO and defect retries both use the frozen, installation-checked contract.
+        # Chat on the very same order still needs the single inference slot.
+        if (self.sheets and item["role"] == "client" and item["status"] == "Queued"
+                and not item.get("thinking")):
+            spec = item["contract"]["requirements"]
+            if (spec == item["check"] and spec.get("profile") in self.SHEETS
+                    and spec.get("kind") == core._kind(spec["profile"])):
+                return "sheets"
+            if (spec == item["check"] and spec.get("profile") == spec.get("kind") == "software"
+                    and spec.get("authority", {}).get("requires_model") is False):
+                return "sheets"
+        return "main"
+
+    def dispatch(self, work, item):
+        with self.lock:
+            lane = self.lane(item)
+            worker = self.sheets if lane == "sheets" else self.main
+            worker.submit(work, item["id"], item["path"], lane)
+
+    def submit(self, fn, *args, **kwargs):
+        """A service-wide fence for maintenance and tests. Invoke fn exactly once."""
+        with self.lock:
+            if self.sheets is None:
+                return self.main.submit(fn, *args, **kwargs)
+            ready = self.sheets.submit(lambda: None)
+
+            def joined():
+                ready.result()
+                return fn(*args, **kwargs)
+
+            fence = self.main.submit(joined)
+            self.sheets.submit(fence.result)
+            return fence
+
+    def shutdown(self, wait=True, *, cancel_futures=False):
+        self.main.shutdown(wait=wait, cancel_futures=cancel_futures)
+        if self.sheets:
+            self.sheets.shutdown(wait=wait, cancel_futures=cancel_futures)
+
+
 class Service:
-    """One private installation, one background lane, one new Core Plant per attempt."""
-    def __init__(self, root):
+    """One private installation, one new Core Plant per attempt."""
+    def __init__(self, root, *, lanes=True):
+        require(type(lanes) is bool, "実行方式が不正です")
+        qualification.prime()
         self.log = Journal(root)
         self.work = folder(root/"jobs")
-        self.pool = ThreadPoolExecutor(max_workers=1)
+        self.pool = _Workers(lanes)
         self.closing = False
         with self.log.transaction():
             # Never infer a missed human decision or dispatch an interrupted command twice.
@@ -170,7 +222,7 @@ class Service:
                     folio.attest(self.work, item, actor, body["flags"])
                 self.log.append(item, actor, role, op, decision)
                 if op == "attest":
-                    self.pool.submit(self._work, item["id"], item["path"])
+                    self.pool.dispatch(self._work, item)
                 ident = None
             elif op in ("stop", "resume"):
                 require(body["id"] == "site", "停止対象が不正です")
@@ -197,7 +249,7 @@ class Service:
                     self._owner(item, site, actor, body, decision)
                 self.log.append(item, actor, role, op, decision if op in ct.DECISIONS else None)
                 if busy(item):
-                    self.pool.submit(self._work, item["id"], item["path"])
+                    self.pool.dispatch(self._work, item)
         return self.state(actor, role, ident)
 
     def _batch(self, actor, body):
@@ -235,18 +287,21 @@ class Service:
             self.log.append(item, actor, "owner", "batch", dict(decision, batch=batch["pin"]))
         # The worker must see the committed status before doing any work.
         for item in items:
-            self.pool.submit(self._work, item["id"], item["path"])
+            self.pool.dispatch(self._work, item)
 
     def _latch(self, site, actor, op, decision):
         require(site["stopped"] == (op == "resume"), "停止状態が変わりました")
         site["stopped"] = op == "stop"
         if site["stopped"]:
-            for item in self.log.items():
-                if busy(item) or item["status"] == folio.WAIT:
-                    if item["role"] == "client" and item["runs"] and not item.get("thinking"):
-                        item["runs"][-1]["stopped"] = True
-                    self._interrupt(item, "全体停止", "Blocked")
-                    self.log.append(item, "system", "core", "stopped")
+            affected = [x for x in self.log.items() if busy(x) or x["status"] == folio.WAIT]
+            # Notify all plants before waiting on any individual worker.
+            for item in affected:
+                Plant(self.work/item["path"]).request_stop()
+            for item in affected:
+                if item["role"] == "client" and item["runs"] and not item.get("thinking"):
+                    item["runs"][-1]["stopped"] = True
+                self._interrupt(item, "全体停止", "Blocked")
+                self.log.append(item, "system", "core", "stopped")
         self.log.append(site, actor, "owner", op, decision)
 
     def _interrupt(self, item, reason, status):
@@ -417,7 +472,7 @@ class Service:
             item.update(status="Measuring" if op == "measure" else "Restoring", path=key(),
                         measuring=dict(strategy=site["strategy"], generation=site["generation"]))
 
-    def _work(self, ident, path):
+    def _work(self, ident, path, lane):
         """Only a committed action can dispatch. No long inference under the journal mutex."""
         try:
             with self.log.transaction():
@@ -426,7 +481,9 @@ class Service:
                     return
                 if item["status"] == folio.WAIT:
                     return
+                require(self.pool.lane(item) == lane, "実行条件が変更されました")
                 if item["status"] == "Queued":
+                    item["runs"][-1]["lane"] = lane
                     item.update(status="Running")
                     self.log.append(item, "worker", "core", "start")
             room = self.work/path

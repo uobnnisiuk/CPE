@@ -114,10 +114,14 @@ class Plant:
     def check(self):
         require(not os.path.lexists(self.stop_file), "GOV stop")
 
-    def stop(self):
+    def request_stop(self):
+        """Publish the latch without waiting for an occupied worker to drain."""
         with self.lock("boundary"):
             if not os.path.lexists(self.stop_file):
                 save_new(self.stop_file, b"Stop requested\n")
+
+    def stop(self):
+        self.request_stop()
         with self.lock("worker"):
             self.confirm()
 

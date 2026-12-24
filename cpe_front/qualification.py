@@ -1,4 +1,5 @@
 """Installation-only supplemental QA. A release authorizes exact inputs, never an answer."""
+from functools import lru_cache
 import os
 from pathlib import Path
 
@@ -34,6 +35,34 @@ def registered(data, mandatory):
     return approved, row
 
 
+@lru_cache(maxsize=4)
+def _fingerprint(path, revision):
+    return llama.fingerprint(path)
+
+
+def _matches(source, expected):
+    path = Path(os.environ.get(source, ""))
+    if not path.is_file():
+        return False
+    info = path.stat()
+    rev = info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+    return _fingerprint(path.resolve(), rev) == expected
+
+
+def available():
+    station = llama.STATIONS["q40"]
+    return _matches("E4_SERVER", llama.SERVER_SHA) and _matches(station.key, station.sha)
+
+
+def prime():
+    # Advisory cache only. Local checks bytes again without this cache on startup.
+    if os.environ.get(BOOK) and os.environ.get(APPROVAL):
+        try:
+            available()
+        except (OSError, RuntimeError):
+            pass
+
+
 def resolve(data, mandatory, live):
     found = registered(data, mandatory)
     if found is None:
@@ -45,11 +74,7 @@ def resolve(data, mandatory, live):
     if plan["route"] == "compose":
         require(all(digest(read(path)) == key for path, key in dispatch.EDITS), EXPIRED)
     if live and needs_model:
-        station = llama.STATIONS["q40"]
-        for source, sha in (("E4_SERVER", llama.SERVER_SHA), (station.key, station.sha)):
-            path = os.environ.get(source)
-            require(path and Path(path).is_file() and llama.fingerprint(Path(path)) == sha,
-                    "生成用の設備または版を確認してください。")
+        require(available(), "生成用の設備または版を確認してください。")
     return dict(edition=edition, assurance=version(row), plan=version(plan), requires_model=needs_model)
 
 
