@@ -7,7 +7,8 @@ from .work import content
 
 def explore(source):
     # No expected output, candidate product or supplied answer goes to the worker.
-    spec = dict(name="trial", args=["xs"], uses=[], probes=[[]])
+    arg = "_adapter_input" if source.startswith("def trial(_adapter_input):") else "xs"
+    spec = dict(name="trial", args=[arg], uses=[], probes=[[]])
     a, b = [differential._observe(source, spec) for _ in range(2)]
     report = dict(scope="one model-designed calculation, not a proof or QA", runs=2,
                   source=version(source))
@@ -50,7 +51,8 @@ def clean(s, limit):
     return type(s) is str and 0 < len(s) <= limit and s.strip() and "<|" not in s and "\x00" not in s
 
 
-def compute(context, infer, use, ws):
+def compute(context, infer, use, ws, *, assisted=False):
+    from . import maker
     header = "def trial(xs):\n"
     text = (context+"\nWrite a short Python computation to HELP solve the problem. "
             "Derive, do not assume, the answer. Search systematically if needed. "
@@ -58,13 +60,20 @@ def compute(context, infer, use, ws):
             "with labels, not a tuple or prose. Use integer arithmetic when possible. "
             "Complete the given function; ignore xs (empty list). Use simple loops, arithmetic, "
             "range, sum, min, max, sorted, len, abs, list.append only. No imports, print or helpers.")
+    if assisted:
+        header = "def trial():\n"
+        text = text.replace("ignore xs (empty list)", "it takes no arguments, set all inputs inside")
     for i in range(2):
         raw = infer("calculate", "L1", dict(format="python", start=header, text=text), 600)
         program = raw if raw.lstrip().startswith(header.strip()) else header + raw
+        if assisted:
+            program = maker.bind(raw)
         if not clean(program, 4500):
             break
         result = use(program)
         ws.record("enumerate", ws.remember("p", program), result)
+        if assisted:
+            program = program.replace("def trial(_adapter_input):", "def trial():", 1)
         if result["status"] == "observed":
             return ("\nScratch algorithm:\n"+program[:1800]+"\nActual return: "+io.compact(result)+
                     "\nRecalculate the relevant quantities from these values under the ORIGINAL premises. "
@@ -72,6 +81,8 @@ def compute(context, infer, use, ws):
         text = (context+"\nPrevious search failed: "+io.compact(result)+"\n"+program[:1100]+
                 "\nTry a simpler different calculation. Complete the given function, ignore xs, "
                 "no imports or helpers. Return a short list of numbers.")
+        if assisted:
+            text = text.replace("ignore xs", "take no arguments, define all needed values inside")
     return "\nNo usable measurement. Solve from first principles."
 
 
@@ -114,25 +125,33 @@ def run(cell, order, infer, dispatch, exercise):
                       budget=session.allowance(cell),state=version(ws.__dict__))
 
     route("represent")
-    choice = strategy(order, infer)
+    from . import maker
+    assisted = cell.mode == "make"
+    choice = maker.commission(order, infer) if assisted else strategy(order, infer)
     ws.record("note", ws.remember("n", choice["plan"]), dict(text=choice["plan"],route=choice["route"]))
     route(choice["route"])
     context = session.brief(order)+"\nTentative working plan, not facts:\n"+choice["plan"]
     if choice["route"] == "compute":
         def use(code):
             return dispatch("enumerate", "L1", lambda: cell.tool("L1", DEVICE.spec, code), code)
-        context += compute(context, infer, use, ws)
+        context += compute(context, infer, use, ws, assisted=assisted)
     if order["kind"] == "argument":
         context += ("\nGive the reader the reasoning. Explain why the construction works or how "
                     "each step follows. Deal with the draft and all subquestions. "
                     "Use simple notation, no Markdown. Answer only, within 200 words.")
     typed = choice["route"] == "outline"
+    layout = ""
     for attempt in range(3):
         route("realize" if not attempt else "redraft")
         feedback = ""
         if ws.current:
             feedback = "\nRevise this draft:\n"+ws.context()+"\nAddress the defects. Return a full replacement."
         message = board(order, context+feedback) if typed else dict(format="text", text=context+feedback)
+        if assisted:
+            if typed:
+                message = maker.sentence_count(order, message)
+            if layout:
+                message["text"] += "\n"+layout
         raw = infer("revise" if ws.current else "draft", "L1", message, 800)
         draft = render(order, raw) if typed else raw
         if not clean(draft, 7500):
@@ -144,7 +163,10 @@ def run(cell, order, infer, dispatch, exercise):
             cell.totals["repairs"] += 1
         ws.save(body, exercise(body))
         if ws.ready:
-            break
+            layout = maker.advice(order,body) if assisted else ""
+            if not layout:
+                break
+            ws.record("layout", version(body), layout)
     require(ws.current, "no candidate")
     first = ws.shelf["v1"]
     final = ws.shelf[ws.current["name"]]
