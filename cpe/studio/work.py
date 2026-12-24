@@ -62,7 +62,7 @@ def run(cell, order, g1, steps):
     def exercise(text):
         return dispatch("check", "L1", lambda: cell.tool("L1", CHECK, order, text), text)
 
-    if cell.mode in ("resample","accumulate"):
+    if cell.mode in ("resample","accumulate","isolate"):
         from . import iterations
         return iterations.run(cell, order, infer, dispatch, exercise)
 

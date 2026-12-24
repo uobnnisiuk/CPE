@@ -6,7 +6,7 @@ from . import compose, experience, instruments as io, links, maker, rehearsal, s
 from .lineage import Lineage
 from .work import content
 
-MODES = ("resample", "accumulate")
+MODES = ("resample", "accumulate", "isolate")
 
 
 def prior(book):
@@ -94,7 +94,7 @@ def choose(order, incumbent, candidate, infer):
 
 def run(cell, order, infer, dispatch, exercise):
     require(order["kind"] in ("argument", "writing", io.CODE), "unsupported trial")
-    carry = cell.mode == "accumulate"
+    carry = cell.mode in ("accumulate","isolate")
     graph, ws, book = Lineage(), session.Workspace(), []
     root = graph.put("order", version(order), scope="immutable order and sources")
     selected = None
@@ -105,7 +105,20 @@ def run(cell, order, infer, dispatch, exercise):
     for number in range(1,4):
         rehearsal.route(cell, ws, "open" if not book else "recall" if carry else "resample")
         memory = prior(book) if carry else ""
-        parents, note = [root], ""
+        parents, note, isolated = [root], "", False
+        if cell.mode=="isolate":
+            from . import activity
+            if activity.stalled(book):
+                rehearsal.route(cell, ws, "measure recurring failure")
+                previous = book[-1]
+                source = previous["text"]
+                profile = dispatch("activity", "L1",
+                    lambda: cell.tool("L1",activity.DEVICE.spec,order,source), [root,source])
+                require(profile["original"]==version(source), "wrong activity sample")
+                parents.append(graph.put("activity",profile,[root,previous["candidate"]],
+                                         scope="public inputs on this version only"))
+                memory, isolated = activity.handoff(profile), True
+                ws.record("activity",previous["candidate"],profile)
         if number > 1:
             if len(memory) > 4300:
                 memory = "\nPrior attempt too long. Rebuild from the source documents."
@@ -119,7 +132,7 @@ def run(cell, order, infer, dispatch, exercise):
             text += ("\nWorking evidence; validate applicability before use:\n"+note+
                      "\nReconstruct the answer from the source. Account for every requested part.")
             if (memory and order["kind"]!="argument" and len(text+memory)<7400
-                    and attempt.get("proposal", {}).get("approach")!="replace"):
+                    and attempt.get("proposal", {}).get("approach")!="replace" and not isolated):
                 text += memory + "\nCorrect specific defects, preserving valid parts. Return only the finished product."
             if order["kind"]=="argument":
                 text += ("\nShow the reasoning in plain English. Discard unsupported guesses. Use "
