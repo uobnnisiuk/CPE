@@ -9,6 +9,11 @@ FUNCTIONS = frozenset(("abs avg coalesce count ifnull instr length lower ltrim m
                        "replace round rtrim substr substring sum total trim upper like").split())
 
 
+def bag(rows):
+    # Compare exported values, not incidental differences between text and integers.
+    return Counter(tuple(None if x is None else str(x) for x in row) for row in rows)
+
+
 def quote(name):
     if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", name):
         raise ValueError("invalid identifier")
@@ -80,7 +85,7 @@ def run(data):
         changes = {}
         for name in sorted({t for t, _ in reads}):
             _, without, _ = measure(tables, query, name, trace)
-            changes[name] = Counter(rows) != Counter(without)
+            changes[name] = bag(rows) != bag(without)
         eligible = bool(rows and changes and all(changes.values())
                         and all(x is not None for r in rows for x in r))
         return dict(trace, status="sensitive" if eligible else "inconclusive",

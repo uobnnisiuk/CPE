@@ -1,6 +1,5 @@
 """Isolated material measurement. Reuse the installed AST and syscall boundary."""
 import ast
-from collections import Counter
 import json
 import math
 import os
@@ -20,6 +19,9 @@ def python(data):
     try:
         tree = ast.parse(data["query"])
         validate(tree, {"trial": dict(args=["data"], uses=[])})
+        if any(isinstance(n, (ast.Set, ast.SetComp)) or isinstance(n, ast.Name) and n.id == "set"
+               for n in ast.walk(tree)):
+            raise ValueError("use ordered lists or dicts instead of sets")
         code = compile(tree, "<trial>", "exec")
 
         def measure(omit):
@@ -50,7 +52,7 @@ def python(data):
         for name in data["tables"]:
             try:
                 _, other = measure(name)
-                changes[name] = Counter(map(tuple, rows)) != Counter(map(tuple, other))
+                changes[name] = sql_worker.bag(rows) != sql_worker.bag(other)
             except Exception:
                 changes[name] = None
         ok = rows and any(changes.values()) and None not in changes.values()

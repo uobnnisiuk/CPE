@@ -71,7 +71,7 @@ def run(order, op, code):
 
 def device(op):
     need = Need("measure", op, "attachments/1", "contrast/1", "production")
-    return Device("measure-"+op+"/1", need, frozenset({"L1"}), lambda order, code: run(order, op, code))
+    return Device("measure-"+op+"/2", need, frozenset({"L1"}), lambda order, code: run(order, op, code))
 
 
 DEVICES = {op: device(op) for op in ("python", "sql")}

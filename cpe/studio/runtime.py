@@ -11,7 +11,7 @@ from ..generative.equipment import LIMITS, Meter
 from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
-from . import assembly, instruments, lab, methods, work, desk, tables
+from . import assembly, instruments, lab, methods, work, desk, tables, field
 
 MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", *assembly.MODES, *desk.MODES)
 BUDGET = dict(LIMITS, seconds=150)
@@ -27,7 +27,7 @@ def allocation(mode):
 class Sources(Inputs):
     def __init__(self, root):
         super().__init__(root)
-        for path in [*sorted((HERE/"studio").glob("*.py")), HERE/"generative/worker.py", HERE/methods.SLOT]:
+        for path in [*sorted((HERE/"studio").glob("*.py")), HERE/"generative/worker.py", HERE/methods.SLOT, HERE/field.SLOT]:
             key = str(path.relative_to(HERE))
             self.paths[key] = path
             self.raw[key] = read(path)
@@ -52,6 +52,8 @@ class Studio(Meter):
             for op, device in tables.DEVICES.items():
                 if op == "python" or mode != "desk":
                     self.bank.items[device.identity] = device
+        if mode == "field":
+            self.bank.items[field.DEVICE.identity] = field.DEVICE
         for device in work.DEVICES:
             self.bank.items[device.identity] = device
 

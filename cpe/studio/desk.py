@@ -1,11 +1,11 @@
 """Open analysis. Only the scoped writer can turn a selected measurement into a draft."""
 from dataclasses import dataclass, field
-from ..plant import decode, require, version
+from ..plant import Halt, decode, require, version
 from . import instruments as io, lab, packet, tables
 from .session import Workspace, allowance, parse
 from .work import content
 
-MODES = ("desk", "query")
+MODES = ("desk", "query", "field")
 
 
 @dataclass
@@ -123,6 +123,26 @@ def compose(order, ws, name, brief, infer, exercise, advice=""):
 
 def run(cell, order, infer, dispatch, exercise):
     ws, brief = Desk(), briefing(order)
+    interrupted = ""
+    try:
+        if cell.mode == "field":
+            from . import field
+            field.supervise(cell, order, ws, brief, infer, dispatch, exercise)
+        else:
+            explore(cell, order, ws, brief, infer, dispatch, exercise)
+    except (Halt, ValueError, RecursionError) as exc:
+        cell.guard.check()
+        if not ws.current or str(exc) == "equipment unavailable":
+            raise
+        interrupted = str(exc) if isinstance(exc, Halt) else "invalid response"
+    require(ws.current, "no publishable measurement")
+    return dict(first=ws.shelf["v1"], current=ws.shelf[ws.current["name"]],
+                diagnostic=ws.current["check"], workspace=ws.__dict__,
+                terminal="checked" if ws.ready and not interrupted else "limit",
+                interrupted=interrupted, changed=ws.shelf["v1"] != ws.shelf[ws.current["name"]])
+
+
+def explore(cell, order, ws, brief, infer, dispatch, exercise):
     name = None
     while not ws.ready:
         left = allowance(cell)
@@ -153,7 +173,3 @@ def run(cell, order, infer, dispatch, exercise):
             args = (order, op, plan["input"], "", {}, "")
             observation = dispatch(op, "L1", lambda: cell.tool("L1", lab.LAB, *args), args)
             ws.record(op, plan, observation)
-    require(ws.current, "no publishable measurement")
-    return dict(first=ws.shelf["v1"], current=ws.shelf[ws.current["name"]],
-                diagnostic=ws.current["check"], workspace=ws.__dict__,
-                terminal="checked" if ws.ready else "limit", changed=len(ws.versions) > 1)
