@@ -1,4 +1,4 @@
-"""Describe E49–52 public receipts offline, after the campaign's own receipt check.
+"""Describe E49–53 public receipts offline, after the campaign's own receipt check.
 
 Prefix lengths count consecutive complete calls. Requests match on seed, prompt
 digest and input count. Responses must also match raw text. Neither test uses
@@ -123,7 +123,7 @@ def summarize(root):
     campaign = json.loads((root / "campaign.json").read_bytes())
     results = json.loads((root / "results.json").read_bytes())
     modes, arms = campaign["modes"], results["arms"]
-    require(modes in (MODES[:2], MODES[:3], MODES, ["supervised", "recast"], ["informed"]) and set(modes) == arms.keys() == results["archives"].keys(), root)
+    require(modes in (MODES[:2], MODES[:3], MODES, ["supervised", "recast"], ["informed"], ["wide", "recast", "adaptive"]) and set(modes) == arms.keys() == results["archives"].keys(), root)
     orders = {key: {} for key in sorted(arms[modes[0]])}
     counts, traces, inputs = {}, {}, {}
     for mode in modes:
