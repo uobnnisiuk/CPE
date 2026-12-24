@@ -1,0 +1,18 @@
+{
+  "examples": [
+    {
+      "args": [
+        [
+          "22:45-02:15"
+        ]
+      ],
+      "expected": 210
+    }
+  ],
+  "files": {
+    "log.md": "Each nonblank row contains a start and end in 24-hour HH:MM-HH:MM format, sometimes with surrounding whitespace. An earlier end time means the job finished the next day. Equal times record a canceled job with zero minutes. All days have 24 hours. Each row counts separately, even when crews worked the same hours.",
+    "module.py": "def job_minutes(rows):\n    total = 0\n    for row in rows:\n        row = row.strip()\n        if not row:\n            continue\n        start, end = row.split('-')\n        sh, sm = map(int, start.split(':'))\n        eh, em = map(int, end.split(':'))\n        total += (eh - sh) * 60 + em - sm\n    return total\n"
+  },
+  "kind": "maintenance",
+  "request": "Our office cleaning log reports fewer minutes when a crew adds a job that ran past midnight. Fix the total so it includes the full duration of those jobs. Keep returning one integer in minutes and ignore blank rows as before."
+}

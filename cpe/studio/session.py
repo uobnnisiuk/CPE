@@ -148,13 +148,20 @@ def schedule(ws, left, managed, challenged):
 
 def run(cell, order, infer, dispatch, exercise):
     ws = Workspace()
-    managed = cell.mode == "supervised"
+    managed = cell.mode in ("supervised", "recast")
+    memo = None
     challenged = False
     end = ""
     review = None
     while not end:
         left = allowance(cell)
         choice = schedule(ws, left, managed, challenged)
+        cause = None
+        if cell.mode == "recast" and memo is None:
+            from . import handoff
+            cause = handoff.cause(order, ws, left, cell.plan_ceiling-cell.totals["plan_calls"])
+            if cause:
+                choice = "handoff"
         cell.log.send("control", "L3", "L2", "Route", proposal=dict(action=choice),
                       budget=left, state=version(ws.__dict__), stagnation=ws.repeated)
         if choice == "finish":
@@ -164,7 +171,17 @@ def run(cell, order, infer, dispatch, exercise):
             end = "limit"
             break
         advice = ""
-        if choice in ("act", "challenge"):
+        if choice == "handoff":
+            message = handoff.analyze(order, ws, cause)
+            advice = infer("design", "L3", message, 640).strip()
+            require(0 < len(advice) <= 4000 and "<|" not in advice, "invalid design")
+            memo = ws.remember("n", advice)
+            ws.record("note", cause, dict(name=memo, text=advice))
+            left = allowance(cell)
+            if left["calls"] < 1 or left["output"] < 32 or left["tokens"] < 64:
+                end = "limit"
+                break
+        elif choice in ("act", "challenge"):
             challenge = choice == "challenge"
             message = request(order, ws, left, challenge)
             raw = infer(choice, "L3" if challenge else "L1", message, 560)
@@ -203,7 +220,10 @@ def run(cell, order, infer, dispatch, exercise):
         if choice == "close" and ws.ready:
             end = "reserve"
             break
-        prompt = writing(order, ws, advice, choice == "reframe")
+        if choice == "handoff":
+            prompt = handoff.compose(order, brief, advice, ws.current and ws.current["check"])
+        else:
+            prompt = writing(order, ws, advice, choice == "reframe")
         node = "draft" if not ws.current else choice if choice != "act" else "revise"
         response = content(infer(node, "L1", prompt, 960), order)
         if response.strip() == "KEEP" and ws.ready:
