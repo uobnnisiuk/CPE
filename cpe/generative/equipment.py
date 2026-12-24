@@ -54,6 +54,11 @@ def install(model, loop="e4", external=False):
 
 
 class Meter(XRI):
+    # Trusted installation defaults. A client request cannot set equipment limits.
+    inference_limits = LIMITS
+    call_timeout = 40
+    plan_ceiling = 2
+
     def __init__(self, guard, model, seed, loop="e4", external=False):
         super().__init__(guard, install(model, loop, external))
         self.loop = loop
@@ -72,14 +77,15 @@ class Meter(XRI):
 
     def complete(self, role, node, message, maximum):
         # Only L1's standard generation request may use the long allocation.
-        timeout = 40
+        timeout = self.call_timeout
+        limits = self.inference_limits
         if role == "L1" and maximum == 520 and "service" in self.model.profile:
             from .llama import approved
             policy = approved(self.model.profile)["service"]
             maximum, timeout = policy["generation"], policy["call_seconds"]
         s = self.totals
         for attempt in range(2):
-            if s["calls"] >= LIMITS["calls"] or (role == "L3" and s["plan_calls"] >= 2):
+            if s["calls"] >= limits["calls"] or (role == "L3" and s["plan_calls"] >= self.plan_ceiling):
                 raise Halt("model calls", "Exhausted")
             device = self.bank.allocate(self.guard, INFER, role)
             start = time.monotonic_ns()
@@ -90,8 +96,8 @@ class Meter(XRI):
                        message=message, seed=seed, state="denied", call=self.guard.calls)
             try:
                 count = self.model.count(message, min(self.remaining(), 4))
-                space = min(LIMITS["context"]-count, LIMITS["tokens"]-s["input_tokens"]
-                            -s["output_tokens"]-count, LIMITS["output"]-s["output_tokens"])
+                space = min(limits["context"]-count, limits["tokens"]-s["input_tokens"]
+                            -s["output_tokens"]-count, limits["output"]-s["output_tokens"])
                 if space < 16:
                     raise Halt("token budget", "Exhausted")
                 limit = min(maximum, space)
@@ -111,7 +117,7 @@ class Meter(XRI):
                 row.update(state="fault", fault=type(exc).__name__)
                 s["input_tokens"] += row.get("count", 0)
                 s["output_tokens"] += row.get("maximum", 0)
-                if attempt or s["calls"] >= LIMITS["calls"]:
+                if attempt or s["calls"] >= limits["calls"]:
                     raise Halt("equipment unavailable") from exc
                 s["recoveries"] += 1
                 self.log.send("control", role, role, "Recovery", node=node,

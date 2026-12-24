@@ -10,7 +10,7 @@ from bench_studio import PROTOCOL
 from cpe.studio.work import content
 from cpe.plant import (Halt, Guard, Ledger, Plant, audit, decode, digest, encode, read, require,
                        save_new, version, sync_dir)
-from cpe.studio.runtime import BUDGET, Sources, verify
+from cpe.studio.runtime import Sources, allocation, verify
 from exam_studio import evaluate
 
 
@@ -72,7 +72,7 @@ def campaigns(source, root, sealed):
                     and ticket["sequence"] == sequence[mode, key], "job binding")
             elapsed, cpu = ticket["elapsed_ns"], ticket["cpu_ns"]
             require(all(type(ticket[k]) is int for k in ("production_ns","verification_ns","cpu_ns","elapsed_ns","sequence"))
-                    and ticket["production_ns"] <= BUDGET["seconds"]*10**9, "resource limit")
+                    and ticket["production_ns"] <= allocation(mode)["seconds"]*10**9, "resource limit")
             require(elapsed == ticket["production_ns"]+ticket["verification_ns"] and
                     min(ticket["production_ns"], ticket["verification_ns"], cpu) > 0, "timer")
             require(len(raw) <= 32000, "oversize order")

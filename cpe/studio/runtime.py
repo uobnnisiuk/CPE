@@ -1,5 +1,6 @@
 """Studio cell. No model, diagnosis or author can publish a draft."""
 from copy import copy
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import time
@@ -12,8 +13,15 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import instruments, work
 
-MODES = ("agent", "contrast", "guided", "inquiry", "reconcile")
+MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room")
 BUDGET = dict(LIMITS, seconds=150)
+EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
+                call_seconds=160, planning_calls=4)
+
+
+def allocation(mode):
+    require(mode in MODES, "installation")
+    return EXTENDED if mode == "room" else BUDGET
 
 
 class Sources(Inputs):
@@ -32,14 +40,25 @@ class Studio(Meter):
     def __init__(self, guard, model, mode):
         super().__init__(guard, model, 71, "e5")
         self.mode = mode
-        self.bank.items = {k: v for k, v in self.bank.items.items() if v.spec.operation == "generate"}
+        self.inference_limits = allocation(mode)
+        self.call_timeout = self.inference_limits.get("call_seconds", 40)
+        self.plan_ceiling = self.inference_limits.get("planning_calls", 2)
+        self.bank.items = {
+            k: replace(v, capacity=self.inference_limits["calls"])
+            for k, v in self.bank.items.items() if v.spec.operation == "generate"}
         for device in work.DEVICES:
             self.bank.items[device.identity] = device
 
 
+    def complete(self, role, node, message, maximum):
+        if self.mode == "room":
+            maximum = 384 if role == "L3" else self.inference_limits["per_call"]
+        return super().complete(role, node, message, min(maximum, self.inference_limits.get("per_call", maximum)))
+
+
 def execute(cell, order, replay=None):
     db, guard = cell.log, cell.guard
-    objective = db.put("L4", "objective", dict(limits=BUDGET, seed=cell.seed, installation=cell.model.profile,
+    objective = db.put("L4", "objective", dict(limits=cell.inference_limits, seed=cell.seed, installation=cell.model.profile,
                                                 mode=cell.mode, permission="prepare for independent review"))
     contract = db.put("L3", "g1", dict(parent=objective, inputs=guard.pins.hashes, order=order,
                                         target=order["kind"], gate="technical and independent review"))
@@ -109,7 +128,7 @@ def produce(root: Path, raw: bytes, mode: str):
         target = plant.runs/"job"
         require(not target.exists() and not target.is_symlink(), "duplicate run")
         guard = Guard(db, pins)
-        guard.deadline = start+BUDGET["seconds"]
+        guard.deadline = start+allocation(mode)["seconds"]
         with Local("q40") as model:
             guard.check()
             stats = execute(Studio(guard, model, mode), order)
