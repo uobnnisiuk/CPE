@@ -59,3 +59,42 @@ class Evidence(TestCase):
         self.assertIsNone(semantic.conflict({"kind":"writing"},"", "Quote.", "", infer))
         self.assertEqual(grounds.AXES.roles,frozenset({"L1"}))
         self.assertNotEqual(grounds.INDEX.spec.domain,"independent")
+
+    def test_projection_keeps_pairs_complete(self):
+        rows = grounds.axis("k,n,m\nA,1,5\n", "difference 4.00.")
+        self.assertEqual(len(rows["reported_differences"]),1)
+        view = semantic.evidence_view(rows, ["reported_differences"], 20)
+        self.assertEqual(view,rows["scope"])
+
+    def test_draft_conditioned_retrieval_retires_with_old_version(self):
+        from types import SimpleNamespace
+        from cpe.studio.session import Workspace
+        order = dict(kind="writing",request="Outline",files={"a.md":"Winter only."})
+        old = "Summer. [a.md]\nB. [a.md]\n"
+        ws = Workspace()
+        passed = dict(verdict="Pass")
+        ws.save(old,passed)
+        cell = SimpleNamespace(inference_limits=dict(calls=5,tools=5,output=2000,tokens=9999),
+                               totals=dict(calls=0,tools=0,output_tokens=0,input_tokens=0,
+                                           plan_calls=0,repairs=0),
+                               plan_ceiling=4, log=SimpleNamespace(send=lambda *a,**kw:None),
+                               tool=lambda role,spec,*args: grounds.search(*args))
+        def review(check):
+            m = dict(current=old,first=old,workspace=ws.__dict__,terminal="checked", diagnostic=passed)
+            return semantic.revisit(cell,order,m,lambda *_: '{"unit":"1","reason":"season",'
+                                    '"action":"revise","revision":"Winter. [a.md]"}',
+                                    lambda op,role,fn,context:fn(),lambda text:check)
+        self.assertEqual(review(dict(verdict="Fail"))["current"],old)
+        material = review(passed)
+        self.assertEqual(material["current"],old.replace("Summer","Winter"))
+        self.assertEqual(ws.shelf["v1"],old)
+        g = Lineage(**material["reasoning"]["graph"])
+        g.check()
+        for ref,row in g.nodes.items():
+            if row["kind"] in ("interpretation","observation"):
+                with self.assertRaises(Halt):
+                    g.get(ref)
+            if row["kind"]=="attachment":
+                g.get(ref)
+        with self.assertRaisesRegex(Halt,"stale work"):
+            review(passed)

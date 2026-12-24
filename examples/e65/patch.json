@@ -1,0 +1,41 @@
+{
+  "kind": "maintenance",
+  "request": "Our rehearsal recorder now chops sustained notes into several clips whenever the signal dips briefly. Please fix clip_lengths in module.py to match the editor's rules. We use its output to size each clip in frames.",
+  "files": {
+    "module.py": "def clip_lengths(levels):\n    lengths = []\n    size = 0\n    for level in levels:\n        if level >= 8 or (size and level >= 4):\n            size += 1\n        elif size:\n            lengths.append(size)\n            size = 0\n    if size:\n        lengths.append(size)\n    return lengths\n",
+    "editor.md": "A clip starts at the first available frame at level 8 or above. Once open, it continues at any level of 4 or above. Allow up to two consecutive frames below 4 without closing the clip. The third closes it. After closure the usual start threshold applies again. Measure from the starting frame through the last frame at level 4 or above, inclusive. This counts dips inside a clip but leaves off all trailing quiet frames.",
+    "export.md": "The input is a list of integer levels in time order. Each value from 0 to 10 represents one frame. A -1 marks a splice between takes. It takes no time and always ends an open clip immediately. The file may end mid-clip. Return the lengths of all clips, including any open at the end, in order. With no clips return an empty list."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          2,
+          9,
+          1,
+          8,
+          4,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        4
+      ]
+    },
+    {
+      "args": [
+        [
+          10,
+          0,
+          3,
+          9
+        ]
+      ],
+      "expected": [
+        4
+      ]
+    }
+  ]
+}

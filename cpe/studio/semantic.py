@@ -2,7 +2,7 @@
 import re
 
 from ..plant import Halt, decode, require, version
-from . import desk, differential, grounds, instruments as io, lab, session, tables
+from . import desk, differential, grounds, instruments as io, packet, session, tables
 from .lineage import Lineage
 from .work import content
 
@@ -72,6 +72,17 @@ def replace_part(kind, body, decision):
     return "".join(units[:i]+[new]+units[i+1:])
 
 
+def evidence_view(result, keys, budget):
+    """Project complete observations instead of cutting off operands or quotation boundaries."""
+    rows = [result["scope"]]
+    for key in keys:
+        for item in result[key]:
+            line = key + " " + io.compact(item)
+            if sum(map(len, rows)) + len(rows) + len(line) <= budget:
+                rows.append(line)
+    return "\n".join(rows)
+
+
 def revisit(cell, order, material, infer, dispatch, exercise):
     """L2 operates within the current order and allowance, before all release authority."""
     kind = order["kind"]
@@ -81,15 +92,19 @@ def revisit(cell, order, material, infer, dispatch, exercise):
     root = graph.put("order", version(order), scope="only this G1")
     source = {name:graph.put("attachment", [name,version(text)], [root], scope="as supplied")
               for name,text in order["files"].items()}
-    draft = graph.put("candidate", version(parent), [root], scope="unaccepted")
+    inputs = [root, *source.values()]
+    draft = graph.put("candidate", version(parent), inputs, scope="unaccepted")
     record = material["reasoning"] = dict(graph=graph.__dict__, before=parent, outcome="reserve")
     ws = material["workspace"]
     left = session.allowance(cell)
     costs = {io.CODE:(3,3),"argument":(2,2),"writing":(1,2),"investigation":(1,2)}
     calls, tools = costs[kind]
-    if (not ws["versions"] or material["terminal"]=="limit" or
+    last = ws["versions"][-1]
+    require(ws["shelf"][last["name"]] == parent and last["digest"] == version(parent)
+            and material["diagnostic"] == last["check"], "stale work item")
+    if (material["terminal"]=="limit" or
             material["diagnostic"]["verdict"]!="Pass" or left["calls"]<calls or left["tools"]<tools
-            or cell.totals["plan_calls"]>=cell.plan_ceiling or left["output"]<calls*480
+            or cell.totals["plan_calls"]>=cell.plan_ceiling or left["output"] < (1650 if kind==io.CODE else calls*480)
             or left["tokens"]<calls*3200):
         return material
 
@@ -101,45 +116,65 @@ def revisit(cell, order, material, infer, dispatch, exercise):
 
     brief = desk.briefing(order) if report else session.brief(order)
     body = parent
-    hypothesis = ""
-    basis = [root]
+    def alternative(message, tokens):
+        reply = infer("alternative", "L1", message, tokens)
+        try:
+            return content(reply, order)
+        except Halt as exc:
+            if str(exc) != "unusable draft":
+                raise
+            cell.totals["rejected"] += 1
+            record["outcome"] = "unusable alternative"
+            return None
+
+    basis = list(inputs)
     if report:
         route("compare axes")
         link = ws["bindings"][ws["versions"][-1]["name"]]
         observation = ws["observations"][link["measurement"]]
-        tables.retrieve(order, observation, link["ref"])
+        measurement = tables.retrieve(order, observation, link["ref"])
         files = decode(parent.encode())
         sheet, body = files["table.csv"], files["report.txt"]
+        require(link["report"]==version(body) and
+                packet.make(body, measurement["columns"], measurement["rows"])==parent,
+                "unbound report")
         table = graph.put("measurement", dict(receipt=link["ref"], csv=version(sheet)),
-                          list(source.values()), scope="replayed, business meaning unverified")
-        basis = [table]
+                          inputs, scope="replayed, business meaning unverified")
+        basis = [table, draft]
         result = use(grounds.AXES,sheet,body)
-        view = "Full data from the candidate table:\n"+sheet+"\n"+io.compact(result)[:1650]
+        view = ("Full data from the candidate table:\n"+sheet+"\n"+
+                evidence_view(result, ("reported_differences","other_within_row"), 1650))
     elif kind == io.CODE:
         route("alternate implementation")
         message = dict(format="python",text=brief+"\nImplement independently from requirements. "
                        "Check boundaries and preserved behavior. Return the complete function only.")
-        hypothesis = content(infer("alternative","L1",message,550),order)
-        proposed = graph.put("alternative", hypothesis, [root], scope="conjecture only")
+        hypothesis = alternative(message, 550)
+        if hypothesis is None:
+            return material
+        proposed = graph.put("alternative", hypothesis, inputs, scope="conjecture only")
         basis.extend([draft, proposed])
         result = use(differential.DEVICE, order, parent, hypothesis, [])
-        view = ("Alternative implementation:\n"+hypothesis[:1300]+"\nFirst actual disagreement, "
-                "original means candidate and both may be wrong:\n"+
-                io.compact({k:result[k] for k in ("status","compared","witness")})[:1200])
+        summary = io.compact({k:result[k] for k in ("status","compared","witness")})
+        view = ("Alternative implementation:\n"+
+                (hypothesis if len(hypothesis)<=2000 else "[omitted due to size]")+
+                "\nFirst actual disagreement if any, original means candidate and both may be wrong:\n"+
+                (summary if len(summary)<=1200 else "[observation too large, do not infer]"))
     elif kind=="argument":
         route("independent derivation")
         message = dict(format="text",text=brief+"\nWork independently. Derive the decisive step. "
                        "Try to falsify it with an admissible example. State the limits of that check.")
-        hypothesis = content(infer("alternative","L1",message,380),order)
-        proposed = graph.put("alternative", hypothesis, [root], scope="unverified reasoning")
+        hypothesis = alternative(message, 380)
+        if hypothesis is None:
+            return material
+        proposed = graph.put("alternative", hypothesis, inputs, scope="unverified reasoning")
         basis.append(proposed)
         result = use(grounds.INDEX,order,hypothesis)
-        view = "Tentative independent reasoning:\n"+hypothesis[:1550]+"\n"+io.compact(result)[:950]
+        view = "Tentative independent reasoning:\n"+(hypothesis if len(hypothesis)<=2000 else "[omitted due to size]")+"\n"+evidence_view(result, ("hits",), 950)
     else:
         route("retrieve conditions")
         result = use(grounds.INDEX,order,body)
-        basis.extend(source[k] for k in sorted({h["file"] for h in result["hits"]}))
-        view = io.compact(result)[:1900]
+        basis.append(draft)
+        view = evidence_view(result, ("hits",), 1900)
     fact = graph.put("observation",result,basis,scope={
         io.CODE:"only these inputs, no correctness verdict", "argument":"matches are not entailment",
         "writing":"quoted passages only", "investigation":"arithmetic, not applicability"}[kind])
@@ -185,7 +220,7 @@ def revisit(cell, order, material, infer, dispatch, exercise):
 
     # A new version may use the unchanged measurements, never old per-candidate checks.
     graph.withdraw(draft,"candidate superseded")
-    next_ref = graph.put("candidate",version(updated),[root,table] if report else [root],
+    next_ref = graph.put("candidate",version(updated), inputs + ([table] if report else []),
                          scope="revised, pending QA")
     graph.put("exercise",check,[next_ref],scope="local checks only")
     graph.check()
@@ -194,7 +229,7 @@ def revisit(cell, order, material, infer, dispatch, exercise):
     ws["shelf"][name] = updated
     ws["versions"].append(dict(name=name,digest=version(updated),check=check))
     if report:
-        graph.get(fact)
+        graph.get(table)
         ws["bindings"][name] = dict(link,report=version(next_body))
     material.update(current=updated,diagnostic=check,changed=updated!=material["first"],terminal="rechecked")
     return material

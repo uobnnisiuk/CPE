@@ -42,7 +42,8 @@ def axis(csv, claim):
     names, *rows = csv_module.reader(io.StringIO(csv, newline=""), strict=True)
     require(1 <= len(rows) <= 16 and 1 <= len(names) <= 10 and
             all(len(r)==len(names) for r in rows), "table shape")
-    seen = set(re.findall(r"(?<![\w.])-?\d+(?:\.\d+)?(?!\w)", claim.replace(",","")))
+    seen = {Decimal(x) for x in re.findall(
+        r"(?<![\w.])-?\d{1,19}(?:\.\d{1,6})?(?!\w|\.\d)", claim)}
     cells = [(i,j,Decimal(x)) for i,r in enumerate(rows) for j,x in enumerate(r)
              if re.fullmatch(r"-?\d{1,18}(?:\.\d{1,6})?", x)]
     def cell(i,j):
@@ -55,7 +56,7 @@ def axis(csv, claim):
             delta = format((x-y).normalize(),"f")
             row = dict(axis="different subjects, same column" if j==b else "same row, different measures",
                        left=cell(i,j), right=cell(a,b), difference=delta)
-            if delta in seen:
+            if x-y in seen:
                 matched.append(row)
             elif i==a:
                 alternatives.append(row)
