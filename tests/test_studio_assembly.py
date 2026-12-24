@@ -83,3 +83,46 @@ class Assembly(TestCase):
         self.ws.save("another", {"verdict":"Fail"})
         with self.assertRaises(Halt):
             assembly.prepare(ORDER, self.ws, plan, None, session.brief)
+
+    def test_realized_technique_and_recovery(self):
+        from learn_methods import extract
+        ws = dict(versions=[dict(check={"verdict":"Pass"})],
+                  decisions=[dict(state={"phase":"create"}, notes=[dict(role="design", name=None)]),
+                             dict(state={"phase":"inspect"}, view="fresh")])
+        rows = list(extract({"workspace":ws}, {"stages":["draft","forecast","consider"]}, True, True))
+        self.assertEqual([r[1] for r in rows], ["direct","hold"])
+        case = dict(input="x", method="edit", state=methods.features(ORDER, "inspect", []),
+                    accepted=True, caution=None, regressed=True)
+        match = methods.recall(dict(cases=[case]), ORDER, case["state"])
+        self.assertEqual(match["scores"]["edit"]["supported"], 0)
+
+    def test_changed_instrument_status(self):
+        for observation in ({"status":"invalid sample"}, {"scope":"unavailable"}):
+            state = methods.features(ORDER, "create", [dict(operation="test", observation=observation)])
+            self.assertEqual(state["signal"], "weak probe")
+
+    def test_transfer_success_and_failure_without_order_text(self):
+        from json import dumps
+        self.ws.record("experiment", {"input":"trial"}, {"status":"unavailable"})
+        sample = dict(input="other", method="paired", state=methods.features(ORDER,"create",self.ws.history),
+                      accepted=True, caution=None, regressed=False)
+        def compose(sample):
+            return assembly.decide(ORDER, self.ws, "create", dict(cases=[sample]), LEFT, 4)
+        self.assertEqual(compose(sample)["stages"][:2], ["design","alternative"])
+        plan = compose(dict(sample, accepted=False))
+        self.assertEqual(plan["stages"][:2], ["premises","alternative"])
+        row = dict(source="b.md",quote="Another claim",meaning="hypothesis 1",rival="hypothesis 2",
+                   distinction="some experiment")
+        for wrong in (dict(row, source="a.md"), dict(row, approved=True), dict(row, quote="approximation"),
+                      dict(row, meaning=row["rival"])):
+            self.assertIsNone(assembly.bind(ORDER,dumps(wrong)))
+        def infer(stage, role, msg, cap):
+            if stage == "premises":
+                return dumps(row)
+            self.assertIn("b.md / Another claim",msg["text"])
+            self.assertNotIn("hypothesis 1",msg["text"])
+            return "Independent analysis"
+        prompt = assembly.prepare(ORDER,self.ws,plan,infer,session.brief)
+        self.assertEqual(plan["notes"][0]["anchor"]["digest"], version(ORDER["files"]["b.md"]))
+        self.assertIn("hypothesis 1",prompt["text"])
+        self.assertIn("Independent analysis",prompt["text"])

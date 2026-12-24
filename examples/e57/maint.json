@@ -1,0 +1,29 @@
+{
+  "kind": "maintenance",
+  "request": "Our festival app now receives a featured flag from the booking desk. Update poster_names so featured acts get priority on the poster, even when the flag arrives on a duplicate booking. Follow the feed and layout notes and keep the existing display spelling rules.",
+  "files": {
+    "module.py": "def poster_names(bookings):\n    names = []\n    seen = set()\n    for entry in bookings:\n        name = entry.strip()\n        if name and name.lower() not in seen:\n            names.append(name)\n            seen.add(name.lower())\n    return names[:4]\n",
+    "feed.md": "Each booking is a printable ASCII string. After trimming outer spaces, a leading * marks a featured act. The marker and any spaces immediately after it are outside the name. No entry has a second leading marker. A * within or at the end of a name is literal. Blank bookings and markers without a name are ignored.",
+    "layout.md": "The poster shows up to four distinct names in a list. Names match regardless of letter case. The first booking supplies the display spelling, including internal spaces. An act is featured if any of its bookings carries the flag. Featured acts come first, followed by ordinary acts. Within each group, acts appear in order of their first booking, even if that booking had no flag."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          "Nova",
+          "Mica",
+          "Jet",
+          "Vale",
+          " * Echo ",
+          "*MICA"
+        ]
+      ],
+      "expected": [
+        "Mica",
+        "Echo",
+        "Nova",
+        "Jet"
+      ]
+    }
+  ]
+}

@@ -4,8 +4,8 @@ from collections import defaultdict
 from ..plant import decode, digest, require, version
 
 SLOT = "studio/methods.json"
-APPROVED = "f310e465df1b7e118b0315dc8b39619a5c2acc22f4e9e9bbb247bead86b793a9"
-SCHEMA = "studio.methods/1"
+APPROVED = "ade7eb929e4934a2ad0953d3a1cebec9e4da9a66762d008fce358d928433e74e"
+SCHEMA = "studio.methods/2"
 
 
 def install(pins, model, limits):
@@ -32,7 +32,8 @@ def features(order, phase, history):
         signal = first["operation"]
         if isinstance(result, dict):
             state = result.get("scope", result.get("status"))
-            if state in ("unavailable", "uncontrolled") or signal == "experiment":
+            if (state in ("unavailable", "uncontrolled") or signal == "experiment"
+                    or (signal == "test" and not state.startswith(("observed", "prediction ", "single input")))):
                 signal = "weak probe"
             elif signal in ("read", "search"):
                 signal = "lookup"
@@ -67,7 +68,7 @@ def recall(bank, order, query):
     for method, group in sorted(vote.items()):
         # Conservative under mixed outcomes, retrospective concerns and regressions.
         scores[method] = dict(orders=len(group),
-            supported=sum(all(row["accepted"] and not row["caution"] for row in rows)
+            supported=sum(all(row["accepted"] and not row["caution"] and not row["regressed"] for row in rows)
                           for rows in group.values()),
             failed=sum(any(not row["accepted"] for row in rows) for rows in group.values()),
             cautions=sum(any(row["caution"] for row in rows) for rows in group.values()),
