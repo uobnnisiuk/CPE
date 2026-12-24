@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 
 from ..plant import Halt, decode, require, version
-from . import adaptive, experience, findings, handoff, instruments as io, lab
+from . import adaptive, experience, findings, forecast, handoff, instruments as io, lab
 from .work import content
 
 
@@ -174,7 +174,8 @@ def schedule(ws, left, managed, challenged):
 
 def run(cell, order, infer, dispatch, exercise):
     informed = cell.mode == "informed"
-    scoped = cell.mode == "adaptive"
+    prospective = cell.mode == "prospective"
+    scoped = prospective or cell.mode == "adaptive"
     ws = Notebook() if informed or scoped else Workspace()
     managed = informed or scoped or cell.mode in ("supervised", "recast")
     memo = None
@@ -197,7 +198,10 @@ def run(cell, order, infer, dispatch, exercise):
             elif cause:
                 choice = "handoff"
         if scoped and choice == "challenge":
-            choice = "audit" if adaptive.can_audit(left, plans) else "finish"
+            if prospective:
+                choice = "forecast" if forecast.room(order, left, plans) else "finish"
+            else:
+                choice = "audit" if adaptive.can_audit(left, plans) else "finish"
         cell.log.send("control", "L3", "L2", "Route", proposal=dict(action=choice),
                       budget=left, state=version(ws.__dict__), stagnation=ws.repeated)
         if choice == "finish":
@@ -231,24 +235,36 @@ def run(cell, order, infer, dispatch, exercise):
             if left["calls"] < 1 or left["output"] < 32 or left["tokens"] < 64:
                 end = "limit"
                 break
-        elif choice == "audit":
+        elif choice in ("audit", "forecast"):
             draft = ws.shelf[ws.current["name"]]
             card = experience.recall(order["kind"] == io.CODE)
-            message = adaptive.audit_request(order, draft, brief, card)
-            plan = parse(infer("audit", "L3", message, 320), message)
-            ref = adaptive.anchor(order, plan)
-            row = None
-            if ref:
-                op = plan["op"]
-                args = (order, op, plan["input"], plan["prediction"], ws.shelf, draft)
-                observed = dispatch(op, "L1", lambda: cell.tool("L1", lab.LAB, *args), args)
-                row = ws.observe(order, plan, observed, draft, True)
+            if prospective:
+                def measure(op, body, source):
+                    args = (order, op, body, "", ws.shelf, source)
+                    return dispatch(op, "L1", lambda: cell.tool("L1", lab.LAB, *args), args)
+
+                review = forecast.investigate(order, card, ws, infer, measure)
+                if not review["plan"]:
+                    cell.totals["rejected"] += 1
+                packet, message = forecast.decide(order, draft, review, ws.findings, brief)
+                decision = adaptive.route(infer("consider", "L3", message, 520))
+                review.update(packet=packet, decision=decision)
             else:
-                cell.totals["rejected"] += 1
-            packet, message = adaptive.counsel(order, draft, card, ref, row, brief)
-            decision = adaptive.route(infer("consider", "L3", message, 240))
-            review = dict(plan=plan, packet=packet, technique=card, decision=decision,
-                          parent=ws.current["digest"])
+                message = adaptive.audit_request(order, draft, brief, card)
+                plan = parse(infer("audit", "L3", message, 320), message)
+                ref = adaptive.anchor(order, plan)
+                row = None
+                if ref:
+                    op = plan["op"]
+                    args = (order, op, plan["input"], plan["prediction"], ws.shelf, draft)
+                    observed = dispatch(op, "L1", lambda: cell.tool("L1", lab.LAB, *args), args)
+                    row = ws.observe(order, plan, observed, draft, True)
+                else:
+                    cell.totals["rejected"] += 1
+                packet, message = adaptive.counsel(order, draft, card, ref, row, brief)
+                decision = adaptive.route(infer("consider", "L3", message, 240))
+                review = dict(plan=plan, packet=packet, technique=card, decision=decision,
+                              parent=ws.current["digest"])
             if not decision:
                 cell.totals["rejected"] += 1
             action = decision["action"] if decision else "no usable advice"

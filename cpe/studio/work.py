@@ -62,7 +62,7 @@ def run(cell, order, g1, steps):
     def exercise(text):
         return dispatch("check", "L1", lambda: cell.tool("L1", CHECK, order, text), text)
 
-    if cell.mode in ("wide", "supervised", "recast", "informed", "adaptive"):
+    if cell.mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective"):
         from . import session
         return session.run(cell, order, infer, dispatch, exercise)
 
