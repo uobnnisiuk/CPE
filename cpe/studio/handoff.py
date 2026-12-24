@@ -55,3 +55,12 @@ def compose(order, brief, memo, diagnostic):
     if diagnostic is not None:
         prompt += "\nAccount for this public diagnostic: "+io.compact(diagnostic)[:480]
     return dict(format="python" if order["kind"] == io.CODE else "text", text=prompt)
+
+
+def rebuild(order, brief, instruction):
+    """Implement the same local change in a clean view, preserving all source material."""
+    prompt = (brief(order)+"\nA colleague suggests this correction. Verify it against the original inputs:\n"+
+              instruction+"\nReconstruct the entire product independently. Fulfil every part of the request. "
+              "Retain all required behavior. Check each assertion against its own source. "
+              "Return the finished product only.")
+    return dict(format="python" if order["kind"] == io.CODE else "text", text=prompt)

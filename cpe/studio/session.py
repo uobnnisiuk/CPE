@@ -174,7 +174,7 @@ def schedule(ws, left, managed, challenged):
 
 def run(cell, order, infer, dispatch, exercise):
     informed = cell.mode == "informed"
-    prospective = cell.mode == "prospective"
+    prospective = cell.mode in ("prospective", "rebuild")
     scoped = prospective or cell.mode == "adaptive"
     ws = Notebook() if informed or scoped else Workspace()
     managed = informed or scoped or cell.mode in ("supervised", "recast")
@@ -319,7 +319,9 @@ def run(cell, order, infer, dispatch, exercise):
             end = "reserve"
             break
         if scoped and choice == "resolve":
-            if review["decision"]["action"] == "RETHINK":
+            if cell.mode == "rebuild" and review["decision"]["action"] == "PATCH":
+                prompt = handoff.rebuild(order, brief, advice)
+            elif review["decision"]["action"] == "RETHINK":
                 prompt = handoff.compose(order, brief, advice, None)
             else:
                 prompt = writing(order, ws, "Correct only demonstrated defects. "+advice, False)
