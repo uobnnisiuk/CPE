@@ -1,0 +1,88 @@
+"""After matching-tag verification. Attribute local changes separately from final acceptance."""
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+from cpe.plant import encode, decode, read, require, version
+from cpe.studio import packet, tables
+from cpe.studio.lineage import Lineage
+from study_freedom import summarize
+
+
+def material(archive, key, arm, row):
+    work = decode(archive.read(key+"/runs/job/g3.json"))["material"]
+    order = decode(archive.read(key+"/input.json"))
+    if not work:
+        return dict(outcome="no candidate")
+    ws = work["workspace"]
+    trace = work.get("reasoning")
+    after = work["current"]
+    before = trace["before"] if trace else after
+    require(after == ws["shelf"][ws["versions"][-1]["name"]], "changed final")
+    result = dict(before=version(before), after=version(after),
+                  before_is_first=before==work["first"],
+                  changed=before!=after, outcome=trace["outcome"] if trace else "control",
+                  prior_pass=row["first"] if before==work["first"] else None, final=row["current"])
+    if order["kind"]=="investigation":
+        for entry in ws["versions"]:
+            file = ws["shelf"][entry["name"]]
+            require(entry["digest"]==version(file), "version")
+            link = ws["bindings"][entry["name"]]
+            receipt = ws["observations"][link["measurement"]]
+            note = tables.retrieve(order,receipt,link["ref"])
+            prose = decode(file.encode())["report.txt"]
+            require(packet.make(prose, note["columns"], note["rows"])==file and
+                    link["report"]==version(prose), "broken table or report binding")
+        result["same_csv"] = decode(before.encode())["table.csv"]==decode(after.encode())["table.csv"]
+        require(result["same_csv"], "partial repair changed data")
+    if not trace:
+        return result
+    g = Lineage(**trace["graph"])
+    g.check()
+    events = list(map(decode, archive.read(key+"/runs/job/events.jsonl").splitlines()))
+    observations = [e["details"]["result"] for e in events if e["event"]=="Tool"]
+    require(any(r["kind"]=="order" and r["value"]==version(order) for r in g.nodes.values()), "root")
+    claims = [r for r in g.nodes.values() if r["kind"]=="interpretation"]
+    result.update(nodes=len(g.nodes), links=sum(len(v["parents"]) for v in g.nodes.values()),
+                  actions=[r["value"]["action"] for r in claims],
+                  evidence=[], withdrawals=len(g.withdrawals))
+    expired = {k for w in g.withdrawals for k in w["affected"]}
+    for ref,r in g.nodes.items():
+        if r["kind"]=="observation":
+            value = r["value"]
+            require(value in observations, "unobserved")
+            result["evidence"].append(dict(ref=ref, expired=ref in expired, scope=r["scope"]))
+        if r["kind"]=="attachment":
+            name,h = r["value"]
+            require(version(order["files"][name])==h, "source")
+        if r["kind"]=="candidate" and r["value"]==result["before"] and result["changed"]:
+            require(ref in expired, "old candidate still valid")
+    if result["changed"]:
+        require(g.get(trace["successor"])["value"]==result["after"] and
+                trace["judgment"] in expired, "missing successor or unexpired advice")
+    return result
+
+
+def study(era):
+    root = Path("records",era)
+    stats = summarize(root)
+    out = {}
+    for arm in stats["totals"]:
+        with ZipFile(root/(arm+".zip")) as z:
+            for key,group in stats["orders"].items():
+                out.setdefault(key,{})[arm] = material(z,key,arm,group[arm])
+    if era == "e64":
+        with ZipFile("records/e63/split.zip") as z, ZipFile(root/"revisit.zip") as z2:
+            def calls(archive):
+                events = map(decode, archive.read("b/runs/job/events.jsonl").splitlines())
+                return [version([e["details"][k] for k in ("message","seed","maximum")]+
+                                [e["details"]["response"]["text"]])
+                        for e in events if e["event"]=="Inference"]
+            old = decode(z.read("b/runs/job/g3.json"))["material"]["current"]
+            out["same_E63_output"] = version(old)==out["b"]["revisit"]["before"]
+            out["same_E63_calls"] = calls(z)==calls(z2)[:len(calls(z))]
+    return out
+
+
+if __name__ == "__main__":
+    sys.stdout.buffer.write(encode(study(sys.argv[1])))
