@@ -2,6 +2,10 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E50 からの引継ぎ
+
+[実測・再現と切戻し](docs/e50.md) ／ [保存記録](records/e50/README.md)。[作業域](docs/workspace.md)の2方式は研究用。
+
 ## E49 からの引継ぎ
 
 [実測・再現と切戻し](docs/e49.md) ／ [保存記録](records/e49/README.md)。上限のみを広げた room は研究専用。
