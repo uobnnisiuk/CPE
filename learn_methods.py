@@ -17,6 +17,8 @@ QUARANTINE = {("e55", "rebuild", "reply"): "records/e55/support.md"}
 
 def enacted(decision):
     # An omitted/invalid note cannot have been an input to the writer.
+    if decision.get("trials"):
+        return "assay" if any(t["values"] is not None for t in decision["trials"]) else "unmeasured"
     roles = [x["role"] for x in decision["notes"] if x["name"]]
     if not roles:
         return "direct" if decision["state"]["phase"] == "create" else "edit"

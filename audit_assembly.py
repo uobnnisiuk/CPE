@@ -26,10 +26,11 @@ def inspect(archive, key, mode, bank):
     output = []
     for index, (approval, item) in enumerate(zip(approvals, decisions)):
         base = dict(item, notes=[])
+        base.pop("trials", None)
         require(approval["plan"] == version(base) and approval["stages"] == item["stages"], "approval")
         phase = item["state"]["phase"]
         selection = item["memory"]
-        require((mode == "transfer") == (selection is not None), "arm leakage")
+        require((mode in ("transfer","workshop")) == (selection is not None), "arm leakage")
         prefix_rows = ws["history"][:item["observations"]]
         require(methods.features(order, phase, prefix_rows) == item["state"], "future observation")
         parent = next((h["detail"] for h in reversed(prefix_rows) if h["operation"] == "draft"), None)
@@ -61,7 +62,7 @@ def audit(era):
     require(era not in bank["sources"] and digest(source) == methods.APPROVED, "source chronology")
     trials = {}
     for key, arms in report["orders"].items():
-        for mode in ("fluid", "transfer"):
+        for mode in ("fluid", "transfer", "workshop"):
             if mode in arms:
                 with ZipFile(root/(mode+".zip")) as archive:
                     row = inspect(archive, key, mode, bank)

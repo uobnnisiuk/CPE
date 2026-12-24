@@ -125,6 +125,7 @@ def summarize(root):
     modes, arms = campaign["modes"], results["arms"]
     require(modes in (MODES[:2], MODES[:3], MODES, ["supervised", "recast"], ["informed"], ["wide", "recast", "adaptive"],
                      ["prospective"], ["wide", "prospective"], ["rebuild"], ["transfer"], ["wide", "fluid", "transfer"],
+                     ["workshop"], ["wide", "transfer", "workshop"],
                      ["wide", "prospective", "rebuild"]) and set(modes) == arms.keys() == results["archives"].keys(), root)
     orders = {key: {} for key in sorted(arms[modes[0]])}
     counts, traces, inputs = {}, {}, {}

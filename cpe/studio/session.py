@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 
 from ..plant import Halt, decode, require, version
-from . import adaptive, assembly, methods, experience, findings, forecast, handoff, instruments as io, lab
+from . import adaptive, assembly, assay, methods, experience, findings, forecast, handoff, instruments as io, lab
 from .work import content
 
 
@@ -182,7 +182,7 @@ def run(cell, order, infer, dispatch, exercise):
     bank = None
     if composing:
         ws.decisions = []
-        if cell.mode == "transfer":
+        if cell.mode in ("transfer", "workshop"):
             bank = methods.install(cell.guard.pins, cell.model.profile, cell.inference_limits)
     memo = None
     challenged = False
@@ -331,7 +331,10 @@ def run(cell, order, infer, dispatch, exercise):
         prepared = None
         if composing and choice != "resolve":
             plan = assembly.propose(cell, order, ws, bank, "repair" if ws.current else "create", allowance(cell))
-            prepared = assembly.prepare(order, ws, plan, infer, brief)
+            if plan["method"] == "assay":
+                prepared = assay.conduct(cell, order, ws, plan, infer, dispatch, brief)
+            else:
+                prepared = assembly.prepare(order, ws, plan, infer, brief)
         if prepared:
             prompt = prepared
         elif scoped and choice == "resolve":

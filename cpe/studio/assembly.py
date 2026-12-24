@@ -2,12 +2,12 @@
 Every generated work item still goes through the studio dispatch and XRI meter.
 """
 from ..plant import Halt, decode, require, version
-from . import methods, handoff, instruments as io
+from . import assay, methods, handoff, instruments as io
 
-MODES = ("fluid", "transfer")
+MODES = ("fluid", "transfer", "workshop")
 
 
-def decide(order, ws, phase, bank, left, plans):
+def decide(order, ws, phase, bank, left, plans, workshop=False):
     state = methods.features(order, phase, ws.history)
     memory = methods.recall(bank, order, state)
     scores = memory["scores"] if memory else {}
@@ -66,13 +66,19 @@ def decide(order, ws, phase, bank, left, plans):
         method = ("paired" if tasks == ["design", "alternative"] else "split" if tasks == ["design"]
                   else "+".join(tasks) if tasks else "edit" if ws.current else "direct")
         stages = tasks + ["write", "check"]
+    if (workshop and ws.findings and ws.findings[0]["op"] == "experiment"
+            and assay.eligible(state, scores, left, plans)):
+        reasons = ["no accepted method in matching experience", "rebuild the attempted experiment"]
+        stages = ["instrument", "experiment", "interpret or remodel", "conditional measurement", "write", "check"]
+        view, method, omitted = "method and observations", "assay", []
     return dict(state=state, method=method, reasons=reasons or ["agent proposal"], memory=memory,
                 stages=stages, view=view, omitted=omitted, parent=ws.current and ws.current["digest"],
                 observations=len(ws.history), left=left, planning=plans, notes=[])
 
 
 def propose(cell, order, ws, bank, phase, left):
-    proposal = decide(order, ws, phase, bank, left, cell.plan_ceiling-cell.totals["plan_calls"])
+    proposal = decide(order, ws, phase, bank, left, cell.plan_ceiling-cell.totals["plan_calls"],
+                      workshop=cell.mode == "workshop")
     # Only the existing, approved operations below may be instantiated.
     with cell.guard.commit("L3", "approve work composition"):
         cell.log.send("control", "L3", "L2", "Composition", plan=version(proposal),
