@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 
 from ..plant import Halt, decode, require, version
-from . import instruments as io, lab
+from . import findings, handoff, instruments as io, lab
 from .work import content
 
 
@@ -72,6 +72,28 @@ class Workspace:
                 parts.append(entry["operation"]+" "+io.compact(entry["detail"])[:320]+
                              " => "+io.compact(entry["observation"])[:730])
         return "\n".join(parts)
+
+
+@dataclass
+class Notebook(Workspace):
+    findings: list = field(default_factory=list)
+    pair: dict = field(default_factory=dict)
+
+    def observe(self, order, plan, result, before):
+        op = plan["op"]
+        target = version(before or order["files"]["module.py"]) if op == "test" else version(order)
+        row = findings.classify(plan, result, target, self.findings)
+        self.findings.append(row)
+        # Preserve raw inputs in XRI events and the ledger. Only project scoped
+        # facts into working context. A new prediction is not a new experiment.
+        brief = dict(scope=row["scope"], claim=row["claim"], result=row["visible"])
+        if row["repeat_of"] is not None:
+            brief["duplicate"] = True
+        prior = self.repeated
+        self.record(op, dict(input=row["method"], intent=row["intent"]), brief)
+        repeated = row["repeat_of"] is not None
+        self.history[-1].update(signal=row["method"], repeat=repeated)
+        self.repeated = prior+1 if repeated else 0
 
 
 def request(order, ws, budget, challenge=False):
@@ -147,8 +169,9 @@ def schedule(ws, left, managed, challenged):
 
 
 def run(cell, order, infer, dispatch, exercise):
-    ws = Workspace()
-    managed = cell.mode in ("supervised", "recast")
+    informed = cell.mode == "informed"
+    ws = Notebook() if informed else Workspace()
+    managed = informed or cell.mode in ("supervised", "recast")
     memo = None
     challenged = False
     end = ""
@@ -157,10 +180,14 @@ def run(cell, order, infer, dispatch, exercise):
         left = allowance(cell)
         choice = schedule(ws, left, managed, challenged)
         cause = None
-        if cell.mode == "recast" and memo is None:
-            from . import handoff
-            cause = handoff.cause(order, ws, left, cell.plan_ceiling-cell.totals["plan_calls"])
-            if cause:
+        if (informed or cell.mode == "recast") and memo is None:
+            plans = cell.plan_ceiling-cell.totals["plan_calls"]
+            cause = handoff.cause(order, ws, left, plans)
+            if informed and findings.candidate(ws, order, left, plans):
+                choice = "measure"
+            elif informed and ws.pair and not ws.current and plans and choice not in ("close", "exhausted"):
+                choice, cause = "handoff", "unverified premise"
+            elif cause:
                 choice = "handoff"
         cell.log.send("control", "L3", "L2", "Route", proposal=dict(action=choice),
                       budget=left, state=version(ws.__dict__), stagnation=ws.repeated)
@@ -171,8 +198,18 @@ def run(cell, order, infer, dispatch, exercise):
             end = "limit"
             break
         advice = ""
+        if choice == "measure":
+            def perform(source):
+                args = (order, "experiment", source, "", ws.shelf, "")
+                return dispatch("measure", "L1", lambda: cell.tool("L1", lab.LAB, *args), args)
+            ws.pair = findings.intervention(order, ws, perform, infer)
+            cell.log.send("observation", "L1", "L2", "Sensitivity", result=ws.pair["state"],
+                          measurement=version(ws.pair))
+            continue
         if choice == "handoff":
             message = handoff.analyze(order, ws, cause)
+            if informed and ws.pair:
+                message["text"] += "\n"+findings.report(ws.pair)
             advice = infer("design", "L3", message, 640).strip()
             require(0 < len(advice) <= 4000 and "<|" not in advice, "invalid design")
             memo = ws.remember("n", advice)
@@ -203,7 +240,10 @@ def run(cell, order, infer, dispatch, exercise):
                 previous = ws.shelf[ws.current["name"]] if ws.current else ""
                 args = (order, op, body, plan["prediction"], ws.shelf, previous)
                 observed = dispatch(op, "L1", lambda: cell.tool("L1", lab.LAB, *args), args)
-                ws.record(op, plan, observed)
+                if informed:
+                    ws.observe(order, plan, observed, previous)
+                else:
+                    ws.record(op, plan, observed)
                 if challenge:
                     review = dict(plan=plan, evidence=observed)
                     challenged = True
