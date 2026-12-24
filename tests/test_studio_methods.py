@@ -82,3 +82,27 @@ class ExamProtection(unittest.TestCase):
                 grading.grade(None, None, None, final)
             self.assertFalse(final.exists())
             self.assertEqual(list(Path(td).iterdir()), [])
+
+
+class ReviewClose(unittest.TestCase):
+    def test_no_open_incomplete_or_edited_reviews(self):
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            exam = root/"exam"
+            exam.mkdir()
+            (root/"blind.json").write_bytes(encode({"x": {}}))
+            a, b = (root/("review-"+n+".json") for n in ("a","b"))
+            a.write_bytes(encode({"x": dict(accept=False, reason="unsupported")}))
+            b.write_bytes(encode({}))
+            with self.assertRaises(Halt):
+                grading.opinions(exam, close=True)
+            b.write_bytes(encode({"x": dict(accept=True, reason="sufficient")}))
+            with self.assertRaises(Halt):
+                grading.opinions(exam)
+            grading.opinions(exam, close=True)
+            self.assertEqual(len(grading.opinions(exam)), 2)
+            b.write_bytes(encode({"x": dict(accept=True, reason="edited")}))
+            with self.assertRaises(Halt):
+                grading.opinions(exam)
+            with self.assertRaises(Halt):
+                grading.opinions(exam, close=True)

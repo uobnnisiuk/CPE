@@ -14,6 +14,28 @@ from cpe.studio.runtime import BUDGET, Sources, verify
 from exam_studio import evaluate
 
 
+def opinions(exam, *, close=False):
+    """The trusted assessment operator closes a batch after both reviewers finish."""
+    root = exam.parent
+    seal = root/"reviews.sealed.json"
+    packets = decode(read(root/"blind.json"))
+    votes = [decode(read(root/("review-"+k+".json"))) for k in ("a", "b")]
+    require(type(packets) is dict and all(type(v) is dict and v.keys() == packets.keys()
+            for v in votes), "incomplete review")
+    for batch in votes:
+        for item in batch.values():
+            require(type(item) is dict and item.keys() == {"accept", "reason"}
+                    and type(item["accept"]) is bool and type(item["reason"]) is str
+                    and item["reason"].strip(), "incomplete opinion")
+    receipt = encode(dict(packets=version(packets), opinions=[version(v) for v in votes]))
+    if close:
+        require(not seal.exists() and not seal.is_symlink(), "review already sealed")
+        save_new(seal, receipt)
+        sync_dir(root)
+    require(read(seal) == receipt, "unconfirmed review revision")
+    return votes
+
+
 def criteria(source, orders):
     pins = decode(read(source/"criteria.json"))
     expected = {key+(".exam.json" if decode(raw)["kind"] == "maintenance" else ".exam.md")
@@ -136,7 +158,7 @@ def release(room, source, raw, mode, key, proof, destination, exam):
         _, orders = cohort(source, modes)
         require(mode in modes and orders[key] == raw == read(room/"input.json"), "wrong order")
         pins = criteria(source, orders)
-        votes = [decode(read(exam.parent/("review-"+k+".json"))) for k in ("a", "b")]
+        votes = opinions(exam)
         current = decide(decode(raw), key, candidate.decode(), snapshot(exam, pins), pins, votes, raw)
         attested = dict(**current, registry=version(pins), source=digest(raw), reviews=[version(v) for v in votes],
                         manifest=digest(read(job/"manifest.json")), mode=mode, key=key)
@@ -178,13 +200,14 @@ def grade(source, root, exam, destination):
         for mode, rows in report["arms"].items():
             for key in rows:
                 Plant(root/mode/key).check()
+        require(report["reviews"] == [version(v) for v in opinions(exam)], "late review change")
         work.rename(destination)
         sync_dir(destination.parent)
         return report
 
 
 def _grade(source, root, exam, destination):
-    votes = [decode(read(exam.parent/("review-"+k+".json"))) for k in ("a", "b")]
+    votes = opinions(exam)
     runs = {}
     orders, archives = campaigns(source, root, runs)
     pins = criteria(source, orders)
@@ -249,7 +272,7 @@ def check(source, destination, exam=None):
         type(h) is str and re.fullmatch("[a-f0-9]{64}", h) for h in reviews), "opinion identifiers")
     if exam:
         files = snapshot(exam, pins)
-        votes = [decode(read(exam.parent/("review-"+k+".json"))) for k in ("a","b")]
+        votes = opinions(exam)
         require(results["reviews"] == [version(v) for v in votes], "review revision")
     require(results["criteria"] == pins and set(modes) == results["archives"].keys() == results["arms"].keys(),
             "report versions")
@@ -318,8 +341,12 @@ def check(source, destination, exam=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["blind","grade","check"])
+    parser.add_argument("command", choices=["blind","grade","check","seal"])
     parser.add_argument("source", type=Path)
-    parser.add_argument("paths", nargs="+", type=Path)
+    parser.add_argument("paths", nargs="*", type=Path)
     cli = parser.parse_args()
-    {"blind":blind,"grade":grade,"check":check}[cli.command](cli.source, *cli.paths)
+    if cli.command == "seal":
+        require(not cli.paths, "seal requires exam directory only")
+        opinions(cli.source, close=True)
+    else:
+        {"blind":blind,"grade":grade,"check":check}[cli.command](cli.source, *cli.paths)
