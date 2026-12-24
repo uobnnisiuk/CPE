@@ -1,0 +1,58 @@
+"""Adverse replay checks on copies of a completed studio campaign."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from bench_playbook import cohort, extract
+from challenge_studio import exercise, reject
+from cpe.plant import audit, decode, digest, encode, read, require
+from cpe.studio.runtime import verify
+
+
+def exercise_workspace(source, records):
+    modes = decode(read(source/"manifest.json"))["modes"]
+    _, orders = cohort(source, modes)
+    outcomes = exercise(source, records)
+    for mode in ("wide", "supervised"):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            extract(read(records/(mode+".zip")), root, orders)
+            key = next(k for k in orders if decode(read(root/k/"runs/job/g3.json"))["material"])
+            room = root/key
+            job = room/"runs/job"
+
+            def confirm():
+                return verify(room, orders[key], mode)
+
+            normal = confirm()
+            seal = audit(job)
+            changed = {}
+            for name in ("g3.json", "objective.json", "events.jsonl"):
+                file = job/name
+                raw = read(file)
+                if name == "events.jsonl":
+                    events = list(map(decode, raw.splitlines()))
+                    event = next(row for row in events if row["event"] == "Route")
+                    event["details"]["budget"]["calls"] += 1
+                    test = b"".join(json.dumps(r, ensure_ascii=False, sort_keys=True).encode()+b"\n"
+                                    for r in events)
+                else:
+                    doc = decode(raw)
+                    if name == "g3.json":
+                        doc["material"]["workspace"]["shelf"]["n999"] = "unverified"
+                    else:
+                        doc["limits"]["tokens"] += 1
+                    test = encode(doc)
+                file.write_bytes(test)
+                (job/"manifest.json").write_bytes(encode({**seal, name: digest(test)}))
+                audit(job)
+                changed[name] = reject(confirm, "studio ledger drift")
+                file.write_bytes(raw)
+                (job/"manifest.json").write_bytes(encode(seal))
+            require(confirm() == normal, "changed after restore")
+            outcomes[mode] = dict(order=key, resealed=changed, restored=True)
+    return outcomes
+
+
+if __name__ == "__main__":
+    print(json.dumps(exercise_workspace(Path("examples/e50"), Path("records/e50")), indent=2, sort_keys=True))
