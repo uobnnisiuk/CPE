@@ -70,18 +70,33 @@ def inspect(archive, key, grade, summary):
                 wall_ns=summary["elapsed_ns"], inquiries=rows)
 
 
-def report():
-    root = Path("records/e111")
+def prefix(key,era,mode):
+    root = Path("records")/era
+    with ZipFile(root/(mode+".zip")) as z:
+        prefix = key+"/runs/job/"
+        raw = z.read(key+"/input.json")
+        calls = [e["details"] for e in map(decode,z.read(prefix+"events.jsonl").splitlines())
+                 if e["event"]=="Inference"]
+    return dict(order=digest(raw), first=[fingerprint(x) for x in calls[:2]],
+                first_experiment=next((c["number"] for c in calls if c["node"]=="side-experiment"),None))
+
+
+def report(era="e111"):
+    require(era in ("e111","e113"),"cohort")
+    root = Path("records")/era
     grades = decode(read(root/"results.json"))
     summary = decode(read(root/"workshop.json"))
     orders = {}
-    for mode in ("openlab","steer"):
+    for mode in grades["arms"]:
         with ZipFile(root/(mode+".zip")) as z:
             for key,grade in grades["arms"][mode].items():
                 row = inspect(z,key,grade,summary["orders"][key]["arms"][mode])
+                if era=="e113":
+                    before,after = prefix(key,"e111","steer"),prefix(key,era,mode)
+                    row["commission_match"] = before==after and before["first_experiment"]==3
                 orders.setdefault(key,{})[mode] = row
     return orders
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(report()))
+    sys.stdout.buffer.write(encode(report(*sys.argv[1:])))
