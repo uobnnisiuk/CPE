@@ -1,6 +1,6 @@
 """Build an experiment in the current order, then decide how to use its result."""
 from ..plant import require, version
-from . import compose, experience, instruments as io, links, maker, prototypes, rehearsal, session
+from . import compose, experience, instruments as io, links, maker, partial, prototypes, rehearsal, session
 from .work import content
 
 
@@ -103,6 +103,12 @@ def integrate(order, asset, infer, reconsider=""):
         product, refs = prototypes.paragraphs(infer("compose_lines","L1",msg,500),data)
     else:
         names = io.compact({"@"+k:v for k,v in data.items()})
+        if "labels" in report:
+            names = partial.expose(report)
+            reconsider += ("\nThis is the intermediate table of an unfinished experiment. "
+                           "Interpret its index using the source code. Check assumptions and exclude "
+                           "inapplicable rows. Show the comparisons that support your answer. "
+                           "Use the available space up to 220 words if needed.")
         text = (session.brief(order)+"\nAn experiment, conditional on its assumptions:\n"+program+
                 "\nMeasured fields: "+names+
                 "\nCheck the model against the problem. Answer the request with a self-contained "
@@ -149,6 +155,16 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
         report = dispatch("measure","L1",lambda:cell.tool("L1",prototypes.DEVICE.spec,order,program),
                           [root,proto])
         record = graph.put("measurement",report,[proto],scope="local evidence only")
+        if report["status"]!="recorded" and order["kind"]=="argument":
+            plan = dispatch("inspect_prefix","L3",lambda:partial.instrument(program),[root,record])
+            if plan:
+                rehearsal.route(cell,ws,"observe intermediate table")
+                revised = graph.put("prototype",plan["source"],[record],scope="projection of prior work")
+                observation = dispatch("project","L1",lambda:cell.tool(
+                    "L1",compose.DEVICE.spec,plan["source"]),[root,revised])
+                report = partial.report(order,plan["source"],observation)
+                finding["projection"] = dict(previous=record,through=plan["through"],table=plan["table"])
+                record = graph.put("measurement",report,[revised],scope=report["scope"])
         parents.append(record)
         if report["status"]=="recorded":
             active = graph.put("lease",record,[record],scope="usable only for this order and observation")
@@ -160,6 +176,8 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
         if record not in parents:
             parents.append(record)
         finding["evidence"] = report_node["value"]["payload"]
+        if "labels" in report_node["value"]:
+            finding["indices"] = report_node["value"]["labels"]
         asset = dict(program=program,report=report_node["value"])
         if order["kind"]==io.CODE:
             pair = dispatch("distinguish","L3",

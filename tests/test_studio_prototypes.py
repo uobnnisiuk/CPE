@@ -100,3 +100,24 @@ class Experiments(unittest.TestCase):
         self.assertNotIn("complete_stage",requested)
         self.assertEqual(data["terminal"],"submit")
         self.assertEqual(len(data["trial_graph"]["withdrawals"]),1)
+
+    def test_intermediate_table(self):
+        from cpe.studio import compose, partial
+        prefix = ("def trial(_adapter_input):\n    table = {}\n    for i in range(3):\n"
+                  "        table[(i,i+1)] = i*i\n")
+        self.assertIsNone(partial.instrument(prefix))
+        self.assertIsNone(partial.instrument(prefix+"        table["))
+        plan = partial.instrument(prefix+"    return {'unfinished':")
+        self.assertEqual(plan["through"],4)
+        result = compose.explore(plan["source"])
+        report = partial.report({"kind":"argument"},plan["source"],result)
+        self.assertEqual(report["labels"]["r3"],"(2, 3)")
+        self.assertEqual(report["payload"],dict(r1=0,r2=1,r3=4))
+        with self.assertRaises(Halt):
+            partial.report({"kind":"argument"},prefix,result)
+        for rows in ([],[["a",3],["a",4]],[["a",True]],[["a","bad"]]):
+            bad = dict(result,result=rows)
+            self.assertEqual(partial.report({"kind":"argument"},plan["source"],bad)["status"],
+                             "unavailable")
+        unsafe = partial.instrument(prefix.replace("i*i","open('no')")+"    return {")
+        self.assertEqual(compose.explore(unsafe["source"])["status"],"unavailable")
