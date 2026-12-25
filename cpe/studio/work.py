@@ -65,7 +65,7 @@ def run(cell, order, g1, steps):
     if order["kind"]=="library":
         from . import library
         return library.run(cell,order,infer,dispatch,exercise)
-    if cell.mode in ("resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount"):
+    if cell.mode in ("resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align"):
         from . import iterations
         return iterations.run(cell, order, infer, dispatch, exercise)
 

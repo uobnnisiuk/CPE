@@ -352,7 +352,7 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False, au
 def trace_reasoning(order,g,root,prior,item,calls,tools,mode):
     """Replay successful calls against the retained prior and both generations of parts."""
     import ast, math
-    from cpe.studio import iterations, reasoning, session
+    from cpe.studio import iterations, quantity, reasoning, session
 
     pending = iter(calls)
     def replay(node,role,msg,limit):
@@ -396,7 +396,8 @@ def trace_reasoning(order,g,root,prior,item,calls,tools,mode):
         def part(ref,key,source):
             refs = [source] if source else []
             context = history.get(source)["value"] if source else None
-            answer = reasoning.compose_part(order,jobs[key],context,replay)
+            fn = quantity.revise if mode=="align" and source and source!=h else reasoning.compose_part
+            answer = fn(order,jobs[key],context,replay)
             check(ref,"part",[root,q]+refs,dict(answer,slot=key,references=refs))
 
         for k in jobs:
@@ -404,7 +405,7 @@ def trace_reasoning(order,g,root,prior,item,calls,tools,mode):
         status = "proposed" if h else "unshared"
         finding = dict(action="reason",hypothesis=h,original=old)
         observed = None
-        if h and mode=="recount":
+        if h and mode in ("recount","align"):
             target = {k:proposal[k] for k in ("quantity","unit")}
             program = reasoning.counter(order,target,replay)
             measurement = plan["measurement"]
@@ -420,7 +421,19 @@ def trace_reasoning(order,g,root,prior,item,calls,tools,mode):
             finding.update(measurement=measurement)
             changes.update(measurements=1)
             status = "unavailable"
-            if report["status"]=="recorded":
+            if mode=="align":
+                mapping = quantity.identify(order,target,program,report,replay)
+                check(plan["binding"],"binding",[measurement],mapping)
+                finding["binding"] = plan["binding"]
+                status = "unresolved"
+                if mapping:
+                    observed = report["payload"][mapping["field"]]
+                    changes["field"] = mapping["field"]
+                    changes["dependencies"] = [x["name"] for x in mapping["trace"]]
+                    require(observed==mapping["trace"][-1]["value"],"wrong value")
+                    same = math.isclose(observed,proposal["prediction"],rel_tol=1e-8,abs_tol=1e-10)
+                    status = "agreement" if same else "disagreement"
+            elif report["status"]=="recorded":
                 last = ast.parse(program).body[0].body[-2]
                 observed = report["payload"][last.targets[0].id]
                 if not any(isinstance(n,ast.BinOp) for n in ast.walk(last.value)):
@@ -439,14 +452,24 @@ def trace_reasoning(order,g,root,prior,item,calls,tools,mode):
             require(w["premise"]==h and w["affected"]==sorted([h]+[old[k] for k in rebuilt]),
                     "wrong withdrawal")
             alt = plan["reconsider"]
-            check(alt,"alternative",[measurement],dict(target=target,method=program,observations=report["payload"]))
+            if mode=="align":
+                evidence = {k:mapping[k] for k in ("target","field","trace")}
+                check(alt,"alternative",[plan["binding"]],evidence)
+            else:
+                check(alt,"alternative",[measurement],dict(target=target,method=program,observations=report["payload"]))
             finding.update(reconsider=alt)
             for k in rebuilt:
                 part(slots[k],k,alt)
-        require(plan==dict(finding,status=status),"wrong finding")
         parents = [q]+[slots[k] for k in jobs]
-        body = content("\n".join(g.get(r)["value"]["text"].strip() for r in parents[1:]),order)
-        msg = dict(slots=slots)
+        if mode=="align" and rebuilt:
+            parts = [g.get(r)["value"]["text"] for r in parents[1:]]
+            body,msg = quantity.combine(order,evidence,parts,replay)
+            finding["synthesis"] = version(msg)
+            parents.append(alt)
+        else:
+            body = content("\n".join(g.get(r)["value"]["text"].strip() for r in parents[1:]),order)
+            msg = dict(slots=slots)
+        require(plan==dict(finding,status=status),"wrong finding")
         changes.update(status=status,exposed=exposed,retained=kept,rebuilt=rebuilt,
                        prediction=proposal and proposal["prediction"],observed=observed)
     check(d["assembly"],"assembly",parents,dict(output=version(body),slots=slots))
@@ -530,7 +553,7 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
         return row
     products = candidates(data,mode)
     require(products.keys()==grades.keys(), "coverage")
-    if mode in ("frontier","amend","outline","relate","deduce","recount","spacious"):
+    if mode in ("frontier","amend","outline","relate","deduce","recount","align","spacious"):
         require(all(grades[name]["product"]==digest(product.encode()) for name,product in products.items()),
                 "different product graded")
     g = Lineage(**data["trial_graph"])
@@ -557,7 +580,7 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
             msg,changes = draft["message"], {}
             require(content(draft["response"]["text"],order)==item["text"],"initial draft")
         else:
-            if mode in ("deduce","recount"):
+            if mode in ("deduce","recount","align"):
                 prior = book[book[i-2]["selected"]-1]
                 msg,changes = trace_reasoning(order,g,root,prior,item,stage,tools[b:n],mode)
             elif mode in ("outline","relate") and i==2:

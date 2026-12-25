@@ -2,10 +2,10 @@
 import math
 
 from ..plant import require, version
-from . import amend, compose, dependencies, instruments as io, links, prototypes, session
+from . import amend, compose, dependencies, instruments as io, links, prototypes, quantity, session
 from .work import content
 
-MODES = ("deduce","recount")
+MODES = ("deduce","recount","align")
 
 
 def questions(order,infer):
@@ -106,13 +106,16 @@ def develop(cell,order,book,ws,graph,root,infer,dispatch):
 
         def make(key,ref):
             context = graph.get(ref)["value"] if ref else None
-            piece = compose_part(order,jobs[key],context,infer)
+            if cell.mode=="align" and ref and ref!=h:
+                piece = quantity.revise(order,jobs[key],context,infer)
+            else:
+                piece = compose_part(order,jobs[key],context,infer)
             return graph.put("part",dict(piece,slot=key,references=[ref] if ref else []),
                              [root,q]+([ref] if ref else []),scope="provisional argument")
         for key in jobs:
             slots[key] = make(key,h if proposal and key in proposal["applies"] else None)
         plan = dict(action="reason",hypothesis=h,original=dict(slots),status="unshared" if not h else "proposed")
-        if h and cell.mode=="recount":
+        if h and cell.mode in ("recount","align"):
             target = {k:proposal[k] for k in ("quantity","unit")}
             point = graph.put("target",target,[root,q],scope="definition may be ambiguous")
             program = counter(order,target,infer)
@@ -122,23 +125,40 @@ def develop(cell,order,book,ws,graph,root,infer,dispatch):
             require(report["contract"]==version(order) and report["artifact"]==version(program),
                     "wrong calculation")
             observed = graph.put("measurement",report,[tool],scope="repeatability only")
-            status = contrast(program,report,proposal)
+            if cell.mode=="align":
+                mapping = quantity.identify(order,target,program,report,infer)
+                binding_id = graph.put("binding",mapping,[observed],scope="proposed meaning only")
+                plan.update(binding=binding_id)
+                status = quantity.compare(mapping,proposal)
+            else:
+                status = contrast(program,report,proposal)
             plan.update(status=status,measurement=observed)
             if status=="disagreement":
                 def suspend():
                     graph.withdraw(h,"conflicting calculations; interpretation unresolved")
                     return graph.withdrawals[-1]
                 dispatch("withdraw","L3",suspend,[h,observed])
-                reconsider = graph.put("alternative",dict(target=target,method=program,
-                                       observations=report["payload"]),[observed],
+                if cell.mode=="align":
+                    evidence = {k:mapping[k] for k in ("target","field","trace")}
+                    supporting = binding_id
+                else:
+                    evidence = dict(target=target,method=program,observations=report["payload"])
+                    supporting = observed
+                reconsider = graph.put("alternative",evidence,[supporting],
                                        scope="test applicability; previous answer withheld")
                 for key in jobs:
                     if key in proposal["applies"]:
                         slots[key] = make(key,reconsider)
                 plan.update(reconsider=reconsider)
         parents = [q,*slots.values()]
-        body = content("\n".join(graph.get(s)["value"]["text"].strip() for s in slots.values()),order)
-        msg = dict(slots=slots)
+        if cell.mode=="align" and plan["status"]=="disagreement":
+            parts = [graph.get(s)["value"]["text"] for s in slots.values()]
+            body,msg = quantity.combine(order,evidence,parts,infer)
+            parents.append(reconsider)
+            plan["synthesis"] = version(msg)
+        else:
+            body = content("\n".join(graph.get(s)["value"]["text"].strip() for s in slots.values()),order)
+            msg = dict(slots=slots)
     binding = dict(output=version(body),slots=slots)
     assembly = dispatch("assemble","L1",lambda:graph.put("assembly",binding,parents,
                         scope="provisional product"),[parents,binding])

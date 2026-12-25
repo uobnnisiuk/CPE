@@ -124,7 +124,7 @@ def integrate(order, asset, infer, reconsider="", *, hide_values=False):
 
 
 def develop(cell, order, book, ws, graph, root, infer, dispatch):
-    if cell.mode in ("deduce","recount"):
+    if cell.mode in ("deduce","recount","align"):
         from . import reasoning
         return reasoning.develop(cell,order,book,ws,graph,root,infer,dispatch)
     if cell.mode in ("outline","relate") and len(book)==1:
