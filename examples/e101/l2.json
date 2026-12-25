@@ -1,0 +1,126 @@
+{
+  "api": [
+    {
+      "name": "roster",
+      "purpose": "Return the list of participants in final roster order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "+Bob",
+              "+Ann",
+              "+bob",
+              "-ANN",
+              "+Jo"
+            ]
+          ],
+          "expected": [
+            "bob",
+            "jo"
+          ]
+        },
+        {
+          "args": [
+            [
+              "+X",
+              "+Y",
+              "-x",
+              "+X"
+            ]
+          ],
+          "expected": [
+            "y",
+            "x"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "circles",
+      "purpose": "Return one string per circle in order. Join the handles in each circle with a single comma and no spaces.",
+      "tests": [
+        {
+          "args": [
+            [
+              "+J",
+              "+A",
+              "+B",
+              "+C"
+            ]
+          ],
+          "expected": [
+            "j,a",
+            "b,c"
+          ]
+        },
+        {
+          "args": [
+            [
+              "+Bo",
+              "+A",
+              "+Ken",
+              "+E",
+              "+Li"
+            ]
+          ],
+          "expected": [
+            "bo,a,ken",
+            "e,li"
+          ]
+        },
+        {
+          "args": [
+            [
+              "-X",
+              "+Q"
+            ]
+          ],
+          "expected": [
+            "q"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hosts",
+      "purpose": "Return the list of hosts in circle order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "+C",
+              "+B",
+              "+D",
+              "+E"
+            ]
+          ],
+          "expected": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "args": [
+            [
+              "+Z",
+              "+X",
+              "-Z",
+              "+Y",
+              "+A"
+            ]
+          ],
+          "expected": [
+            "x"
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "circles.md": "Use the final roster in order for critique circles of three. A last circle of two is fine. If a last circle would contain just one writer, move the final writer of the preceding circle to the front of that last circle. A sole participant in the workshop stays alone. Each circle's first member hosts it.",
+    "roster.md": "Start with nobody signed up. A new sign-up joins the end of the roster. Signing up again while on the roster changes nothing. Cancellation removes that person if present. Someone who signs up after cancelling joins at the end."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our community writing workshop needs a check-in library. Each xs is a possibly empty chronological list of sign-ups and cancellations. Each entry consists of + for sign-up or - for cancellation followed by a handle of one to eight ASCII letters, with no spaces. Handles are case-insensitive. Use lowercase for all output."
+}
