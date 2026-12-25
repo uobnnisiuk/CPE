@@ -38,7 +38,14 @@ class Inquiries:
             prompt += ("\nChange the experiment as required. Last trial in this context:\n"+
                        relay.clip(self.detail(name), 3200))
         message = experiment_prompt(order,"probe",[],{},prompt).replace("<|","< |")
-        raw = infer("side-experiment","L1",dict(format="python",text=message),1200)
+        request = dict(format="python",text=message)
+        if cell.mode=="bound":
+            # Only bind the existing virtual device entry; its capabilities,
+            # AST allowlist, repeated execution and approval gate are unchanged.
+            request["start"] = "def probe(xs):\n"
+        raw = infer("side-experiment","L1",request,1200)
+        if request.get("start") and raw.strip():
+            raw = request["start"]+raw
         result, source, evidence = None, None, ref
         try:
             source = content(raw,order)
