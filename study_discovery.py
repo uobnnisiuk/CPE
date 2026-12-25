@@ -349,6 +349,116 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False, au
                      assembled=bool(d["lease"]),integrated=bool(d["refs"]),**details)
 
 
+def trace_reasoning(order,g,root,prior,item,calls,tools,mode):
+    """Replay successful calls against the retained prior and both generations of parts."""
+    import ast, math
+    from cpe.studio import iterations, reasoning, session
+
+    pending = iter(calls)
+    def replay(node,role,msg,limit):
+        call = next(pending,None)
+        require(call and call["node"]==node and call["message"]==msg and
+                0<call["maximum"]<=limit,"different reasoning call: "+node)
+        return call["response"]["text"]
+
+    history = Lineage(g.nodes)
+    def check(ref,kind,parents,value):
+        row = history.get(ref)
+        require(row["kind"]==kind and row["parents"]==parents and
+                version(row["value"])==version(value),"unbound "+kind)
+
+    d = item["development"]
+    plan,slots = d["finding"],d["slots"]
+    join = g.get(d["assembly"])
+    number = item["number"]
+    require(order["kind"]=="argument" and mode in reasoning.MODES and number in (2,3)
+            and not (d["origin"] or d["lease"] or d["refs"]),"wrong reasoning trial")
+    changes = dict(action=plan["action"],retained_before=prior["number"],parts=len(slots),measurements=0)
+    if number==3:
+        require(plan==dict(action="integrate",retained=prior["candidate"]) and not slots,
+                "wrong integration base")
+        parents = [root,prior["candidate"]]
+        msg = dict(format="text",text=session.brief(order)+"\nCurrent answer (fallible):\n"+
+                   prior["text"][:2100]+"\nRe-evaluate against the original givens. Resolve contradictions, "
+                   "complete any missing reasoning and return one concise final answer.")
+        body = content(replay("polish","L1",msg,560),order)
+    else:
+        q = join["parents"][0]
+        jobs = reasoning.questions(order,replay)
+        check(q,"questions",[root],jobs)
+        proposal = reasoning.predict(order,jobs,replay)
+        h,old = plan["hypothesis"],plan["original"]
+        require(bool(h)==bool(proposal) and old.keys()==jobs.keys()==slots.keys(),"changed scope")
+        if proposal:
+            check(h,"hypothesis",[root,q],proposal)
+        exposed = proposal["applies"] if proposal else []
+
+        def part(ref,key,source):
+            refs = [source] if source else []
+            context = history.get(source)["value"] if source else None
+            answer = reasoning.compose_part(order,jobs[key],context,replay)
+            check(ref,"part",[root,q]+refs,dict(answer,slot=key,references=refs))
+
+        for k in jobs:
+            part(old[k],k,h if k in exposed else None)
+        status = "proposed" if h else "unshared"
+        finding = dict(action="reason",hypothesis=h,original=old)
+        observed = None
+        if h and mode=="recount":
+            target = {k:proposal[k] for k in ("quantity","unit")}
+            program = reasoning.counter(order,target,replay)
+            measurement = plan["measurement"]
+            tool, = g.get(measurement)["parents"]
+            point, = g.get(tool)["parents"]
+            check(point,"target",[root,q],target)
+            check(tool,"experiment",[point],program)
+            report = tools[0]["result"]
+            require(tools[0]["device"]=="prototype/1" and tools[0]["inputs"]==version([order,program])
+                    and report["contract"]==version(order) and report["artifact"]==version(program),
+                    "different calculation")
+            check(measurement,"measurement",[tool],report)
+            finding.update(measurement=measurement)
+            changes.update(measurements=1)
+            status = "unavailable"
+            if report["status"]=="recorded":
+                last = ast.parse(program).body[0].body[-2]
+                observed = report["payload"][last.targets[0].id]
+                if not any(isinstance(n,ast.BinOp) for n in ast.walk(last.value)):
+                    status = "no calculation"
+                elif not -1e20<observed<1e20:
+                    status = "out of range"
+                else:
+                    same = math.isclose(observed,proposal["prediction"],rel_tol=1e-8,abs_tol=1e-10)
+                    status = "agreement" if same else "disagreement"
+        rebuilt = [k for k in jobs if slots[k]!=old[k]]
+        kept = [k for k in jobs if k not in rebuilt]
+        require(set(rebuilt)==(set(exposed) if status=="disagreement" else set())
+                and len(g.withdrawals)==int(bool(rebuilt)),"wrong replacement set")
+        if rebuilt:
+            w, = g.withdrawals
+            require(w["premise"]==h and w["affected"]==sorted([h]+[old[k] for k in rebuilt]),
+                    "wrong withdrawal")
+            alt = plan["reconsider"]
+            check(alt,"alternative",[measurement],dict(target=target,method=program,observations=report["payload"]))
+            finding.update(reconsider=alt)
+            for k in rebuilt:
+                part(slots[k],k,alt)
+        require(plan==dict(finding,status=status),"wrong finding")
+        parents = [q]+[slots[k] for k in jobs]
+        body = content("\n".join(g.get(r)["value"]["text"].strip() for r in parents[1:]),order)
+        msg = dict(slots=slots)
+        changes.update(status=status,exposed=exposed,retained=kept,rebuilt=rebuilt,
+                       prediction=proposal and proposal["prediction"],observed=observed)
+    check(d["assembly"],"assembly",parents,dict(output=version(body),slots=slots))
+    require(body==item["text"] and len(tools)==1+changes["measurements"] and
+            tools[-1]["device"]=="exercise/1" and tools[-1]["inputs"]==version([order,body]) and
+            tools[-1]["result"]==item["screen"],"wrong tested body")
+    promote,reason = iterations.choose(order,prior,item,replay)
+    require(next(pending,None) is None and reason==item["reason"] and
+            item["selected"]==(number if promote else prior["number"]),"wrong retained body")
+    return msg,changes
+
+
 def trace_outline(order, graph, root, prior, item, stage, operations, *, relate=False):
     """Bind raw responses, source ownership and actual use independently of the later choice."""
     from cpe.studio import outline
@@ -420,7 +530,7 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
         return row
     products = candidates(data,mode)
     require(products.keys()==grades.keys(), "coverage")
-    if mode in ("frontier","amend","outline","relate","spacious"):
+    if mode in ("frontier","amend","outline","relate","deduce","recount","spacious"):
         require(all(grades[name]["product"]==digest(product.encode()) for name,product in products.items()),
                 "different product graded")
     g = Lineage(**data["trial_graph"])
@@ -447,7 +557,10 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
             msg,changes = draft["message"], {}
             require(content(draft["response"]["text"],order)==item["text"],"initial draft")
         else:
-            if mode in ("outline","relate") and i==2:
+            if mode in ("deduce","recount"):
+                prior = book[book[i-2]["selected"]-1]
+                msg,changes = trace_reasoning(order,g,root,prior,item,stage,tools[b:n],mode)
+            elif mode in ("outline","relate") and i==2:
                 msg,changes = trace_outline(order,g,root,book[0],item,stage,operations,relate=mode=="relate")
             elif compose_parts:
                 msg,changes = compose_parts(order,g,root,book[i-2],item,stage,tools[b:n])

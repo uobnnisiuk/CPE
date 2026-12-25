@@ -137,6 +137,13 @@ def analyze(root):
                 row = inspect(z,key,status,grades[mode][key]["grades"],seen,mode=mode,
                               compose_parts=assembled if builder else None)
                 history = material["workspace"]["history"] if material else []
+                if mode in ("deduce","recount"):
+                    segment = []
+                    for c in calls:
+                        if c["node"] in ("derive","select","polish"):
+                            break
+                        segment.append({f:c.get(f) for f in ("node","device","seed","message","maximum","response")})
+                    row["pre_challenge"] = version(segment)
                 stops = [step["observation"] for step in history if step["operation"]=="stop"]
                 work = [h["observation"] for h in history if h["operation"]=="develop"]
                 reason = ("no material" if not material else stops[-1] if stops else
@@ -145,6 +152,9 @@ def analyze(root):
                 last = row["trials"][-1]["calls"] if row["trials"] else 0
                 row.update(parts=disposition(material),stop=reason, work_steps=len(work), calls_after_choice=len(calls)-last,
                            opening=initial, matched=bool(initial) and initial==first.setdefault(key,initial))
+                if mode in ("deduce","recount") and row["parts"]:
+                    # References here include hypotheses. Don't count them as measured fields.
+                    row["parts"]["context_links_in_selected"] = row["parts"].pop("measured_fields_in_selected")
                 tasks[key] = row
         rows = list(tasks.values())
         arms[mode] = dict(tasks=tasks,

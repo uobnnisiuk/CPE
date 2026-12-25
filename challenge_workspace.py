@@ -21,7 +21,7 @@ def tamper_work(root, orders, mode):
             continue
         seal = audit(job)
         changed = {}
-        for field in ("state","narrow","fragment","sequence","added","questions","omitted","dependency"):
+        for field in ("state","narrow","fragment","sequence","added","questions","omitted","dependency","original","hypothesis","measurement","reconsider"):
             index = next((i for i,row in enumerate(book)
                           if field in row.get("development",{}).get("finding",{})),None)
             if index is None:
@@ -85,7 +85,7 @@ def exercise_workspace(source, records):
     modes = decode(read(source/"manifest.json"))["modes"]
     _, orders = cohort(source, modes)
     outcomes = exercise(source, records)
-    for mode in (m for m in modes if m in ("module","common","retire","wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "fluid", "transfer", "workshop", "desk", "query", "field", "lens", "split", "prior", "bridge", "revisit", "redirect", "stress", "mirror", "splice", "loom", "compose", "pattern", "pickup", "refit", "make", "rehearse", "capture", "resample", "accumulate", "isolate", "discover", "occlude", "longtrial", "exhibit", "spacious", "pieces", "weave", "recover","frontier","amend","outline","relate")):
+    for mode in (m for m in modes if m in ("module","common","retire","wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "fluid", "transfer", "workshop", "desk", "query", "field", "lens", "split", "prior", "bridge", "revisit", "redirect", "stress", "mirror", "splice", "loom", "compose", "pattern", "pickup", "refit", "make", "rehearse", "capture", "resample", "accumulate", "isolate", "discover", "occlude", "longtrial", "exhibit", "spacious", "pieces", "weave", "recover","frontier","amend","outline","relate","deduce","recount")):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             extract(read(records/(mode+".zip")), root, orders)
@@ -142,7 +142,7 @@ def exercise_workspace(source, records):
                 (job/"manifest.json").write_bytes(encode(seal))
             require(confirm() == normal, "changed after restore")
             outcomes[mode] = dict(order=key, resealed=changed, restored=True)
-            if mode in ("frontier","amend","outline","relate"):
+            if mode in ("frontier","amend","outline","relate","deduce","recount"):
                 outcomes[mode]["development"] = tamper_work(root,orders,mode)
             if mode in ("common","retire"):
                 outcomes[mode]["library"] = tamper_library(root,orders,mode)
@@ -152,5 +152,5 @@ def exercise_workspace(source, records):
 if __name__ == "__main__":
     import sys
     era = sys.argv[1] if len(sys.argv) > 1 else "e50"
-    require(era in ("e50", "e51", "e52", "e53", "e54", "e54x", "e55", "e55x", "e56", "e57", "e58", "e58x", "e59", "e60", "e61", "e61x", "e62", "e62x", "e63", "e64", "e65", "e66", "e67", "e67x", "e68", "e68x", "e69", "e69x", "e70", "e70x", "e71", "e71x", "e72", "e73", "e73x", "e73y", "e74", "e74x", "e75", "e76", "e77", "e78", "e78x", "e79", "e80", "e80x", "e81", "e82", "e83", "e84", "e85", "e86", "e86x", "e87", "e87x", "e88", "e88x", "e89", "e89x", "e90", "e91", "e92"), "cohort")
+    require(era in ("e50", "e51", "e52", "e53", "e54", "e54x", "e55", "e55x", "e56", "e57", "e58", "e58x", "e59", "e60", "e61", "e61x", "e62", "e62x", "e63", "e64", "e65", "e66", "e67", "e67x", "e68", "e68x", "e69", "e69x", "e70", "e70x", "e71", "e71x", "e72", "e73", "e73x", "e73y", "e74", "e74x", "e75", "e76", "e77", "e78", "e78x", "e79", "e80", "e80x", "e81", "e82", "e83", "e84", "e85", "e86", "e86x", "e87", "e87x", "e88", "e88x", "e89", "e89x", "e90", "e91", "e92", "e93"), "cohort")
     print(json.dumps(exercise_workspace(Path("examples")/era, Path("records")/era), indent=2, sort_keys=True))
