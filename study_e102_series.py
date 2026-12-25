@@ -31,13 +31,15 @@ def audit_order(root, key, pin, mode, record, expected):
         return objective,version(history[0]),version(history)
 
 
-def series():
+def series(last="e102"):
     costs, outcomes = Counter(), Counter()
     prior = {o["sha256"] for i in range(75,100)
              for f in Path("examples").glob(f"e{i}*/manifest.json")
              for o in decode(read(f))["orders"]}
     rows, machines, repeats = [], set(), {}
-    for era in ("e100","e101","e102"):
+    require(last in ("e102","e103"), "unsupported end")
+    for n in range(100,int(last[1:])+1):
+        era = f"e{n}"
         root = Path("records")/era
         source = Path("examples")/era
         plan = decode(read(source/"manifest.json"))
@@ -86,4 +88,4 @@ def series():
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(series()))
+    sys.stdout.buffer.write(encode(series(*sys.argv[1:])))

@@ -2,9 +2,15 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E103 からの引継ぎ
+
+最新の固定版は **cpe-e103-v1**。初出6対を照合。カウンターの既存2機能が合格を保ち、ピークの解釈を修正できた。[再生](verify_e103_series.sh)。
+
+[実測・採否](docs/e103.md) ／ [事前条件](docs/e103-protocol.md) ／ [成果物・検証記録と切戻し](records/e103/README.md)
+
 ## E102 からの引継ぎ
 
-最新の固定版は **cpe-e102-v1**。[版別の再生](verify_e102_series.sh)。問いの設定で検証を見送る失敗が残った。
+当時の固定版は **cpe-e102-v1**。[版別の再生](verify_e102_series.sh)。問いの設定で検証を見送る失敗が残った。
 
 [実測・採否](docs/e102.md) ／ [事前条件](docs/e102-protocol.md) ／ [成果物・検証記録と切戻し](records/e102/README.md)
 
