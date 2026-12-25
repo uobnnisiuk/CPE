@@ -7,12 +7,13 @@ from zipfile import ZipFile
 from cpe.plant import encode, decode, digest, require, version
 
 
-def analyze():
+def analyze(last=95):
+    require(last in (95,96),"unknown series")
     seen = {}
     serial = []
     costs = Counter()
     repeats = {}
-    for epoch in range(92,96):
+    for epoch in range(92,last+1):
         base = Path("records",f"e{epoch}")
         comparison = decode((base/"comparison.json").read_bytes())
         result = decode((base/"results.json").read_bytes())
@@ -75,4 +76,4 @@ def analyze():
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(analyze()))
+    sys.stdout.buffer.write(encode(analyze(int(sys.argv[1]) if len(sys.argv)>1 else 95)))

@@ -40,6 +40,48 @@ def examine(z,mode,key,status,grades):
         paid = [x for x in calls[c:m] if x["state"]=="ok"]
         made = row["made"]
         built = [x for x in paid if x["node"]=="implement"]
+        referrals = {}
+        if "relations" in row:
+            from cpe.studio import relations
+            require(mode=="relink" and i in (2,4) and last and last["decision"] in withdrawn,
+                    "missing withdrawal")
+            verdicts = {k:frozen.get(last["checks"][k])["value"] for k in names}
+            failing = [k for k in names if verdicts[k]["verdict"]=="Fail"]
+            passed_names = {k for k in names if verdicts[k]["verdict"]=="Pass"}
+            require(set(failing)==set(row["relations"]) and not passed_names.intersection(made),
+                    "unjustified reconstruction")
+            diagnostic_calls = iter(c for c in paid if c["node"]=="diagnose")
+            def replay(action,role,msg,cap):
+                event = next(diagnostic_calls,None)
+                require(event and event["message"]==msg and event["maximum"]<=cap,"diagnosis source")
+                return event["response"]["text"]
+            for k in failing:
+                old = last["parts"][k]
+                trace = row["relations"][k]
+                note = frozen.get(trace)
+                marker = note["parents"][0]
+                sample = frozen.get(marker)
+                error = verdicts[k]["errors"][:1]
+                entry = {a["name"]:a for a in order["api"]}[k]
+                shape = {type(v) for t in entry["tests"] for v in t["args"][0]}
+                choices = [a for a in order["api"] if a["name"] in passed_names and shape
+                           and {type(v) for t in a["tests"] for v in t["args"][0]}==shape]
+                decision = relations.interpret(order,entry,error,choices,replay)
+                reference = decision and decision["reference"]
+                ctx = dict(contradiction=error,proposal=decision)
+                if reference and reference!="-":
+                    part = last["parts"][reference]
+                    require(part==row["parts"][reference] and part not in withdrawn,"lost reference")
+                    ctx["example"] = dict(public_only=reference,source=graph.get(part)["value"]["text"])
+                require(old in withdrawn and last["checks"][k] in withdrawn and
+                        sample["value"]==dict(name=k,version=old,error=error)
+                        and note["parents"]==[marker]+[last["checks"][a["name"]] for a in choices]
+                        and note["value"]==ctx and trace in frozen.get(row["parts"][k])["parents"],
+                        "broken reference chain")
+                from cpe.studio.library import request
+                require(built[made.index(k)]["message"]==request(order,[entry],ctx,None),"unbound repair")
+                referrals[k] = dict(eligible=[a["name"] for a in choices],reference=reference)
+            require(next(diagnostic_calls,None) is None,"untraced extra diagnosis")
         revision = row.get("revision")
         projected = {}
         if revision:
@@ -123,6 +165,8 @@ def examine(z,mode,key,status,grades):
             selected_pass=grade["passed"],later_invalidated=row["decision"] in withdrawn))
         if revision:
             out["trials"][-1]["projected_program"] = list(projected)
+        if referrals:
+            out["trials"][-1]["referrals"] = referrals
         last,c,t = row,m,n
     graph.get(last["decision"])
     require(last["text"]==obj["current"] and last["selected"]==len(book),"stale choice")
@@ -142,7 +186,7 @@ def study(path):
                           by_time=[curve(samples,"decision_ns",n*10**9) for n in (30,60,120,240,480,2100)])
     pairs = {}
     for key in data["orders"]:
-        arm = "reframe" if "reframe" in rows else "retire"
+        arm = next(k for k in ("relink","reframe","retire") if k in rows)
         a,b = (rows[mode]["tasks"][key] for mode in ("common",arm))
         pairs[key] = dict(matched=bool(a["initial"]) and a["initial"]==b["initial"],
                           added=b["delivered"] and not any(rows[m]["tasks"][key]["delivered"]
