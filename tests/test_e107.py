@@ -221,3 +221,15 @@ class LabIntegration(unittest.TestCase):
         data,stats = self.produce("graft",[BAD,SIDE,variant,variant,command("finish")])
         self.assertEqual([t["selected"] for t in data["attempts"]],[1,1,1])
         self.assertEqual(stats["status"],"Blocked")
+
+    def test_bound_controls_only_entry_signature(self):
+        order = dict(kind="argument",request="Explain.",files={"a.md":"Note."})
+        answer = json.dumps(dict(choice="report",inference="a claim",scope="one trial",uncertain="all"))
+        data,_ = self.produce("bound",[ANSWER,command("investigate"),"    return 310",
+                                       answer,command("finish")],order)
+        self.assertIn("310",self.messages[4])
+        self.assertEqual(data["first"],data["current"])
+        self.assertEqual(runtime.allocation("steer"),runtime.allocation("bound"))
+        data,_ = self.produce("bound",[ANSWER,command("investigate"),"    import sys",
+                                       command("finish")],order)
+        self.assertIn("failed to measure",self.messages[-1])

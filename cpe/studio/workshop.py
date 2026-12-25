@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft")
+MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -83,7 +83,7 @@ def run(cell, order, infer, dispatch, exercise):
     objective = brief(order)
     focus = ""
     transfer = None
-    inquiries_view = inquiries.Inquiries() if cell.mode=="steer" else None
+    inquiries_view = inquiries.Inquiries() if cell.mode in ("steer","bound") else None
 
     def put(kind, data, *parents):
         nonlocal cursor
