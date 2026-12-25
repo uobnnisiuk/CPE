@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
-LABS = ("openlab", "pivot")
+LABS = ("openlab", "pivot", "relay", "fullview")
 EXPANDED = ("roam", "rederive", "grounded", "measure")
 
 
@@ -33,7 +33,7 @@ LARGE = dict(EXTENDED, seconds=2100, calls=24, tokens=70000, output=16000,
 
 def allocation(mode):
     if mode in LABS:
-        return dict(LARGE, context=8192, calls=14, tools=21, per_call=1600, call_seconds=240)
+        return dict(LARGE, context=8192, calls=10, tools=21, per_call=1600, call_seconds=240)
     if mode in library.LINKED:
         return dict(LARGE, context=8192, calls=12, tools=18, per_call=1600, call_seconds=220)
     if mode in EXPANDED:
@@ -129,6 +129,7 @@ class Studio(Meter):
 
 def execute(cell, order, replay=None):
     if cell.mode in LABS:
+        require(cell.mode not in ("relay","fullview") or order["kind"]=="library","branch installation")
         require(order["kind"] == "argument" or
                 (order["kind"] == "library" and order.get("linkage")=="dag/1"),"workshop installation")
     else:

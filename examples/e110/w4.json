@@ -1,0 +1,68 @@
+{
+  "api": [
+    {
+      "name": "credit_fields",
+      "purpose": "Return the decoded fields as a list of strings in record order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "Art|",
+              "|Lab|Jo"
+            ]
+          ],
+          "expected": [
+            "Art|Lab",
+            "Jo"
+          ]
+        },
+        {
+          "args": [
+            [
+              "X||",
+              "|Y|"
+            ]
+          ],
+          "expected": [
+            "X|",
+            "Y",
+            ""
+          ]
+        },
+        {
+          "args": [
+            [
+              "|T",
+              "heatre ",
+              "Group"
+            ]
+          ],
+          "expected": [
+            "",
+            "Theatre Group"
+          ]
+        },
+        {
+          "args": [
+            [
+              "A | B",
+              "|",
+              "C"
+            ]
+          ],
+          "expected": [
+            "A ",
+            " B",
+            "C"
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "export.md": "A single | separates fields. Two adjacent bars || represent one literal bar inside a field. Within a run of bars the pairs come first, then any unpaired separator. Keep spaces and empty fields exactly. Even an empty record represents one empty field."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Restore credit fields from a theatre archive. The list xs contains 0 to 10 arbitrary text chunks of ONE record, in order. Chunk boundaries carry no meaning, even inside an escape. The record has at most 30 characters, all ASCII letters, spaces or vertical bars."
+}

@@ -49,5 +49,5 @@ def run(source, records):
 
 if __name__=="__main__":
     era = sys.argv[1]
-    require(era in ("e100","e101","e102","e103","e104","e105","e106","e107","e108"),"cohort")
+    require(era in ("e100","e101","e102","e103","e104","e105","e106","e107","e108","e109","e110"),"cohort")
     sys.stdout.buffer.write(encode(run(Path("examples")/era,Path("records")/era)))
