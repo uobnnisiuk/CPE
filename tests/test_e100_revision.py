@@ -129,3 +129,34 @@ class DesignRevision(unittest.TestCase):
                                            "roam")
         self.assertEqual((stats["calls"], stats["tools"]), (7, 8))
         self.assertEqual(len(data["attempts"]), 1)
+
+
+class GroundedTests(unittest.TestCase):
+    def test_adapter_never_whitelists_other_top_level_code(self):
+        code = "    return {'value':2*3}\n"
+        for call, expected in (("trial()\n",True),("trial(xs)",False),
+                               ("    trial()",False),("trial()\nprint(4)",False)):
+            program,adapted = revision.adapt(code+call)
+            self.assertEqual(adapted,expected)
+            self.assertEqual(program.strip().endswith("2*3}"),expected)
+
+    def test_reopen_on_disagreement(self):
+        s = DesignRevision()
+        results = [s.first, s.question, s.model+"\ntrial()", s.wrong, s.first, s.wrong,
+                   {"choice":"old","reason":"provisional"}, s.replace, s.second,
+                   s.right, {"choice":"new","reason":"updated"}]
+        stats, material, prompts, graph = s.produce(results, mode="grounded")
+        self.assertEqual(stats["status"],"Review")
+        self.assertEqual(material["current"].strip(),s.second)
+        self.assertNotIn("ALPHA",prompts["aim"][0]+prompts["instrument"][0]+prompts["produce"][0])
+        self.assertNotIn("MARKER",prompts["forecast"][0])
+        projections = [r["value"] for r in graph.nodes.values() if r["kind"]=="projection"]
+        self.assertEqual(len({x["case"] for x in projections}),1)
+        self.assertEqual(sum(revision.mismatch(x) for x in projections),2)
+        self.assertEqual(len(material["attempts"]),3)
+
+    def test_no_measurement_from_failed_code(self):
+        runs = [dict(report=dict(status="unavailable",result=99),program="BAD")]
+        shown = revision.available(dict(target="test",scope="full",runs=runs))
+        self.assertIsNone(shown["value"])
+        self.assertFalse(shown["runs"])
