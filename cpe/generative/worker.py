@@ -143,6 +143,41 @@ def validate_external(tree, spec):
     require(reached == inferred.keys(), 'unused helper')
 
 
+def linked_contract(tree, contracts):
+    """Only a bounded direct DAG can be called. No aliases or unused helpers."""
+    require(1 <= len(contracts) <= 6 and not set(contracts) & (HELPERS | set(BUILTINS)), 'interface')
+    require(all(s['args'] == ['xs'] and not s['uses'] for s in contracts.values()), 'interface')
+    names = HELPERS | set(contracts)
+    inferred, layout = {}, {}
+    for fn in tree.body:
+        require(type(fn) is ast.FunctionDef and fn.name in names, 'function set mismatch')
+        calls = {n.func for n in ast.walk(fn) if isinstance(n, ast.Call)
+                 and isinstance(n.func, ast.Name) and n.func.id in names}
+        require(all(len(n.args)==1 and not n.keywords for n in ast.walk(fn)
+                    if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                    and n.func.id in names), 'dependency arity')
+        require(all(n in calls for n in ast.walk(fn) if isinstance(n, ast.Name)
+                    and n.id in names), 'function reference')
+        deps = sorted({n.id for n in calls})
+        inferred[fn.name] = dict(args=['xs'], uses=deps)
+        layout[fn.name] = dict(start=fn.lineno, end=fn.end_lineno, uses=deps)
+    require(contracts.keys() <= inferred.keys(), 'missing public function')
+    validate(tree, inferred)
+    reached = set()
+
+    def visit(name, path):
+        require(name in inferred and name not in path, 'undefined or cyclic call')
+        if name not in reached:
+            for dep in inferred[name]['uses']:
+                visit(dep, path | {name})
+            reached.add(name)
+
+    for name in contracts:
+        visit(name, set())
+    require(reached == inferred.keys(), 'unused helper')
+    return layout
+
+
 def exact(x, y):
     if type(x) is not type(y):
         return False
@@ -181,7 +216,11 @@ def evaluate(payload):
         return result('Inconclusive', 0, 'invalid test contract')
     try:
         tree = ast.parse(source)
-        if external:
+        layout = None
+        if payload.get('linked') is True:
+            require(not external, 'incompatible contract')
+            layout = linked_contract(tree, contracts)
+        elif external:
             validate_external(tree, funcs[0])
         else:
             validate(tree, contracts)
@@ -221,12 +260,17 @@ def evaluate(payload):
             answer = result('Fail', checked, failures[0][1])
             if collect:
                 answer["failures"] = failures
+                if layout:
+                    answer["layout"] = layout
                 if cells:
                     answer["cells"] = cells
             return answer
     except Exception as exc:
         return result('Fail', checked, type(exc).__name__ + ' ' + str(exc)[:160])
-    return result('Pass', checked)
+    answer = result('Pass', checked)
+    if collect and layout:
+        answer['layout'] = layout
+    return answer
 
 
 def child(data):

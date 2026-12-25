@@ -37,7 +37,7 @@ def evolution(z, key, grade, mode):
                    ever_pass=marked["passed"] or any(t["passed"] for t in trials))
         if "trace" in item:
             row.update(added=item["added"],lost=item["lost"],base=item["base"],
-                       route=(item["plan"] or {}).get("route"),affected=item["affected"],
+                       route=(item["plan"] or {}).get("route"),expected_impact=item["expected_impact"], actual=item["actual"],
                        passes=item["trace"]["passed"],
                        uses={k:v["uses"] for k,v in item["trace"]["calls"].items()})
         trials.append(row)

@@ -58,7 +58,7 @@ def signature(order):
 def incident(order, product):
     if order["kind"]=="library":
         from . import library
-        return library.diagnose(order["api"],product)
+        return library.diagnose(order["api"],product,linked=order.get("linkage")=="dag/1")
     if order["kind"] == "investigation":
         from . import tables
         return tables.diagnosis(product)

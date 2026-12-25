@@ -11,11 +11,14 @@ from . import dependencies, instruments as io, pieces, rehearsal, session
 from .lineage import Lineage
 from .work import content
 
-MODES = ("module","common","retire","reframe","relink","roomier","foothold","sustain")
+LINKED = ("whole", "fork")
+MODES = (*LINKED, "module","common","retire","reframe","relink","roomier","foothold","sustain")
 
 
 def validate(order):
-    require(order.keys()=={"request","files","kind","api"} and order["kind"]=="library",
+    linked = order.get("linkage")=="dag/1"
+    keys = {"request","files","kind","api"} | ({"linkage"} if linked else set())
+    require(order.keys()==keys and order["kind"]=="library",
             "library fields")
     def text(value,limit):
         return (type(value) is str and value.strip() and len(value)<=limit and "<|" not in value
@@ -25,7 +28,8 @@ def validate(order):
             and all(re.fullmatch("[a-z][a-z0-9_]{0,23}[.]md",k) and text(v,1800)
                     for k,v in files.items()),"library sources")
     api = order["api"]
-    require(type(api) is list and len(api)==3 and len(io.compact(order))<=4400
+    require(type(api) is list and (1<=len(api)<=6 if linked else len(api)==3)
+            and len(io.compact(order))<=(8000 if linked else 4400)
             and "<|" not in io.compact(order),"library size")
     names = set()
     for entry in api:
@@ -47,9 +51,9 @@ def validate(order):
     return order
 
 
-def diagnose(entries,source):
+def diagnose(entries,source,*,linked=False):
     specs = [dict(name=a["name"],args=["xs"],uses=[],tests=a["tests"]) for a in entries]
-    return inspect(source,specs,observe=True)
+    return inspect(source,specs,observe=True,linked=linked)
 
 
 PART = Device("component/1",Need("exercise","part","python/1","strict/1","production"),
@@ -75,6 +79,9 @@ def request(order,entries,context,failed):
 
 
 def run(cell,order,infer,dispatch,exercise):
+    if cell.mode in LINKED:
+        from . import branching
+        return branching.run(cell, order, infer, dispatch, exercise)
     split = cell.mode!="module"
     graph,ws,book = Lineage(),session.Workspace(),[]
     root = graph.put("order",version(order),scope="fixed sources and public examples")

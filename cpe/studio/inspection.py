@@ -107,9 +107,12 @@ def inspect(order, product: str) -> dict:
     if order.get("kind")=="library":
         try:
             specs = [dict(name=a["name"],args=["xs"],uses=[],tests=a["tests"]) for a in order["api"]]
-            if len(specs)!=3 or len({a["name"] for a in specs})!=3 or any(not a["tests"] for a in specs):
+            linked = order.get("linkage")=="dag/1"
+            if (("linkage" in order and not linked)
+                    or not (1<=len(specs)<=6 if linked else len(specs)==3)
+                    or len({a["name"] for a in specs})!=len(specs) or any(not a["tests"] for a in specs)):
                 return invalid
-            result = equipment.inspect(product,specs)
+            result = equipment.inspect(product,specs,linked=linked)
             if equipment.passes(result,specs):
                 return _result("Pass",result["checked"])
             if result.get("verdict")=="Fail":

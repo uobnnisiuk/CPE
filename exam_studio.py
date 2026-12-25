@@ -40,8 +40,10 @@ def maintenance(order, source, tests):
 def library(order, source, tests):
     """Fix the complete interface from the public order before running any code."""
     api = order["api"]
-    if (type(api) is not list or len(api) != 3 or type(tests) is not dict
-            or len(tests) != 3):
+    linked = order.get("linkage") == "dag/1"
+    if (type(api) is not list or ("linkage" in order and not linked)
+            or not (1 <= len(api) <= 6 if linked else len(api)==3)
+            or type(tests) is not dict or len(tests) != len(api)):
         return result("Inconclusive", 0, "contract")
     specs = []
     names = set()
@@ -73,13 +75,13 @@ def library(order, source, tests):
         if independent < 5:
             return result("Inconclusive", 0, "no_independent_input")
         specs.append(dict(name=name, args=["xs"], uses=[], tests=cases))
-    return _program(source, specs)
+    return _program(source, specs, linked=linked)
 
 
-def _program(source, specs):
+def _program(source, specs, *, linked=False):
     total = sum(len(spec["tests"]) for spec in specs)
     try:
-        outcome = inspect(source, specs)
+        outcome = inspect(source, specs, linked=True) if linked else inspect(source, specs)
     except (subprocess.SubprocessError, OSError, ValueError):
         return result("Inconclusive", 0, "worker")
     # Never forward actual diagnostics, expected results, or failed input.
