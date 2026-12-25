@@ -59,22 +59,43 @@ def trace(root, mode, key):
     return observations,mixed
 
 
+def paired(old,root,key):
+    pair = compare((old,"frontier",key),(root,"amend",key))
+    control,_ = trace(old,"frontier",key)
+    change,steps = trace(root,"amend",key)
+    joint = 0
+    for a,b in zip(control,change):
+        if a!=b:
+            break
+        joint+=1
+    first = next((i for i,t in enumerate(change)
+                  if t[:2] in (("model","resolve"),("model","calculate_part"))),None)
+    pair.update(shared_actions=joint,shared_observations=sum(t[0]=="tool" for t in change[:joint]),
+                first_intervention=change[first][1] if first is not None else None,
+                matched_before_intervention=first==joint,integration=steps)
+    with ZipFile(root/"amend.zip") as z:
+        work = decode(z.read(key+"/runs/job/g3.json"))["material"]
+    trials = work["attempts"] if work else []
+    reduced = []
+    for item in trials:
+        d = item.get("development",{})
+        f = d.get("finding",{})
+        if f.get("narrow"):
+            require(amend.stalled(f["state"],{"kind":"argument"}) and f["action"]=="new",
+                    "unmotivated change of experiment")
+            node = work["trial_graph"]["nodes"][d["origin"]]
+            reduced.append(dict(trial=item["number"],status=f["status"],origin=d["origin"],
+                           runs=node["value"]["runs"],fields=list(sorted(f.get("evidence",{}))),
+                           substituted=d["refs"]))
+    require(len(reduced)==sum(x[:2]==("model","calculate_part") for x in change)
+            and len(steps)==sum(x[:2]==("model","resolve") for x in change),"lost operation")
+    pair["narrow"] = reduced
+    return pair
+
+
 def study(root):
-    result = {}
-    for key in summarize(root)["orders"]:
-        pair = compare((root,"frontier",key),(root,"amend",key))
-        control,_ = trace(root,"frontier",key)
-        change,steps = trace(root,"amend",key)
-        joint = 0
-        for a,b in zip(control,change):
-            if a!=b:
-                break
-            joint+=1
-        first = next((i for i,t in enumerate(change) if t[0:2]==("model","resolve")),None)
-        pair.update(shared_actions=joint,shared_observations=sum(t[0]=="tool" for t in change[:joint]),
-                    matched_before_edit=bool(first is not None and first==joint),integration=steps)
-        result[key] = pair
-    return result
+    return dict(new={k:paired(root,root,k) for k in summarize(root)["orders"]},
+                known=paired(Path("records/e88"),Path("records/e89x"),"argument"))
 
 
 if __name__=="__main__":

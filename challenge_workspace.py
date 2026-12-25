@@ -9,6 +9,37 @@ from cpe.plant import audit, decode, digest, encode, read, require
 from cpe.studio.runtime import verify
 
 
+def tamper_work(root, orders, mode):
+    """Try substituting the retained premise, editing plan, or active measurement in sealed copies."""
+    outcomes = {}
+    for key, raw in orders.items():
+        room = root/key
+        job = room/"runs/job"
+        snapshot = read(job/"g3.json")
+        book = (decode(snapshot)["material"] or {}).get("attempts",[])
+        if len(book)<2:
+            continue
+        seal = audit(job)
+        changed = {}
+        for field in ("state","narrow","fragment","sequence","added"):
+            index = next((i for i,row in enumerate(book)
+                          if field in row.get("development",{}).get("finding",{})),None)
+            if index is None:
+                continue
+            record = decode(snapshot)
+            del record["material"]["attempts"][index]["development"]["finding"][field]
+            altered = encode(record)
+            (job/"g3.json").write_bytes(altered)
+            (job/"manifest.json").write_bytes(encode({**seal,"g3.json":digest(altered)}))
+            audit(job)
+            changed[field] = reject(lambda:verify(room,raw,mode),"studio ledger drift")
+            (job/"g3.json").write_bytes(snapshot)
+            (job/"manifest.json").write_bytes(encode(seal))
+        verify(room,raw,mode)
+        outcomes[key] = changed
+    return outcomes
+
+
 def exercise_workspace(source, records):
     modes = decode(read(source/"manifest.json"))["modes"]
     _, orders = cohort(source, modes)
@@ -70,6 +101,8 @@ def exercise_workspace(source, records):
                 (job/"manifest.json").write_bytes(encode(seal))
             require(confirm() == normal, "changed after restore")
             outcomes[mode] = dict(order=key, resealed=changed, restored=True)
+            if mode in ("frontier","amend"):
+                outcomes[mode]["development"] = tamper_work(root,orders,mode)
     return outcomes
 
 
