@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse
 
-MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","spacious","pieces", *assembly.MODES, *desk.MODES)
+MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces", *assembly.MODES, *desk.MODES)
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -27,7 +27,7 @@ def allocation(mode):
     if mode in ("spacious", "pieces"):
         return LARGE
     require(mode in MODES, "installation")
-    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","spacious","pieces", *assembly.MODES, *desk.MODES) else BUDGET
+    return EXTENDED if mode in ("room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces", *assembly.MODES, *desk.MODES) else BUDGET
 
 
 class Sources(Inputs):
@@ -52,9 +52,9 @@ class Studio(Meter):
         self.bank.items = {
             k: replace(v, capacity=self.inference_limits["calls"])
             for k, v in self.bank.items.items() if v.spec.operation == "generate"}
-        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","spacious","pieces", *assembly.MODES, *desk.MODES):
+        if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces", *assembly.MODES, *desk.MODES):
             self.bank.items[lab.DEVICE.identity] = lab.DEVICE
-        if mode in ("discover","occlude","longtrial","spacious","pieces"):
+        if mode in ("discover","occlude","longtrial","exhibit","spacious","pieces"):
             from . import prototypes
             self.bank.items[prototypes.DEVICE.identity] = prototypes.DEVICE
         if mode == "isolate":
@@ -63,7 +63,7 @@ class Studio(Meter):
         if mode in ("rehearse","capture"):
             from . import rehearsal
             self.bank.items[rehearsal.VARY.identity] = rehearsal.VARY
-        if mode in ("compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","spacious","pieces"):
+        if mode in ("compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces"):
             from . import compose
             self.bank.items[compose.DEVICE.identity] = compose.DEVICE
         if mode in ("splice","loom","pickup","refit"):
@@ -91,7 +91,7 @@ class Studio(Meter):
 
 
     def complete(self, role, node, message, maximum):
-        if self.mode in ("longtrial", "spacious", "pieces") and role=="L1" and node=="prototype":
+        if self.mode in ("longtrial", "exhibit", "spacious", "pieces") and role=="L1" and node=="prototype":
             maximum = self.inference_limits["per_call"]
         if self.mode == "room":
             maximum = 384 if role == "L3" else self.inference_limits["per_call"]
@@ -102,6 +102,7 @@ def execute(cell, order, replay=None):
     require(cell.mode not in ("redirect","mirror","splice","loom","pickup","refit") or order["kind"]==instruments.CODE, "maintenance trial only")
     require(cell.mode in ("bridge","prior") or (order["kind"] == "investigation") == (cell.mode in desk.MODES), "incompatible installation")
     require(cell.mode!="occlude" or order["kind"]=="argument", "observation trial only")
+    require(cell.mode!="exhibit" or order["kind"]=="argument","exhibit trial only")
     require(cell.mode!="isolate" or order["kind"]==instruments.CODE, "maintenance only")
     db, guard = cell.log, cell.guard
     objective = db.put("L4", "objective", dict(limits=cell.inference_limits, seed=cell.seed, installation=cell.model.profile,

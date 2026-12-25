@@ -194,8 +194,24 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
         if action=="reuse":
             reconsider = ("\nNew objective for this revision: "+io.compact(goal)+
                           "\nPrevious public screen: "+io.compact(last["screen"])[:550])
+        result = None
+        if cell.mode=="exhibit":
+            from . import exhibit
+            prior = last["development"]["finding"].get("table") if action=="reuse" else None
+            table = exhibit.expose(cell,ws,graph,order,record,dispatch,prior,finding=finding)
+            if table:
+                finding["table"] = table
+                if table!=record:
+                    parents.append(table)
+                result = exhibit.write(order,asset,graph.get(table)["value"],infer,reconsider)
         try:
-            raw, used, msg = integrate(order,asset,infer,reconsider,hide_values=cell.mode=="occlude")
+            if result:
+                raw, used, msg, idea = result
+                finding["interpretation"] = idea
+                parents.append(graph.put("interpretation",idea,[order_ref,table],
+                                         scope="proposed reading, subject to QA"))
+            else:
+                raw, used, msg = integrate(order,asset,infer,reconsider,hide_values=cell.mode=="occlude")
         except prototypes.BadLink:
             raw = None
         if not compose.clean(raw,10000):

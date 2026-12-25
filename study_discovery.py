@@ -29,12 +29,18 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False):
     readings = [t for t in tools if t["device"]=="prototype/1"]
     snapshots = [t for t in tools if t["device"]=="scratch-search/1"]
     projection = d["finding"].get("projection")
-    require(len(readings)==int(action=="new") and len(snapshots)==int(bool(projection)),
-            "unmetered experiment")
+    extra = d["finding"].get("projection_record")
+    require(len(readings)==int(action=="new") and not (extra and projection)
+            and len(snapshots)==int(bool(projection or extra)), "unmetered experiment")
+    table = None
     payload = None
     status = None
     if origin:
-        require(link["parents"][1:]==[origin], "missing dependency")
+        evidence = d["finding"].get("table")
+        extras = [evidence] if evidence and evidence!=origin else []
+        if d["finding"].get("interpretation"):
+            extras.append(link["parents"][-1])
+        require(link["parents"][1:]==[origin]+extras,"missing dependency")
         result = g.get(origin)
         report = result["value"]
         proto = g.get(result["parents"][0])
@@ -43,6 +49,14 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False):
         require(proto["kind"]=="prototype" and result["kind"]=="measurement"
                 and report["contract"]==version(order) and report["artifact"]==version(program),
                 "scope violation")
+        if extra:
+            observed = g.get(extra)
+            projected = g.get(observed["parents"][0])
+            plan = partial.instrument(program)
+            require(action=="new" and plan and observed["kind"]=="measurement"
+                    and projected["parents"]==[origin] and projected["value"]==plan["source"]
+                    and observed["value"]==partial.report(order,plan["source"],snapshots[0]["result"]),
+                    "different projected table")
         if action=="new":
             initial = report
             if projection:
@@ -93,8 +107,31 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False):
         if action=="reuse":
             change = ("\nNew objective for this revision: "+io.compact(q["value"])+
                       "\nPrevious public screen: "+io.compact(prior["screen"])[:550])
-        raw, refs, msg = discovery.integrate(order,dict(program=program,report=report),recorded,change,
-                                           hide_values=hide_values)
+        asset = dict(program=program,report=report)
+        result = None
+        table = d["finding"].get("table")
+        if table:
+            from cpe.studio import exhibit
+            data = g.get(table)
+            if table!=origin:
+                require(table in link["parents"] and data["kind"]=="exhibit" and
+                        data["parents"][0]==origin,"detached table")
+                measure = g.get(data["parents"][1])
+                plan = partial.instrument(program)
+                require(plan and measure["value"]==data["value"] and
+                        g.get(measure["parents"][0])["value"]==plan["source"],"changed prefix")
+                if action=="new":
+                    require(data["parents"][1]==extra,"different table")
+                else:
+                    require(table==prior["development"]["finding"]["table"],"wrong retained support")
+            result = exhibit.write(order,asset,data["value"],recorded,change)
+        if result:
+            raw, refs, msg, idea = result
+            claim = g.get(link["parents"][-1])
+            require(claim["kind"]=="interpretation" and claim["parents"]==[link["parents"][0],table]
+                    and claim["value"]==idea==d["finding"]["interpretation"], "changed interpretation")
+        else:
+            raw, refs, msg = discovery.integrate(order,asset,recorded,change,hide_values=hide_values)
         require(refs==d["refs"], "different dependencies")
     else:
         c, = [c for c in calls if c["node"]=="rebuild"]
