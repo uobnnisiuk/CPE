@@ -11,7 +11,7 @@ from . import dependencies, instruments as io, pieces, rehearsal, session
 from .lineage import Lineage
 from .work import content
 
-MODES = ("module","common","retire","reframe")
+MODES = ("module","common","retire","reframe","relink")
 
 
 def validate(order):
@@ -85,7 +85,9 @@ def run(cell,order,infer,dispatch,exercise):
     for number in range(1,6):
         joint = (cell.mode=="reframe" and number==2 and
                  all(graph.get(tests[k])["value"]["verdict"]=="Fail" for k in rebuild))
-        if book and not pieces.room(cell,len(rebuild)+1+2*int(joint),1+len(rebuild)*int(split)):
+        relink = cell.mode=="relink" and number in (2,4)
+        extra = len(rebuild) if relink else 2*int(joint)
+        if book and not pieces.room(cell,len(rebuild)+1+extra,1+len(rebuild)*int(split)):
             ws.record("stop",book[-1]["decision"],"reserve final inspection")
             break
         rehearsal.route(cell,ws,"reconsider" if observation else "repair" if book else "open")
@@ -105,6 +107,13 @@ def run(cell,order,infer,dispatch,exercise):
             premise = None
             for name in rebuild:
                 del parts[name],tests[name]
+        plans = {}
+        if relink:
+            from . import relations
+            plans = relations.rediscover(order,root,graph,book[-1],rebuild,infer,dispatch)
+            premise = None
+            for name in plans:
+                del parts[name],tests[name]
         rule = graph.get(premise)["value"] if premise else None
         for name in rebuild:
             context = None
@@ -112,6 +121,9 @@ def run(cell,order,infer,dispatch,exercise):
             if rule and name in rule["applies"]:
                 parents.append(premise)
                 context = dict(rule=rule["rule"],sources=rule["sources"])
+            if name in plans:
+                parents.append(plans[name])
+                context = graph.get(plans[name])["value"]
             problem = None
             if name in tests:
                 prior = graph.get(tests[name])["value"]
@@ -151,6 +163,8 @@ def run(cell,order,infer,dispatch,exercise):
                          repeat=any(r["text"]==body for r in book),parts=dict(parts),checks=dict(tests),
                          premise=premise,dispute=conflict,reopened=observation,
                          made=rebuild,calls=cell.totals["calls"],tools=cell.totals["tools"]))
+        if plans:
+            book[-1]["relations"] = plans
         if revision:
             book[-1]["revision"] = revision
         if getattr(cell,"times",None) is not None:

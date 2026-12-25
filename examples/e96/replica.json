@@ -1,0 +1,124 @@
+{
+  "api": [
+    {
+      "name": "reading_copy",
+      "purpose": "Given the rows of a journal extract, return the list of paragraph strings in reading order, ready for typesetting.",
+      "tests": [
+        {
+          "args": [
+            [
+              "A nar-",
+              "row path",
+              "# June",
+              "led home",
+              "",
+              "END"
+            ]
+          ],
+          "expected": [
+            "A narrow path led home",
+            "END"
+          ]
+        },
+        {
+          "args": [
+            [
+              "",
+              "Sun-lit",
+              "hills",
+              "",
+              "",
+              "Dusk",
+              ""
+            ]
+          ],
+          "expected": [
+            "Sun-lit hills",
+            "Dusk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "word_totals",
+      "purpose": "Given the rows of a journal extract, return a list of integer word counts, one for each paragraph in reading order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "A calm",
+              "# North",
+              "sea",
+              "",
+              "We trav-",
+              "elled far"
+            ]
+          ],
+          "expected": [
+            3,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              "",
+              "Ice-cold rain",
+              "",
+              "",
+              "Dawn",
+              ""
+            ]
+          ],
+          "expected": [
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "catalogue",
+      "purpose": "Given a list of submitted chapter titles, return the list of titles in catalogue order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "The Pines",
+              "An Island",
+              "A View",
+              "Blue Sky"
+            ]
+          ],
+          "expected": [
+            "Blue Sky",
+            "An Island",
+            "The Pines",
+            "A View"
+          ]
+        },
+        {
+          "args": [
+            [
+              "the West",
+              "WEST",
+              "a Hill"
+            ]
+          ],
+          "expected": [
+            "a Hill",
+            "the West",
+            "WEST"
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "archive.md": "A journal extract is a list of rows in reading order. A body row has one or more words separated by single spaces. Words use English letters and may contain hyphens. A completely empty row marks a paragraph boundary. The archive can include several such rows together or blank space at either end. Only paragraphs containing body text belong in the edition.\nA row beginning with # is a running page heading outside the body. A new page can begin anywhere, even in the middle of a word.",
+    "catalogue.md": "Chapter titles consist of one or more English words separated by single spaces, with letters only in each word. Catalogue order is alphabetical by the full title, ignoring case and a single opening article (a, an or the) when followed by another word. Equal sort keys retain submission order. The displayed titles keep every word and the original capitalization. Duplicate submissions each have their own entry.",
+    "copy.md": "In the journals a hyphen at the very end of a body row marks a word divided over successive body rows of the same paragraph. The division mark is absent in reading copy. A word can span more than two rows. At the end of a paragraph a final hyphen is part of the text. All other hyphens are also literal. A hyphenated word counts as one word. The edition keeps the original letters and case, with a single space between words."
+  },
+  "kind": "library",
+  "request": "Our press is preparing a reading edition of old travel journals. We need clean paragraphs for the typesetter, word totals for the copy desk and a sorted list of chapter titles for the catalogue. Each desk works from its own original material."
+}

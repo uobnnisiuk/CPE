@@ -52,7 +52,7 @@ def tamper_library(root,orders,mode):
         if not material:
             continue
         changes = {}
-        for label in ("forecast","withdrawal","composition","revision","work_scope"):
+        for label in ("forecast","withdrawal","composition","revision","relations","work_scope"):
             record = decode(snapshot)
             data = record["material"]
             graph, book = data["trial_graph"],data["attempts"]
@@ -65,6 +65,10 @@ def tamper_library(root,orders,mode):
                 if not graph["withdrawals"]:
                     continue
                 graph["withdrawals"].clear()
+            elif label=="relations":
+                if len(book)<2 or "relations" not in book[1]:
+                    continue
+                del book[1]["relations"]
             elif label=="revision":
                 if len(book)<2 or "revision" not in book[1]:
                     continue
@@ -89,7 +93,7 @@ def exercise_workspace(source, records):
     modes = decode(read(source/"manifest.json"))["modes"]
     _, orders = cohort(source, modes)
     outcomes = exercise(source, records)
-    for mode in (m for m in modes if m in ("module","common","retire","reframe","wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "fluid", "transfer", "workshop", "desk", "query", "field", "lens", "split", "prior", "bridge", "revisit", "redirect", "stress", "mirror", "splice", "loom", "compose", "pattern", "pickup", "refit", "make", "rehearse", "capture", "resample", "accumulate", "isolate", "discover", "occlude", "longtrial", "exhibit", "spacious", "pieces", "weave", "recover","frontier","amend","outline","relate","deduce","recount","align")):
+    for mode in (m for m in modes if m in ("module","common","retire","reframe","relink","wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "fluid", "transfer", "workshop", "desk", "query", "field", "lens", "split", "prior", "bridge", "revisit", "redirect", "stress", "mirror", "splice", "loom", "compose", "pattern", "pickup", "refit", "make", "rehearse", "capture", "resample", "accumulate", "isolate", "discover", "occlude", "longtrial", "exhibit", "spacious", "pieces", "weave", "recover","frontier","amend","outline","relate","deduce","recount","align")):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             extract(read(records/(mode+".zip")), root, orders)
@@ -148,7 +152,7 @@ def exercise_workspace(source, records):
             outcomes[mode] = dict(order=key, resealed=changed, restored=True)
             if mode in ("frontier","amend","outline","relate","deduce","recount","align"):
                 outcomes[mode]["development"] = tamper_work(root,orders,mode)
-            if mode in ("common","retire","reframe"):
+            if mode in ("common","retire","reframe","relink"):
                 outcomes[mode]["library"] = tamper_library(root,orders,mode)
     return outcomes
 
@@ -156,5 +160,5 @@ def exercise_workspace(source, records):
 if __name__ == "__main__":
     import sys
     era = sys.argv[1] if len(sys.argv) > 1 else "e50"
-    require(era in ("e50", "e51", "e52", "e53", "e54", "e54x", "e55", "e55x", "e56", "e57", "e58", "e58x", "e59", "e60", "e61", "e61x", "e62", "e62x", "e63", "e64", "e65", "e66", "e67", "e67x", "e68", "e68x", "e69", "e69x", "e70", "e70x", "e71", "e71x", "e72", "e73", "e73x", "e73y", "e74", "e74x", "e75", "e76", "e77", "e78", "e78x", "e79", "e80", "e80x", "e81", "e82", "e83", "e84", "e85", "e86", "e86x", "e87", "e87x", "e88", "e88x", "e89", "e89x", "e90", "e91", "e92", "e93", "e94", "e95"), "cohort")
+    require(era in ("e50", "e51", "e52", "e53", "e54", "e54x", "e55", "e55x", "e56", "e57", "e58", "e58x", "e59", "e60", "e61", "e61x", "e62", "e62x", "e63", "e64", "e65", "e66", "e67", "e67x", "e68", "e68x", "e69", "e69x", "e70", "e70x", "e71", "e71x", "e72", "e73", "e73x", "e73y", "e74", "e74x", "e75", "e76", "e77", "e78", "e78x", "e79", "e80", "e80x", "e81", "e82", "e83", "e84", "e85", "e86", "e86x", "e87", "e87x", "e88", "e88x", "e89", "e89x", "e90", "e91", "e92", "e93", "e94", "e95", "e96"), "cohort")
     print(json.dumps(exercise_workspace(Path("examples")/era, Path("records")/era), indent=2, sort_keys=True))
