@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
-EXPANDED = ("roam", "rederive")
+EXPANDED = ("roam", "rederive", "grounded")
 
 
 def installation(mode):

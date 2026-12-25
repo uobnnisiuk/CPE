@@ -3,6 +3,7 @@
 A numerical disagreement is between two model interpretations. Neither side
 is an oracle. Only the independent acceptance process can qualify a product.
 """
+import re
 from time import monotonic_ns
 
 from ..plant import require, version
@@ -44,6 +45,63 @@ def experiment(order, target, infer, dispatch, cell):
             break
         task += "\nUnsuccessful code and diagnostic. Try a different implementation.\n"+io.compact(records)
     return records
+
+
+def independent_case(order, infer):
+    """No path from the first proposed solution to the experimental question."""
+    return ask(infer, "aim", io.compact(order)+
+               "\nFrom the original request alone, identify the most important concrete "
+               "integer quantity the reader needs. Ask for its value, specify units and "
+               "the full input. Do not suggest a value, formula or solution method. "
+               "List the original constraints to preserve in scope. If no meaningful "
+               "measurement exists choose rethink. Under 55 words.",
+               dict(route=dict(type="string", enum=["test","rethink"]), target=TEXT, scope=TEXT))
+
+
+def adapt(body):
+    # The isolated worker invokes the function. Never execute a top-level call
+    # or remove arbitrary statements from an invalid program.
+    trimmed = re.sub(r"(?m)^trial\(\)[ \t]*\Z", "", body.rstrip())
+    return maker.bind(trimmed), trimmed != body.rstrip()
+
+
+def measure_original(order, scope, infer, dispatch, cell):
+    prompt = (io.compact(order)+"\nQuestion and conditions: "+io.compact(scope)+
+              "\nOnly complete the function body. No commentary, no invocation, no imports, "
+              "no helper functions. Simulate the rules on the actual input or search the "
+              "feasible choices directly. Do not assume any proposed shortcut or conclusion. "
+              "Use ordinary Python arithmetic, loops, range, min, max, sum and list.append. "
+              "Return a small dictionary with the computed integer under 'value' and "
+              "intermediate numbers or a witness under 'work'. Finish within 35 lines.")
+    runs = []
+    for i in range(2):
+        raw = infer("instrument", "L1", dict(format="python", text=prompt,
+                                              start="def trial():\n"), 1200)
+        code, adapted = adapt(raw)
+        if not compose.clean(code, 5500):
+            continue
+        result = dispatch("run-model","L1",lambda:cell.tool("L1",compose.DEVICE.spec,code),
+                          [version(order),version(scope),code])
+        require(result["source"]==version(code), "instrument drift")
+        runs.append(dict(program=code, report=result, removed_invocation=adapted))
+        if measured(runs) is not None:
+            break
+        prompt += ("\nThe previous instrument failed to give an integer. "
+                   "Use a shorter independent calculation. Diagnostic: "+
+                   io.compact(result)[:320])
+    return runs
+
+
+def available(case):
+    """Do not let long, unexecuted proposals crowd out a usable measurement."""
+    return dict(case_id=version(case), target=case["target"], scope=case["scope"],
+                runs=case["runs"][-1:] if measured(case["runs"]) is not None else [],
+                value=measured(case["runs"]))
+
+
+def mismatch(projection):
+    return bool(projection and projection["comparison"].get("status")=="ok"
+                and projection["comparison"]["equal"] is False)
 
 
 def measured(runs):
@@ -193,6 +251,53 @@ def run(cell, order, infer, dispatch, exercise):
                 save(write("\nCurrent version:\n"+book[book[-1]["selected"]-1]["text"]+
                            "\nWorking notes and instructions:\n"+io.compact(history)[-5200:]+
                            "\nWrite the full revised answer."))
+    elif cell.mode=="grounded":
+        scope = independent_case(order, infer)
+        record("scope", scope)
+        test = scope and scope["route"]=="test"
+        runs = measure_original(order, scope, infer, dispatch, cell) if test else []
+        case = dict(target=scope["target"] if test else order["request"],
+                    scope=scope and scope["scope"], runs=runs)
+        ref = record("experiment", case)
+        evidence = available(case)
+        before = project(order, first, case, infer, dispatch, cell) if test else None
+        record("projection", before, ref)
+        # Construct an independent solution before exposing the old one. Retain
+        # the original specification alongside the executable trace.
+        context = ("\nProvisional working evidence: "+io.compact(evidence)+
+                   "\nValidate the procedure against all requirements. Independently derive "
+                   "a full solution. Justify each step. Explain what the example establishes "
+                   "and why any broader claim holds. Discard an inapplicable calculation. "
+                   "No mention of drafts, tools or code. Up to 220 words.")
+        item = write(context)
+        after = project(order, item["text"], case, infer, dispatch, cell) if test else None
+        record("projection", after, ref)
+        report = io.compact(dict(evidence=evidence, before=before, after=after))
+        save(item, report)
+        # A contested measurement can reopen design, not determine the winner.
+        active = book[book[-1]["selected"]-1]
+        projection = before if active["number"]==1 else after
+        if ((mismatch(projection) or not ws.ready)
+                and session.allowance(cell)["calls"]>=4):
+            decision = reconsider(order, active["text"], evidence, projection, infer)
+            record("change", decision)
+            if not decision or decision["route"]!="keep" or not ws.ready:
+                if decision and decision["route"]=="remeasure" and test:
+                    runs = measure_original(order, scope, infer, dispatch, cell)
+                    case = dict(case, runs=runs)
+                    ref = record("experiment", case)
+                    evidence = available(case)
+                    projection = dict(projection, case=version(case), comparison=compare(
+                        cell, order, active["text"], projection["forecast"], case, dispatch))
+                    record("projection", projection, ref)
+                if session.allowance(cell)["calls"]>=3:
+                    item = write("\nRebuild the solution. Check the following revision proposal "
+                                 "and experimental scope. Replace the faulty assumption and "
+                                 "show the full derivation, up to 220 words.\n"+
+                                 io.compact(dict(evidence=evidence, change=decision)))
+                    after = project(order, item["text"], case, infer, dispatch, cell) if test else None
+                    record("projection", after, ref)
+                    save(item, io.compact(dict(evidence=evidence, before=projection, after=after)))
     else:
         scope = plan(order, first, infer)
         job = record("scope", scope)
