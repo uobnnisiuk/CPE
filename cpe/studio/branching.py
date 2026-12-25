@@ -90,7 +90,7 @@ def instructions(order, base=None, plan=None):
 
 
 def run(cell, order, infer, dispatch, exercise):
-    require(order["linkage"]=="dag/1" and cell.mode in ("whole","fork","crosscheck"), "linked installation")
+    require(order["linkage"]=="dag/1" and cell.mode in ("whole","fork","crosscheck","anticipate"), "linked installation")
     graph, book, ws = Lineage(), [], session.Workspace()
     root = graph.put("order", version(order), scope="immutable requirements")
     challenge = None
@@ -98,7 +98,7 @@ def run(cell, order, infer, dispatch, exercise):
         if book and session.allowance(cell)["calls"] < 2:
             break
         live = book[book[-1]["selected"]-1] if book else None
-        adaptive = live and cell.mode in ("fork","crosscheck")
+        adaptive = live and cell.mode in ("fork","crosscheck","anticipate")
         base, plan = live, None
         parents = [root]
         if live:
@@ -181,11 +181,16 @@ def run(cell, order, infer, dispatch, exercise):
         cell.totals["repairs"] += int(n>1)
         if getattr(cell,"times",None) is not None:
             cell.times.append(monotonic_ns())
-        if (cell.mode=="crosscheck" and not challenge and ws.ready and n<5
+        if (cell.mode in ("crosscheck","anticipate") and not challenge and ws.ready and n<5
                 and len(order["api"])>1 and session.allowance(cell)["calls"]>=2):
             result = crosscheck.observe(cell,order,code,dispatch)
             ref = graph.put("measure", result, [decision], scope="joint observations on public inputs")
-            plan = crosscheck.propose(order, result, infer)
+            if cell.mode=="anticipate":
+                probe = crosscheck.predict(order, result, book[-1], infer)
+                ref = graph.put("prediction",probe,[ref],scope="exclude target observations")
+                plan = crosscheck.contrast(probe,result)
+            else:
+                plan = crosscheck.propose(order, result, infer)
             proposed = graph.put("counterexample", plan, [ref], scope="model hypothesis only")
             if plan:
                 challenge = plan, proposed
