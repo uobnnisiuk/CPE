@@ -1,4 +1,4 @@
-"""E88–90 descriptive accounting after per-tag verification. Never pool the arms as one trial."""
+"""E88–91 descriptive accounting after per-tag verification. Never pool the arms as one trial."""
 from pathlib import Path
 import sys
 from zipfile import ZipFile
@@ -7,14 +7,17 @@ from cpe.plant import decode, digest, encode, require
 
 
 PAIRS = {"e88": ("spacious","frontier"), "e89": ("frontier","amend"),
-         "e90": ("spacious","outline")}
+         "e90": ("spacious","outline"), "e91": ("outline","relate")}
 COSTS = ("wall_ns","cpu_ns","calls","tools","input_tokens","output_tokens","intervention")
 
 
-def report():
+def report(*, include_e91=False):
     total = dict.fromkeys(COSTS,0)
     runs, paired = {}, {}
-    for era in ("e88","e88x","e89","e89x","e90"):
+    cohorts = ["e88","e88x","e89","e89x","e90"]
+    if include_e91:
+        cohorts.append("e91")
+    for era in cohorts:
         base = Path("records",era)
         grades = decode((base/"results.json").read_bytes())["arms"]
         curves = decode((base/"curve.json").read_bytes())
