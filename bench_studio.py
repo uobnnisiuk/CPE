@@ -22,7 +22,7 @@ def run(source, root, modes):
         raw = read(source/(key+".json"))
         require(orders[key] == raw, "order drift")
         times = []
-        stats = produce(room, raw, mode, times=times) if mode in ("resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover") else produce(room, raw, mode)
+        stats = produce(room, raw, mode, times=times) if mode in ("resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier") else produce(room, raw, mode)
         start = monotonic_ns()
         require(encode(verify(room, raw, mode)) == encode(stats), "live verification mismatch")
         end = monotonic_ns()

@@ -126,7 +126,18 @@ def integrate(order, asset, infer, reconsider="", *, hide_values=False):
 def develop(cell, order, book, ws, graph, root, infer, dispatch):
     last = book[-1]
     old = last.get("development",{}).get("lease")
-    goal = objective(order,book,old is not None,infer)
+    view = None
+    if cell.mode=="frontier":
+        from . import frontier
+        goal, view = frontier.plan(order,book,graph,infer)
+        if goal["action"]=="finish":
+            require(len(book)>1 and book[last["selected"]-1]["screen"]["verdict"]=="Pass",
+                    "unqualified early stop")
+            rehearsal.route(cell,ws,"request review")
+            ws.record("stop",last["decision"],dict(goal=goal,state=view))
+            return None
+    else:
+        goal = objective(order,book,old is not None,infer)
     # Promoting a proposal to an operation is a separate, logged L3 action.
     def approve():
         allowed = ["new"]
@@ -143,6 +154,8 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
     active, record, used = old, None, []
     parents = [order_ref]
     finding = dict(question=goal["question"],method=goal["method"],action=action)
+    if view:
+        finding["state"] = view
     if old and action!="reuse":
         graph.withdraw(old,"replaced method, keep historical observations")
         active = None
@@ -153,6 +166,9 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
         if order["kind"]==io.CODE:
             brief += "\nPublic examples (in order): "+io.compact(order["examples"])
         program = propose(order,brief,infer)
+        if view and order["kind"]=="writing":
+            finding["selection"] = program
+            program, finding["added"] = frontier.review(order,goal,program,infer)
         proto = graph.put("prototype",program,[order_ref],scope="untrusted working object")
         report = dispatch("measure","L1",lambda:cell.tool("L1",prototypes.DEVICE.spec,order,program),
                           [root,proto])
@@ -194,6 +210,8 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
         if action=="reuse":
             reconsider = ("\nNew objective for this revision: "+io.compact(goal)+
                           "\nPrevious public screen: "+io.compact(last["screen"])[:550])
+        if view:
+            reconsider = frontier.instructions(goal,view)
         result = None
         if cell.mode=="exhibit":
             from . import exhibit
@@ -210,6 +228,8 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
                 finding["interpretation"] = idea
                 parents.append(graph.put("interpretation",idea,[order_ref,table],
                                          scope="proposed reading, subject to QA"))
+            elif view and order["kind"]=="writing":
+                raw, used, msg = frontier.write(order,asset,infer,reconsider)
             else:
                 raw, used, msg = integrate(order,asset,infer,reconsider,hide_values=cell.mode=="occlude")
         except prototypes.BadLink:
@@ -222,6 +242,8 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
         rehearsal.route(cell,ws,"independent rebuild")
         msg = dict(format="python" if order["kind"]==io.CODE else "text",
                    text=session.brief(order)+"\nDevelop a fresh solution. "+goal["question"])
+        if view:
+            msg["text"] += "\nProposed method (verify): "+goal["method"]
         if "collision" in finding:
             i,j = finding["collision"]
             msg["text"] += (f"\nThe prototype erased the difference between examples {i} and {j}. "
