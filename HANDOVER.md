@@ -2,6 +2,10 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E99 からの引継ぎ
+
+[実測・再現と切戻し](docs/e99.md) ／ [保存記録](records/e99/README.md)。[全実行の照合](records/e99/series.json)と [E96への切戻し確認](verify_e99_series.sh)を参照。自己予測を受入条件にしない。
+
 ## E98 からの引継ぎ
 
 [実測・再現と切戻し](docs/e98.md) ／ [保存記録](records/e98/README.md)。新規2件で直接初稿から第3稿まで全稿を匿名評価。計算結果や段落の直接利用は実生産で起動しなかった。
