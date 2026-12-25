@@ -5,7 +5,7 @@ from ..plant import require, version
 from . import amend, compose, dependencies, instruments as io, links, prototypes, quantity, session
 from .work import content
 
-MODES = ("deduce","recount","align")
+MODES = ("deduce","recount","align","ladder")
 
 
 def questions(order,infer):

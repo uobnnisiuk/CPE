@@ -124,6 +124,9 @@ def integrate(order, asset, infer, reconsider="", *, hide_values=False):
 
 
 def develop(cell, order, book, ws, graph, root, infer, dispatch):
+    if cell.mode=="ladder":
+        from . import ladder
+        return ladder.develop(cell,order,book,ws,graph,root,infer,dispatch)
     if cell.mode in ("deduce","recount","align"):
         from . import reasoning
         return reasoning.develop(cell,order,book,ws,graph,root,infer,dispatch)

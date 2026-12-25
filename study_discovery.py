@@ -349,6 +349,94 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False, au
                      assembled=bool(d["lease"]),integrated=bool(d["refs"]),**details)
 
 
+def trace_ladder(order,g,root,plan,tools,replay):
+    """Recover the questions first, then follow observations and answers back to the root."""
+    from cpe.studio import ladder
+
+    def bound(kind,value,parents,scope):
+        ref = version(dict(kind=kind,value=value,parents=parents,scope=scope))
+        require(ref in g.nodes,"unbound ladder "+kind)
+        g.get(ref)
+        return ref
+
+    start = g.get(root)
+    require(order["kind"]=="argument" and start["kind"]=="order" and not start["parents"]
+            and start["value"]==version(order) and not g.withdrawals,"wrong ladder root")
+    jobs = [(root,order["request"])]
+    while len(jobs)<3:
+        job,goal = jobs[-1]
+        path = [q.strip().casefold() for _,q in jobs]
+        split = ladder.smaller(order,goal,path,replay)
+        if not split:
+            break
+        sub = bound("question",split,[job],"one proposed prerequisite")
+        jobs.append((sub,split["question"]))
+
+    frames,chain = [],[]
+    events = iter(tools)
+    body,prior,rows = "",None,[]
+    for job,goal in reversed(jobs):
+        inherited = {r["name"] for r in rows}
+        steps = ladder.calculate(order,goal,rows,replay)
+        source = ladder.compile_extension(rows,steps)
+        parents = [job]+([prior] if prior else [])
+        method = bound("experiment",dict(source=source,steps=steps),parents,"proposed extension only")
+        ref,used = None,[]
+        status = "rejected" if steps else "limit" if len(rows)==8 else "empty"
+        if source:
+            event = next(events,None)
+            require(event and event["device"]=="prototype/1"
+                    and event["inputs"]==version([order,source]),"different ladder experiment")
+            report = event["result"]
+            status = report["status"]
+            require(status in ("recorded","unavailable"),"unknown ladder measurement")
+            if compose.clean(source,3000):
+                calc = report["calculation"]
+                require(calc["source"]==version(source) and calc["runs"]==report["runs"]==2
+                        and calc["status"] in ("observed","unavailable"),"wrong arithmetic record")
+                values = calc.get("result")
+                usable = (calc["status"]=="observed" and type(values) is dict and 0<len(values)<=8
+                          and all(type(v) in (int,float) for v in values.values()))
+                require(usable==(status=="recorded") and
+                        (not usable or version(values)==version(report["payload"])),"different measured values")
+            else:
+                require(status=="unavailable" and not report["runs"],"unexpected arithmetic run")
+            require((status=="recorded")==("payload" in report),"wrong arithmetic payload")
+            rows,used = ladder.observations(order,rows,source,report)
+            ref = bound("measurement",report,[method],"arithmetic only; assumptions unresolved")
+
+        raw,msg = ladder.author(order,goal,body,rows,job==root,replay)
+        rendered = ladder.render(raw,body,rows)
+        if rendered is None:
+            body,msg = ladder.author(order,goal,"",[],job==root,replay)
+            kept,bindings = False,[]
+        else:
+            body,kept,bindings = rendered
+        result = dict(text=body,prompt=version(msg),kept=kept,bindings=bindings,
+                      observations=rows,uses=used)
+        answer = bound("derivation",result,[ref or method],"provisional, check all premises")
+        frames.append(dict(job=job,prior=prior,method=method,measurement=ref,answer=answer))
+        chain.append(dict(status=status,uses=used,bindings=bindings,kept=kept,
+                          inherited=[k for k in bindings if k in inherited],fallback=rendered is None))
+        prior = answer
+
+    require(next(events,None) is None and version(plan)==version(dict(action="ascend",frames=frames)),
+            "different ladder handoff")
+    bound("assembly",dict(output=version(body),slots={}),[prior],"provisional product")
+    # Count explicit links across all levels. A later answer may discard an earlier passage.
+    extra = dict(levels=len(jobs),chain=chain,measurements=len(tools),
+                 recorded=sum(c["status"]=="recorded" for c in chain),
+                 failed=sum(c["status"]=="unavailable" for c in chain),
+                 rejected=sum(c["status"]=="rejected" for c in chain),
+                 dependencies=sum(len(c["uses"]) for c in chain),
+                 bindings=sum(len(c["bindings"]) for c in chain),
+                 inherited_bindings=sum(len(c["inherited"]) for c in chain),
+                 kept=sum(c["kept"] for c in chain),fallbacks=sum(c["fallback"] for c in chain))
+    return body,msg,[prior],extra
+
+
+
+
 def trace_reasoning(order,g,root,prior,item,calls,tools,mode):
     """Replay successful calls against the retained prior and both generations of parts."""
     import ast, math
@@ -382,6 +470,10 @@ def trace_reasoning(order,g,root,prior,item,calls,tools,mode):
                    prior["text"][:2100]+"\nRe-evaluate against the original givens. Resolve contradictions, "
                    "complete any missing reasoning and return one concise final answer.")
         body = content(replay("polish","L1",msg,560),order)
+    elif mode=="ladder":
+        require(not slots,"unexpected slots")
+        body,msg,parents,extra = trace_ladder(order,g,root,plan,tools[:-1],replay)
+        changes.update(extra)
     else:
         q = join["parents"][0]
         jobs = reasoning.questions(order,replay)
@@ -553,7 +645,7 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
         return row
     products = candidates(data,mode)
     require(products.keys()==grades.keys(), "coverage")
-    if mode in ("frontier","amend","outline","relate","deduce","recount","align","spacious"):
+    if mode in ("frontier","amend","outline","relate","deduce","recount","align","ladder","spacious"):
         require(all(grades[name]["product"]==digest(product.encode()) for name,product in products.items()),
                 "different product graded")
     g = Lineage(**data["trial_graph"])
@@ -580,7 +672,7 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
             msg,changes = draft["message"], {}
             require(content(draft["response"]["text"],order)==item["text"],"initial draft")
         else:
-            if mode in ("deduce","recount","align"):
+            if mode in ("deduce","recount","align","ladder"):
                 prior = book[book[i-2]["selected"]-1]
                 msg,changes = trace_reasoning(order,g,root,prior,item,stage,tools[b:n],mode)
             elif mode in ("outline","relate") and i==2:
