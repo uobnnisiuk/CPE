@@ -30,4 +30,5 @@ for epoch in 96 97 98 99; do
         fi
     )
 done
+python3 -B verify_e99_compat.py | diff - records/e99/compat/replay.json
 echo "Public replay complete. Private examinations, votes and diagnostics require the separate archive."

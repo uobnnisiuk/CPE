@@ -132,11 +132,15 @@ def develop(cell,order,book,ws,graph,root,infer,dispatch):
         rendered = render(raw,child,rows)
         if rendered is None:
             raw,msg = author(order,goal,"",[],job==root,infer)
-            text,kept,bindings = raw,False,[]
+            retried = render(raw,"",[])
+            require(retried is not None,"unbound reference in fresh answer")
+            text,kept,bindings = retried
         else:
             text,kept,bindings = rendered
         result = dict(text=text,prompt=version(msg),kept=kept,bindings=bindings,
                       observations=rows,uses=used)
+        if rendered is None:
+            result.update(fresh=True,shown=[],shown_child=False)
         answer = graph.put("derivation",result,[ref or method],scope="provisional, check all premises")
         frames.append(dict(job=job,prior=prior,method=method,measurement=ref,answer=answer))
         return text,answer,rows,msg

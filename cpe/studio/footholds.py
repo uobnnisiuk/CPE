@@ -65,6 +65,14 @@ def combine(entry,program,finish):
         if any(isinstance(n,ast.arg) and n.arg=="partial" for n in ast.walk(tail)
                if n is not tail.args.args[0]):
             return None,"masked intermediate"
+        # Python determines function locals over the entire suite. A later
+        # assignment can mask a builtin even BEFORE the inlined assignment.
+        upstream = {n.id for n in ast.walk(head) if isinstance(n,ast.Name)
+                    and isinstance(n.ctx,ast.Load)}
+        downstream = {n.id for n in ast.walk(tail) if isinstance(n,ast.Name)
+                      and isinstance(n.ctx,ast.Store)}
+        if downstream & (upstream-assigned):
+            return None,"continuation shadows stage input"
         # Give each stage-local binding a fresh name. A continuation which reads
         # an unbound local must fail its test, never capture a similarly named value.
         avoid = {n.id for fn in (tail,head) for n in ast.walk(fn) if isinstance(n,ast.Name)}

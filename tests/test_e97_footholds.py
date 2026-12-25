@@ -18,6 +18,8 @@ class StageTests(unittest.TestCase):
         self.assertEqual(library.diagnose([self.entry],code)["verdict"],"Pass")
         leak,_ = footholds.combine(self.entry,first,"def finish(partial):\n    return val+partial[1]")
         self.assertEqual(library.diagnose([self.entry],leak)["verdict"],"Fail")
+        masked = "def finish(partial):\n    sum = partial[0]\n    return sum"
+        self.assertIsNone(footholds.combine(self.entry,first,masked)[0])
         for raw in ("return xs","return 0","partial=[]\n    return partial",
                     "return list(map(lambda partial: partial,partial))"):
             self.assertIsNone(footholds.combine(self.entry,first,"def finish(partial):\n    "+raw)[0])

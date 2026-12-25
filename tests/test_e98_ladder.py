@@ -87,3 +87,22 @@ class Prerequisite(unittest.TestCase):
         self.assertEqual(ladder.observations(self.order,self.rows,source,report),(self.rows,[]))
         self.assertIsNone(ladder.smaller(self.order,"outer",["outer"],
             lambda *args:json.dumps(dict(route="reduce",question="OUTER",relevance="cycle"))))
+
+    def test_retry_cannot_use_withheld_rows(self):
+        def trial(reply):
+            graph = Lineage()
+            root = graph.put("order",version(self.order),scope="fixed")
+            stream = iter(['{"route":"direct","question":"","relevance":""}',
+                           '{"steps":[{"name":"u","expression":"4 + 3"}]}',
+                           "invalid @no_such_field",reply])
+            cell = SimpleNamespace(tool=lambda role,need,*args:prototypes.experiment(*args))
+            _,_,record = ladder.develop(cell,self.order,[{}],None,graph,root,
+                                         lambda *args:next(stream),lambda op,role,f,c:f())
+            return graph.get(record["finding"]["frames"][0]["answer"])["value"]
+        for reply in ("@u","@prior"):
+            with self.assertRaises(Halt):
+                trial(reply)
+        value = trial("fresh reply")
+        self.assertTrue(value["observations"])
+        self.assertTrue(value["fresh"])
+        self.assertFalse(value["shown"] or value["shown_child"] or value["bindings"])

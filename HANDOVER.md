@@ -4,6 +4,8 @@
 
 ## E99 からの引継ぎ
 
+最新の固定版は **cpe-e99-v2**。[保守変更と14実行の互換検証](records/e99/compat/README.md)。E99の実生産と出荷記録は cpe-e99-v1 に固定。
+
 [実測・再現と切戻し](docs/e99.md) ／ [保存記録](records/e99/README.md)。[全実行の照合](records/e99/series.json)と [E96への切戻し確認](verify_e99_series.sh)を参照。自己予測を受入条件にしない。
 
 ## E98 からの引継ぎ

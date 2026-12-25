@@ -408,12 +408,16 @@ def trace_ladder(order,g,root,plan,tools,replay):
         raw,msg = ladder.author(order,goal,body,rows,job==root,replay)
         rendered = ladder.render(raw,body,rows)
         if rendered is None:
-            body,msg = ladder.author(order,goal,"",[],job==root,replay)
-            kept,bindings = False,[]
+            raw,msg = ladder.author(order,goal,"",[],job==root,replay)
+            retried = ladder.render(raw,"",[])
+            require(retried is not None,"unbound reference in fresh answer")
+            body,kept,bindings = retried
         else:
             body,kept,bindings = rendered
         result = dict(text=body,prompt=version(msg),kept=kept,bindings=bindings,
                       observations=rows,uses=used)
+        if rendered is None:
+            result.update(fresh=True,shown=[],shown_child=False)
         answer = bound("derivation",result,[ref or method],"provisional, check all premises")
         frames.append(dict(job=job,prior=prior,method=method,measurement=ref,answer=answer))
         chain.append(dict(status=status,uses=used,bindings=bindings,kept=kept,
