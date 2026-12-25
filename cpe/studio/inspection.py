@@ -112,7 +112,8 @@ def inspect(order, product: str) -> dict:
                     or not (1<=len(specs)<=6 if linked else len(specs)==3)
                     or len({a["name"] for a in specs})!=len(specs) or any(not a["tests"] for a in specs)):
                 return invalid
-            result = equipment.inspect(product,specs,linked=linked)
+            from . import linked_worker
+            result = (linked_worker if linked else equipment).inspect(product,specs)
             if equipment.passes(result,specs):
                 return _result("Pass",result["checked"])
             if result.get("verdict")=="Fail":

@@ -19,11 +19,11 @@ class BranchTests(unittest.TestCase):
         code = "def aa(xs):\r    return 2\rdef bb(xs): return aa(xs)"
         files = branching.files(code, dict(aa=dict(start=1,end=2),bb=dict(start=3,end=3)))
         self.assertEqual(files["aa"], "def aa(xs):\n    return 2\n")
-        from cpe.generative.equipment import inspect
+        from cpe.studio.linked_worker import inspect
         specs = [dict(name=name,args=["xs"],uses=[],tests=[dict(args=[[]],expected=2)])
                  for name in ["aa","bb"]]
         bad = code.replace("return aa(xs)", "return aa() if xs else 2")
-        self.assertEqual(inspect(bad,specs,linked=True)["verdict"],"Fail")
+        self.assertEqual(inspect(bad,specs)["verdict"],"Fail")
 
     def test_fork_and_join(self):
         order = dict(kind="library",request="Size then one more.", linkage="dag/1",

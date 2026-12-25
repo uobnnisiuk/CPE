@@ -81,7 +81,8 @@ def library(order, source, tests):
 def _program(source, specs, *, linked=False):
     total = sum(len(spec["tests"]) for spec in specs)
     try:
-        outcome = inspect(source, specs, linked=True) if linked else inspect(source, specs)
+        from cpe.studio import linked_worker
+        outcome = (linked_worker.inspect if linked else inspect)(source, specs)
     except (subprocess.SubprocessError, OSError, ValueError):
         return result("Inconclusive", 0, "worker")
     # Never forward actual diagnostics, expected results, or failed input.

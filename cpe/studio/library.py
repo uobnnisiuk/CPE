@@ -53,7 +53,10 @@ def validate(order):
 
 def diagnose(entries,source,*,linked=False):
     specs = [dict(name=a["name"],args=["xs"],uses=[],tests=a["tests"]) for a in entries]
-    return inspect(source,specs,observe=True,linked=linked)
+    if linked:
+        from . import linked_worker
+        return linked_worker.inspect(source,specs,observe=True)
+    return inspect(source,specs,observe=True)
 
 
 PART = Device("component/1",Need("exercise","part","python/1","strict/1","production"),
