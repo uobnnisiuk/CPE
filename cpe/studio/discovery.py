@@ -71,7 +71,7 @@ def propose(order, brief, infer):
     return raw if raw.startswith(head) else head+raw
 
 
-def integrate(order, asset, infer, reconsider=""):
+def integrate(order, asset, infer, reconsider="", *, hide_values=False):
     kind = order["kind"]
     report, program = asset["report"], asset["program"]
     require(report["contract"]==version(order) and report["artifact"]==version(program)
@@ -102,9 +102,11 @@ def integrate(order, asset, infer, reconsider=""):
         msg = dict(format="json",text=text,schema=schema)
         product, refs = prototypes.paragraphs(infer("compose_lines","L1",msg,500),data)
     else:
-        names = io.compact({"@"+k:v for k,v in data.items()})
+        # Installation-only ablation. Keep the same tool use, fields, editor and QA.
+        shown = {k:"?" for k in data} if hide_values else data
+        names = io.compact({"@"+k:v for k,v in shown.items()})
         if "labels" in report:
-            names = partial.expose(report)
+            names = partial.expose(dict(report,payload=shown))
             reconsider += ("\nThis is the intermediate table of an unfinished experiment. "
                            "Interpret its index using the source code. Check assumptions and exclude "
                            "inapplicable rows. Show the comparisons that support your answer. "
@@ -193,7 +195,7 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
             reconsider = ("\nNew objective for this revision: "+io.compact(goal)+
                           "\nPrevious public screen: "+io.compact(last["screen"])[:550])
         try:
-            raw, used, msg = integrate(order,asset,infer,reconsider)
+            raw, used, msg = integrate(order,asset,infer,reconsider,hide_values=cell.mode=="occlude")
         except prototypes.BadLink:
             raw = None
         if not compose.clean(raw,10000):

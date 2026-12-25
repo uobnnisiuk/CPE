@@ -121,3 +121,18 @@ class Experiments(unittest.TestCase):
                              "unavailable")
         unsafe = partial.instrument(prefix.replace("i*i","open('no')")+"    return {")
         self.assertEqual(compose.explore(unsafe["source"])["status"],"unavailable")
+
+    def test_occlude_only_display_not_binding(self):
+        from cpe.studio import discovery
+        order = dict(kind="argument", files={"a.md":"Material."},request="Explain.")
+        source = "def trial(xs):\n    return {'count': 7 * 9}"
+        asset = dict(report=p.experiment(order,source),program=source)
+        calls = []
+        def infer(_, __, msg, cap):
+            calls.append(msg["text"])
+            return "The total is @count."
+        for hide in (False,True):
+            raw,refs,_ = discovery.integrate(order,asset,infer,hide_values=hide)
+            self.assertEqual((raw,refs),("The total is 63.",["count"]))
+        self.assertIn("63",calls[0])
+        self.assertEqual(calls[1],calls[0].replace("63",'"?"'))
