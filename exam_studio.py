@@ -1,5 +1,6 @@
 """Offline gates. Only an independent reader can accept a piece of prose."""
 import json
+import keyword
 import re
 import subprocess
 
@@ -11,6 +12,12 @@ def result(verdict, checked, *errors):
     return dict(verdict=verdict, checked=checked, errors=list(errors))
 
 
+def _list_case(item):
+    return (type(item) is dict and item.keys() == {"args", "expected"}
+            and type(item["args"]) is list and len(item["args"]) == 1
+            and type(item["args"][0]) is list)
+
+
 def maintenance(order, source, tests):
     # Only the original interface is read here. The candidate is parsed and run
     # by the isolated strict worker, never imported into this process.
@@ -20,25 +27,66 @@ def maintenance(order, source, tests):
     if not signature or type(public) is not list or not public or type(tests) is not list:
         return result("Inconclusive", 0, "contract")
     cases = public + tests
-    for item in cases:
-        if (type(item) is not dict or item.keys() != {"args", "expected"}
-                or type(item["args"]) is not list or len(item["args"]) != 1
-                or type(item["args"][0]) is not list):
-            return result("Inconclusive", 0, "test_contract")
+    if not all(map(_list_case, cases)):
+        return result("Inconclusive", 0, "test_contract")
     inputs = [json.dumps(t["args"], sort_keys=True, allow_nan=False) for t in cases]
     if not set(inputs[len(public):]).difference(inputs[:len(public)]):
         return result("Inconclusive", 0, "no_independent_input")
     name, arg = signature.groups()
     spec = dict(name=name, args=[arg], uses=[], tests=cases)
+    return _program(source, [spec])
+
+
+def library(order, source, tests):
+    """Fix the complete interface from the public order before running any code."""
+    api = order["api"]
+    if (type(api) is not list or len(api) != 3 or type(tests) is not dict
+            or len(tests) != 3):
+        return result("Inconclusive", 0, "contract")
+    specs = []
+    names = set()
+    for entry in api:
+        if type(entry) is not dict or entry.keys() != {"name", "purpose", "tests"}:
+            return result("Inconclusive", 0, "contract")
+        name, purpose, public = entry["name"], entry["purpose"], entry["tests"]
+        if (type(name) is not str or not name.isidentifier() or keyword.iskeyword(name)
+                or name.startswith("__") or name == "xs" or name in names or name not in tests
+                or type(purpose) is not str or not purpose.strip()
+                or type(public) is not list or not public or type(tests[name]) is not list):
+            return result("Inconclusive", 0, "contract")
+        names.add(name)
+        cases = public + tests[name]
+        answers = {}
+        independent = 0
+        for i, item in enumerate(cases):
+            if not _list_case(item):
+                return result("Inconclusive", 0, "test_contract")
+            key = json.dumps(item["args"], sort_keys=True, allow_nan=False)
+            value = json.dumps(item["expected"], sort_keys=True, allow_nan=False)
+            # Reject coercions at the worker boundary, e.g. tuples becoming lists.
+            if json.loads(key) != item["args"] or json.loads(value) != item["expected"]:
+                return result("Inconclusive", 0, "test_contract")
+            if i >= len(public) and key not in answers:
+                independent += 1
+            if answers.setdefault(key, value) != value:
+                return result("Inconclusive", 0, "test_contract")
+        if independent < 5:
+            return result("Inconclusive", 0, "no_independent_input")
+        specs.append(dict(name=name, args=["xs"], uses=[], tests=cases))
+    return _program(source, specs)
+
+
+def _program(source, specs):
+    total = sum(len(spec["tests"]) for spec in specs)
     try:
-        outcome = inspect(source, [spec])
+        outcome = inspect(source, specs)
     except (subprocess.SubprocessError, OSError, ValueError):
         return result("Inconclusive", 0, "worker")
     # Never forward actual diagnostics, expected results, or failed input.
-    if outcome == result("Pass", len(cases)) and type(outcome["checked"]) is int:
-        return result("Pass", len(cases))
+    if outcome == result("Pass", total) and type(outcome["checked"]) is int:
+        return result("Pass", total)
     if (isinstance(outcome, dict) and outcome.get("verdict") == "Fail"
-            and type(outcome.get("checked")) is int and 0 <= outcome["checked"] <= len(cases)):
+            and type(outcome.get("checked")) is int and 0 <= outcome["checked"] <= total):
         return result("Fail", outcome["checked"], "program")
     return result("Inconclusive", 0, "worker")
 
@@ -88,6 +136,8 @@ def evaluate(order, product, tests=None):
     try:
         if order["kind"] == "maintenance":
             return maintenance(order, product, tests)
+        if order["kind"] == "library":
+            return library(order, product, tests)
         if order["kind"] == "argument":
             if (any(not (c.isprintable() or c == "\n") for c in product)
                     or re.search(r"https?:|file:|www[.]|<[/!]?(?:script|html|iframe|img|a)\b[^>]*>|```", product, re.I)

@@ -1,0 +1,102 @@
+{
+  "kind": "library",
+  "request": "Build a planning library for a label press. Each xs lists label widths in print order, as integers from 1 to 24. A strip is 24 columns wide. Always put the next label on the current strip if it fits, including an exact fit. Otherwise start a fresh strip. Never split labels, reorder them or revisit earlier strips.",
+  "files": {
+    "guide.md": "Number columns 1 through 24 on each strip. Start at column 1. Leave exactly two blank columns between neighboring labels on the same strip. No leading or trailing gap is required.",
+    "scraps.md": "When a strip is finished, save all columns after its last label as one tail if at least five columns remain. Include the final strip. Keep tails in strip order, including repeated lengths.",
+    "dial.md": "The press dial is set to each label's width. Moving from one setting to another costs their absolute difference, even across a strip change. The first setting is free.",
+    "idle.md": "An empty job uses no strips and costs no dial movement."
+  },
+  "api": [
+    {
+      "name": "label_starts",
+      "purpose": "Return one starting column per label in print order.",
+      "tests": [
+        {
+          "args": [
+            [
+              7,
+              8,
+              9,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            10,
+            1,
+            12
+          ]
+        },
+        {
+          "args": [
+            [
+              24,
+              4
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "saved_tails",
+      "purpose": "Return the list of saved tail lengths in columns.",
+      "tests": [
+        {
+          "args": [
+            [
+              10,
+              12,
+              17,
+              9
+            ]
+          ],
+          "expected": [
+            7,
+            15
+          ]
+        },
+        {
+          "args": [
+            [
+              19,
+              20
+            ]
+          ],
+          "expected": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dial_travel",
+      "purpose": "Return the total cost of moving the dial.",
+      "tests": [
+        {
+          "args": [
+            [
+              15,
+              6,
+              6,
+              18
+            ]
+          ],
+          "expected": 21
+        },
+        {
+          "args": [
+            [
+              4
+            ]
+          ],
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}

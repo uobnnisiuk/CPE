@@ -104,6 +104,19 @@ def inspect(order, product: str) -> dict:
         return _result("Pass", 1)
     if order.get("kind") == "writing":
         return _writing(files, product)
+    if order.get("kind")=="library":
+        try:
+            specs = [dict(name=a["name"],args=["xs"],uses=[],tests=a["tests"]) for a in order["api"]]
+            if len(specs)!=3 or len({a["name"] for a in specs})!=3 or any(not a["tests"] for a in specs):
+                return invalid
+            result = equipment.inspect(product,specs)
+            if equipment.passes(result,specs):
+                return _result("Pass",result["checked"])
+            if result.get("verdict")=="Fail":
+                return _result("Fail",result["checked"],"implementation rejected")
+        except (KeyError,TypeError,ValueError,subprocess.SubprocessError,OSError,Halt):
+            pass
+        return invalid
     if order.get("kind") != "maintenance":
         return invalid
     try:

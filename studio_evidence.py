@@ -39,9 +39,15 @@ def opinions(exam, *, close=False, display=None):
     return votes
 
 
+def minimum_cases(order):
+    if order["kind"]=="library":
+        return sum(len(a["tests"])+5 for a in order["api"])
+    return len(order["examples"])+1
+
+
 def criteria(source, orders):
     pins = decode(read(source/"criteria.json"))
-    expected = {key+(".exam.json" if decode(raw)["kind"] == "maintenance" else ".exam.md")
+    expected = {key+(".exam.json" if decode(raw)["kind"] in ("maintenance","library") else ".exam.md")
                 for key, raw in orders.items()}
     require(type(pins) is dict and pins.keys() == expected and
             all(type(h) is str and re.fullmatch("[a-f0-9]{64}", h) for h in pins.values()),
@@ -99,7 +105,7 @@ def campaigns(source, root, sealed):
 
 
 def product_name(raw):
-    return {"writing":"article.txt", "argument":"argument.txt", "maintenance":"module.py.txt",
+    return {"writing":"article.txt", "argument":"argument.txt", "maintenance":"module.py.txt", "library":"library.py.txt",
             "investigation":"packet.json"}[decode(raw)["kind"]]
 
 
@@ -123,7 +129,7 @@ def candidates(data, mode=None):
     result = {k:data[k] for k in ("first","current") if k in data}
     if "attempts" in data:
         book = data["attempts"]
-        require(type(book) is list and 1<=len(book)<=(5 if mode in ("spacious","pieces","weave","recover","frontier","amend","outline","relate") else 3), "trial count")
+        require(type(book) is list and 1<=len(book)<=(5 if mode in ("module","common","retire","spacious","pieces","weave","recover","frontier","amend","outline","relate") else 3), "trial count")
         selected = 1
         for i,item in enumerate(book,1):
             require(item["number"]==i and type(item["selected"]) is int
@@ -143,7 +149,7 @@ def blind(source, root, exam, destination):
     files = snapshot(exam, pins)
     for (mode, key), (_, _, _, data) in runs.items():
         raw = orders[key]
-        if not data or decode(raw)["kind"] == "maintenance":
+        if not data or decode(raw)["kind"] in ("maintenance","library"):
             continue
         for product in candidates(data,mode).values():
             code = label(key, raw, product, pins)
@@ -154,10 +160,10 @@ def blind(source, root, exam, destination):
 
 
 def decide(order, key, product, exam, pins, votes, raw, display):
-    tests = decode(exam[key+".exam.json"]) if order["kind"] == "maintenance" else None
+    tests = decode(exam[key+".exam.json"]) if order["kind"] in ("maintenance","library") else None
     result = evaluate(order, product, tests)
     observations = []
-    if order["kind"] != "maintenance":
+    if order["kind"] not in ("maintenance","library"):
         identity = label(key, raw, product, pins)
         require(encode(display.get(identity)) == encode(dict(input=decode(raw), product=product,
                 rubric=exam[key+".exam.md"].decode())), "reviewed content mismatch")
@@ -352,7 +358,7 @@ def check(source, destination, exam=None):
                 if exam:
                     require(encode(result) == encode(decide(decode(raw), key, items[k], files, pins, votes, raw, display)),
                             "independent score")
-                if decode(raw)["kind"] != "maintenance":
+                if decode(raw)["kind"] not in ("maintenance","library"):
                     tech = evaluate(decode(raw), items[k])
                     require(tech == result["technical"] and len(result["votes"]) == 2
                             and all(type(v) is bool for v in result["votes"]) and
@@ -362,7 +368,7 @@ def check(source, destination, exam=None):
                     technical = result["technical"]
                     require(type(technical["checked"]) is int and
                             (technical["verdict"] != "Pass" or (technical["errors"] == []
-                             and technical["checked"] > len(decode(raw)["examples"]))), "maintenance receipt")
+                             and technical["checked"] >= minimum_cases(decode(raw)))), "maintenance receipt")
                     require(result["passed"] is (result["technical"]["verdict"] == "Pass")
                             and not result["votes"], "code decision")
             success = stats["status"] == "Review" and row["grades"]["current"]["passed"]

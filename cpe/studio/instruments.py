@@ -3,11 +3,15 @@ import json
 import re
 from ..plant import require
 from ..generative.equipment import inspect
+from . import inspection
 
 CODE = "maintenance"
 
 
 def validate(order):
+    if type(order) is dict and order.get("kind")=="library":
+        from . import library
+        return library.validate(order)
     if type(order) is dict and order.get("kind") == "investigation":
         from . import tables
         tables.catalog(order)
@@ -22,6 +26,10 @@ def validate(order):
     texts = [order["request"], *files.values()]
     require(all(type(s) is str and s.strip() and "<|" not in s and "\x00" not in s for s in texts)
             and sum(map(len, texts)) <= 3000, "source scope")
+    if order["kind"] == "writing":
+        # Any attachment may be needed as evidence. Check readability before inference.
+        require(not any(inspection._BAD_CHAR.search(s) for s in files.values()),
+                "infrastructure: writing source unavailable to technical QA")
     if code:
         signature(order)
         examples = order["examples"]
@@ -48,6 +56,9 @@ def signature(order):
 
 
 def incident(order, product):
+    if order["kind"]=="library":
+        from . import library
+        return library.diagnose(order["api"],product)
     if order["kind"] == "investigation":
         from . import tables
         return tables.diagnosis(product)

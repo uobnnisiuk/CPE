@@ -47,7 +47,7 @@ def checked_packets(root, report, packets, votes):
                         decode(manifest)["g3.json"] == digest(work), "job binding")
                 items = candidates(decode(work)["material"],mode)
                 require(items.keys() == row["grades"].keys(), "attempts")
-                if order["kind"]=="maintenance":
+                if order["kind"] in ("maintenance","library"):
                     require(key+".exam.json" in pins,"code exam")
                     continue
                 require(key+".exam.md" in pins,"review exam")

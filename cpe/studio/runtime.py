@@ -11,9 +11,9 @@ from ..generative.equipment import LIMITS, Meter
 from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
-from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse
+from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
-MODES = ("agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate", *assembly.MODES, *desk.MODES)
+MODES = (*library.MODES,"agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate", *assembly.MODES, *desk.MODES)
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -24,6 +24,8 @@ LARGE = dict(EXTENDED, seconds=2100, calls=24, tokens=70000, output=16000,
 
 
 def allocation(mode):
+    if mode in library.MODES:
+        return LARGE
     if mode in ("spacious", "pieces", "weave", "recover","frontier","amend","outline","relate"):
         return LARGE
     require(mode in MODES, "installation")
@@ -86,6 +88,8 @@ class Studio(Meter):
                 if op == "python" or mode != "desk":
                     self.bank.items[device.identity] = device
             self.bank.items[field.DEVICE.identity] = field.DEVICE
+        if mode in library.MODES:
+            self.bank.items[library.PART.identity] = library.PART
         for device in work.DEVICES:
             self.bank.items[device.identity] = device
 
@@ -99,6 +103,7 @@ class Studio(Meter):
 
 
 def execute(cell, order, replay=None):
+    require((cell.mode in library.MODES)==(order["kind"]=="library"),"library installation")
     require(cell.mode not in ("redirect","mirror","splice","loom","pickup","refit") or order["kind"]==instruments.CODE, "maintenance trial only")
     require(cell.mode in ("bridge","prior") or (order["kind"] == "investigation") == (cell.mode in desk.MODES), "incompatible installation")
     require(cell.mode!="occlude" or order["kind"]=="argument", "observation trial only")

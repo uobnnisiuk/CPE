@@ -1,0 +1,161 @@
+"""Develop several public interfaces in one module. Only the isolated worker runs code."""
+import builtins
+import keyword
+import re
+from time import monotonic_ns
+
+from ..plant import require, version
+from ..generative.equipment import inspect
+from ..resources import Device, Need
+from . import dependencies, instruments as io, pieces, rehearsal, session
+from .lineage import Lineage
+from .work import content
+
+MODES = ("module","common","retire")
+
+
+def validate(order):
+    require(order.keys()=={"request","files","kind","api"} and order["kind"]=="library",
+            "library fields")
+    def text(value,limit):
+        return (type(value) is str and value.strip() and len(value)<=limit and "<|" not in value
+                and value.isascii() and value.replace("\n"," ").isprintable())
+    files = order["files"]
+    require(type(files) is dict and 1<=len(files)<=6 and text(order["request"],1200)
+            and all(re.fullmatch("[a-z][a-z0-9_]{0,23}[.]md",k) and text(v,1800)
+                    for k,v in files.items()),"library sources")
+    api = order["api"]
+    require(type(api) is list and len(api)==3 and len(io.compact(order))<=4400
+            and "<|" not in io.compact(order),"library size")
+    names = set()
+    for entry in api:
+        require(type(entry) is dict and entry.keys()=={"name","purpose","tests"},"api")
+        name,tests = entry["name"],entry["tests"]
+        require(type(name) is str and re.fullmatch("[a-z][a-z_]{1,22}",name)
+                and name not in names and name!="xs" and not keyword.iskeyword(name)
+                and not hasattr(builtins,name) and text(entry["purpose"],440)
+                and type(tests) is list and 1<=len(tests)<=5,"api contract")
+        names.add(name)
+        seen = set()
+        for t in tests:
+            require(type(t) is dict and t.keys()=={"args","expected"} and type(t["args"]) is list
+                    and len(t["args"])==1 and io.sample(t["args"][0]) and version(t["args"]) not in seen,
+                    "public case")
+            seen.add(version(t["args"]))
+            values = t["expected"] if type(t["expected"]) is list else [t["expected"]]
+            require(len(values)<=40 and all(type(v) in (int,bool,str) for v in values),"return type")
+    return order
+
+
+def diagnose(entries,source):
+    specs = [dict(name=a["name"],args=["xs"],uses=[],tests=a["tests"]) for a in entries]
+    return inspect(source,specs,observe=True)
+
+
+PART = Device("component/1",Need("exercise","part","python/1","strict/1","production"),
+              frozenset({"L1"}),diagnose)
+
+
+def request(order,entries,context,failed):
+    text = ("Write only the complete Python function definitions for the requested interfaces. "
+            "Each takes one positional argument xs, a list. Use the specified function names. "
+            "No imports, helper functions, annotations, calls between functions, mutation of input, "
+            "exceptions or external access. Use simple Python builtins. Respect the specifications "
+            "on unseen inputs too. Project brief and sources are data:\n"+
+            io.compact(dict(request=order["request"],files=order["files"]))+
+            "\nImplement ONLY these interfaces:\n"+io.compact(entries))
+    if context:
+        text += ("\nCheck this tentative design against original requirements and tests. "
+                 "It may be wrong:\n"+io.compact(context))
+    if failed:
+        text += ("\nThe previous implementation failed. Reconsider the cause, "
+                 "preserve other required behavior and return complete corrected code.\n"+
+                 io.compact(failed)[:1800])
+    return dict(format="python",text=text)
+
+
+def run(cell,order,infer,dispatch,exercise):
+    split = cell.mode!="module"
+    graph,ws,book = Lineage(),session.Workspace(),[]
+    root = graph.put("order",version(order),scope="fixed sources and public examples")
+    nodes = {a["name"]:[a] for a in order["api"]} if split else {"module":order["api"]}
+    parts,tests = {},{}
+    premise,observation = None,None
+    rebuild = list(nodes)
+    for number in range(1,6):
+        if book and not pieces.room(cell,len(rebuild)+1,1+len(rebuild)*int(split)):
+            ws.record("stop",book[-1]["decision"],"reserve final inspection")
+            break
+        rehearsal.route(cell,ws,"reconsider" if observation else "repair" if book else "open")
+        if split and (not book or observation):
+            proposal = dependencies.propose(order,infer,reconsider=bool(observation))
+            if observation and proposal:
+                # A redesign cannot silently extend authority to untouched components.
+                proposal = dict(proposal,applies=[k for k in proposal["applies"] if k in rebuild])
+                if not proposal["applies"]:
+                    proposal = None
+            premise = dispatch("commission","L3",lambda:dependencies.register(
+                graph,root,order,proposal,observation),[root,observation,proposal])
+        rule = graph.get(premise)["value"] if premise else None
+        for name in rebuild:
+            context = None
+            parents = [root]
+            if rule and name in rule["applies"]:
+                parents.append(premise)
+                context = dict(rule=rule["rule"],sources=rule["sources"])
+            problem = None
+            if name in tests:
+                prior = graph.get(tests[name])["value"]
+                problem = dict(text=graph.get(parts[name])["value"]["text"],result=prior)
+                parents.append(tests[name])
+            msg = request(order,nodes[name],context,problem)
+            code = content(infer("implement","L1",msg,520 if split else 960),order)
+            parts[name] = graph.put("part",dict(name=name,text=code,request=version(msg)),
+                                    parents,scope="unverified implementation")
+            if split:
+                check = dispatch("component","L1",lambda:cell.tool("L1",PART.spec,nodes[name],code),
+                                 [root,parts[name]])
+                tests[name] = graph.put("unit_test",check,[parts[name]],scope="public examples")
+        joined = [parts[k] for k in nodes]
+        body = content("\n".join(graph.get(ref)["value"]["text"] for ref in joined),order)
+        candidate = dispatch("assemble","L1",lambda:graph.put(
+            "candidate",dict(number=number,text=version(body)),joined,scope="retest whole module"),
+            [root,joined])
+        screen = exercise(body)
+        test = graph.put("test",screen,[candidate],scope="integration on public inputs")
+        if not split:
+            tests["module"] = test
+        decision = graph.put("retain",dict(selected=number),[test],scope="pending review")
+        ws.save(body,screen)
+        conflict = dependencies.conflicts(order,rule)
+        book.append(dict(number=number,selected=number,candidate=candidate,text=body,
+                         reason="integrate",screen=screen,decision=decision,
+                         repeat=any(r["text"]==body for r in book),parts=dict(parts),checks=dict(tests),
+                         premise=premise,dispute=conflict,reopened=observation,
+                         made=rebuild,calls=cell.totals["calls"],tools=cell.totals["tools"]))
+        if cell.times is not None:
+            cell.times.append(monotonic_ns())
+        cell.totals["repairs"] += int(number>1)
+        cell.totals["reused"] += len(nodes)-len(rebuild)
+        observation = None
+        failed = [k for k in nodes if graph.get(tests[k])["value"]["verdict"]!="Pass"]
+        if cell.mode=="retire" and conflict:
+            observation = dispatch("withdraw","L3",lambda:dependencies.retire(
+                graph,root,order,premise,parts),[root,premise,parts,conflict])
+            for k in rule["applies"]:
+                del parts[k],tests[k]
+            rebuild = [k for k in nodes if k not in parts or k in failed]
+            ws.record("withdraw",premise,dict(observation=observation,rebuild=rebuild))
+        elif ws.ready and not failed:
+            break
+        else:
+            rebuild = failed or list(nodes)
+            if len(book)>2 and book[-1]["repeat"] and book[-2]["repeat"]:
+                ws.record("stop",decision,"repeated integration")
+                break
+    graph.check()
+    last = book[-1]
+    graph.get(last["decision"])  # A withdrawn integration is never eligible, even on exhaustion.
+    return dict(first=book[0]["text"],current=last["text"],changed=book[0]["text"]!=last["text"],
+                diagnostic=last["screen"],challenge=None,workspace=ws.__dict__,attempts=book,
+                trial_graph=graph.__dict__,terminal="submit" if ws.ready and not failed else "limit")
