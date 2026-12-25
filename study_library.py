@@ -10,6 +10,84 @@ from study_e77 import check_offsets,curve
 from study_freedom import summarize
 
 
+def audit_stages(order,graph,last,row,paid,tools,final):
+    """Rebuild the staged requests and joins from receipts, without running candidates."""
+    from cpe.generative.worker import exact
+    from cpe.studio import footholds, library
+    entries = {a["name"]:a for a in order["api"]}
+    made = row["made"]
+    pending = [k for k in entries if graph.get(last["checks"][k])["value"]["verdict"]!="Pass"]
+    require(made==(pending or list(entries)) and set(row["stages"])==set(made)
+            and row["premise"] is None and len(tools)==2*len(made),"stage scope")
+    events = iter(sorted(paid+tools,key=lambda e:e["call"]))
+
+    def reply(action,request):
+        event = next(events,None)
+        require(event and event.get("node")==action and event["message"]==request,
+                "unbound stage request")
+        return content(event["response"]["text"],order)
+
+    def exercise(device,args,result):
+        event = next(events,None)
+        require(event and event.get("device")==device and event["inputs"]==version(args)
+                and version(event["result"])==version(result),"unbound stage test")
+
+    results = {}
+    for name in made:
+        entry = entries[name]
+        previous = last["checks"][name]
+        prior = graph.get(previous)["value"]
+        ref = row["stages"][name]
+        route = graph.get(ref)
+        require(route["kind"]=="route" and len(route["parents"])==1,"stage route")
+        observation = graph.get(route["parents"][0])
+        require(observation["kind"]=="measurement" and len(observation["parents"])==1,"stage test")
+        proto = graph.get(observation["parents"][0])
+        request = footholds.reduce(order,entry,prior)
+        program = reply("prototype",request)
+        root = graph.get(last["parts"][name])["parents"][0]
+        require(graph.get(root)["kind"]=="order" and graph.get(root)["value"]==version(order)
+                and proto["kind"]=="prototype" and proto["parents"]==[root,previous]
+                and proto["value"]==dict(program=program,request=version(request)),"stage source")
+        report = observation["value"]
+        contract = footholds.contract(entry)
+        exercise("prototype/1",[contract,program],report)
+        require(report["contract"]==version(contract) and report["artifact"]==version(program)
+                and report["status"] in ("recorded","unavailable"),"stage measurement")
+        matches = None
+        if report["status"]=="recorded":
+            values = report["payload"]["observed"]
+            require(len(values)==len(entry["tests"]),"stage sample count")
+            matches = [exact(x,t["expected"]) for x,t in zip(values,entry["tests"],strict=True)]
+            require(report["runs"]==2 and version(matches)==version(report["payload"]["matches"]),
+                    "stage comparison")
+        direct = library.request(order,[entry],None,dict(result=prior))
+        reason = footholds.obstacle(entry,program,report)
+        if reason:
+            choice,request = "flat",direct
+            code = reply("implement",request)
+        else:
+            request = footholds.extend(order,entry,program,report)
+            finish = reply("implement",request)
+            code,reason = footholds.combine(entry,program,finish)
+            choice = "compose"
+            if reason:
+                choice,request = "direct",direct
+                code = reply("fallback",request)
+        part = graph.get(row["parts"][name])
+        require(route["value"]==dict(choice=choice,reason=reason)
+                and part["parents"]==[root,ref]
+                and part["value"]==dict(name=name,text=code,request=version(request)),
+                "stage implementation")
+        check = graph.get(row["checks"][name])["value"]
+        exercise("component/1",[[entry],code],check)
+        results[name] = dict(prior=prior["verdict"],status=report["status"],runs=report["runs"],
+                             matches=matches,choice=choice,reason=reason,
+                             kept=final["parts"][name]==row["parts"][name])
+    require(next(events,None) is None,"unaccounted stage action")
+    return results
+
+
 def examine(z,mode,key,status,grades):
     job = key+"/runs/job/"
     order = decode(z.read(key+"/input.json"))
@@ -40,10 +118,15 @@ def examine(z,mode,key,status,grades):
         paid = [x for x in calls[c:m] if x["state"]=="ok"]
         made = row["made"]
         built = [x for x in paid if x["node"]=="implement"]
+        require(("stages" in row)==(mode=="foothold" and i==2),"unexpected or missing stages")
+        stages = {}
+        if "stages" in row:
+            stages = audit_stages(order,frozen,last,row,paid,tools[t:n-1],book[-1])
         referrals = {}
         if "relations" in row:
             from cpe.studio import relations
-            require(mode=="relink" and i in (2,4) and last and last["decision"] in withdrawn,
+            allowed = (mode in ("relink","roomier") and i in (2,4)) or (mode=="foothold" and i==4)
+            require(allowed and last and last["decision"] in withdrawn,
                     "missing withdrawal")
             verdicts = {k:frozen.get(last["checks"][k])["value"] for k in names}
             failing = [k for k in names if verdicts[k]["verdict"]=="Fail"]
@@ -132,14 +215,14 @@ def examine(z,mode,key,status,grades):
             if projected and name in made:
                 require(revision["prototype"] in node["parents"] and node["value"]["request"]==
                         version(proposal["message"]) and source==content(projected[name],order),"projection drift")
-            elif name in made:
-                call = built[made.index(name)]
-                require(version(call["message"])==node["value"]["request"] and
-                        content(call["response"]["text"],order)==source,"changed implementation")
-            else:
+            elif name not in made:
                 require(last and part==last["parts"][name] and row["checks"][name]==last["checks"][name],
                         "part drift")
                 retained.append(name)
+            elif name not in stages:
+                call = built[made.index(name)]
+                require(version(call["message"])==node["value"]["request"] and
+                        content(call["response"]["text"],order)==source,"changed implementation")
             checked = frozen.get(row["checks"][name])
             if mode!="module":
                 require(checked["parents"]==[part] and checked["kind"]=="unit_test","wrong component check")
@@ -167,6 +250,8 @@ def examine(z,mode,key,status,grades):
             out["trials"][-1]["projected_program"] = list(projected)
         if referrals:
             out["trials"][-1]["referrals"] = referrals
+        if stages:
+            out["trials"][-1]["stages"] = stages
         last,c,t = row,m,n
     graph.get(last["decision"])
     require(last["text"]==obj["current"] and last["selected"]==len(book),"stale choice")
@@ -181,13 +266,20 @@ def study(path):
         with ZipFile(path/(mode+".zip")) as z:
             tasks = {k:examine(z,mode,k,data["orders"][k][mode],r["grades"]) for k,r in arm.items()}
         samples = list(tasks.values())
+        caps = (1000,3000,5000,10000,70000)
+        if mode in ("roomier","foothold"):
+            caps += (100000,)
         rows[mode] = dict(tasks=tasks,curve=[curve(samples,"round",n) for n in range(1,6)],
-                          by_tokens=[curve(samples,"tokens",n) for n in (1000,3000,5000,10000,70000)],
+                          by_tokens=[curve(samples,"tokens",n) for n in caps],
                           by_time=[curve(samples,"decision_ns",n*10**9) for n in (30,60,120,240,480,2100)])
     pairs = {}
     for key in data["orders"]:
-        arm = next(k for k in ("relink","reframe","retire") if k in rows)
-        a,b = (rows[mode]["tasks"][key] for mode in ("common",arm))
+        arm = next(k for k in ("foothold","relink","reframe","retire") if k in rows)
+        control = "roomier" if arm=="foothold" else "common"
+        if control=="roomier":
+            limits = data["orders"][key]
+            require(limits[control]["limits"]==limits[arm]["limits"],"unequal production budgets")
+        a,b = (rows[mode]["tasks"][key] for mode in (control,arm))
         pairs[key] = dict(matched=bool(a["initial"]) and a["initial"]==b["initial"],
                           added=b["delivered"] and not any(rows[m]["tasks"][key]["delivered"]
                                                           for m in rows if m!=arm),
