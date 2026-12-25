@@ -10,6 +10,124 @@ from study_e77 import check_offsets,curve
 from study_freedom import summarize
 
 
+def audit_probes(order,graph,last,row,paid,tools,final):
+    """Reconstruct each proposed change, including those excluded from integration."""
+    from cpe.generative.worker import exact
+    from cpe.studio import scaffold
+    from study_prefix import cases
+
+    entries = {a["name"]:a for a in order["api"]}
+    pending = [k for k in entries if graph.get(last["checks"][k])["value"]["verdict"]!="Pass"]
+    made = row["made"]
+    number = row["number"]
+    require(number==last["number"]+1 and 2<=number<=5 and row["premise"] is None
+            and made==(pending or list(entries)) and set(row["probes"])==set(made),"probe scope")
+    repeat = number in (2,4)
+    events = iter(sorted(paid+tools,key=lambda e:e["call"]))
+
+    def reply(action,role,message,cap):
+        event = next(events,None)
+        require(event and role=="L1" and event.get("node")==action and 0<event["maximum"]<=cap
+                and version(event["message"])==version(message),"probe generation")
+        return event["response"]["text"]
+
+    def exercise(device,*args):
+        event = next(events,None)
+        require(event and event.get("device")==device and event["inputs"]==version(args),
+                "probe execution")
+        return event["result"]
+
+    def observe(entry,code,task):
+        result = exercise("self-sample/1",entry,code,task)
+        if result["status"]=="repeatable":
+            require(result["agrees"] is exact(result["value"],task["predict"]),"probe agreement")
+        else:
+            require(result["status"] in ("oversize","unavailable") and set(result)=={"status"},
+                    "unexpected probe output")
+        return result
+
+    results = {}
+    for name in made:
+        entry = entries[name]
+        ids = list(range(1,len(entry["tests"])+1))
+        old,before = last["parts"][name],last["checks"][name]
+        current,unit = graph.get(old),graph.get(before)
+        root = current["parents"][0]
+        require(graph.get(root)["kind"]=="order" and graph.get(root)["value"]==version(order)
+                and current["kind"]=="part" and current["value"]["name"]==name
+                and unit["kind"]=="unit_test" and unit["parents"]==[old],"prior probe evidence")
+        comparison = graph.get(row["probes"][name])
+        require(comparison["kind"]=="comparison" and len(comparison["parents"])==2,"probe decision")
+        basis,check = comparison["parents"]
+        support = graph.get(basis)
+        prior = unit["value"]
+        witnessed,_ = cases(ids,prior)
+        state = dict(passed=sorted(witnessed),errors=prior["errors"][:1])
+        parents = [root,before]
+        previous = current["value"]["text"]
+        origin = None
+        if repeat:
+            task = scaffold.simplify(order,entry,prior,reply)
+            if task:
+                require(len(support["parents"])==1,"probe proposal")
+                sample = graph.get(support["parents"][0])
+                require(sample["kind"]=="sample" and sample["parents"]==parents
+                        and version(sample["value"])==version(task),"probe source")
+                parents = support["parents"]
+                state.update(conjecture=task,observation=observe(entry,previous,task))
+                origin = "current"
+            if number==4 or not witnessed:
+                previous = None
+        elif name in last.get("probes",{}):
+            ref = last["probes"][name]
+            review = graph.get(ref)
+            require(review["kind"]=="comparison","prior comparison")
+            parents.append(ref)
+            other = review["value"]
+            if other["after"]:
+                state.update(conjecture=other["task"],observation=other["after"])
+                origin = "rejected" if other["lost"] else "current"
+            if other["lost"]:
+                state["rejected_for_losing"] = other["lost"]
+                state["observation_of"] = "discarded revision"
+        require(support["kind"]=="basis" and support["parents"]==parents
+                and version(support["value"])==version(state),"probe context")
+        msg = scaffold.prompt(order,entry,state,previous)
+        code = content(reply("implement","L1",msg,640),order)
+        test = graph.get(check)
+        require(test["kind"]=="unit_test" and len(test["parents"])==1,"probe unit")
+        part = test["parents"][0]
+        node = graph.get(part)
+        require(node["kind"]=="part" and node["parents"]==[root,basis]
+                and node["value"]==dict(name=name,text=code,request=version(msg)),"probe candidate")
+        result = exercise("component/1",[entry],code)
+        require(version(test["value"])==version(result),"probe test result")
+        task = state.get("conjecture")
+        after = observe(entry,code,task) if task and repeat else None
+        passed,failed = cases(ids,result)
+        lost = witnessed-passed
+        expected = dict(task=task,after=after,passed=sorted(passed),lost=sorted(lost))
+        selected = (old,before) if lost else (part,check)
+        require(version(comparison["value"])==version(expected)
+                and (row["parts"][name],row["checks"][name])==selected,"probe retention")
+        observation = state.get("observation") or {}
+        post = after or {}
+        changed = None
+        if observation.get("status")==post.get("status")=="repeatable":
+            changed = not exact(observation["value"],post["value"])
+        results[name] = dict(prior=sorted(witnessed),passed=sorted(passed),lost=sorted(lost),
+            now_failed=sorted(lost & failed),now_unknown=sorted(lost-failed),
+            verdict=result["verdict"],shown_previous=bool(previous),origin=origin,
+            before=observation.get("status"),after=post.get("status"),changed=changed,
+            agrees_before=observation.get("agrees"),agrees_after=post.get("agrees"),
+            candidate_kept=not lost,candidate_final=part==final["parts"][name],
+            selected_final=selected[0]==final["parts"][name])
+    require(next(events,None) is None,"unaccounted probe action")
+    return results
+
+
+
+
 def audit_stages(order,graph,last,row,paid,tools,final):
     """Rebuild the staged requests and joins from receipts, without running candidates."""
     from cpe.generative.worker import exact
@@ -122,6 +240,8 @@ def examine(z,mode,key,status,grades):
         stages = {}
         if "stages" in row:
             stages = audit_stages(order,frozen,last,row,paid,tools[t:n-1],book[-1])
+        require(("probes" in row)==(mode=="sustain" and i>=2),"unaccounted probes")
+        pilots = audit_probes(order,frozen,last,row,paid,tools[t:n-1],book[-1]) if "probes" in row else {}
         referrals = {}
         if "relations" in row:
             from cpe.studio import relations
@@ -219,7 +339,7 @@ def examine(z,mode,key,status,grades):
                 require(last and part==last["parts"][name] and row["checks"][name]==last["checks"][name],
                         "part drift")
                 retained.append(name)
-            elif name not in stages:
+            elif name not in stages and name not in pilots:
                 call = built[made.index(name)]
                 require(version(call["message"])==node["value"]["request"] and
                         content(call["response"]["text"],order)==source,"changed implementation")
@@ -250,6 +370,8 @@ def examine(z,mode,key,status,grades):
             out["trials"][-1]["projected_program"] = list(projected)
         if referrals:
             out["trials"][-1]["referrals"] = referrals
+        if pilots:
+            out["trials"][-1]["probes"] = pilots
         if stages:
             out["trials"][-1]["stages"] = stages
         last,c,t = row,m,n
@@ -267,15 +389,15 @@ def study(path):
             tasks = {k:examine(z,mode,k,data["orders"][k][mode],r["grades"]) for k,r in arm.items()}
         samples = list(tasks.values())
         caps = (1000,3000,5000,10000,70000)
-        if mode in ("roomier","foothold"):
+        if mode in ("roomier","foothold","sustain"):
             caps += (100000,)
         rows[mode] = dict(tasks=tasks,curve=[curve(samples,"round",n) for n in range(1,6)],
                           by_tokens=[curve(samples,"tokens",n) for n in caps],
                           by_time=[curve(samples,"decision_ns",n*10**9) for n in (30,60,120,240,480,2100)])
     pairs = {}
     for key in data["orders"]:
-        arm = next(k for k in ("foothold","relink","reframe","retire") if k in rows)
-        control = "roomier" if arm=="foothold" else "common"
+        arm = next(k for k in ("sustain","foothold","relink","reframe","retire") if k in rows)
+        control = "roomier" if arm in ("foothold","sustain") else "common"
         if control=="roomier":
             limits = data["orders"][key]
             require(limits[control]["limits"]==limits[arm]["limits"],"unequal production budgets")

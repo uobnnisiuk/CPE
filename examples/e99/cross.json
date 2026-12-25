@@ -1,0 +1,167 @@
+{
+  "kind": "library",
+  "request": "Build a results library for a throwing competition. The list xs records attempts in event order. Each string contains an athlete's bib number, one space and either a distance in centimetres or X for a foul. Bibs range from 1 to 99 and distances from 1 to 9999. All numbers are decimal integers with no leading zeros. Athletes may have different numbers of attempts. The list may be empty. Return bib numbers as integers.",
+  "files": {
+    "standings.md": "Only athletes with a measured throw appear in the standings. Longer best throws rank higher. If best throws match, the longer second-best throw wins. Two equal throws count separately. Any measured throw beats a missing second throw. Athletes still tied share the same place, regardless of any further throws. The board displays tied athletes in increasing numerical order of bib number.",
+    "final.md": "The first three athletes on the board advance to the final, or all athletes on the board if fewer than three. Anyone tied with the third athlete also advances. Finalists throw in reverse board order, including within ties.",
+    "officials.md": "The foul log records the bib for every foul, even if the athlete also has a measured throw."
+  },
+  "api": [
+    {
+      "name": "foul_log",
+      "purpose": "Return the list of bibs in the foul log in event order, including repeats.",
+      "tests": [
+        {
+          "args": [
+            [
+              "24 X",
+              "31 567",
+              "24 541",
+              "7 X",
+              "24 X"
+            ]
+          ],
+          "expected": [
+            24,
+            7,
+            24
+          ]
+        },
+        {
+          "args": [
+            [
+              "4 603",
+              "3 415",
+              "4 725"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              "12 X",
+              "1 X",
+              "9 360",
+              "3 X"
+            ]
+          ],
+          "expected": [
+            12,
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "result_board",
+      "purpose": "Return the list of bibs as displayed on the board, beginning with first place. Show each ranked athlete once.",
+      "tests": [
+        {
+          "args": [
+            [
+              "8 605",
+              "13 591",
+              "8 X",
+              "21 612",
+              "1 X"
+            ]
+          ],
+          "expected": [
+            21,
+            8,
+            13
+          ]
+        },
+        {
+          "args": [
+            [
+              "12 702",
+              "3 702",
+              "3 690",
+              "12 699",
+              "9 702"
+            ]
+          ],
+          "expected": [
+            12,
+            3,
+            9
+          ]
+        },
+        {
+          "args": [
+            [
+              "20 640",
+              "5 640",
+              "20 634",
+              "5 634",
+              "6 650"
+            ]
+          ],
+          "expected": [
+            6,
+            5,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "name": "final_order",
+      "purpose": "Return the list of advancing bibs in final throwing order, one entry per finalist.",
+      "tests": [
+        {
+          "args": [
+            [
+              "16 511",
+              "8 633",
+              "7 533",
+              "2 625",
+              "1 X"
+            ]
+          ],
+          "expected": [
+            7,
+            2,
+            8
+          ]
+        },
+        {
+          "args": [
+            [
+              "5 810",
+              "6 800",
+              "9 780",
+              "3 780",
+              "1 760"
+            ]
+          ],
+          "expected": [
+            9,
+            3,
+            6,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              "15 X",
+              "11 711",
+              "4 711",
+              "11 656",
+              "4 638",
+              "2 X"
+            ]
+          ],
+          "expected": [
+            4,
+            11
+          ]
+        }
+      ]
+    }
+  ]
+}

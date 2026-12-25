@@ -11,7 +11,7 @@ from . import dependencies, instruments as io, pieces, rehearsal, session
 from .lineage import Lineage
 from .work import content
 
-MODES = ("module","common","retire","reframe","relink","roomier","foothold")
+MODES = ("module","common","retire","reframe","relink","roomier","foothold","sustain")
 
 
 def validate(order):
@@ -88,10 +88,13 @@ def run(cell,order,infer,dispatch,exercise):
         relink = ((cell.mode in ("relink","roomier") and number in (2,4))
                   or (cell.mode=="foothold" and number==4))
         split_again = cell.mode=="foothold" and number==2
-        extra = len(rebuild) if relink else 2*int(joint)
+        probing = cell.mode=="sustain" and number>1
+        pair = probing and number in (2,4)
+        extra = len(rebuild) if relink or pair else 2*int(joint)
         if split_again:
             extra = 2*len(rebuild)
-        if book and not pieces.room(cell,len(rebuild)+1+extra,1+len(rebuild)*(int(split)+int(split_again))):
+        tools = 1+len(rebuild)*(int(split)+int(split_again)+2*int(pair))
+        if book and not pieces.room(cell,len(rebuild)+1+extra,tools):
             ws.record("stop",book[-1]["decision"],"reserve final inspection")
             break
         rehearsal.route(cell,ws,"reconsider" if observation else "repair" if book else "open")
@@ -111,8 +114,8 @@ def run(cell,order,infer,dispatch,exercise):
             premise = None
             for name in rebuild:
                 del parts[name],tests[name]
-        stages = {}
-        if split_again:
+        stages,probes = {},{}
+        if split_again or probing:
             premise = None
         plans = {}
         if relink:
@@ -136,7 +139,13 @@ def run(cell,order,infer,dispatch,exercise):
                 prior = graph.get(tests[name])["value"]
                 problem = dict(text=graph.get(parts[name])["value"]["text"],result=prior)
                 parents.append(tests[name])
-            if split_again:
+            if probing:
+                from . import scaffold
+                basis,msg = scaffold.prepare(cell,order,nodes[name][0],graph,root,book,infer,dispatch)
+                parents = [root,basis]
+                code = content(infer("implement","L1",msg,640),order)
+                source = version(msg)
+            elif split_again:
                 from . import footholds
                 stage,code,source = footholds.build(cell,order,nodes[name][0],graph,root,
                                                      tests[name],infer,dispatch)
@@ -159,6 +168,14 @@ def run(cell,order,infer,dispatch,exercise):
                 check = dispatch("component","L1",lambda:cell.tool("L1",PART.spec,nodes[name],code),
                                  [root,parts[name]])
                 tests[name] = graph.put("unit_test",check,[parts[name]],scope="public examples")
+                if probing:
+                    ref = scaffold.select(cell,nodes[name][0],graph,basis,parts[name],tests[name],
+                                          dispatch,pair)
+                    probes[name] = ref
+                    if graph.get(ref)["value"]["lost"]:
+                        parts[name] = book[-1]["parts"][name]
+                        tests[name] = book[-1]["checks"][name]
+                        cell.totals["reused"] += 1
         joined = [parts[k] for k in nodes]
         body = content("\n".join(graph.get(ref)["value"]["text"] for ref in joined),order)
         candidate = dispatch("assemble","L1",lambda:graph.put(
@@ -176,6 +193,8 @@ def run(cell,order,infer,dispatch,exercise):
                          repeat=any(r["text"]==body for r in book),parts=dict(parts),checks=dict(tests),
                          premise=premise,dispute=conflict,reopened=observation,
                          made=rebuild,calls=cell.totals["calls"],tools=cell.totals["tools"]))
+        if probes:
+            book[-1]["probes"] = probes
         if stages:
             book[-1]["stages"] = stages
         if plans:
@@ -199,7 +218,8 @@ def run(cell,order,infer,dispatch,exercise):
             break
         else:
             rebuild = failed or list(nodes)
-            if len(book)>2 and book[-1]["repeat"] and book[-2]["repeat"]:
+            if (not (probing and number==3) and len(book)>2
+                    and book[-1]["repeat"] and book[-2]["repeat"]):
                 ws.record("stop",decision,"repeated integration")
                 break
     graph.check()
