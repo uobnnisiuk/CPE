@@ -47,8 +47,15 @@ def experiment(order, target, infer, dispatch, cell):
     return records
 
 
-def independent_case(order, infer):
+def independent_case(order, infer, *, required=False):
     """No path from the first proposed solution to the experimental question."""
+    if required:
+        return ask(infer, "aim", io.compact(order)+
+                   "\nChoose a concrete numerical result the reader needs and frame it "
+                   "as a question with an integer answer. Include the actual inputs, units "
+                   "and original constraints. Do not propose an answer, formula or method. "
+                   "Under 55 words.",
+                   dict(route=dict(type="string", enum=["test"]), target=TEXT, scope=TEXT))
     return ask(infer, "aim", io.compact(order)+
                "\nFrom the original request alone, identify the most important concrete "
                "integer quantity the reader needs. Ask for its value, specify units and "
@@ -251,8 +258,10 @@ def run(cell, order, infer, dispatch, exercise):
                 save(write("\nCurrent version:\n"+book[book[-1]["selected"]-1]["text"]+
                            "\nWorking notes and instructions:\n"+io.compact(history)[-5200:]+
                            "\nWrite the full revised answer."))
-    elif cell.mode=="grounded":
-        scope = independent_case(order, infer)
+    elif cell.mode in ("grounded","measure"):
+        scope = independent_case(order, infer, required=cell.mode=="measure")
+        if cell.mode=="measure" and not scope:
+            scope = dict(route="test", target=order["request"], scope="original conditions")
         record("scope", scope)
         test = scope and scope["route"]=="test"
         runs = measure_original(order, scope, infer, dispatch, cell) if test else []
