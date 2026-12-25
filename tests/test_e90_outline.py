@@ -79,3 +79,28 @@ class OutlineTests(unittest.TestCase):
         calls[-1]["response"]["text"] = calls[1]["response"]["text"]
         with self.assertRaises(Halt):
             check()
+
+    def test_shared_dependency_traces_and_expires(self):
+        replies = iter([dict(questions=["When?","Where?"]),
+                        dict(premises=["s1","s2"],implication="tentative inference"),
+                        dict(sentence="Daily.",sources=["x.md"]),
+                        dict(sentence="West.",sources=["y.md"])])
+        def infer(node,role,msg,limit):
+            if node=="address":
+                self.assertIn("tentative inference",msg["text"])
+            return encode(next(replies)).decode()
+        _,_,dev = outline.develop(self.order,self.prior,self.graph,self.root,infer,
+                                  lambda action,role,fn,inputs:fn(),relate=True)
+        shared = dev["finding"]["dependency"]
+        self.assertEqual(self.graph.get(shared)["value"]["premises"][1],
+                         dict(file="y.md",quote="West."))
+        self.graph.withdraw(shared,"invalidated assumption")
+        for ref in [*dev["slots"].values(),dev["assembly"]]:
+            with self.assertRaises(Halt):
+                self.graph.get(ref)
+        self.graph.get(self.prior["decision"])
+
+    def test_invalid_reference_cannot_be_shared(self):
+        for ids in (["s1","s1"],["s3"],[],[{}]):
+            reply = encode(dict(premises=ids,implication="claim")).decode()
+            self.assertIsNone(outline.connect(self.order,["What?"],lambda *a:reply))

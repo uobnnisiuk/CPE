@@ -123,7 +123,7 @@ def candidates(data, mode=None):
     result = {k:data[k] for k in ("first","current") if k in data}
     if "attempts" in data:
         book = data["attempts"]
-        require(type(book) is list and 1<=len(book)<=(5 if mode in ("spacious","pieces","weave","recover","frontier","amend","outline") else 3), "trial count")
+        require(type(book) is list and 1<=len(book)<=(5 if mode in ("spacious","pieces","weave","recover","frontier","amend","outline","relate") else 3), "trial count")
         selected = 1
         for i,item in enumerate(book,1):
             require(item["number"]==i and type(item["selected"]) is int

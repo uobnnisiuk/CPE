@@ -349,7 +349,7 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False, au
                      assembled=bool(d["lease"]),integrated=bool(d["refs"]),**details)
 
 
-def trace_outline(order, graph, root, prior, item, stage, operations):
+def trace_outline(order, graph, root, prior, item, stage, operations, *, relate=False):
     """Bind raw responses, source ownership and actual use independently of the later choice."""
     from cpe.studio import outline
 
@@ -368,25 +368,35 @@ def trace_outline(order, graph, root, prior, item, stage, operations):
         return fn()
 
     snapshot = Lineage(dict(graph.nodes),list(graph.withdrawals))
-    body,msg,dev = outline.develop(order,prior,snapshot,root,replay,dispatch)
+    body,msg,dev = outline.develop(order,prior,snapshot,root,replay,dispatch,relate=relate)
     require(dev==item["development"] and body==item["text"] and snapshot.nodes==graph.nodes
             and all(c["node"]=="select" for c in pending), "unbound reconstruction")
     assembly = graph.get(dev["assembly"])
     q = assembly["parents"][0]
     jobs = graph.get(q)["value"]["questions"]
+    dependency = dev["finding"].get("dependency")
+    basis = [q,root]
+    extra = {}
+    if dependency:
+        shared = graph.get(dependency)
+        require(shared["kind"]=="hypothesis" and shared["parents"]==basis and
+                all(p["quote"] in order["files"][p["file"]] for p in shared["value"]["premises"]),
+                "unbound dependency")
+        basis = basis+[dependency]
+        extra["dependency"] = shared["value"]
     lines, refs = [], []
     for i in range(len(jobs)):
         if i in dev["finding"]["omitted"]:
             continue
         part = graph.get(dev["slots"][str(i)])
         value = part["value"]
-        require(part["kind"]=="part" and part["parents"]==[q,root] and value["index"]==i
+        require(part["kind"]=="part" and part["parents"]==basis and value["index"]==i
                 and set(value["references"])<=order["files"].keys(), "orphan response")
         lines.append(value["text"])
         refs.append(value["references"])
     require(not lines or content("\n".join(lines),order)==body,"part dropped during merge")
     return msg,dict(action="outline",questions=jobs,omitted=dev["finding"]["omitted"],
-                    links=refs,assembled=bool(lines),integrated=bool(lines))
+                    links=refs,assembled=bool(lines),integrated=bool(lines),**extra)
 
 
 def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compose_parts=None):
@@ -410,7 +420,7 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
         return row
     products = candidates(data,mode)
     require(products.keys()==grades.keys(), "coverage")
-    if mode in ("frontier","amend","outline","spacious"):
+    if mode in ("frontier","amend","outline","relate","spacious"):
         require(all(grades[name]["product"]==digest(product.encode()) for name,product in products.items()),
                 "different product graded")
     g = Lineage(**data["trial_graph"])
@@ -437,8 +447,8 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
             msg,changes = draft["message"], {}
             require(content(draft["response"]["text"],order)==item["text"],"initial draft")
         else:
-            if mode=="outline" and i==2:
-                msg,changes = trace_outline(order,g,root,book[0],item,stage,operations)
+            if mode in ("outline","relate") and i==2:
+                msg,changes = trace_outline(order,g,root,book[0],item,stage,operations,relate=mode=="relate")
             elif compose_parts:
                 msg,changes = compose_parts(order,g,root,book[i-2],item,stage,tools[b:n])
             else:

@@ -124,10 +124,10 @@ def integrate(order, asset, infer, reconsider="", *, hide_values=False):
 
 
 def develop(cell, order, book, ws, graph, root, infer, dispatch):
-    if cell.mode=="outline" and len(book)==1:
+    if cell.mode in ("outline","relate") and len(book)==1:
         from . import outline
         rehearsal.route(cell,ws,"reopen request")
-        return outline.develop(order,book[0],graph,root,infer,dispatch)
+        return outline.develop(order,book[0],graph,root,infer,dispatch,relate=cell.mode=="relate")
     last = book[-1]
     old = last.get("development",{}).get("lease")
     view = None
