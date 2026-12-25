@@ -79,3 +79,37 @@ def develop(board,cell,order,book,ws,graph,root,infer,dispatch,steps):
         steps.append(step)
         ws.record("develop",ref,step)
     board.last = "assembled sources"
+
+def restore(board, cell, order, book, ws, graph, root, dispatch):
+    """Bounded recovery, using only the chosen sources in the original reading order."""
+    prior = book[-1]
+    require(prior["screen"]["verdict"]=="Fail" and board.last=="assembled sources"
+            and cell.mode=="recover", "unauthorized recovery")
+    history = prior["development"]["finding"]["steps"]
+    index = inputs(order,graph,board.evidence)
+    steps = []
+    for old in history:
+        key, slot = old.get("passage"),old["result"]
+        if key is None or slot not in board.slots:
+            continue
+        def approve():
+            ref = board.slots[slot]
+            require(old["slots"][slot]==ref and old["observation"]==board.evidence
+                    and graph.get(ref)["value"]["references"]==[key],"stale repair")
+            goal = dict(action="restore "+slot,need="recover exact source",passage=key)
+            return graph.put("question",goal,[root,prior["decision"],board.evidence,ref],
+                             scope="only the previously chosen passage")
+        ref = dispatch("commission","L3",approve,[old,prior["decision"],board.evidence])
+        rehearsal.route(cell,ws,"restore "+slot)
+        body = render(index[key],dict(use="retain"))
+        if not body:
+            return []
+        result = board.change(graph,ref,"edit "+slot,body,[key])
+        if result=="unchanged":
+            require(board.read(graph)[slot]==body,"ambiguous recovery")
+        step = dict(question=ref,result=slot,observation=board.evidence,slots=dict(board.slots),
+                    passage=key,method="restore")
+        steps.append(step)
+        ws.record("develop",ref,step)
+    board.last = "restoration complete"
+    return steps

@@ -169,7 +169,7 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
     g = Lineage(**data["trial_graph"])
     g.check()
     book = data["attempts"]
-    check_offsets(times,book,calls,tools,ticket["production_ns"])
+    check_offsets(times,book,calls,tools,ticket["production_ns"],restore=mode=="recover")
     commissions = (sum(h["operation"]=="develop" for h in data["workspace"]["history"])
                    if compose_parts else len(book)-1)
     require(ops.count("commission")==commissions and ops.count("assemble")==len(book)-1

@@ -31,13 +31,20 @@ def assembled(order, graph, root, prior, item, calls, tools):
     actions = []
     passages = [c for c in calls if c["node"]=="use_passage"]
     sequence = [s["passage"] for s in steps if "passage" in s]
-    require(len(passages)==len(sequence)==len(set(sequence)), "different source count")
+    restored = all(s.get("method")=="restore" for s in steps)
+    require((len(passages)==len(sequence) or (restored and not passages))
+            and len(sequence)==len(set(sequence)), "different source count")
     if sequence:
         from cpe.studio import links,weave
         index = weave.inputs(order,graph,steps[-1]["observation"])
-        select, = [c for c in calls if c["node"]=="arrange"]
-        require(sequence==weave.arrange(order,index,lambda *a:select["response"]["text"]),
-                "different design")
+        if restored:
+            active = [s["passage"] for s in prior["development"]["finding"]["steps"]
+                      if s["result"] in old]
+            require(sequence==active and prior["screen"]["verdict"]=="Fail","changed sources")
+        else:
+            select, = [c for c in calls if c["node"]=="arrange"]
+            require(sequence==weave.arrange(order,index,lambda *a:select["response"]["text"]),
+                    "different design")
     choices = iter(passages)
     for step in steps:
         node = graph.get(step["question"])
@@ -47,12 +54,13 @@ def assembled(order, graph, root, prior, item, calls, tools):
         actions.append(goal["action"])
         if "passage" in step:
             key = step["passage"]
-            response = next(choices)["response"]["text"]
-            selection = links.read_reply(response,["use","text"])
+            selection = (dict(use="retain") if restored else
+                         links.read_reply(next(choices)["response"]["text"],["use","text"]))
             expected = weave.render(index[key],selection)
         if step["result"] in step["slots"]:
             made = graph.get(step["slots"][step["result"]])
-            require(made["parents"][0]==step["question"],"different question")
+            require(made["parents"][0]==step["question"] or (restored and step["result"] in kept),
+                    "different question")
             fields = {}
             if step["observation"]:
                 obs = graph.get(step["observation"])
@@ -125,7 +133,7 @@ def analyze(root):
                                    ("device","seed","message","maximum","response")}) if calls else None
                 require(status["limits"]==budgets.setdefault(key,status["limits"]),"different allocation")
                 code = decode(z.read(key+"/input.json"))["kind"]==io.CODE
-                builder = (mode in ("weave","pieces") and not code)
+                builder = (mode in ("weave","pieces","recover") and not code)
                 row = inspect(z,key,status,grades[mode][key]["grades"],seen,mode=mode,
                               compose_parts=assembled if builder else None)
                 history = material["workspace"]["history"] if material else []

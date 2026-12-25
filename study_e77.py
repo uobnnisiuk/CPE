@@ -10,12 +10,14 @@ from studio_evidence import candidates
 from study_freedom import summarize
 
 
-def check_offsets(offsets, entries, calls, tools, duration):
+def check_offsets(offsets, entries, calls, tools, duration, *, restore=False):
     require(len(entries) == len(offsets), "missing timestamp")
     prev, a, b = 0, 0, 0
     for row, clock in zip(entries, offsets):
         m, n = row["calls"], row["tools"]
-        require(a < m <= len(calls) and b < n <= len(tools), "nonmonotone usage")
+        actions = row.get("development",{}).get("finding",{}).get("steps",[])
+        zero = restore and actions and all(s.get("method")=="restore" for s in actions)
+        require(a <= m <= len(calls) and (a < m or zero) and b < n <= len(tools), "nonmonotone usage")
         spent = sum(c["elapsed_ns"] for c in calls[a:m]+tools[b:n])
         require(type(clock) is int and prev < clock <= duration and clock-prev >= spent, "trial timestamp")
         prev, a, b = clock, m, n

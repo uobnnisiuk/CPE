@@ -14,7 +14,11 @@ def room(cell, calls, tools):
 
 
 def stop(cell, book, board):
+    if board and board.last=="restoration complete":
+        return "recovery attempted"
     if board and board.last=="assembled sources":
+        if cell.mode=="recover" and book[-1]["screen"]["verdict"]=="Fail" and room(cell,1,1):
+            return None
         return "source work list exhausted"
     if len(book)>=3 and all(x["repeat"] for x in book[-2:]):
         return "two repeated products"
@@ -154,7 +158,12 @@ class Board:
     def advance(self, cell, order, book, ws, graph, root, infer, dispatch):
         initial = dict(self.slots)
         steps = []
-        for _ in range(5):
+        if self.last=="assembled sources":
+            from . import weave
+            steps = weave.restore(self,cell,order,book,ws,graph,root,dispatch)
+            if not steps:
+                return None
+        for _ in range(0 if steps else 5):
             if not room(cell,3,1):
                 break
             dirty = self.slots!=initial
@@ -162,7 +171,7 @@ class Board:
             if not goal:
                 self.last = "invalid work request"
                 break
-            if cell.mode=="weave" and not steps and len(book)==1 and "experiment" in actions:
+            if cell.mode in ("weave","recover") and not steps and len(book)==1 and "experiment" in actions:
                 goal = dict(goal,action="experiment")
             def approve():
                 require(goal["action"] in actions,"work outside proposal scope")
@@ -175,7 +184,7 @@ class Board:
             step = dict(question=ref,result=result,observation=self.evidence,slots=dict(self.slots))
             steps.append(step)
             ws.record("develop",ref,step)
-            if cell.mode=="weave" and result=="experiment recorded":
+            if cell.mode in ("weave","recover") and result=="experiment recorded":
                 from . import weave
                 amount = len(graph.get(self.evidence)["value"]["payload"])
                 if room(cell,amount+2,1):
