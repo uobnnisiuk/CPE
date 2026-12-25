@@ -11,7 +11,7 @@ from . import dependencies, instruments as io, pieces, rehearsal, session
 from .lineage import Lineage
 from .work import content
 
-MODES = ("module","common","retire")
+MODES = ("module","common","retire","reframe")
 
 
 def validate(order):
@@ -83,7 +83,9 @@ def run(cell,order,infer,dispatch,exercise):
     premise,observation = None,None
     rebuild = list(nodes)
     for number in range(1,6):
-        if book and not pieces.room(cell,len(rebuild)+1,1+len(rebuild)*int(split)):
+        joint = (cell.mode=="reframe" and number==2 and
+                 all(graph.get(tests[k])["value"]["verdict"]=="Fail" for k in rebuild))
+        if book and not pieces.room(cell,len(rebuild)+1+2*int(joint),1+len(rebuild)*int(split)):
             ws.record("stop",book[-1]["decision"],"reserve final inspection")
             break
         rehearsal.route(cell,ws,"reconsider" if observation else "repair" if book else "open")
@@ -96,6 +98,13 @@ def run(cell,order,infer,dispatch,exercise):
                     proposal = None
             premise = dispatch("commission","L3",lambda:dependencies.register(
                 graph,root,order,proposal,observation),[root,observation,proposal])
+        revision,outputs = None,{}
+        if joint:
+            from . import redesign
+            revision,outputs = redesign.reopen(order,graph,root,book[-1],rebuild,infer,dispatch)
+            premise = None
+            for name in rebuild:
+                del parts[name],tests[name]
         rule = graph.get(premise)["value"] if premise else None
         for name in rebuild:
             context = None
@@ -108,9 +117,18 @@ def run(cell,order,infer,dispatch,exercise):
                 prior = graph.get(tests[name])["value"]
                 problem = dict(text=graph.get(parts[name])["value"]["text"],result=prior)
                 parents.append(tests[name])
-            msg = request(order,nodes[name],context,problem)
-            code = content(infer("implement","L1",msg,520 if split else 960),order)
-            parts[name] = graph.put("part",dict(name=name,text=code,request=version(msg)),
+            if outputs:
+                parents.append(revision["prototype"])
+                source = graph.get(revision["prototype"])["value"]["request"]
+                code = content(outputs[name],order)
+            else:
+                if joint:
+                    parents.append(revision["design"])
+                    context = graph.get(revision["design"])["value"]
+                msg = request(order,nodes[name],context,problem)
+                code = content(infer("implement","L1",msg,520 if split else 960),order)
+                source = version(msg)
+            parts[name] = graph.put("part",dict(name=name,text=code,request=source),
                                     parents,scope="unverified implementation")
             if split:
                 check = dispatch("component","L1",lambda:cell.tool("L1",PART.spec,nodes[name],code),
@@ -133,6 +151,8 @@ def run(cell,order,infer,dispatch,exercise):
                          repeat=any(r["text"]==body for r in book),parts=dict(parts),checks=dict(tests),
                          premise=premise,dispute=conflict,reopened=observation,
                          made=rebuild,calls=cell.totals["calls"],tools=cell.totals["tools"]))
+        if revision:
+            book[-1]["revision"] = revision
         if getattr(cell,"times",None) is not None:
             cell.times.append(monotonic_ns())
         cell.totals["repairs"] += int(number>1)

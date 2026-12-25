@@ -1,0 +1,125 @@
+{
+  "api": [
+    {
+      "name": "visit_sizes",
+      "purpose": "Given a camera log, return a list of photo counts, one per visit in chronological order. An empty log gives an empty list.",
+      "tests": [
+        {
+          "args": [
+            [
+              5,
+              25,
+              25,
+              44,
+              65,
+              66
+            ]
+          ],
+          "expected": [
+            4,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              30,
+              90,
+              150
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "name": "longest_visit",
+      "purpose": "Given a camera log, return the longest visit duration in whole seconds. Return zero if the log is empty.",
+      "tests": [
+        {
+          "args": [
+            [
+              6,
+              8,
+              31,
+              51,
+              70,
+              95
+            ]
+          ],
+          "expected": 39
+        },
+        {
+          "args": [
+            [
+              14,
+              14,
+              70
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "name": "duplicate_labels",
+      "purpose": "Given the intake sheet, return a list of the duplicate memory card labels in the format and order required by staff. Return an empty list when there are none.",
+      "tests": [
+        {
+          "args": [
+            [
+              " b-7",
+              "a1",
+              "A1 ",
+              "B-7",
+              "  ",
+              "x"
+            ]
+          ],
+          "expected": [
+            "B-7",
+            "A1"
+          ]
+        },
+        {
+          "args": [
+            [
+              "X 2",
+              "X2",
+              "X-2"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "camera_log.md": "Each report covers one camera. The log lists the capture time of every photo as an integer number of seconds since setup, in chronological order. Several photos can have the same timestamp. Each counts as a separate photo.\nThe first photo starts a visit. A visit ends only when the gap to the next photo exceeds 20 seconds or the log ends. A gap of exactly 20 seconds keeps the visit open. A visit may last much longer than 20 seconds. Its duration runs from its first photo to its last photo, with no extra time added for silence.",
+    "intake.md": "The intake sheet lists memory card labels as strings of ASCII letters, digits, hyphens and spaces. Ignore surrounding spaces and letter case when matching labels. Preserve internal spaces and hyphens. Skip blank labels. Staff want every label that occurs at least twice, printed once in uppercase, in the order the labels first appeared on the sheet."
+  },
+  "kind": "library",
+  "request": "Build a small Python library for our wildlife survey team. The camera report should show how many photos belong to each visit and how long the longest visit lasted. At intake we also need a list of duplicate memory card labels for staff to check."
+}

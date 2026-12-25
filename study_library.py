@@ -33,13 +33,40 @@ def examine(z,mode,key,status,grades):
     names = [a["name"] for a in order["api"]] if mode!="module" else ["module"]
     last,passed,c,t = None,False,0,0
     withdrawn = {r for w in graph.withdrawals for r in w["affected"]}
-    require(len(graph.withdrawals)==sum(s["action"]=="withdraw" for s in steps),"withdrawal count")
+    scope = sum(len(r["made"])-1 for r in book if "revision" in r)
+    require(len(graph.withdrawals)==scope+sum(s["action"]=="withdraw" for s in steps),"withdrawal count")
     for i,(row,tick) in enumerate(zip(book,ticks,strict=True),1):
         m,n = row["calls"],row["tools"]
         paid = [x for x in calls[c:m] if x["state"]=="ok"]
         made = row["made"]
         built = [x for x in paid if x["node"]=="implement"]
-        require(len(built)==len(made) and set(row["parts"])==set(names),"scope")
+        revision = row.get("revision")
+        projected = {}
+        if revision:
+            from cpe.studio import redesign
+            require(mode=="reframe" and i==2 and last and last["decision"] in withdrawn,"unbound revision")
+            design = graph.get(revision["design"])
+            proto = graph.get(revision["prototype"])
+            obs = graph.get(revision["sample"])
+            old = obs["value"]["rejected"]
+            failures = {k:last["parts"][k] for k in names
+                        if frozen.get(last["checks"][k])["value"]["verdict"]=="Fail"}
+            require(old==failures and list(failures)==made and
+                    all(r in withdrawn and last["checks"][k] in withdrawn for k,r in old.items()) and
+                    not any(r in withdrawn for r in row["parts"].values()),"wrong revision scope")
+            feedback = {k:frozen.get(last["checks"][k])["value"]["errors"][:1] for k in made}
+            analysis,proposal = paid[:2]
+            note = content(analysis["response"]["text"],order)
+            program = content(proposal["response"]["text"],order)
+            require(design["parents"]==[revision["sample"]] and proto["parents"]==[revision["design"]]
+                    and obs["value"]["feedback"]==feedback and analysis["node"]=="compare"
+                    and analysis["message"]==redesign.compare(order,made,feedback)
+                    and design["value"]==dict(affected=made,note=note)
+                    and proposal["node"]=="prototype" and proposal["message"]==redesign.implement(order,made,note)
+                    and proto["value"]==dict(request=version(proposal["message"]),program=program),"bad proposal")
+            projected = redesign.project(program,made)
+            require(bool(projected)==revision["compiled"],"compiled status")
+        require(len(built)+len(projected)==len(made) and set(row["parts"])==set(names),"scope")
         if i==1:
             out["initial"] = version([{k:a[k] for k in ("node","device","message","maximum","seed","response")}
                                       for a in paid])
@@ -60,7 +87,10 @@ def examine(z,mode,key,status,grades):
             lines.append(source)
             require(node["value"]["name"]==name and node["kind"]=="part" and
                     ((ref in node["parents"])==(name in affected)),"exposure")
-            if name in made:
+            if projected and name in made:
+                require(revision["prototype"] in node["parents"] and node["value"]["request"]==
+                        version(proposal["message"]) and source==content(projected[name],order),"projection drift")
+            elif name in made:
                 call = built[made.index(name)]
                 require(version(call["message"])==node["value"]["request"] and
                         content(call["response"]["text"],order)==source,"changed implementation")
@@ -91,6 +121,8 @@ def examine(z,mode,key,status,grades):
             projected_to=affected,forecast_mismatch=wrong,component=results,
             reopened=bool(row["reopened"]),public=row["screen"]["verdict"],any_pass=passed,
             selected_pass=grade["passed"],later_invalidated=row["decision"] in withdrawn))
+        if revision:
+            out["trials"][-1]["projected_program"] = list(projected)
         last,c,t = row,m,n
     graph.get(last["decision"])
     require(last["text"]==obj["current"] and last["selected"]==len(book),"stale choice")
@@ -110,10 +142,11 @@ def study(path):
                           by_time=[curve(samples,"decision_ns",n*10**9) for n in (30,60,120,240,480,2100)])
     pairs = {}
     for key in data["orders"]:
-        a,b = (rows[mode]["tasks"][key] for mode in ("common","retire"))
+        arm = "reframe" if "reframe" in rows else "retire"
+        a,b = (rows[mode]["tasks"][key] for mode in ("common",arm))
         pairs[key] = dict(matched=bool(a["initial"]) and a["initial"]==b["initial"],
                           added=b["delivered"] and not any(rows[m]["tasks"][key]["delivered"]
-                                                          for m in ("module","common")),
+                                                          for m in rows if m!=arm),
                           loss=a["delivered"] and not b["delivered"])
     return dict(arms=rows,pairs=pairs)
 
