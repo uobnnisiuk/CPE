@@ -36,7 +36,7 @@ class Prerequisite(unittest.TestCase):
         qs = iter(["middle","inner"])
         calculations = iter([("u","4+3"),("v","u*2"),("w","v-1")])
         responses = iter(["base @u","@prior\nthen @v","@prior\nfinally @w"])
-        def infer(op,role,msg,cap):
+        def generate(op,role,msg,cap):
             if op=="reduce":
                 return json.dumps(dict(route="reduce",question=next(qs),relevance="needed"))
             if op=="calculate":
@@ -44,13 +44,37 @@ class Prerequisite(unittest.TestCase):
                 return json.dumps(dict(steps=[dict(name=k,expression=expr)]))
             self.assertEqual(op,"answer")
             return next(responses)
-        cell = SimpleNamespace(tool=lambda role,need,*args:prototypes.experiment(*args))
+        calls,tools = [],[]
+        def infer(*args):
+            result = generate(*args)
+            calls.append((args,result))
+            return result
+        def measure(role,need,*args):
+            result = prototypes.experiment(*args)
+            tools.append(dict(device=prototypes.DEVICE.identity,inputs=version(args),result=result))
+            return result
+        cell = SimpleNamespace(tool=measure)
         text,msg,record = ladder.develop(cell,self.order,[{}],None,graph,root,
                                          infer,lambda op,role,f,c:f())
         self.assertEqual(text,"base 7\nthen 14\nfinally 13\n")
         self.assertEqual(runtime.allocation("ladder"),runtime.allocation("align"))
         frames = record["finding"]["frames"]
         self.assertEqual(len(frames),3)
+        from study_discovery import trace_ladder
+        def replay(plan,events):
+            pending = iter(calls)
+            def call(*args):
+                want,raw = next(pending)
+                self.assertEqual(want,args)
+                return raw
+            return trace_ladder(self.order,graph,root,plan,events,call)
+        checked,_,_,metrics = replay(record["finding"],tools)
+        self.assertEqual(checked,text)
+        self.assertEqual((metrics["dependencies"],metrics["kept"]),(2,2))
+        with self.assertRaises(Halt):
+            replay(dict(record["finding"],frames=frames[::-1]),tools)
+        with self.assertRaises(Halt):
+            replay(record["finding"],tools[::-1])
         graph.withdraw(frames[0]["measurement"],"counterexample")
         graph.check()
         with self.assertRaises(Halt):
