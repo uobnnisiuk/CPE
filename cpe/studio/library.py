@@ -11,7 +11,7 @@ from . import dependencies, instruments as io, pieces, rehearsal, session
 from .lineage import Lineage
 from .work import content
 
-MODES = ("module","common","retire","reframe","relink")
+MODES = ("module","common","retire","reframe","relink","roomier","foothold")
 
 
 def validate(order):
@@ -85,9 +85,13 @@ def run(cell,order,infer,dispatch,exercise):
     for number in range(1,6):
         joint = (cell.mode=="reframe" and number==2 and
                  all(graph.get(tests[k])["value"]["verdict"]=="Fail" for k in rebuild))
-        relink = cell.mode=="relink" and number in (2,4)
+        relink = ((cell.mode in ("relink","roomier") and number in (2,4))
+                  or (cell.mode=="foothold" and number==4))
+        split_again = cell.mode=="foothold" and number==2
         extra = len(rebuild) if relink else 2*int(joint)
-        if book and not pieces.room(cell,len(rebuild)+1+extra,1+len(rebuild)*int(split)):
+        if split_again:
+            extra = 2*len(rebuild)
+        if book and not pieces.room(cell,len(rebuild)+1+extra,1+len(rebuild)*(int(split)+int(split_again))):
             ws.record("stop",book[-1]["decision"],"reserve final inspection")
             break
         rehearsal.route(cell,ws,"reconsider" if observation else "repair" if book else "open")
@@ -107,6 +111,9 @@ def run(cell,order,infer,dispatch,exercise):
             premise = None
             for name in rebuild:
                 del parts[name],tests[name]
+        stages = {}
+        if split_again:
+            premise = None
         plans = {}
         if relink:
             from . import relations
@@ -129,7 +136,13 @@ def run(cell,order,infer,dispatch,exercise):
                 prior = graph.get(tests[name])["value"]
                 problem = dict(text=graph.get(parts[name])["value"]["text"],result=prior)
                 parents.append(tests[name])
-            if outputs:
+            if split_again:
+                from . import footholds
+                stage,code,source = footholds.build(cell,order,nodes[name][0],graph,root,
+                                                     tests[name],infer,dispatch)
+                stages[name] = stage
+                parents = [root,stage]
+            elif outputs:
                 parents.append(revision["prototype"])
                 source = graph.get(revision["prototype"])["value"]["request"]
                 code = content(outputs[name],order)
@@ -163,6 +176,8 @@ def run(cell,order,infer,dispatch,exercise):
                          repeat=any(r["text"]==body for r in book),parts=dict(parts),checks=dict(tests),
                          premise=premise,dispute=conflict,reopened=observation,
                          made=rebuild,calls=cell.totals["calls"],tools=cell.totals["tools"]))
+        if stages:
+            book[-1]["stages"] = stages
         if plans:
             book[-1]["relations"] = plans
         if revision:

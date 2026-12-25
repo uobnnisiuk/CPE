@@ -24,6 +24,8 @@ LARGE = dict(EXTENDED, seconds=2100, calls=24, tokens=70000, output=16000,
 
 
 def allocation(mode):
+    if mode in ("roomier","foothold"):
+        return dict(LARGE,calls=32,tokens=100000,output=24000,tools=30)
     if mode in library.MODES:
         return LARGE
     if mode in ("spacious", "pieces", "weave", "recover","frontier","amend","outline","relate","deduce","recount","align"):
@@ -56,7 +58,7 @@ class Studio(Meter):
             for k, v in self.bank.items.items() if v.spec.operation == "generate"}
         if mode in ("wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align", *assembly.MODES, *desk.MODES):
             self.bank.items[lab.DEVICE.identity] = lab.DEVICE
-        if mode in ("discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align"):
+        if mode in ("roomier","foothold","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align"):
             from . import prototypes
             self.bank.items[prototypes.DEVICE.identity] = prototypes.DEVICE
         if mode == "isolate":

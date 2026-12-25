@@ -38,7 +38,10 @@ def start(order, stage):
 
 def join(order, first, second=None):
     """Keep the measured statements. Only a final return may become a binding."""
-    signature = io.signature(order)
+    return join_signature(io.signature(order),first,second)
+
+
+def join_signature(signature,first,second):
     arg = signature["args"][0]
     fn = body(first, "stage", arg)
     fn.name = signature["name"]

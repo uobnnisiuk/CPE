@@ -1,0 +1,93 @@
+{
+  "kind": "library",
+  "request": "Build a scan summary library for the parts cart at a repair cafe. Each input xs is a list of part codes, one per physical piece. Each bin is named by the text before the first hyphen of a code, converted to uppercase. Use the entire code in uppercase if it has no hyphen.",
+  "files": {
+    "scanner.md": "A code has one or more nonempty groups of ASCII letters and digits joined by single hyphens. The list may be empty. Identical scans count as separate pieces.",
+    "shelf.md": "Print one shelf label per occupied bin in ascending alphabetical order (standard string order). Flag a bin as shared if it holds two or more pieces.",
+    "stickers.md": "Each piece gets its full original code on a sticker. Each character, including each hyphen, takes one column. Use a single width for the whole batch with no extra padding."
+  },
+  "api": [
+    {
+      "name": "shelf_labels",
+      "purpose": "Return the ordered list of bin names to print.",
+      "tests": [
+        {
+          "args": [
+            [
+              "z1-R",
+              "ab",
+              "Z1",
+              "a2-G"
+            ]
+          ],
+          "expected": [
+            "A2",
+            "AB",
+            "Z1"
+          ]
+        },
+        {
+          "args": [
+            [
+              "m",
+              "M"
+            ]
+          ],
+          "expected": [
+            "M"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shared_bins",
+      "purpose": "Return the number of shared bins.",
+      "tests": [
+        {
+          "args": [
+            [
+              "b-X",
+              "B-y",
+              "b",
+              "cc"
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              "r",
+              "r",
+              "d",
+              "D"
+            ]
+          ],
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "name": "sticker_width",
+      "purpose": "Return the minimum sticker width in columns, or 0 for no pieces.",
+      "tests": [
+        {
+          "args": [
+            [
+              "p-4-r",
+              "bolt",
+              "a"
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}
