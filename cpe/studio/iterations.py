@@ -6,7 +6,7 @@ from . import compose, experience, instruments as io, links, maker, rehearsal, s
 from .lineage import Lineage
 from .work import content
 
-MODES = ("resample", "accumulate", "isolate", "discover", "occlude")
+MODES = ("resample", "accumulate", "isolate", "discover", "occlude", "longtrial")
 
 
 def prior(book):
@@ -102,7 +102,7 @@ def run(cell, order, infer, dispatch, exercise):
     def measure(source):
         return dispatch("calculate", "L1", lambda:cell.tool("L1",compose.DEVICE.spec,source),source)
 
-    developing = cell.mode in ("discover","occlude")
+    developing = cell.mode in ("discover","occlude","longtrial")
     for number in range(1,4):
         rehearsal.route(cell, ws, "open" if not book else "recall" if carry else "develop" if developing else "resample")
         memory = prior(book) if carry else ""
