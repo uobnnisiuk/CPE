@@ -1,0 +1,32 @@
+def shelf_labels(xs):
+    if not xs:
+        return []
+    bins = []
+    for code in xs:
+        if '-' in code:
+            bin_name = code[:code.index('-')].upper()
+        else:
+            bin_name = code.upper()
+        bins.append(bin_name)
+    unique_bins = sorted(list(set(bins)))
+    return unique_bins
+
+def shared_bins(xs):
+    if not xs:
+        return 0
+    bins = {}
+    for code in xs:
+        if '-' in code:
+            bin_name = code[:code.index('-')].upper()
+        else:
+            bin_name = code.upper()
+        bins[bin_name] = bins.get(bin_name, 0) + 1
+    return sum(1 for count in bins.values() if count >= 2)
+
+def sticker_width(xs):
+    if not xs:
+        return 0
+    max_length = 0
+    for code in xs:
+        max_length = max(max_length, len(code.upper()))
+    return max_length

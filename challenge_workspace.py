@@ -40,6 +40,47 @@ def tamper_work(root, orders, mode):
     return outcomes
 
 
+def tamper_library(root,orders,mode):
+    """Check changed historical hypotheses and exposure even if the final bytes are untouched."""
+    outcomes = {}
+    for key,raw in orders.items():
+        room = root/key
+        job = room/"runs/job"
+        snapshot = read(job/"g3.json")
+        seal = audit(job)
+        material = decode(snapshot)["material"]
+        if not material:
+            continue
+        changes = {}
+        for label in ("forecast","withdrawal","composition","work_scope"):
+            record = decode(snapshot)
+            data = record["material"]
+            graph, book = data["trial_graph"],data["attempts"]
+            if label=="forecast":
+                ref = book[0]["premise"]
+                if not ref:
+                    continue
+                graph["nodes"][ref]["value"]["rule"] += " changed"
+            elif label=="withdrawal":
+                if not graph["withdrawals"]:
+                    continue
+                graph["withdrawals"].clear()
+            elif label=="composition":
+                book[-1]["parts"].pop(next(iter(book[-1]["parts"])))
+            else:
+                book[-1]["made"].clear()
+            altered = encode(record)
+            (job/"g3.json").write_bytes(altered)
+            (job/"manifest.json").write_bytes(encode({**seal,"g3.json":digest(altered)}))
+            audit(job)
+            changes[label] = reject(lambda:verify(room,raw,mode),"studio ledger drift")
+            (job/"g3.json").write_bytes(snapshot)
+            (job/"manifest.json").write_bytes(encode(seal))
+        verify(room,raw,mode)
+        outcomes[key] = changes
+    return outcomes
+
+
 def exercise_workspace(source, records):
     modes = decode(read(source/"manifest.json"))["modes"]
     _, orders = cohort(source, modes)
@@ -103,6 +144,8 @@ def exercise_workspace(source, records):
             outcomes[mode] = dict(order=key, resealed=changed, restored=True)
             if mode in ("frontier","amend","outline","relate"):
                 outcomes[mode]["development"] = tamper_work(root,orders,mode)
+            if mode in ("common","retire"):
+                outcomes[mode]["library"] = tamper_library(root,orders,mode)
     return outcomes
 
 

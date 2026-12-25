@@ -1,0 +1,35 @@
+def shelf_labels(xs):
+    bins = []
+    for code in xs:
+        if '-' in code:
+            bin_name = code[:code.index('-')].upper()
+        else:
+            bin_name = code.upper()
+        bins.append(bin_name)
+    return sorted(list(set(bins)))
+
+def shared_bins(xs):
+    bin_counts = {}
+    for code in xs:
+        # Extract bin name: uppercase of text before first hyphen, or full code if no hyphen
+        if '-' in code:
+            bin_name = code.split('-')[0].upper()
+        else:
+            bin_name = code.upper()
+        bin_counts[bin_name] = bin_counts.get(bin_name, 0) + 1
+    
+    # Count how many bins have 2 or more pieces
+    return sum(1 for count in bin_counts.values() if count >= 2)
+
+def sticker_width(xs):
+    if not xs:
+        return 0
+    widths = []
+    for code in xs:
+        if '-' in code:
+            name_part = code.split('-', 1)[0]
+        else:
+            name_part = code
+        width = len(code.upper())
+        widths.append(width)
+    return max(widths)

@@ -1,0 +1,54 @@
+def shelf_labels(xs):
+    bins = []
+    for code in xs:
+        if '-' in code:
+            bin_name = code.split('-')[0].upper()
+        else:
+            bin_name = code.upper()
+        bins.append(bin_name)
+    
+    # Count frequency of each bin name
+    bin_count = {}
+    for bin_name in bins:
+        bin_count[bin_name] = bin_count.get(bin_name, 0) + 1
+    
+    # Filter bins that appear at least twice (shared), and include all unique ones
+    result = []
+    for bin_name in sorted(bins):  # Sort to get ascending alphabetical order
+        if bin_count[bin_name] >= 2:
+            result.append(bin_name)
+        elif bin_count[bin_name] == 1:
+            result.append(bin_name)
+    
+    # But we must include every bin name that appears at least once, in sorted order
+    # So instead: collect all unique bin names in sorted order, and mark shared ones
+    unique_bins = sorted(set(bins))
+    result = []
+    for bin_name in unique_bins:
+        if bin_count[bin_name] >= 2:
+            result.append(bin_name)
+        else:
+            result.append(bin_name)
+    
+    return result
+
+def shared_bins(xs):
+    bin_counts = {}
+    for code in xs:
+        if '-' in code:
+            bin_name = code.split('-')[0].upper()
+        else:
+            bin_name = code.upper()
+        bin_counts[bin_name] = bin_counts.get(bin_name, 0) + 1
+    
+    return sum(1 for count in bin_counts.values() if count >= 2)
+
+def sticker_width(xs):
+    if not xs:
+        return 0
+    max_width = 0
+    for code in xs:
+        uppercase_code = code.upper()
+        width = len(uppercase_code)
+        max_width = max(max_width, width)
+    return max_width
