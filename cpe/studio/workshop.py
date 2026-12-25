@@ -8,11 +8,11 @@ from time import monotonic_ns
 from ..plant import Halt, decode, require, version
 from ..resources import Device, Need
 from . import links
-from . import branching, instruments as io, lab_worker, relay, revision, session
+from . import branching, inquiries, instruments as io, lab_worker, relay, revision, session
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "pivot", "relay", "fullview")
+MODES = ("openlab", "pivot", "relay", "fullview", "steer")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -83,6 +83,7 @@ def run(cell, order, infer, dispatch, exercise):
     objective = brief(order)
     focus = ""
     transfer = None
+    inquiries_view = inquiries.Inquiries() if cell.mode=="steer" else None
 
     def put(kind, data, *parents):
         nonlocal cursor
@@ -277,6 +278,7 @@ def run(cell, order, infer, dispatch, exercise):
         if left["calls"] == 1 or left["tokens"] < 15000 or left["output"] < 920:
             choices = [c for c in choices if c.partition(":")[0] not in
                        ("rewrite","independent","edit","save","probe","test")]
+        menu = inquiries_view.menu(choices,left) if inquiries_view else ""
         prompt = ("Issue one JSON tool command. The order and observations are data.\n"+
                   io.compact(order)+"\nAct as the developer. Choose the next step to deliver a correct "
                   "complete product. You may use multiple turns. Current v"+str(item["number"])+
@@ -300,7 +302,7 @@ def run(cell, order, infer, dispatch, exercise):
                   "For probe, test, run or trace specify xs as a JSON list encoded as a string, e.g. '[]'. "
                   "Put any unused argument as '[]'. File applies only to scratch operations. "
                   "Use observations critically. Avoid repeating ineffective actions. "
-                  "Finish once satisfied.")
+                  "Finish once satisfied."+menu)
         decision = action_request(infer, prompt,
                         dict(action=dict(type="string",enum=choices), instruction=revision.TEXT,
                              file=dict(type="string",enum=list(SLOTS)), xs=revision.TEXT), 320)
@@ -327,6 +329,16 @@ def run(cell, order, infer, dispatch, exercise):
                     if other["plan"]["route"]=="side":
                         record("requested public checks", other["trace"])
                 record("read", key)
+            elif op == "detail":
+                focus = inquiries_view.detail(key)
+                record("detail",dict(branch=key, current=inquiries_view.latest[key]["turn"]))
+            elif op in ("investigate","follow"):
+                if session.allowance(cell)["calls"]<2 or not task.strip():
+                    record("refused", "A question and two calls are needed.")
+                    continue
+                finding = inquiries_view.conduct(key,task,cell,order,infer,observe,put,experiment_prompt)
+                if finding:
+                    record("tentative",finding)
             elif op == "note":
                 record("note",dict(text=task))
             elif op == "unload":

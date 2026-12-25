@@ -173,3 +173,32 @@ class LabIntegration(unittest.TestCase):
         self.assertGreater(view["available"],len(view["packet"]))
         self.assertIn("[omitted]",self.messages[-1])
         self.assertEqual(data["attempts"][1]["text"],long+"\n")
+
+    def test_inspect_and_resume_independent_experiment(self):
+        order = dict(kind="argument",request="Explain.",files={"notes.md":"Check."})
+        probe = "def probe(xs): return 4101"
+        first = json.dumps(dict(choice="withhold",inference="secret",scope="trial",uncertain="all"))
+        second = json.dumps(dict(choice="report",inference="changed",scope="trial",uncertain="limits"))
+        data,stats = self.produce("steer",[ANSWER,command("investigate"),probe,first,
+            command("follow:b1"),probe+"+1",second,command("detail:b1"),command("finish")],order)
+        self.assertNotIn(ANSWER,self.messages[2])
+        self.assertNotIn("secret",self.messages[4])
+        self.assertNotIn("4101",self.messages[4])
+        self.assertIn('"state":"observed"',self.messages[4])
+        self.assertIn("4101",self.messages[5])
+        self.assertNotIn(ANSWER,self.messages[5])
+        self.assertIn("unverified",self.messages[7])
+        self.assertIn("4102",self.messages[7])
+        self.assertIn("4101+1",self.messages[8])
+        self.assertEqual((stats["calls"],stats["tools"]),(9,4))
+        self.assertEqual(data["current"],data["first"])
+        self.assertEqual(runtime.allocation("steer"),runtime.allocation("openlab"))
+
+    def test_failed_measurement_is_not_a_claim(self):
+        data,stats = self.produce("steer",[ANSWER,command("investigate"),"not python",
+                                  command("finish")],dict(kind="argument",request="Explain.",
+                                                         files={"a.md":"note"}))
+        self.assertIn("failed to measure",self.messages[-1])
+        self.assertNotIn("not python",self.messages[-1])
+        self.assertEqual(stats["calls"],4)
+        self.assertFalse([v for v in data["workspace"]["history"] if v["operation"]=="tentative"])
