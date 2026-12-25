@@ -57,3 +57,25 @@ class OutlineTests(unittest.TestCase):
         self.assertEqual(text,"fresh attempt\n")
         self.assertFalse(state["slots"])
         self.assertEqual(runtime.allocation("spacious"),runtime.allocation("outline"))
+
+    def test_replay_binds_proposal_and_actual_answer(self):
+        from study_discovery import trace_outline
+        calls,operations = [],[]
+        replies = iter([dict(questions=["When?","Where?"]),
+                        dict(sentence="Daily.",sources=["x.md"]),
+                        dict(sentence="West.",sources=["y.md"])])
+        def infer(node,role,msg,limit):
+            reply = encode(next(replies)).decode()
+            calls.append(dict(node=node,message=msg,maximum=limit,response=dict(text=reply)))
+            return reply
+        def dispatch(action,role,fn,inputs):
+            operations.append(dict(action=action,role=role,inputs=version(inputs)))
+            return fn()
+        text,_,dev = outline.develop(self.order,self.prior,self.graph,self.root,infer,dispatch)
+        item = dict(text=text,development=dev)
+        def check():
+            return trace_outline(self.order,self.graph,self.root,self.prior,item,calls,operations)
+        self.assertEqual(check()[1]["links"],[["x.md"],["y.md"]])
+        calls[-1]["response"]["text"] = calls[1]["response"]["text"]
+        with self.assertRaises(Halt):
+            check()

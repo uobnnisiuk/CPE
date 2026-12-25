@@ -349,6 +349,46 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False, au
                      assembled=bool(d["lease"]),integrated=bool(d["refs"]),**details)
 
 
+def trace_outline(order, graph, root, prior, item, stage, operations):
+    """Bind raw responses, source ownership and actual use independently of the later choice."""
+    from cpe.studio import outline
+
+    pending = iter(stage)
+    def replay(node, role, msg, limit):
+        call = next(pending, None)
+        require(call and call["node"]==node and call["message"]==msg and
+                0<call["maximum"]<=limit, "unbound outline response")
+        return call["response"]["text"]
+
+    steps = iter(op for op in operations if op["action"] in ("commission","assemble"))
+    def dispatch(action,role,fn,context):
+        op = next(steps)
+        require(op["action"]==action and op["role"]==role and
+                op["inputs"]==version(context), "changed work order")
+        return fn()
+
+    snapshot = Lineage(dict(graph.nodes),list(graph.withdrawals))
+    body,msg,dev = outline.develop(order,prior,snapshot,root,replay,dispatch)
+    require(dev==item["development"] and body==item["text"] and snapshot.nodes==graph.nodes
+            and all(c["node"]=="select" for c in pending), "unbound reconstruction")
+    assembly = graph.get(dev["assembly"])
+    q = assembly["parents"][0]
+    jobs = graph.get(q)["value"]["questions"]
+    lines, refs = [], []
+    for i in range(len(jobs)):
+        if i in dev["finding"]["omitted"]:
+            continue
+        part = graph.get(dev["slots"][str(i)])
+        value = part["value"]
+        require(part["kind"]=="part" and part["parents"]==[q,root] and value["index"]==i
+                and set(value["references"])<=order["files"].keys(), "orphan response")
+        lines.append(value["text"])
+        refs.append(value["references"])
+    require(not lines or content("\n".join(lines),order)==body,"part dropped during merge")
+    return msg,dict(action="outline",questions=jobs,omitted=dev["finding"]["omitted"],
+                    links=refs,assembled=bool(lines),integrated=bool(lines))
+
+
 def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compose_parts=None):
     job = key+"/runs/job/"
     order = decode(z.read(key+"/input.json"))
@@ -370,7 +410,7 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
         return row
     products = candidates(data,mode)
     require(products.keys()==grades.keys(), "coverage")
-    if mode in ("frontier","amend"):
+    if mode in ("frontier","amend","outline","spacious"):
         require(all(grades[name]["product"]==digest(product.encode()) for name,product in products.items()),
                 "different product graded")
     g = Lineage(**data["trial_graph"])
@@ -397,7 +437,9 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
             msg,changes = draft["message"], {}
             require(content(draft["response"]["text"],order)==item["text"],"initial draft")
         else:
-            if compose_parts:
+            if mode=="outline" and i==2:
+                msg,changes = trace_outline(order,g,root,book[0],item,stage,operations)
+            elif compose_parts:
                 msg,changes = compose_parts(order,g,root,book[i-2],item,stage,tools[b:n])
             else:
                 msg,changes = assembly(order,g,root,book[i-2],item,stage,tools[b:n],

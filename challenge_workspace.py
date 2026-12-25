@@ -21,7 +21,7 @@ def tamper_work(root, orders, mode):
             continue
         seal = audit(job)
         changed = {}
-        for field in ("state","narrow","fragment","sequence","added"):
+        for field in ("state","narrow","fragment","sequence","added","questions","omitted"):
             index = next((i for i,row in enumerate(book)
                           if field in row.get("development",{}).get("finding",{})),None)
             if index is None:
@@ -101,7 +101,7 @@ def exercise_workspace(source, records):
                 (job/"manifest.json").write_bytes(encode(seal))
             require(confirm() == normal, "changed after restore")
             outcomes[mode] = dict(order=key, resealed=changed, restored=True)
-            if mode in ("frontier","amend"):
+            if mode in ("frontier","amend","outline"):
                 outcomes[mode]["development"] = tamper_work(root,orders,mode)
     return outcomes
 
