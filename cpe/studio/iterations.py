@@ -6,7 +6,7 @@ from . import compose, experience, instruments as io, links, maker, rehearsal, s
 from .lineage import Lineage
 from .work import content
 
-MODES = ("resample", "accumulate", "isolate")
+MODES = ("resample", "accumulate", "isolate", "discover")
 
 
 def prior(book):
@@ -102,8 +102,9 @@ def run(cell, order, infer, dispatch, exercise):
     def measure(source):
         return dispatch("calculate", "L1", lambda:cell.tool("L1",compose.DEVICE.spec,source),source)
 
+    developing = cell.mode=="discover"
     for number in range(1,4):
-        rehearsal.route(cell, ws, "open" if not book else "recall" if carry else "resample")
+        rehearsal.route(cell, ws, "open" if not book else "recall" if carry else "develop" if developing else "resample")
         memory = prior(book) if carry else ""
         parents, note, isolated = [root], "", False
         if cell.mode=="isolate":
@@ -119,7 +120,7 @@ def run(cell, order, infer, dispatch, exercise):
                                          scope="public inputs on this version only"))
                 memory, isolated = activity.handoff(profile), True
                 ws.record("activity",previous["candidate"],profile)
-        if number > 1:
+        if number > 1 and not developing:
             if len(memory) > 4300:
                 memory = "\nPrior attempt too long. Rebuild from the source documents."
             if memory:
@@ -127,20 +128,28 @@ def run(cell, order, infer, dispatch, exercise):
             note, attempt = plan(order,memory,infer,measure)
             parents = [graph.put("investigation", dict(attempt=number, prior=memory, record=attempt, note=note),
                                  parents,scope="experiment or tentative interpretation only")]
-        text = session.brief(order)
-        if note:
-            text += ("\nWorking evidence; validate applicability before use:\n"+note+
-                     "\nReconstruct the answer from the source. Account for every requested part.")
-            if (memory and order["kind"]!="argument" and len(text+memory)<7400
-                    and attempt.get("proposal", {}).get("approach")!="replace" and not isolated):
-                text += memory + "\nCorrect specific defects, preserving valid parts. Return only the finished product."
-            if order["kind"]=="argument":
-                text += ("\nShow the reasoning in plain English. Discard unsupported guesses. Use "
-                         "the actual values and exhibit examples if valid. Justify any generalization.")
-        fmt = "python" if order["kind"]==io.CODE else "text"
-        message = dict(format=fmt,text=text)
-        raw = infer("draft" if not book else "produce","L1",message,560)
-        draft = content(raw,order)
+        discovery_record = None
+        if number>1 and developing:
+            from . import discovery
+            draft, message, discovery_record = discovery.develop(
+                cell,order,book,ws,graph,root,infer,dispatch)
+            parents = [discovery_record["assembly"]]
+            note = io.compact(discovery_record["finding"])
+        else:
+            text = session.brief(order)
+            if note:
+                text += ("\nWorking evidence; validate applicability before use:\n"+note+
+                         "\nReconstruct the answer from the source. Account for every requested part.")
+                if (memory and order["kind"]!="argument" and len(text+memory)<7400
+                        and attempt.get("proposal", {}).get("approach")!="replace" and not isolated):
+                    text += memory + "\nCorrect specific defects, preserving valid parts. Return only the finished product."
+                if order["kind"]=="argument":
+                    text += ("\nShow the reasoning in plain English. Discard unsupported guesses. Use "
+                             "the actual values and exhibit examples if valid. Justify any generalization.")
+            fmt = "python" if order["kind"]==io.CODE else "text"
+            message = dict(format=fmt,text=text)
+            raw = infer("draft" if not book else "produce","L1",message,560)
+            draft = content(raw,order)
         check = exercise(draft)
         item = graph.put("candidate",dict(number=number, prompt=version(message), text=version(draft)),
                          parents,scope="unverified draft")
@@ -148,6 +157,9 @@ def run(cell, order, infer, dispatch, exercise):
         identical = any(x["text"]==draft for x in book)
         row = dict(number=number, candidate=item, text=draft, screen=check, repeat=identical,
                    lesson=note, memory_used=bool(memory))
+        if discovery_record:
+            row.update(development=discovery_record,memory_used=True)
+            cell.totals["repairs"] += 1
         if selected is None:
             promote, reason = True,"first"
         else:

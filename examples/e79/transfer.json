@@ -1,0 +1,62 @@
+{
+  "kind": "maintenance",
+  "request": "Repair warm_spells in the cold room monitor. Brief dips in temperature are splitting alerts and causing some to disappear. Use the monitoring rules in the attached notes and keep the existing list format.",
+  "files": {
+    "module.py": "def warm_spells(readings):\n    alerts = []\n    start = 0\n    for i, value in enumerate(readings):\n        if value < 8:\n            if i - start >= 3:\n                alerts.append([start, i - 1])\n            start = i + 1\n    if len(readings) - start >= 3:\n        alerts.append([start, len(readings) - 1])\n    return alerts\n",
+    "monitoring.md": "The logger records one integer temperature per minute, in order. The special value -99 means the sensor went offline. All other readings below 8 are cool. Readings of 8 or more are warm.\n\nA spell begins with a warm reading. One cool minute between warm readings belongs to the same spell, however often this happens. Two consecutive cool minutes end the spell. An offline minute ends it immediately. The end of the log also closes any open spell.\n\nOnly spells with at least three warm readings trigger an alert. Each alert is a pair of zero-based indices [first warm minute, last warm minute] in the original log. The report lists alerts in chronological order and returns an empty list when none qualify."
+  },
+  "examples": [
+    {
+      "args": [
+        [
+          6,
+          9,
+          7,
+          8,
+          10,
+          6,
+          5
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    {
+      "args": [
+        [
+          8,
+          6,
+          9
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "args": [
+        [
+          10,
+          9,
+          11,
+          -99,
+          8,
+          9,
+          8
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          2
+        ],
+        [
+          4,
+          6
+        ]
+      ]
+    }
+  ]
+}
