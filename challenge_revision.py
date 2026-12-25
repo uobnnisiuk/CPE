@@ -1,0 +1,53 @@
+"""Reseal forged working evidence on temporary copies; require the original run to replay."""
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from bench_playbook import cohort, extract
+from challenge_studio import exercise, reject
+from cpe.plant import audit, decode, digest, encode, read, require
+from cpe.studio.runtime import verify
+
+
+def run(source, records):
+    outcomes = exercise(source,records)
+    modes = decode(read(source/"manifest.json"))["modes"]
+    _,orders = cohort(source,modes)
+    for mode in modes:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)/mode
+            extract(read(records/(mode+".zip")),root,orders)
+            for key, order in orders.items():
+                room = root/key
+                job = room/"runs/job"
+                original = read(job/"g3.json")
+                doc = decode(original)
+                if not doc["material"]:
+                    continue
+                seal = audit(job)
+                before = verify(room,order,mode)
+                material = doc["material"]
+                if "trace" in material["attempts"][0]:
+                    material["attempts"][0]["trace"]["passed"].append(0)
+                    target = "public conditions"
+                else:
+                    nodes = material["trial_graph"]["nodes"]
+                    target = next(k for k in ("projection","action","scope","candidate")
+                                  if any(n["kind"]==k for n in nodes.values()))
+                    next(n for n in nodes.values() if n["kind"]==target)["value"] = "substitution"
+                forged = encode(doc)
+                (job/"g3.json").write_bytes(forged)
+                (job/"manifest.json").write_bytes(encode({**seal,"g3.json":digest(forged)}))
+                audit(job)
+                reason = reject(lambda:verify(room,order,mode), "studio ledger drift")
+                (job/"g3.json").write_bytes(original)
+                (job/"manifest.json").write_bytes(encode(seal))
+                require(verify(room,order,mode)==before,"changed decision")
+                outcomes[mode] = dict(order=key,target=target,rejected=reason,restored=True)
+                break
+    return outcomes
+
+
+if __name__=="__main__":
+    era = sys.argv[1]
+    require(era in ("e100","e101","e102"),"cohort")
+    sys.stdout.buffer.write(encode(run(Path("examples")/era,Path("records")/era)))

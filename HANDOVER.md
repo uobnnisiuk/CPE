@@ -2,9 +2,15 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E100 からの引継ぎ
+
+最新の固定版は **cpe-e100-v1**。[過去の再評価](docs/e100-review.md)と[照合の設計](docs/e100-design.md)を参照。数値の一致を設計の正しさとして扱わない。
+
+[実測・採否](docs/e100.md) ／ [事前条件](docs/e100-protocol.md) ／ [成果物・検証記録と切戻し](records/e100/README.md)
+
 ## E99 からの引継ぎ
 
-最新の固定版は **cpe-e99-v2**。[保守変更と14実行の互換検証](records/e99/compat/README.md)。E99の実生産と出荷記録は cpe-e99-v1 に固定。
+当時の固定版は **cpe-e99-v2**。[保守変更と14実行の互換検証](records/e99/compat/README.md)。E99の実生産と出荷記録は cpe-e99-v1 に固定。
 
 [実測・再現と切戻し](docs/e99.md) ／ [保存記録](records/e99/README.md)。[全実行の照合](records/e99/series.json)と [E96への切戻し確認](verify_e99_series.sh)を参照。自己予測を受入条件にしない。
 
