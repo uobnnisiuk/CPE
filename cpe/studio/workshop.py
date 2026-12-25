@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "pivot", "relay", "fullview", "steer")
+MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -140,7 +140,10 @@ def run(cell, order, infer, dispatch, exercise):
             item.update(trace=view, units=parts, sources=sources, expected_impact=expected,
                         actual=actual, lost=sorted(before-after), added=sorted(after-before))
             # The agent may still read, rerun or edit a rejected version as a whole.
-            keep = keep or bool(guided and before-after)
+            keep = keep or bool((guided or cell.mode=="graft") and before-after)
+            if route=="graft":
+                keep = keep or not after>before or not any(t["candidate"]==parent and
+                        t["text"]==text and t["screen"]==check for t in drafts)
         keep = keep or route=="side"
         selected = old["number"] if keep else n
         if not keep:
@@ -250,8 +253,11 @@ def run(cell, order, infer, dispatch, exercise):
     integrate(prepare("draft","",independent=True), "direct")
     if guided and (not code or current()["screen"]["verdict"] != "Pass"):
         rethink()
-    if cell.mode in ("relay","fullview") and current()["screen"]["verdict"] != "Pass":
+    if cell.mode in ("relay","fullview","graft") and current()["screen"]["verdict"] != "Pass":
         transfer = relay.explore(cell, order, current(), infer, prepare, integrate, put, observe, witness)
+
+        if cell.mode=="graft":
+            relay.apply(order,transfer,drafts,integrate,infer,prepare,put,witness)
 
     # Both arms return to the same agent. Each iteration spends at least one
     # inference, including malformed commands. No subjective grade is returned.

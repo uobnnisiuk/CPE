@@ -202,3 +202,22 @@ class LabIntegration(unittest.TestCase):
         self.assertNotIn("not python",self.messages[-1])
         self.assertEqual(stats["calls"],4)
         self.assertFalse([v for v in data["workspace"]["history"] if v["operation"]=="tentative"])
+
+    def test_graft_rechecks_then_rebuilds_from_the_working_version(self):
+        wrong = "def size(xs): return 0\ndef twice(xs): return 0"
+        proposal = json.dumps(dict(gap="ignores size",method="reuse size",preserve="size"))
+        data,stats = self.produce("graft",[wrong,SIDE,BAD,BAD,proposal,
+                  "def twice(xs): return size(xs)+size(xs)",command("finish")])
+        rows = data["attempts"]
+        self.assertEqual([t["selected"] for t in rows],[1,1,1,4,5])
+        self.assertEqual(rows[3]["text"],rows[1]["text"])
+        self.assertEqual(rows[3]["tools"],rows[2]["tools"]+1)
+        self.assertEqual(rows[4]["sources"]["size"],rows[3]["sources"]["size"])
+        self.assertEqual((stats["calls"],stats["status"]),(7,"Review"))
+        self.assertEqual(runtime.allocation("graft"),runtime.allocation("relay"))
+
+    def test_graft_never_trades_a_pass_for_another(self):
+        variant = "def size(xs): return 0\ndef twice(xs): return 2*len(xs)"
+        data,stats = self.produce("graft",[BAD,SIDE,variant,variant,command("finish")])
+        self.assertEqual([t["selected"] for t in data["attempts"]],[1,1,1])
+        self.assertEqual(stats["status"],"Blocked")

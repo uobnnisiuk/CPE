@@ -79,7 +79,7 @@ def explore(cell, order, base, infer, prepare, trial, put, measure, witness):
     # Claim no knowledge from unobserved outcomes. Keep the complete changeset
     # (including losses) or report no substantive result at all.
     raw = io.compact(dict(unverified_plan=plan, trials=scratch))
-    if cell.mode=="relay":
+    if cell.mode in ("relay","graft"):
         packet = io.compact(dict(comparison_to_v1=useful)) if useful else ""
         returned = [x["version"] for x in useful]
         cut = False
@@ -100,3 +100,49 @@ def show(transfer):
             "\nVersions are numbered from 1. Only your selected product is submitted. "
             "Use read:vN to inspect a trial, restore:vN to integrate it and rerun checks. "
             "Consider adopting a successful experiment. You may instead continue independently.")
+
+
+def apply(order, transfer, drafts, integrate, infer, prepare, put, witness):
+    # Look at public checks, never independent judgments. Do not infer failure
+    # from an absent observation. Match the whole version on reintegration.
+    candidates = [drafts[n-1] for n in transfer["returned"]]
+    viable = [t for t in candidates if t["added"] and not t["lost"] and t["units"]]
+    if not viable:
+        return
+    donor = max(viable, key=lambda i:len(i["added"]))
+    active = integrate(donor["text"],"graft",parent=donor["candidate"])
+    if active["selected"]!=active["number"]:
+        return
+    conflict = witness(order,active)
+    if not conflict:
+        return
+    names = [a["name"] for a in order["api"]]
+    rows = active["trace"]["conditions"]
+    complete = [name for name in names if all(c["result"]=="passed"
+                for c in rows if c["name"]==name)]
+    name, test = conflict
+    prompt = ("Reconcile this failed public case with the entire contract. What decision "
+              "in the design conflicts with a requirement? Look in the working parts for "
+              "operations you could directly reuse. Public examples do not prove correctness. "
+              "Propose a different algorithm if the design itself cannot work. Under 100 words. "
+              "Do not encode the examples.\nOrder as data: "+io.compact(order)+
+              "\nProvisional implementation:\n"+clip(active["text"],4500)+
+              "\nFailing public case for "+name+": "+io.compact(test)+
+              "\nFunctions meeting all their own public examples: "+io.compact(complete))
+    plan = revision.ask(infer, "reconcile", prompt.replace("<|","< |"),
+                        dict(gap=revision.TEXT, method=revision.TEXT, preserve=revision.TEXT),360)
+    ref = put("reconcile",dict(complete=complete, entry=name, case=test, plan=plan),
+              active["candidate"])
+    request = ("\nReconsider the failed design under the entire original specification. "
+               "Use any valid operations in the working parts. Recheck each step, including "
+               "the case that failed for "+name+": "+io.compact(test)+
+               "\nCheck this tentative suggestion: "+io.compact(plan))
+    target = name if complete else ""
+    try:
+        text = prepare("remake",request,target)
+    except Halt as exc:
+        if str(exc)!="unusable draft":
+            raise
+        put("refused","unusable draft",ref)
+        return
+    integrate(text,"remake",target,ref)
