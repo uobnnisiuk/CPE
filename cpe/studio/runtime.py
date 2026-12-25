@@ -13,7 +13,14 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
-MODES = (*library.MODES,"agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder", *assembly.MODES, *desk.MODES)
+EXPANDED = ("roam", "rederive")
+
+
+def installation(mode):
+    return "q40-8k" if mode in EXPANDED else "q40"
+
+
+MODES = (*EXPANDED, *library.MODES,"agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder", *assembly.MODES, *desk.MODES)
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -24,6 +31,8 @@ LARGE = dict(EXTENDED, seconds=2100, calls=24, tokens=70000, output=16000,
 
 
 def allocation(mode):
+    if mode in EXPANDED:
+        return dict(LARGE, context=8192, calls=14, tools=15, per_call=1400, call_seconds=210)
     if mode in ("roomier","foothold","sustain"):
         return dict(LARGE,calls=32,tokens=100000,output=24000,tools=30)
     if mode in library.MODES:
@@ -67,7 +76,7 @@ class Studio(Meter):
         if mode in ("rehearse","capture"):
             from . import rehearsal
             self.bank.items[rehearsal.VARY.identity] = rehearsal.VARY
-        if mode in ("compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder"):
+        if mode in (*EXPANDED, "compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder"):
             from . import compose
             self.bank.items[compose.DEVICE.identity] = compose.DEVICE
         if mode in ("splice","loom","pickup","refit"):
@@ -111,7 +120,7 @@ def execute(cell, order, replay=None):
     require((cell.mode in library.MODES)==(order["kind"]=="library"),"library installation")
     require(cell.mode not in ("redirect","mirror","splice","loom","pickup","refit") or order["kind"]==instruments.CODE, "maintenance trial only")
     require(cell.mode in ("bridge","prior") or (order["kind"] == "investigation") == (cell.mode in desk.MODES), "incompatible installation")
-    require(cell.mode not in ("deduce","recount","align","ladder") or order["kind"]=="argument","reasoning trial only")
+    require(cell.mode not in (*EXPANDED, "deduce","recount","align","ladder") or order["kind"]=="argument","reasoning trial only")
     require(cell.mode!="occlude" or order["kind"]=="argument", "observation trial only")
     require(cell.mode!="exhibit" or order["kind"]=="argument","exhibit trial only")
     require(cell.mode not in ("weave","recover","outline","relate") or order["kind"]=="writing","source trial only")
@@ -161,7 +170,7 @@ def replay_at(path, pins, order, mode):
     events = [decode(line) for line in read(path/"events.jsonl").splitlines()]
     with TemporaryDirectory() as tmp:
         db = Ledger(Plant(Path(tmp)), "job")
-        trace = Transcript(Local("q40").profile, events)
+        trace = Transcript(Local(installation(mode)).profile, events)
         stats = execute(Studio(Guard(db, pins), trace, mode), order, events)
         db.seal()
         rebuilt = audit(db.path)
@@ -190,7 +199,7 @@ def produce(root: Path, raw: bytes, mode: str, *, times=None):
         require(not target.exists() and not target.is_symlink(), "duplicate run")
         guard = Guard(db, pins)
         guard.deadline = start+allocation(mode)["seconds"]
-        with Local("q40") as model:
+        with Local(installation(mode)) as model:
             guard.check()
             cell = Studio(guard, model, mode)
             cell.times = times

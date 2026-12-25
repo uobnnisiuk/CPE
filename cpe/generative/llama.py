@@ -38,9 +38,10 @@ class Installation:
     equipment: str
     sha: str
     long_generation: bool = False
+    context: int = 4096
 
     def profile(self):
-        result = dict(PROFILE, id=self.equipment, model_sha256=self.sha, settings=dict(SETTINGS))
+        result = dict(PROFILE, context=self.context, id=self.equipment, model_sha256=self.sha, settings=dict(SETTINGS))
         if self.long_generation:
             result["service"] = dict(call_seconds=70, generation=780)
         return result
@@ -53,6 +54,9 @@ STATIONS = {
                          "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"),
     "q40": Installation("E9_Q40", "qwen3-4b-instruct-2507-q4_0",
                         "e0ba675d86ab277c61701c6793659b2ae801d95e3be791464c321e6fbf613be2"),
+    "q40-8k": Installation("E9_Q40", "qwen3-4b-instruct-2507-q4_0-8k",
+                            "e0ba675d86ab277c61701c6793659b2ae801d95e3be791464c321e6fbf613be2",
+                            context=8192),
     "q40-long": Installation("E9_Q40", "qwen3-4b-instruct-2507-q4_0-long",
                              "e0ba675d86ab277c61701c6793659b2ae801d95e3be791464c321e6fbf613be2",
                              long_generation=True),
@@ -90,7 +94,7 @@ class Local:
             secret.write_text(self.token + "\n")
             self.proc = subprocess.Popen(
                 [server, "-m", model, "--offline", "--host", "127.0.0.1", "--port", str(self.port),
-                 "--api-key-file", secret, "--no-webui", "-np", "1", "-c", "4096",
+                 "--api-key-file", secret, "--no-webui", "-np", "1", "-c", str(self._installation.context),
                  "-t", "4", "-tb", "4", "-ngl", "0", "--threads-http", "1", "--cache-ram", "0",
                  "-a", self._installation.equipment], cwd=tmp, env={"LD_LIBRARY_PATH": str(server.parent)},
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

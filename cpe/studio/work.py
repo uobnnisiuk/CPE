@@ -62,6 +62,9 @@ def run(cell, order, g1, steps):
     def exercise(text):
         return dispatch("check", "L1", lambda: cell.tool("L1", CHECK, order, text), text)
 
+    if cell.mode in ("roam", "rederive"):
+        from . import revision
+        return revision.run(cell, order, infer, dispatch, exercise)
     if order["kind"]=="library":
         from . import library
         return library.run(cell,order,infer,dispatch,exercise)
