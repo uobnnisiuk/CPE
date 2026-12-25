@@ -20,7 +20,7 @@ def trace(era, key, mode):
                 calls.append(version({k:v for k,v in event["details"].items() if k!="elapsed_ns"}))
     nodes = (data or {}).get("trial_graph",{}).get("nodes",{}).values()
     evidence = {n["kind"]:n["value"] for n in nodes
-                if n["kind"] in ("prediction","measure","counterexample","retest")}
+                if n["kind"] in ("prediction","measure","counterexample","retest","alternate","comparison")}
     shared = [dict(product=version(r["text"]), checks=version(r["screen"]), selected=r["selected"])
               for r in (data or {}).get("attempts",[])]
     return calls, shared, evidence
