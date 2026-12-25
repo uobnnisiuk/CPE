@@ -1,0 +1,13 @@
+{
+  "kind": "maintenance",
+  "request": "Fix the grayscale exporter in our photo editor. After a contrast adjustment, some dark pixels turn white and bright ones turn black.",
+  "files": {
+    "module.py": "def export_row(pixels):\n    return [value % 256 for value in pixels]\n",
+    "format.md": "The input is a row of integer brightness values after editing. In the exported row, values below 0 become 0 (black) and values above 255 become 255 (white). Keep every value from 0 through 255 unchanged. Return a list of integers with one entry per input pixel in the same order. An empty row stays empty."
+  },
+  "examples": [
+    {"args": [[-1, 24, 256]], "expected": [0, 24, 255]},
+    {"args": [[255, 0, 128, 128]], "expected": [255, 0, 128, 128]},
+    {"args": [[460, -52, 7, 301]], "expected": [255, 0, 7, 255]}
+  ]
+}

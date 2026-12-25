@@ -51,7 +51,7 @@ class Cell(Meter):
             self.bank.items[device.identity] = device
 
     def tool(self, role, need, *args):
-        require(self.totals["tools"] < LIMITS["tools"], "tool budget")
+        require(self.totals["tools"] < self.inference_limits["tools"], "tool budget")
         tool = self.bank.allocate(self.guard, need, role)
         start = time.monotonic_ns()
         self.totals["tools"] += 1

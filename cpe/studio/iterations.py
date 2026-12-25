@@ -6,7 +6,7 @@ from . import compose, experience, instruments as io, links, maker, rehearsal, s
 from .lineage import Lineage
 from .work import content
 
-MODES = ("resample", "accumulate", "isolate", "discover", "occlude", "longtrial")
+MODES = ("resample", "accumulate", "isolate", "discover", "occlude", "longtrial", "spacious", "pieces")
 
 
 def prior(book):
@@ -102,8 +102,20 @@ def run(cell, order, infer, dispatch, exercise):
     def measure(source):
         return dispatch("calculate", "L1", lambda:cell.tool("L1",compose.DEVICE.spec,source),source)
 
-    developing = cell.mode in ("discover","occlude","longtrial")
-    for number in range(1,4):
+    developing = cell.mode in ("discover","occlude","longtrial","spacious","pieces")
+    extended = cell.mode in ("spacious","pieces")
+    board = None
+    if extended:
+        from . import pieces
+        if cell.mode=="pieces" and order["kind"]!=io.CODE:
+            board = pieces.Board()
+    for number in range(1,6 if extended else 4):
+        if extended and book:
+            stop = pieces.stop(cell,book,board)
+            if stop:
+                rehearsal.route(cell,ws,stop)
+                ws.record("stop",book[-1]["decision"],stop)
+                break
         rehearsal.route(cell, ws, "open" if not book else "recall" if carry else "develop" if developing else "resample")
         memory = prior(book) if carry else ""
         parents, note, isolated = [root], "", False
@@ -129,7 +141,14 @@ def run(cell, order, infer, dispatch, exercise):
             parents = [graph.put("investigation", dict(attempt=number, prior=memory, record=attempt, note=note),
                                  parents,scope="experiment or tentative interpretation only")]
         discovery_record = None
-        if number>1 and developing:
+        if number>1 and board is not None:
+            result = board.advance(cell,order,book,ws,graph,root,infer,dispatch)
+            if result is None:
+                break
+            draft, message, discovery_record = result
+            parents = [discovery_record["assembly"]]
+            note = io.compact(discovery_record["finding"])
+        elif number>1 and developing:
             from . import discovery
             draft, message, discovery_record = discovery.develop(
                 cell,order,book,ws,graph,root,infer,dispatch)

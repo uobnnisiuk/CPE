@@ -116,14 +116,14 @@ def label(key, raw, product, pins):
                         criteria=pins[key+".exam.md"]))
 
 
-def candidates(data):
+def candidates(data, mode=None):
     """The grading side may examine earlier proposals but only current can ship."""
     if not data:
         return {}
     result = {k:data[k] for k in ("first","current") if k in data}
     if "attempts" in data:
         book = data["attempts"]
-        require(type(book) is list and 1<=len(book)<=3, "trial count")
+        require(type(book) is list and 1<=len(book)<=(5 if mode in ("spacious","pieces") else 3), "trial count")
         selected = 1
         for i,item in enumerate(book,1):
             require(item["number"]==i and type(item["selected"]) is int
@@ -141,11 +141,11 @@ def blind(source, root, exam, destination):
     orders, _ = campaigns(source, root, runs)
     pins = criteria(source, orders)
     files = snapshot(exam, pins)
-    for (_, key), (_, _, _, data) in runs.items():
+    for (mode, key), (_, _, _, data) in runs.items():
         raw = orders[key]
         if not data or decode(raw)["kind"] == "maintenance":
             continue
-        for product in candidates(data).values():
+        for product in candidates(data,mode).values():
             code = label(key, raw, product, pins)
             cases[code] = dict(input=decode(raw), product=product,
                                rubric=files[key+".exam.md"].decode())
@@ -260,7 +260,7 @@ def _grade(source, root, exam, destination):
         order = decode(raw)
         grades = {}
         graded = {}
-        for k, product in candidates(material).items():
+        for k, product in candidates(material,mode).items():
             if product not in grades:
                 grades[product] = decide(order, key, product, files, pins, votes, raw, display)
             graded[k] = grades[product]
@@ -343,7 +343,7 @@ def check(source, destination, exam=None):
                     and all(row[k] == meter[k] for k in ("manifest", "elapsed_ns", "cpu_ns"))
                     and row["usage"] == stats and row["exam_ns"] > 0, "results")
             raw = orders[key]
-            items = candidates(material)
+            items = candidates(material,mode)
             require(row["grades"].keys()==items.keys(), "attempts")
             decisions = {}
             for k, result in row["grades"].items():
