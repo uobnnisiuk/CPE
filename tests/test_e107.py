@@ -25,6 +25,8 @@ PLAN = json.dumps(dict(conflict="multiplier",obligation="double",alternative="ad
 ANSWER = "The argument follows by taking all entries and summing them according to the rule in the original statement."
 
 
+SIDE = json.dumps(dict(assumption="multiplier",design="use addition",prediction="four"))
+
 class LabIntegration(unittest.TestCase):
     def produce(self, mode, replies, order=ORDER):
         responses = iter(replies)
@@ -88,3 +90,86 @@ class LabIntegration(unittest.TestCase):
         with self.assertRaises(Halt):
             self.produce("pivot",[],{k:v for k,v in ORDER.items() if k!="linkage"})
         self.assertEqual(runtime.allocation("openlab"),runtime.allocation("pivot"))
+
+    def test_free_action_observes_same_entry_and_empty_optional_fields(self):
+        decision = json.dumps(dict(action="trace:twice",instruction="",file="b.py",xs="[1]"))
+        data,_ = self.produce("openlab",[GOOD,decision,command("finish")])
+        m, = [n["value"] for n in data["trial_graph"]["nodes"].values()
+              if n["kind"]=="measurement"]
+        self.assertEqual((m["entry"],m["result"]["value"]),("twice",2))
+
+    def test_transfer_of_two_executable_files(self):
+        data,stats = self.produce("pivot",[BAD,PLAN,"def twice(xs): return 0",
+                              command("save"),"def size(xs): return len(xs)",
+                              command("save","b.py"),"def twice(xs): return size(xs)*2",
+                              command("bundle"), command("finish")])
+        self.assertEqual(stats["status"], "Review")
+        for n,row in enumerate(data["attempts"],1):
+            self.assertEqual(row["text"],data["workspace"]["shelf"]["v"+str(n)])
+        self.assertEqual(data["attempts"][-1]["plan"]["route"],"bundle")
+        self.assertEqual(len([n for n in data["trial_graph"]["nodes"].values()
+                              if n["kind"]=="assembly"]),1)
+
+    def test_side_result_needs_main_integration(self):
+        source = GOOD.replace("2*size(xs)","len(xs)+len(xs)")
+        data,stats = self.produce("relay",[BAD,SIDE,source,command("finish")])
+        self.assertEqual((data["current"],stats["status"]),(data["first"], "Blocked"))
+        self.assertIn('"added":[2]', self.messages[3])
+        self.assertNotIn("len(xs)+len(xs)",self.messages[3])
+        self.assertNotIn("multiplier",self.messages[3])
+        data,stats = self.produce("relay",[BAD,SIDE,source,command("read:v2"),
+                               command("restore:v2"),command("finish")])
+        self.assertIn("len(xs)+len(xs)",self.messages[4])
+        self.assertEqual([i["selected"] for i in data["attempts"]],[1,1,3])
+        self.assertEqual(data["current"],source+"\n")
+        self.assertEqual(stats["tools"],4)
+        self.assertEqual(stats["status"],"Review")
+
+    def test_fork_returns_nothing_on_repeat_but_can_show_detail(self):
+        failed = BAD.replace("1*size(xs)","0")
+        for mode in ("relay","fullview"):
+            data,_ = self.produce(mode,[BAD,SIDE,failed,BAD,command("finish")])
+            view, = [n["value"] for n in data["trial_graph"]["nodes"].values()
+                     if n["kind"]=="transfer"]
+            self.assertEqual(view["control"],dict(calls=3,input=120,output=15,tools=3,
+                             scope="public examples only, independent assessment pending",
+                             status="finished",versions=[2,3]))
+            self.assertEqual("multiplier" in self.messages[4],mode=="fullview")
+            self.assertEqual("return 0" in self.messages[4],mode=="fullview")
+            self.assertEqual(bool(view["packet"]),mode=="fullview")
+            self.assertEqual([i["selected"] for i in data["attempts"]],[1,1,1])
+            self.assertNotIn("1*size",self.messages[1])
+            self.assertNotIn("1*size",self.messages[2])
+            self.assertNotIn("1*size",self.messages[3])
+            self.assertIn("observed",self.messages[3])
+            self.assertEqual(runtime.allocation(mode),runtime.allocation("openlab"))
+
+    def test_partial_gain_transmits_loss_and_excludes_other_sources(self):
+        variant = "def size(xs): return 0\ndef twice(xs): return 2*len(xs)"
+        data,_ = self.produce("relay",[BAD,SIDE,variant,"",command("finish")])
+        self.assertIn('"lost_or_unobserved":[1]', self.messages[-1])
+        self.assertNotIn("return 0",self.messages[-1])
+        self.assertIn('"status":"incomplete"',self.messages[-1])
+        self.assertEqual(data["current"],BAD+"\n")
+
+    def test_unnecessary_fork_skipped(self):
+        for mode in ("relay","fullview"):
+            data,stats = self.produce(mode,[GOOD,command("finish")])
+            self.assertEqual(stats["calls"],2)
+            self.assertFalse(any(n["kind"]=="transfer" for n in data["trial_graph"]["nodes"].values()))
+
+    def test_bad_optional_reply_preserves_active_version(self):
+        data,stats = self.produce("openlab",[GOOD,command("rewrite"),"",command("finish")])
+        self.assertEqual(stats["status"],"Review")
+        self.assertEqual(data["first"],data["current"])
+        self.assertEqual(data["workspace"]["history"][-1]["operation"],"refused")
+
+    def test_lossy_return_is_labelled(self):
+        long = "# "+"x"*5700+"\n"+GOOD
+        data,_ = self.produce("fullview",[BAD,SIDE,long,command("finish")])
+        view, = [n["value"] for n in data["trial_graph"]["nodes"].values()
+                  if n["kind"]=="transfer"]
+        self.assertTrue(view["cut"])
+        self.assertGreater(view["available"],len(view["packet"]))
+        self.assertIn("[omitted]",self.messages[-1])
+        self.assertEqual(data["attempts"][1]["text"],long+"\n")
