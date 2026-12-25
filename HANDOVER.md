@@ -2,9 +2,15 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E105 からの引継ぎ
+
+最新の固定版は **cpe-e105-v1**。[再生](verify_e105_series.sh)。推論と全体検査をE103両群と照合。新規注文への効果には数えない。
+
+[実測・採否](docs/e105.md) ／ [事前条件](docs/e105-protocol.md) ／ [成果物・検証記録と切戻し](records/e105/README.md)
+
 ## E104 からの引継ぎ
 
-最新の固定版は **cpe-e104-v1**。既知2件のみ。[版別の再生](verify_e104_series.sh)。観測した値と採用する説明の両方を検証する。
+当時の固定版は **cpe-e104-v1**。既知2件のみ。[版別の再生](verify_e104_series.sh)。観測した値と採用する説明の両方を検証する。
 
 [実測・採否](docs/e104.md) ／ [事前条件](docs/e104-protocol.md) ／ [成果物・検証記録と切戻し](records/e104/README.md)
 
