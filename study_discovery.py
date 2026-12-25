@@ -4,7 +4,7 @@ import sys
 from zipfile import ZipFile
 
 from cpe.plant import decode, encode, require, version
-from cpe.studio import discovery, instruments as io, prototypes
+from cpe.studio import discovery, instruments as io, partial, prototypes
 from cpe.studio.lineage import Lineage
 from cpe.studio.work import content
 from studio_evidence import candidates
@@ -27,7 +27,10 @@ def assembly(order, g, root, prior, item, calls, tools):
                 references=d["refs"],output=version(item["text"])), "unbound investigation")
     origin = d["origin"]
     readings = [t for t in tools if t["device"]=="prototype/1"]
-    require(len(readings)==int(action=="new"), "unmetered experiment")
+    snapshots = [t for t in tools if t["device"]=="scratch-search/1"]
+    projection = d["finding"].get("projection")
+    require(len(readings)==int(action=="new") and len(snapshots)==int(bool(projection)),
+            "unmetered experiment")
     payload = None
     status = None
     if origin:
@@ -41,15 +44,31 @@ def assembly(order, g, root, prior, item, calls, tools):
                 and report["contract"]==version(order) and report["artifact"]==version(program),
                 "scope violation")
         if action=="new":
-            require(readings[0]["result"]==report and proto["parents"]==link["parents"][:1]
-                    and status==d["finding"]["status"], "different observation")
+            initial = report
+            if projection:
+                previous = g.get(projection["previous"])
+                original = g.get(previous["parents"][0])
+                initial = previous["value"]
+                require(previous["kind"]=="measurement" and initial["status"]=="unavailable"
+                        and initial["contract"]==version(order) and initial["artifact"]==version(original["value"])
+                        and original["parents"]==link["parents"][:1] and proto["parents"]==[projection["previous"]],
+                        "detached projection")
+                plan = partial.instrument(original["value"])
+                require(plan and program==plan["source"] and projection["through"]==plan["through"]
+                        and plan["table"]==projection["table"]
+                        and partial.report(order,program,snapshots[0]["result"])==report,
+                        "different partial computation")
+            else:
+                require(proto["parents"]==link["parents"][:1],"different input")
+            require(readings[0]["result"]==initial and status==d["finding"]["status"],"different observation")
         else:
             prev = prior["development"]
             require(action=="reuse" and prev["lease"] and prev["origin"]==origin,
                     "reuse beyond lease")
         if status=="recorded":
             payload = report["payload"]
-            require(d["finding"]["evidence"]==payload, "missing evidence")
+            require(d["finding"]["evidence"]==payload and report.get("labels")==d["finding"].get("indices"),
+                    "missing evidence")
             if order["kind"]==io.CODE:
                 pair = prototypes.collision(order,payload)
                 require(d["finding"].get("collision")==pair and not (pair and d["lease"]),
@@ -85,6 +104,7 @@ def assembly(order, g, root, prior, item, calls, tools):
             require(f"between examples {i} and {j}." in msg["text"],"lost design feedback")
     require(content(raw,order)==item["text"], "different assembled product")
     return msg, dict(action=action,observation=status,origin=origin,links=d["refs"],
+                     projection=projection,indices=d["finding"].get("indices"),
                      collision=d["finding"].get("collision"),
                      assembled=bool(d["lease"]),integrated=bool(d["refs"]))
 
@@ -113,6 +133,7 @@ def inspect(z, key, status, grades, seen):
     book = data["attempts"]
     check_offsets(times,book,calls,tools,ticket["production_ns"])
     require(ops.count("commission")==ops.count("assemble")==len(book)-1
+            and ops.count("project")==sum(t["device"]=="scratch-search/1" for t in tools)
             and ops.count("measure")==sum(t["device"]=="prototype/1" for t in tools), "routing")
     root, = g.get(book[0]["candidate"])["parents"]
     require(g.get(root)["value"]==version(order), "order mismatch")
@@ -150,19 +171,15 @@ def inspect(z, key, status, grades, seen):
     return row
 
 
-def study(era):
+def study(era, keys):
     root = Path("records",era)
-    require(era in ("e80","e80x"),"use the producing tag for this cohort")
+    require(era=="e81","use the producing tag for this cohort")
     subjects = summarize(root)["orders"]
     seen, arms, pairs = {}, {}, {}
-    control_name = "resample" if era=="e80" else "e79"
+    control_name = "resample"
     for mode in (control_name,"discover"):
         tasks = {}
-        for key in subjects:
-            if mode=="e79":
-                history = decode(Path("records/e79/discovery.json").read_bytes())
-                tasks[key] = history["arms"]["discover"]["tasks"][key]
-                continue
+        for key in keys:
             path = root
             status = subjects[key][mode]
             results = decode((path/"results.json").read_bytes())
@@ -183,7 +200,7 @@ def study(era):
                           by_tokens=[curve(rows,"tokens",k) for k in (1000,2500,5000,10000,36000)],
                           by_time=[curve(rows,"decision_ns",k*10**9) for k in (30,60,120,240,1200)],
                           delivered=sum(r["delivered"] for r in rows))
-    for key in subjects:
+    for key in keys:
         control, new = arms[control_name]["tasks"][key], arms["discover"]["tasks"][key]
         sigs = [a["tasks"][key]["signature"] for a in arms.values()]
         require(len({(s["order"],s["exam"]) for s in sigs})==1, "incomparable orders")
@@ -198,5 +215,29 @@ def study(era):
                 losses=[k for k,p in pairs.items() if p["loss"]])
 
 
+def previous_prefix():
+    # Actual inputs, responses and public measurements up to the first failed tool.
+    def prefix(era,key):
+        with ZipFile(Path("records",era,"discover.zip")) as z:
+            rows = list(map(decode,z.read(key+"/runs/job/events.jsonl").splitlines()))
+            order = version(decode(z.read(key+"/input.json")))
+        exam = decode(Path("records",era,"results.json").read_bytes())["criteria"][key+".exam.md"]
+        calls = []
+        for event in rows:
+            d = event["details"]
+            if event["event"]=="Inference":
+                calls.append(version({k:d.get(k) for k in ("message","maximum","response","seed","node")}))
+            if event["event"]=="Tool" and d["device"]=="prototype/1":
+                return dict(order=order,exam=exam,calls=calls,observation=version(d["result"]),
+                            status=d["result"]["status"])
+        return None
+    a,b = prefix("e80","argument"),prefix("e81","repeat")
+    return dict(earlier=a,now=b,matched=bool(a and a==b and len(a["calls"])==3 and a["status"]=="unavailable"))
+
+
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(study(sys.argv[1])))
+    era, = sys.argv[1:]
+    require(set(summarize(Path("records",era))["orders"])=={"argument","code","repeat"},"cohort changed")
+    sys.stdout.buffer.write(encode(dict(unseen=study(era,["argument","code"]),
+                                       development=study(era,["repeat"]),
+                                       prefix=previous_prefix())))
