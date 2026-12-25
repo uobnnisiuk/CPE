@@ -2,9 +2,15 @@
 
 研究の採否と優先順は[恒常的研究指針](docs/standing-research.md)を参照。
 
+## E101 からの引継ぎ
+
+最新の固定版は **cpe-e101-v1**。複数機能を直接呼ぶ試験は明示契約 dag/1 に限定。旧レシピと旧検査器は維持。
+
+[実測・採否](docs/e101.md) ／ [事前条件](docs/e101-protocol.md) ／ [成果物・検証記録と切戻し](records/e101/README.md)
+
 ## E100 からの引継ぎ
 
-最新の固定版は **cpe-e100-v1**。[過去の再評価](docs/e100-review.md)と[照合の設計](docs/e100-design.md)を参照。数値の一致を設計の正しさとして扱わない。
+当時の固定版は **cpe-e100-v1**。[過去の再評価](docs/e100-review.md)と[照合の設計](docs/e100-design.md)を参照。数値の一致を設計の正しさとして扱わない。
 
 [実測・採否](docs/e100.md) ／ [事前条件](docs/e100-protocol.md) ／ [成果物・検証記録と切戻し](records/e100/README.md)
 
