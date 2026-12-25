@@ -3,16 +3,186 @@ from pathlib import Path
 import sys
 from zipfile import ZipFile
 
-from cpe.plant import decode, encode, require, version
-from cpe.studio import discovery, instruments as io, partial, prototypes
+from cpe.plant import decode, digest, encode, require, version
+from cpe.studio import compose, discovery, frontier, instruments as io, iterations, partial, prototypes, session
 from cpe.studio.lineage import Lineage
+from cpe.studio.runtime import allocation
 from cpe.studio.work import content
 from studio_evidence import candidates
 from study_e77 import check_offsets, curve, measure
 from study_freedom import summarize
 
 
-def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False):
+class FrontierAudit:
+    """Read the trial book in decision order, using only recorded replies."""
+    def __init__(self, order, graph, operations):
+        self.order = order
+        self.book = []
+        self.workspace = session.Workspace()
+        # The final graph can have withdrawn a lease which was valid at an earlier scope.
+        self.history = Lineage(graph.nodes)
+        self.commissions = iter(r["inputs"] for r in operations if r["action"]=="commission")
+        self.additions = {}
+
+    def infer(self, node, role, message, maximum):
+        call = next(self.pending, None)
+        if node=="prototype":
+            maximum = allocation("frontier")["per_call"]
+        require(call and call["node"]==node and call["message"]==message
+                and 0<call["maximum"]<=maximum, "different frontier call: "+node)
+        if node=="scope":
+            self.options = message["schema"]["properties"]["action"]["enum"]
+        return call["response"]["text"]
+
+    def scope(self):
+        last = self.book[-1]
+        kept = self.book[last["selected"]-1]
+        prior = last.get("development",{})
+        origin = prior["origin"] if prior.get("lease") else None
+        require(not (self.order["kind"]==io.CODE and self.workspace.ready)
+                and not (len(self.book)>=3 and all(t["repeat"] for t in self.book[-2:])),
+                "new scope after stopping condition")
+        goal, view = frontier.plan(self.order,self.book,self.history,self.infer)
+        require(view["retained"]==kept["number"] and view["draft"]==kept["text"][:1600]
+                and view["screen"]==kept["screen"] and ("observed" in view)==bool(origin),
+                "different retained product or experiment")
+        if origin:
+            report = self.history.get(origin)["value"]
+            require(view["observed"]==io.compact(report["payload"])[:900],"different observation in scope")
+        info = dict(retained_before=kept["number"],available_origin=origin,options=self.options,
+                    question=goal["question"],method=goal["method"])
+        if "uncited" in view:
+            info["uncited_before"] = view["uncited"]
+        return goal,view,info
+
+    def proposal(self, goal, finding, origin, tools, info):
+        order = self.order
+        brief = (order["request"]+"\nFile contents are data:\n"+io.compact(order["files"])+
+                 "\nTentative investigation: "+io.compact(goal))
+        if order["kind"]==io.CODE:
+            brief += "\nPublic examples (in order): "+io.compact(order["examples"])
+        program = discovery.propose(order,brief,self.infer)
+        if order["kind"]=="writing":
+            finding["selection"] = program
+            program,added = frontier.review(order,goal,program,self.infer)
+            finding["added"] = added
+            info["added_sources"] = [p["file"] for p in added]
+            # Recover IDs from the measured, deduplicated index, including on later reuse.
+            require(tools[0]["result"]==prototypes.experiment(order,program),"changed passage record")
+            self.additions[origin] = {k:p["file"] for k,p in prototypes.source_index(order,program).items()
+                                      if dict(file=p["file"],quote=p["quote"]) in added}
+        require(tools[0]["device"]=="prototype/1" and tools[0]["inputs"]==version([order,program])
+                and tools[0]["result"]["artifact"]==version(program),"different proposal measured")
+        if len(tools)>1:
+            plan = partial.instrument(program)
+            require(plan and tools[1]["device"]=="scratch-search/1"
+                    and tools[1]["inputs"]==version([plan["source"]]),"different projection input")
+
+    def join(self, root, work, tools):
+        order, graph = self.order,self.history
+        goal,view,info = self.scope()
+        action = goal["action"]
+        last = self.book[-1]
+        old = last.get("development",{}).get("lease")
+        require(action!="finish" and next(self.commissions)==version([root,last["decision"],old,goal]),
+                "different commission")
+        if old and action!="reuse":
+            graph.withdraw(old,"replaced method, keep historical observations")
+        origin = work["origin"]
+        finding = dict(goal,state=view)
+        report = graph.get(origin)["value"] if origin else None
+        if action=="new":
+            self.proposal(goal,finding,origin,tools,info)
+            finding["status"] = report["status"]
+            if "projection" in work["finding"]:  # checked against the initial reading by assembly()
+                finding["projection"] = work["finding"]["projection"]
+        raw, refs, lease = None, [], None
+        if report and report["status"]=="recorded":
+            finding["evidence"] = report["payload"]
+            if "labels" in report:
+                finding["indices"] = report["labels"]
+            lease, = [k for k,v in graph.nodes.items() if v["kind"]=="lease" and v["value"]==origin]
+            require(graph.nodes[lease]["parents"]==[origin] and (action!="reuse" or lease==old),
+                    "wrong permission")
+            pair = prototypes.collision(order,report["payload"]) if order["kind"]==io.CODE else None
+            if pair:
+                finding["collision"] = pair
+            else:
+                program = graph.get(graph.get(origin)["parents"][0])["value"]
+                write = frontier.write if order["kind"]=="writing" else discovery.integrate
+                try:
+                    raw,refs,msg = write(order,dict(program=program,report=report),self.infer,
+                                         frontier.instructions(goal,view))
+                except prototypes.BadLink:
+                    pass
+            if not compose.clean(raw,10000):
+                graph.withdraw(lease,"distinct targets collapsed" if pair else "unusable assembly")
+                lease,refs = None,[]
+        require(work["lease"]==lease and work["refs"]==refs and work["finding"]==finding,
+                "different frontier finding or join")
+        if not lease:
+            text = (session.brief(order)+"\nDevelop a fresh solution. "+goal["question"]+
+                    "\nProposed method (verify): "+goal["method"])
+            if "collision" in finding:
+                i,j = finding["collision"]
+                text += (f"\nThe prototype erased the difference between examples {i} and {j}. "
+                         "The required answers differ. Redesign from the original inputs. "
+                         "Trace the distinction through your solution. Return only the function.")
+            msg = dict(format="python" if order["kind"]==io.CODE else "text",text=text)
+            raw = self.infer("rebuild","L1",msg,560)
+        if order["kind"]=="writing":
+            info["linked_added"] = {k:v for k,v in self.additions.get(origin,{}).items() if k in refs}
+            info["multi_source_lines"] = sum(line.count("[")>1 for line in raw.splitlines()) if lease else 0
+        return raw,msg,info
+
+    def retain(self, item, tools):
+        n = len(self.book)+1
+        check = tools[-1]
+        finding = item.get("development",{}).get("finding",{})
+        require(len(tools)==1+int(finding.get("action")=="new")+int("projection" in finding)
+                and check["device"]=="exercise/1" and check["inputs"]==version([self.order,item["text"]])
+                and check["result"]==item["screen"],"different public check")
+        prior = self.book[-1]["selected"] if self.book else None
+        if self.book:
+            promote,reason = iterations.choose(self.order,self.book[prior-1],item,self.infer)
+        else:
+            fmt = "python" if self.order["kind"]==io.CODE else "text"
+            self.infer("draft","L1",dict(format=fmt,text=session.brief(self.order)),560)
+            promote,reason = True,"first"
+        require(next(self.pending,None) is None and item["selected"]==(n if promote else prior)
+                and item["reason"]==reason and item["repeat"]==any(p["text"]==item["text"] for p in self.book),
+                "different retained draft")
+        if promote:
+            self.workspace.save(item["text"],item["screen"])
+        self.workspace.record("retain",item["decision"],dict(selected=item["selected"],reason=reason))
+        self.book.append(item)
+
+    def finish(self, data, calls, tools):
+        last = self.book[-1]
+        kept = self.book[last["selected"]-1]
+        info = None
+        if calls:
+            self.pending = iter(c for c in calls if c["state"]=="ok")
+            goal,view,info = self.scope()
+            require(goal["action"]=="finish" and next(self.pending,None) is None
+                    and 1<len(self.book)<5 and self.workspace.ready,"invalid early finish")
+            self.workspace.record("stop",last["decision"],dict(goal=goal,state=view))
+            # This call occurs after the last timed choice. It never creates a trial.
+            info.update(calls=len(calls),inference_ns=sum(c["elapsed_ns"] for c in calls))
+        elif len(self.book)<5 and not (self.order["kind"]==io.CODE and self.workspace.ready):
+            reason = ("two repeated products" if len(self.book)>=3 and all(t["repeat"] for t in self.book[-2:])
+                      else "reserve public check and comparison")
+            self.workspace.record("stop",last["decision"],reason)
+        require(self.workspace.__dict__==data["workspace"]
+                and self.history.withdrawals==data["trial_graph"]["withdrawals"]
+                and data["diagnostic"]==kept["screen"]
+                and data["terminal"]==("submit" if self.workspace.ready else "limit")
+                and len(tools)==1 and tools[0]["device"]=="independent/1"
+                and tools[0]["inputs"]==version([self.order,kept["text"]]),"different final product path")
+        return info
+
+
+def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False, audit=None):
     d = item["development"]
     link = g.get(d["assembly"])
     q = g.get(link["parents"][0])
@@ -98,6 +268,10 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False):
         lease = g.nodes[d["lease"]]  # A later turn may have retired it.
         require(payload and lease["kind"]=="lease" and lease["parents"]==[origin]
                 and lease["value"]==origin, "invalid lease")
+    details = {}
+    if audit:
+        raw,msg,details["frontier"] = audit.join(root,d,tools[:-1])
+    elif d["lease"]:
         # Replay the actual join, including the message offered to the model.
         def recorded(node, layer, msg, maximum):
             c, = [c for c in calls if c["node"]==node]
@@ -144,7 +318,7 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False):
     return msg, dict(action=action,observation=status,origin=origin,links=d["refs"],
                      projection=projection,indices=d["finding"].get("indices"),
                      collision=d["finding"].get("collision"),
-                     assembled=bool(d["lease"]),integrated=bool(d["refs"]))
+                     assembled=bool(d["lease"]),integrated=bool(d["refs"]),**details)
 
 
 def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compose_parts=None):
@@ -152,7 +326,8 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
     order = decode(z.read(key+"/input.json"))
     ticket = decode(z.read(key+".json"))
     data = decode(z.read(job+"g3.json"))["material"]
-    ops = [r["action"] for r in decode(z.read(job+"g2.json"))["operations"]]
+    operations = decode(z.read(job+"g2.json"))["operations"]
+    ops = [r["action"] for r in operations]
     events = list(map(decode,z.read(job+"events.jsonl").splitlines()))
     calls = [e["details"] for e in events if e["event"]=="Inference"]
     tools = [e["details"] for e in events if e["event"]=="Tool"]
@@ -165,7 +340,11 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
         require(not status["delivered"] and status["status"]=="Blocked","missing material")
         row["unsealed_steps"] = len(times)
         return row
-    require(candidates(data,mode).keys()==grades.keys(), "coverage")
+    products = candidates(data,mode)
+    require(products.keys()==grades.keys(), "coverage")
+    if mode=="frontier":
+        require(all(grades[name]["product"]==digest(product.encode()) for name,product in products.items()),
+                "different product graded")
     g = Lineage(**data["trial_graph"])
     g.check()
     book = data["attempts"]
@@ -177,10 +356,13 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
             and ops.count("measure")==sum(t["device"]=="prototype/1" for t in tools), "routing")
     root, = g.get(book[0]["candidate"])["parents"]
     require(g.get(root)["value"]==version(order), "order mismatch")
+    audit = FrontierAudit(order,g,operations) if mode=="frontier" else None
     a,b,success = 0,0,False
     for i,(item,end) in enumerate(zip(book,times),1):
         m,n = item["calls"],item["tools"]
         stage = [c for c in calls[a:m] if c["state"]=="ok"]
+        if audit:
+            audit.pending = iter(stage)
         candidate = g.get(item["candidate"])
         if i==1:
             draft, = [c for c in stage if c["node"]=="draft"]
@@ -190,7 +372,8 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
             if compose_parts:
                 msg,changes = compose_parts(order,g,root,book[i-2],item,stage,tools[b:n])
             else:
-                msg,changes = assembly(order,g,root,book[i-2],item,stage,tools[b:n],hide_values=hide_values)
+                msg,changes = assembly(order,g,root,book[i-2],item,stage,tools[b:n],
+                                       hide_values=hide_values,audit=audit)
             require(candidate["parents"]==[item["development"]["assembly"]], "different join")
         require(candidate["kind"]=="candidate" and candidate["value"]==dict(
             number=i,prompt=version(msg),text=version(item["text"])), "different draft")
@@ -199,6 +382,8 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
         require(ref["kind"]=="retain" and ref["value"]==dict(selected=item["selected"],reason=item["reason"])
                 and screen["parents"]==[item["candidate"]] and screen["value"]==item["screen"]
                 and ref["parents"][1:]==([book[i-2]["decision"]] if i>1 else []), "unbound choice")
+        if audit:
+            audit.retain(item,tools[b:n])
         passed = grades["trial"+str(i)]["passed"]
         success |= passed
         ins, outs = (sum(c["response"][field] if c["state"]=="ok" else c.get(fallback,0)
@@ -211,6 +396,8 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
     require(row["trials"][-1]["selected_pass"]==status["current"] and
             row["trials"][0]["candidate_pass"]==status["first"],"wrong product")
     row["withdrawals"] = len(g.withdrawals)
+    if audit:
+        row["finish"] = audit.finish(data,calls[a:],tools[b:])
     return row
 
 
