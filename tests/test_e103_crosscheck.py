@@ -90,3 +90,46 @@ class CrossCheck(unittest.TestCase):
             a,b = decode(read(db.path/"g3.json"))["material"]["attempts"]
             self.assertEqual(b["selected"],2)
             self.assertEqual(a["sources"]["size"],b["sources"]["size"])
+
+    def test_alternative_must_change_behavior_and_be_chosen(self):
+        before = crosscheck.sample(self.order,self.draft)
+        after = crosscheck.sample(self.order,self.draft.replace("return size(xs)", "return size(xs)*2"))
+        state = dict(actual=dict(changed=["twice"]),trace=dict(calls={}))
+        plan = crosscheck.alternative(self.order,before,state)
+        self.assertEqual(plan["target"], "twice")
+        self.assertNotIn("twice",plan["context"]["1"]["observations"])
+        def choose(verb):
+            return lambda *args: json.dumps(dict(choice=verb,reason="alternative"))
+        self.assertFalse(crosscheck.compare_versions(self.order,plan,before,None)["replace"])
+        self.assertFalse(crosscheck.compare_versions(self.order,plan,None,None)["replace"])
+        unsure = crosscheck.compare_versions(self.order,plan,after,choose("unsure"))
+        self.assertFalse(unsure["replace"])
+        choice = unsure["alternative"]
+        self.assertEqual(unsure["differences"]["1"][choice],2)
+        self.assertTrue(crosscheck.compare_versions(self.order,plan,after,choose(choice))["replace"])
+
+    def test_independent_code_then_observation_choice(self):
+        first = self.draft+"  # FIRST_IMPL"
+        def produce(message, limit, seed, timeout):
+            prompt = message["text"]
+            if "Develop this function independently" in prompt:
+                self.assertNotIn("FIRST_IMPL",prompt)
+                body = "def twice(xs): return 2*size(xs)"
+            elif "two candidate implementations" in prompt:
+                self.assertNotIn("FIRST_IMPL",prompt)
+                groups = json.loads(prompt.split("Differences: ")[-1])
+                better = "A" if groups["1"]["A"]==2 else "B"
+                body = json.dumps(dict(reason="Double the size",choice=better))
+            else:
+                body = first
+            return dict(text=body,input=40,output=5)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            model = SimpleNamespace(profile=Local("q40-8k").profile,count=lambda *a:40,generate=produce)
+            save_new(root/"input.json",encode(self.order))
+            db = Ledger(Plant(root),"job")
+            cell = runtime.Studio(Guard(db,runtime.Sources(root)),model,"parallelview")
+            self.assertEqual(runtime.execute(cell,self.order)["status"],"Review")
+            a,b = decode(read(db.path/"g3.json"))["material"]["attempts"]
+            self.assertEqual((a["selected"],b["selected"]),(1,2))
+            self.assertNotIn("permit",db.objects)
