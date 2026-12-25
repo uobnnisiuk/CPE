@@ -27,7 +27,8 @@ for epoch in 87 88 89 90 91; do
             89) python3 -B study_amend.py | diff - records/e89/amend.json;;
             90) python3 -B study_reach.py | diff - records/e90/reach.json
                 python3 -B study_e90_format.py | diff - records/e90/format.json;;
-            91) python3 -B study_e91.py | diff - records/e91/reach.json;;
+            91) python3 -B study_e91.py | diff - records/e91/reach.json
+                python3 -B cross_e91.py;;
         esac
     )
 done

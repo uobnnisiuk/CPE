@@ -60,7 +60,9 @@ def run(base,mode,record=None):
                 require(msg==expected[len(parts)] and node=="address" and role=="L1" and limit==160,
                         "unexpected request")
                 with guard.commit("L3","repeat recorded address"):
-                    return cell.complete(role,node,msg,limit)
+                    db.send("control","L3","L2","Execute",mode=mode,index=len(parts),inputs=version(msg))
+                # XRI takes the same boundary lock to charge each call.
+                return cell.complete(role,node,msg,limit)
             for i in range(len(jobs)):
                 parts.append(outline.answer(order,jobs,i,infer,condition))
             require(cell.totals["calls"]==5,"unexpected additional inference")
