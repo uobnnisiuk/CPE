@@ -45,7 +45,7 @@ class PartTests(unittest.TestCase):
     def test_controlled_retraction(self):
         calls = []
         cell = SimpleNamespace(log=SimpleNamespace(send=lambda *a,**kw: None),mode="retire",
-                               times=[],inference_limits=allocation("retire"),totals=dict(
+                               inference_limits=allocation("retire"),totals=dict(
                                calls=0,tools=0,input_tokens=0,output_tokens=0,reused=0,repairs=0))
         cell.tool = lambda role,need,entries,source:library.diagnose(entries,source)
         def infer(node,role,msg,limit):
@@ -68,7 +68,7 @@ class PartTests(unittest.TestCase):
         self.assertEqual(second["made"],self.names[:2])
         self.assertNotIn(self.idea["rule"],calls[3])
         self.assertEqual(first["parts"]["other"],second["parts"]["other"])
-        self.assertEqual(len(cell.times),2)
+        self.assertEqual(len(d["attempts"]),2)
         with self.assertRaises(Halt):
             graph.get(first["decision"])
         graph.get(second["decision"])

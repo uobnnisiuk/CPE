@@ -133,7 +133,7 @@ def run(cell,order,infer,dispatch,exercise):
                          repeat=any(r["text"]==body for r in book),parts=dict(parts),checks=dict(tests),
                          premise=premise,dispute=conflict,reopened=observation,
                          made=rebuild,calls=cell.totals["calls"],tools=cell.totals["tools"]))
-        if cell.times is not None:
+        if getattr(cell,"times",None) is not None:
             cell.times.append(monotonic_ns())
         cell.totals["repairs"] += int(number>1)
         cell.totals["reused"] += len(nodes)-len(rebuild)
