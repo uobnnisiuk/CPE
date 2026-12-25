@@ -127,7 +127,7 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
     last = book[-1]
     old = last.get("development",{}).get("lease")
     view = None
-    if cell.mode=="frontier":
+    if cell.mode in ("frontier","amend"):
         from . import frontier
         goal, view = frontier.plan(order,book,graph,infer)
         if goal["action"]=="finish":
@@ -165,7 +165,14 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
                  "\nTentative investigation: "+io.compact(goal))
         if order["kind"]==io.CODE:
             brief += "\nPublic examples (in order): "+io.compact(order["examples"])
-        program = propose(order,brief,infer)
+        if cell.mode=="amend":
+            from . import amend
+        if cell.mode=="amend" and amend.stalled(view,order):
+            rehearsal.route(cell,ws,"narrow experiment")
+            finding["narrow"] = True
+            program = amend.narrow(brief,infer)
+        else:
+            program = propose(order,brief,infer)
         if view and order["kind"]=="writing":
             finding["selection"] = program
             program, finding["added"] = frontier.review(order,goal,program,infer)
@@ -213,6 +220,24 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
         if view:
             reconsider = frontier.instructions(goal,view)
         result = None
+        if cell.mode=="amend":
+            from . import amend, pieces
+            kept = book[last["selected"]-1]
+            amend.bound(graph,kept,last["selected"])
+            if amend.eligible(order,kept) and pieces.room(cell,5,1):
+                rehearsal.route(cell,ws,"resolve open point")
+                proposed = amend.propose(order,asset,goal["question"],infer)
+                part = graph.put("fragment",proposed,[order_ref,record],
+                                 scope="tentative answer, measured inputs only")
+                finding["fragment"] = part
+                joined = amend.combine(order,kept,proposed,goal,infer) if proposed else None
+                if joined:
+                    raw, used, msg, seq = joined
+                    finding.update(base=kept["candidate"],sequence=seq)
+                    parents.extend([part,kept["candidate"]])
+                    result = (raw,used,msg)
+                else:
+                    rehearsal.route(cell,ws,"recompose")
         if cell.mode=="exhibit":
             from . import exhibit
             prior = last["development"]["finding"].get("table") if action=="reuse" else None
@@ -223,7 +248,9 @@ def develop(cell, order, book, ws, graph, root, infer, dispatch):
                     parents.append(table)
                 result = exhibit.write(order,asset,graph.get(table)["value"],infer,reconsider)
         try:
-            if result:
+            if result and cell.mode=="amend":
+                raw, used, msg = result
+            elif result:
                 raw, used, msg, idea = result
                 finding["interpretation"] = idea
                 parents.append(graph.put("interpretation",idea,[order_ref,table],

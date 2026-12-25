@@ -15,7 +15,8 @@ from study_freedom import summarize
 
 class FrontierAudit:
     """Read the trial book in decision order, using only recorded replies."""
-    def __init__(self, order, graph, operations):
+    def __init__(self, order, graph, operations, mode):
+        self.mode = mode
         self.order = order
         self.book = []
         self.workspace = session.Workspace()
@@ -61,7 +62,12 @@ class FrontierAudit:
                  "\nTentative investigation: "+io.compact(goal))
         if order["kind"]==io.CODE:
             brief += "\nPublic examples (in order): "+io.compact(order["examples"])
-        program = discovery.propose(order,brief,self.infer)
+        from cpe.studio import amend
+        if self.mode=="amend" and amend.stalled(finding["state"],order):
+            finding["narrow"] = info["narrow"] = True
+            program = amend.narrow(brief,self.infer)
+        else:
+            program = discovery.propose(order,brief,self.infer)
         if order["kind"]=="writing":
             finding["selection"] = program
             program,added = frontier.review(order,goal,program,self.infer)
@@ -109,12 +115,32 @@ class FrontierAudit:
                 finding["collision"] = pair
             else:
                 program = graph.get(graph.get(origin)["parents"][0])["value"]
-                write = frontier.write if order["kind"]=="writing" else discovery.integrate
-                try:
-                    raw,refs,msg = write(order,dict(program=program,report=report),self.infer,
-                                         frontier.instructions(goal,view))
-                except prototypes.BadLink:
-                    pass
+                asset = dict(program=program,report=report)
+                if "fragment" in work["finding"]:
+                    from cpe.studio import amend
+                    held = self.book[last["selected"]-1]
+                    amend.bound(graph,held,last["selected"])
+                    require(amend.eligible(order,held), "ineligible edit")
+                    fragment = amend.propose(order,asset,goal["question"],self.infer)
+                    part = work["finding"]["fragment"]
+                    finding["fragment"] = part
+                    question = graph.get(work["assembly"])["parents"][0]
+                    node = graph.get(part)
+                    require(node["kind"]=="fragment" and node["value"]==fragment
+                            and node["parents"]==[question,origin], "detached fragment")
+                    joined = amend.combine(order,held,fragment,goal,self.infer) if fragment else None
+                    info["fragment_size"] = len(fragment)
+                    if joined:
+                        raw,refs,msg,seq = joined
+                        finding.update(base=held["candidate"],sequence=seq)
+                        info.update(held_units=sum(i.startswith("p") for i in seq),
+                                    new_units=sum(i.startswith("n") for i in seq),sequence=seq)
+                if raw is None:
+                    write = frontier.write if order["kind"]=="writing" else discovery.integrate
+                    try:
+                        raw,refs,msg = write(order,asset,self.infer,frontier.instructions(goal,view))
+                    except prototypes.BadLink:
+                        pass
             if not compose.clean(raw,10000):
                 graph.withdraw(lease,"distinct targets collapsed" if pair else "unusable assembly")
                 lease,refs = None,[]
@@ -208,6 +234,8 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False, au
     if origin:
         evidence = d["finding"].get("table")
         extras = [evidence] if evidence and evidence!=origin else []
+        if "sequence" in d["finding"]:
+            extras.extend([d["finding"]["fragment"], d["finding"]["base"]])
         if d["finding"].get("interpretation"):
             extras.append(link["parents"][-1])
         require(link["parents"][1:]==[origin]+extras,"missing dependency")
@@ -342,7 +370,7 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
         return row
     products = candidates(data,mode)
     require(products.keys()==grades.keys(), "coverage")
-    if mode=="frontier":
+    if mode in ("frontier","amend"):
         require(all(grades[name]["product"]==digest(product.encode()) for name,product in products.items()),
                 "different product graded")
     g = Lineage(**data["trial_graph"])
@@ -356,7 +384,7 @@ def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compo
             and ops.count("measure")==sum(t["device"]=="prototype/1" for t in tools), "routing")
     root, = g.get(book[0]["candidate"])["parents"]
     require(g.get(root)["value"]==version(order), "order mismatch")
-    audit = FrontierAudit(order,g,operations) if mode=="frontier" else None
+    audit = FrontierAudit(order,g,operations,mode) if mode in ("frontier","amend") else None
     a,b,success = 0,0,False
     for i,(item,end) in enumerate(zip(book,times),1):
         m,n = item["calls"],item["tools"]

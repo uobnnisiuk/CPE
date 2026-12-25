@@ -6,7 +6,7 @@ from . import compose, experience, instruments as io, links, maker, rehearsal, s
 from .lineage import Lineage
 from .work import content
 
-MODES = ("resample", "accumulate", "isolate", "discover", "occlude", "longtrial", "exhibit", "spacious", "pieces", "weave", "recover","frontier")
+MODES = ("resample", "accumulate", "isolate", "discover", "occlude", "longtrial", "exhibit", "spacious", "pieces", "weave", "recover","frontier","amend")
 
 
 def prior(book):
@@ -102,8 +102,8 @@ def run(cell, order, infer, dispatch, exercise):
     def measure(source):
         return dispatch("calculate", "L1", lambda:cell.tool("L1",compose.DEVICE.spec,source),source)
 
-    developing = cell.mode in ("discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier")
-    extended = cell.mode in ("spacious","pieces","weave","recover","frontier")
+    developing = cell.mode in ("discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend")
+    extended = cell.mode in ("spacious","pieces","weave","recover","frontier","amend")
     board = None
     if extended:
         from . import pieces
@@ -152,7 +152,7 @@ def run(cell, order, infer, dispatch, exercise):
             from . import discovery
             result = discovery.develop(cell,order,book,ws,graph,root,infer,dispatch)
             if result is None:
-                require(cell.mode=="frontier" and ws.ready, "unexpected early stop")
+                require(cell.mode in ("frontier","amend") and ws.ready, "unexpected early stop")
                 break
             draft, message, discovery_record = result
             parents = [discovery_record["assembly"]]

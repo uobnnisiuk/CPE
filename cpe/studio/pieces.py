@@ -22,6 +22,10 @@ def stop(cell, book, board):
         return "source work list exhausted"
     if len(book)>=3 and all(x["repeat"] for x in book[-2:]):
         return "two repeated products"
+    # A new inquiry can require scope, extraction, review, an invalid join,
+    # fallback generation and a paired choice. Do not risk the retained work.
+    if getattr(cell,"mode",None) in ("frontier","amend") and not room(cell,6,3):
+        return "reserve public check and comparison"
     if not room(cell,3 if board else 5,1 if board else 3):
         return "reserve public check and comparison"
     return None
