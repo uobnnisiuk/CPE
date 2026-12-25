@@ -11,7 +11,7 @@ from . import dependencies, instruments as io, pieces, rehearsal, session
 from .lineage import Lineage
 from .work import content
 
-LINKED = ("whole", "fork", "crosscheck")
+LINKED = ("whole", "fork", "crosscheck", "anticipate")
 MODES = (*LINKED, "module","common","retire","reframe","relink","roomier","foothold","sustain")
 
 
