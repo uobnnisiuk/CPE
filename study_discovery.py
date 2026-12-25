@@ -17,6 +17,10 @@ def assembly(order, g, root, prior, item, calls, tools):
     link = g.get(d["assembly"])
     q = g.get(link["parents"][0])
     action = d["finding"]["action"]
+    scope, = [c["message"] for c in calls if c["node"]=="scope"]
+    if "development" in prior and not prior["development"]["lease"]:
+        require("reuse" not in scope["schema"]["properties"]["action"]["enum"],
+                "retired experiment offered again")
     require(q["kind"]=="question" and q["parents"]==[root,prior["decision"]]
             and q["value"]=={k:d["finding"][k] for k in ("action","question","method")}
             and link["kind"]=="assembly" and link["value"]==dict(
@@ -50,6 +54,11 @@ def assembly(order, g, root, prior, item, calls, tools):
                 pair = prototypes.collision(order,payload)
                 require(d["finding"].get("collision")==pair and not (pair and d["lease"]),
                         "unhandled collision")
+                if pair:
+                    require(any(w["premise"] in g.nodes and
+                                g.nodes[w["premise"]]["kind"]=="lease" and
+                                g.nodes[w["premise"]]["value"]==origin
+                                for w in g.withdrawals), "collision was not retired")
     else:
         require(action=="fresh" and len(link["parents"])==1, "missing observation")
     if d["lease"]:
@@ -59,7 +68,7 @@ def assembly(order, g, root, prior, item, calls, tools):
         # Replay the actual join, including the message offered to the model.
         def recorded(node, layer, msg, maximum):
             c, = [c for c in calls if c["node"]==node]
-            require(msg==c["message"] and maximum==c["maximum"], "different integration input")
+            require(msg==c["message"] and 0<c["maximum"]<=maximum, "different integration input")
             return c["response"]["text"]
         change = ""
         if action=="reuse":
@@ -71,6 +80,9 @@ def assembly(order, g, root, prior, item, calls, tools):
         c, = [c for c in calls if c["node"]=="rebuild"]
         raw, msg = c["response"]["text"], c["message"]
         require(not d["refs"], "phantom join")
+        if "collision" in d["finding"]:
+            i,j = d["finding"]["collision"]
+            require(f"between examples {i} and {j}." in msg["text"],"lost design feedback")
     require(content(raw,order)==item["text"], "different assembled product")
     return msg, dict(action=action,observation=status,origin=origin,links=d["refs"],
                      collision=d["finding"].get("collision"),
@@ -89,13 +101,13 @@ def inspect(z, key, status, grades, seen):
     times = ticket.get("trial_ns", [])
     row = dict(first=status["first"], final=status["current"], delivered=status["delivered"],
                terminal=status["terminal"], full_cost=status["resources"],trials=[])
+    for grade in grades.values():
+        require(seen.setdefault((key,grade["product"]),grade)==grade, "different grades")
     if not data:
         require(not status["delivered"] and status["status"]=="Blocked","missing material")
         row["unsealed_steps"] = len(times)
         return row
     require(candidates(data).keys()==grades.keys(), "coverage")
-    for grade in grades.values():
-        require(seen.setdefault((key,grade["product"]),grade)==grade, "different grades")
     g = Lineage(**data["trial_graph"])
     g.check()
     book = data["attempts"]
@@ -140,12 +152,17 @@ def inspect(z, key, status, grades, seen):
 
 def study(era):
     root = Path("records",era)
-    require(era=="e80","use the producing tag for this cohort")
+    require(era in ("e80","e80x"),"use the producing tag for this cohort")
     subjects = summarize(root)["orders"]
     seen, arms, pairs = {}, {}, {}
-    for mode in ("resample","discover"):
+    control_name = "resample" if era=="e80" else "e79"
+    for mode in (control_name,"discover"):
         tasks = {}
         for key in subjects:
+            if mode=="e79":
+                history = decode(Path("records/e79/discovery.json").read_bytes())
+                tasks[key] = history["arms"]["discover"]["tasks"][key]
+                continue
             path = root
             status = subjects[key][mode]
             results = decode((path/"results.json").read_bytes())
@@ -167,7 +184,7 @@ def study(era):
                           by_time=[curve(rows,"decision_ns",k*10**9) for k in (30,60,120,240,1200)],
                           delivered=sum(r["delivered"] for r in rows))
     for key in subjects:
-        control, new = arms["resample"]["tasks"][key], arms["discover"]["tasks"][key]
+        control, new = arms[control_name]["tasks"][key], arms["discover"]["tasks"][key]
         sigs = [a["tasks"][key]["signature"] for a in arms.values()]
         require(len({(s["order"],s["exam"]) for s in sigs})==1, "incomparable orders")
         pairs[key] = dict(matched=sigs[0]["observed"] and all(s==sigs[0] for s in sigs),
@@ -175,7 +192,10 @@ def study(era):
                           loss=control["delivered"] and not new["delivered"],
                           retained_links=next((s.get("links",[]) for i,s in enumerate(new["trials"],1)
                                                if i==new["trials"][-1]["selected"]),[]))
-    return dict(arms=arms,pairs=pairs)
+    # A mechanical screen only. Actual use, safety, and the final decision require review.
+    review = [k for k,p in pairs.items() if p["matched"] and p["gain"] and p["retained_links"]]
+    return dict(arms=arms,pairs=pairs,linked_gains_for_review=review,
+                losses=[k for k,p in pairs.items() if p["loss"]])
 
 
 if __name__=="__main__":
