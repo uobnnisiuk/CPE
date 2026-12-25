@@ -17,11 +17,11 @@ TEST = Need("test", "sandbox", "module+examples->checks/v1", "strict/v1", "local
 QA = Need("inspect-code", "sandbox", "module+examples->checks/v1", "strict/v1", "independent")
 
 
-def inspect(source, functions, *, observe=False, external=False, linked=False):
+def inspect(source, functions, *, observe=False, external=False):
     with tempfile.TemporaryDirectory() as temp:
         run = subprocess.run([sys.executable, "-I", "-B", WORKER], cwd=temp, env={},
                              input=encode(dict(source=source, functions=functions, observe=observe,
-                                               external=external, linked=linked)),
+                                               external=external)),
                              capture_output=True, timeout=5, check=True)
     return decode(run.stdout)
 
