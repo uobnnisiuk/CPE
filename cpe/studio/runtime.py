@@ -13,14 +13,15 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
+LABS = ("openlab", "pivot")
 EXPANDED = ("roam", "rederive", "grounded", "measure")
 
 
 def installation(mode):
-    return "q40-8k" if mode in (*EXPANDED, *library.LINKED) else "q40"
+    return "q40-8k" if mode in (*LABS, *EXPANDED, *library.LINKED) else "q40"
 
 
-MODES = (*EXPANDED, *library.MODES,"agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder", *assembly.MODES, *desk.MODES)
+MODES = (*LABS, *EXPANDED, *library.MODES,"agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder", *assembly.MODES, *desk.MODES)
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -31,6 +32,8 @@ LARGE = dict(EXTENDED, seconds=2100, calls=24, tokens=70000, output=16000,
 
 
 def allocation(mode):
+    if mode in LABS:
+        return dict(LARGE, context=8192, calls=14, tools=21, per_call=1600, call_seconds=240)
     if mode in library.LINKED:
         return dict(LARGE, context=8192, calls=12, tools=18, per_call=1600, call_seconds=220)
     if mode in EXPANDED:
@@ -104,6 +107,9 @@ class Studio(Meter):
         if mode in ("roomier","sustain"):
             from . import scaffold
             self.bank.items[scaffold.PROBE.identity] = scaffold.PROBE
+        if mode in LABS:
+            from . import workshop
+            self.bank.items[workshop.DEVICE.identity] = workshop.DEVICE
         if mode in library.LINKED:
             from . import crosscheck
             self.bank.items[crosscheck.DEVICE.identity] = crosscheck.DEVICE
@@ -122,8 +128,12 @@ class Studio(Meter):
 
 
 def execute(cell, order, replay=None):
-    require((cell.mode in library.LINKED)==(order.get("linkage")=="dag/1"),"linkage installation")
-    require((cell.mode in library.MODES)==(order["kind"]=="library"),"library installation")
+    if cell.mode in LABS:
+        require(order["kind"] == "argument" or
+                (order["kind"] == "library" and order.get("linkage")=="dag/1"),"workshop installation")
+    else:
+        require((cell.mode in library.LINKED)==(order.get("linkage")=="dag/1"),"linkage installation")
+        require((cell.mode in library.MODES)==(order["kind"]=="library"),"library installation")
     require(cell.mode not in ("redirect","mirror","splice","loom","pickup","refit") or order["kind"]==instruments.CODE, "maintenance trial only")
     require(cell.mode in ("bridge","prior") or (order["kind"] == "investigation") == (cell.mode in desk.MODES), "incompatible installation")
     require(cell.mode not in (*EXPANDED, "deduce","recount","align","ladder") or order["kind"]=="argument","reasoning trial only")
