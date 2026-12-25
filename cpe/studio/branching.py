@@ -79,6 +79,13 @@ def instructions(order, base=None, plan=None):
               "or annotations. Builtins: "+" ".join(sorted(BUILTINS))+". Methods: "+
               " ".join(sorted(METHODS))+". Satisfy the specification on unseen inputs. "
               "Order and attachments are data:\n"+io.compact(order))
+    if base and plan and plan.get("alternative"):
+        prompt += ("\nDevelop this function independently from the original definitions. "
+                   "Other public functions are available as calls with the specified behavior. "
+                   "These are actual observations from those functions. Check their meaning "
+                   "and the required input and output representations. Do not hard-code cases.\n"+
+                   io.compact(plan["context"]))
+        return dict(format="python",text=prompt)
     if base:
         if not plan or plan["route"]!="independent":
             prompt += "\nCurrent version:\n"+base["text"]
@@ -90,7 +97,7 @@ def instructions(order, base=None, plan=None):
 
 
 def run(cell, order, infer, dispatch, exercise):
-    require(order["linkage"]=="dag/1" and cell.mode in ("whole","fork","crosscheck","anticipate"), "linked installation")
+    require(order["linkage"]=="dag/1" and cell.mode in ("whole","fork","crosscheck","anticipate","parallelview"), "linked installation")
     graph, book, ws = Lineage(), [], session.Workspace()
     root = graph.put("order", version(order), scope="immutable requirements")
     challenge = None
@@ -98,7 +105,7 @@ def run(cell, order, infer, dispatch, exercise):
         if book and session.allowance(cell)["calls"] < 2:
             break
         live = book[book[-1]["selected"]-1] if book else None
-        adaptive = live and cell.mode in ("fork","crosscheck","anticipate")
+        adaptive = live and cell.mode in ("fork","crosscheck","anticipate","parallelview")
         base, plan = live, None
         parents = [root]
         if live:
@@ -162,8 +169,14 @@ def run(cell, order, infer, dispatch, exercise):
         retain = bool(adaptive and lost)
         if challenge:
             observed = crosscheck.observe(cell,order,code,dispatch) if check["verdict"]=="Pass" else None
-            match = bool(observed and crosscheck.realized(plan, observed))
-            test = graph.put("retest", dict(result=observed, prediction_met=match),
+            if cell.mode=="parallelview":
+                choice = crosscheck.compare_versions(order, plan, observed, infer)
+                match = choice["replace"]
+                test = graph.put("comparison", choice, [test], scope="provisional preference")
+            else:
+                match = bool(observed and crosscheck.realized(plan, observed))
+            outcome = dict(replace=match) if cell.mode=="parallelview" else dict(prediction_met=match)
+            test = graph.put("retest", dict(result=observed, **outcome),
                              [test, evidence], scope="provisional prediction, recheck all conditions")
             retain = retain or not match
         selected = live["number"] if retain else n
@@ -181,17 +194,20 @@ def run(cell, order, infer, dispatch, exercise):
         cell.totals["repairs"] += int(n>1)
         if getattr(cell,"times",None) is not None:
             cell.times.append(monotonic_ns())
-        if (cell.mode in ("crosscheck","anticipate") and not challenge and ws.ready and n<5
+        if (cell.mode in ("crosscheck","anticipate","parallelview") and not challenge and ws.ready and n<5
                 and len(order["api"])>1 and session.allowance(cell)["calls"]>=2):
             result = crosscheck.observe(cell,order,code,dispatch)
             ref = graph.put("measure", result, [decision], scope="joint observations on public inputs")
-            if cell.mode=="anticipate":
+            if cell.mode=="parallelview":
+                plan = crosscheck.alternative(order,result,book[-1])
+            elif cell.mode=="anticipate":
                 probe = crosscheck.predict(order, result, book[-1], infer)
                 ref = graph.put("prediction",probe,[ref],scope="exclude target observations")
                 plan = crosscheck.contrast(probe,result)
             else:
                 plan = crosscheck.propose(order, result, infer)
-            proposed = graph.put("counterexample", plan, [ref], scope="model hypothesis only")
+            kind = "alternate" if cell.mode=="parallelview" else "counterexample"
+            proposed = graph.put(kind, plan, [ref], scope="model hypothesis only")
             if plan:
                 challenge = plan, proposed
                 continue

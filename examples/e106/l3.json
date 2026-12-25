@@ -1,0 +1,108 @@
+{
+  "api": [
+    {
+      "name": "hourly_output",
+      "purpose": "Return a list of bottle counts, one per complete hour in time order. Keep zero counts.",
+      "tests": [
+        {
+          "args": [
+            [
+              984,
+              7,
+              7,
+              20
+            ]
+          ],
+          "expected": [
+            23,
+            0,
+            13
+          ]
+        },
+        {
+          "args": [
+            [
+              120,
+              132,
+              170,
+              171
+            ]
+          ],
+          "expected": [
+            12,
+            38,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "peak_start",
+      "purpose": "Return the zero-based index of the first hour of the busiest two consecutive hours. Return -1 if there are fewer than two complete hours.",
+      "tests": [
+        {
+          "args": [
+            [
+              110,
+              120,
+              152,
+              186,
+              190
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              990,
+              6,
+              14,
+              30
+            ]
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "name": "packing_counts",
+      "purpose": "Return a list of two integers giving the number of full cases and the number of loose bottles left over, in that order.",
+      "tests": [
+        {
+          "args": [
+            [
+              970,
+              10,
+              24
+            ]
+          ],
+          "expected": [
+            2,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              101,
+              113,
+              125
+            ]
+          ],
+          "expected": [
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "counter.md": "The first reading is a baseline. Each finished bottle advances the counter by one. It rolls from 999 to 0 and is never reset during a shift. The line produces fewer than 1000 bottles in any one hour. Equal consecutive readings mean the line was idle.",
+    "shift.md": "Number the hours from zero. For the busiest pair, compare the total bottles produced in every pair of adjacent hours, including overlapping pairs. Take the earliest pair in a tie. For packing, pool all bottles produced during the recorded hours and fill as many cases of 24 as possible."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our bottling line needs a shift report library. Each xs lists 0 to 13 hourly counter readings in chronological order, as integers from 0 to 999. Report only complete hours between consecutive readings. With fewer than two readings there is no recorded production."
+}
