@@ -55,6 +55,42 @@ def linked_contract(tree, contracts):
     return layout
 
 
+
+def sample(source, spec):
+    """This operation returns observations only. No inspection verdict."""
+    from ..plant import decode, encode, Halt
+    try:
+        proc = subprocess.run([sys.executable, "-I", "-S", "-B", Path(__file__).resolve(), "--sample"],
+                              cwd="/", env={}, close_fds=True, timeout=3, check=True,
+                              input=encode(dict(source=source, spec=spec)),
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        return decode(proc.stdout)
+    except (Halt, OSError, ValueError, subprocess.SubprocessError, RecursionError):
+        return None
+
+
+def matrix(source, names, probes):
+    require(1 <= len(probes) <= 8 and all(type(x) is list for x in probes), "probes")
+    tree = ast.parse(source)
+    linked_contract(tree,{n:dict(args=["xs"],uses=[]) for n in names})
+    env = {"__builtins__":BUILTINS.copy()}
+    exec(compile(tree,"<candidate>","exec"),env)
+    rows = []
+    for xs in probes:
+        row = {}
+        for name in names:
+            args = xs.copy()
+            value = env[name](args)
+            require(worker.exact(args,xs), "mutation")
+            values = value if type(value) is list else [value]
+            require(len(values)<=40 and all(type(v) in (int,bool,str) for v in values),
+                    "unsupported return")
+            require(len(json.dumps(value))<=1024 and "<|" not in str(value),"oversize")
+            row[name] = value
+        rows.append(row)
+    return rows
+
+
 if __name__ == "__main__":
     if not (sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode):
         raise SystemExit(1)
@@ -68,6 +104,10 @@ if __name__ == "__main__":
         raise SystemExit(1)
     worker.isolate()
     job = json.loads(raw)
+    if sys.argv[1:]==["--sample"]:
+        answer = matrix(job["source"], **job["spec"])
+        os.write(1,json.dumps(answer,allow_nan=False).encode()+b"\n")
+        os._exit(0)
     require(job.keys()=={"source","functions","observe"}, "unexpected payload")
     layout = {}
 

@@ -3,7 +3,7 @@ from time import monotonic_ns
 
 from ..generative.worker import BUILTINS, METHODS
 from ..plant import require, version
-from . import instruments as io, revision, scaffold, session
+from . import crosscheck, instruments as io, revision, scaffold, session
 from .lineage import Lineage
 from .work import content
 
@@ -90,19 +90,23 @@ def instructions(order, base=None, plan=None):
 
 
 def run(cell, order, infer, dispatch, exercise):
-    require(order["linkage"]=="dag/1" and cell.mode in ("whole","fork"), "linked installation")
+    require(order["linkage"]=="dag/1" and cell.mode in ("whole","fork","crosscheck"), "linked installation")
     graph, book, ws = Lineage(), [], session.Workspace()
     root = graph.put("order", version(order), scope="immutable requirements")
+    challenge = None
     for n in range(1, 6):
         if book and session.allowance(cell)["calls"] < 2:
             break
         live = book[book[-1]["selected"]-1] if book else None
-        adaptive = live and cell.mode=="fork"
+        adaptive = live and cell.mode in ("fork","crosscheck")
         base, plan = live, None
         parents = [root]
         if live:
             parents.append(book[-1]["decision"])
-            if adaptive:
+            if challenge:
+                plan, evidence = challenge
+                parents.append(evidence)
+            elif adaptive:
                 # Give an unsuccessful alternative one further turn. Retained work is immutable.
                 if (book[-1] is not live and book[-1]["units"] and n%2==1
                         and set(book[-1]["trace"]["passed"])-set(live["trace"]["passed"])):
@@ -156,6 +160,12 @@ def run(cell, order, infer, dispatch, exercise):
         now = set(observation["passed"])
         lost, added = sorted(before-now), sorted(now-before)
         retain = bool(adaptive and lost)
+        if challenge:
+            observed = crosscheck.observe(cell,order,code,dispatch) if check["verdict"]=="Pass" else None
+            match = bool(observed and crosscheck.realized(plan, observed))
+            test = graph.put("retest", dict(result=observed, prediction_met=match),
+                             [test, evidence], scope="provisional prediction, recheck all conditions")
+            retain = retain or not match
         selected = live["number"] if retain else n
         reason = "explore separately" if retain else "working version"
         decision = graph.put("retain", dict(selected=selected, lost=lost, added=added), [test],
@@ -171,6 +181,15 @@ def run(cell, order, infer, dispatch, exercise):
         cell.totals["repairs"] += int(n>1)
         if getattr(cell,"times",None) is not None:
             cell.times.append(monotonic_ns())
+        if (cell.mode=="crosscheck" and not challenge and ws.ready and n<5
+                and len(order["api"])>1 and session.allowance(cell)["calls"]>=2):
+            result = crosscheck.observe(cell,order,code,dispatch)
+            ref = graph.put("measure", result, [decision], scope="joint observations on public inputs")
+            plan = crosscheck.propose(order, result, infer)
+            proposed = graph.put("counterexample", plan, [ref], scope="model hypothesis only")
+            if plan:
+                challenge = plan, proposed
+                continue
         if ws.ready or (n>=4 and book[-2]["repeat"] and book[-1]["repeat"]):
             break
     graph.check()

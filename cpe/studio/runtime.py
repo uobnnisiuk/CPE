@@ -104,6 +104,9 @@ class Studio(Meter):
         if mode in ("roomier","sustain"):
             from . import scaffold
             self.bank.items[scaffold.PROBE.identity] = scaffold.PROBE
+        if mode in library.LINKED:
+            from . import crosscheck
+            self.bank.items[crosscheck.DEVICE.identity] = crosscheck.DEVICE
         if mode in library.MODES:
             self.bank.items[library.PART.identity] = library.PART
         for device in work.DEVICES:
