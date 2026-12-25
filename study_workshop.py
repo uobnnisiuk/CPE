@@ -96,7 +96,7 @@ def report(era):
     orders, outcomes, totals = {},Counter(),Counter()
     for key, arms in costs["orders"].items():
         pair, signatures = {},[]
-        for mode in ("openlab","pivot"):
+        for mode in decode(read(Path("examples")/era/"manifest.json"))["modes"]:
             cost = arms[mode]
             sig, item = receipt(root,mode,key,records["arms"][mode][key],
                                 cost,curves["arms"][mode][key])
@@ -104,16 +104,19 @@ def report(era):
             pair[mode] = item
             for field in ("calls","tools","input_tokens","output_tokens","intervention","wall_ns"):
                 totals[field] += cost["resources"][field]
-        a,b = pair.values()
-        require(signatures[0]["order"]==signatures[1]["order"] and
-                signatures[0]["installation"]==signatures[1]["installation"], "unmatched installations")
-        same = signatures[0]==signatures[1] and a["initial"] is not None
-        if same:
-            require(a["initial"]==b["initial"],"different initial assessment")
-        outcome = ("both" if a["shipped"] and b["shipped"] else "openlab_only" if a["shipped"]
-                   else "pivot_only" if b["shipped"] else "neither")
+        same = None
+        require(len({s["order"] for s in signatures})==1 and
+                len({s["installation"] for s in signatures})==1, "unmatched installations")
+        if len(pair)==2:
+            a,b = pair.values()
+            same = signatures[0]==signatures[1] and a["initial"] is not None
+            if same:
+                require(a["initial"]==b["initial"],"different initial assessment")
+        winners = [name for name,v in pair.items() if v["shipped"]]
+        outcome = ("both" if len(winners)==2 else winners[0]+"_only" if winners else "neither")
         outcomes.update([outcome])
-        outcomes.update(orders=1,matched=int(same),first=int(same and a["initial"] is True),
+        outcomes.update(orders=1,matched=int(bool(same)),
+                        first=int(bool(same) and a["initial"] is True),
                         missed_winner=sum(bool(v["qualified"]) and not v["shipped"] for v in pair.values()))
         orders[key] = dict(same_first=same, signatures=signatures, arms=pair, outcome=outcome)
     return dict(orders=orders, outcomes=outcomes, resources=totals)
