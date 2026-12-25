@@ -48,6 +48,9 @@ def join(order, first, second=None):
                 and sum(isinstance(n,ast.Return) for n in ast.walk(fn))==1
                 and arg!="partial", "stage lacks a single join point")
         continuation = body(second, "finish", "partial")
+        expect(not any(isinstance(n,ast.Name) and
+                       (n.id==arg or (n.id=="partial" and not isinstance(n.ctx,ast.Load)))
+                       for n in ast.walk(continuation)), "rebound or bypassed intermediate")
         expect(any(isinstance(n,ast.Name) and n.id=="partial" and isinstance(n.ctx,ast.Load)
                     for n in ast.walk(continuation)), "unused intermediate")
         fn.body[-1] = ast.Assign(targets=[ast.Name("partial",ast.Store())],value=last.value)
@@ -57,6 +60,19 @@ def join(order, first, second=None):
     except (ValueError, RecursionError, OverflowError) as exc:
         raise BadLink("assembly too complex") from exc
     return result+"\n"
+
+
+def collision(order, payload):
+    """A deterministic finish(partial) cannot separate this pair of serialized inputs."""
+    observed = payload["observed"]
+    cases = order["examples"]
+    require(len(observed)==len(cases),"unpaired observations")
+    for j, later in enumerate(observed):
+        for i, earlier in enumerate(observed[:j]):
+            if (encode(earlier)==encode(later) and
+                    not exact(cases[i]["expected"],cases[j]["expected"])):
+                return [i+1,j+1]
+    return None
 
 
 def measure(order, program):

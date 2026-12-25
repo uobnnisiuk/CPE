@@ -4,7 +4,7 @@ import sys
 from zipfile import ZipFile
 
 from cpe.plant import decode, encode, require, version
-from cpe.studio import discovery
+from cpe.studio import discovery, instruments as io, prototypes
 from cpe.studio.lineage import Lineage
 from cpe.studio.work import content
 from studio_evidence import candidates
@@ -46,6 +46,10 @@ def assembly(order, g, root, prior, item, calls, tools):
         if status=="recorded":
             payload = report["payload"]
             require(d["finding"]["evidence"]==payload, "missing evidence")
+            if order["kind"]==io.CODE:
+                pair = prototypes.collision(order,payload)
+                require(d["finding"].get("collision")==pair and not (pair and d["lease"]),
+                        "unhandled collision")
     else:
         require(action=="fresh" and len(link["parents"])==1, "missing observation")
     if d["lease"]:
@@ -57,7 +61,11 @@ def assembly(order, g, root, prior, item, calls, tools):
             c, = [c for c in calls if c["node"]==node]
             require(msg==c["message"] and maximum==c["maximum"], "different integration input")
             return c["response"]["text"]
-        raw, refs, msg = discovery.integrate(order,dict(program=program,report=report),recorded)
+        change = ""
+        if action=="reuse":
+            change = ("\nNew objective for this revision: "+io.compact(q["value"])+
+                      "\nPrevious public screen: "+io.compact(prior["screen"])[:550])
+        raw, refs, msg = discovery.integrate(order,dict(program=program,report=report),recorded,change)
         require(refs==d["refs"], "different dependencies")
     else:
         c, = [c for c in calls if c["node"]=="rebuild"]
@@ -65,6 +73,7 @@ def assembly(order, g, root, prior, item, calls, tools):
         require(not d["refs"], "phantom join")
     require(content(raw,order)==item["text"], "different assembled product")
     return msg, dict(action=action,observation=status,origin=origin,links=d["refs"],
+                     collision=d["finding"].get("collision"),
                      assembled=bool(d["lease"]),integrated=bool(d["refs"]))
 
 
@@ -131,16 +140,14 @@ def inspect(z, key, status, grades, seen):
 
 def study(era):
     root = Path("records",era)
-    require(era in ("e79","e80"),"cohort")
+    require(era=="e80","use the producing tag for this cohort")
     subjects = summarize(root)["orders"]
     seen, arms, pairs = {}, {}, {}
-    for mode in (("resample","accumulate","discover") if era=="e79" else ("resample","discover")):
+    for mode in ("resample","discover"):
         tasks = {}
         for key in subjects:
             path = root
-            if era=="e79" and mode!="discover":
-                path = root.parent/{"math":"e77","transfer":"e78x"}[key]
-            status = summarize(path)["orders"][key][mode]
+            status = subjects[key][mode]
             results = decode((path/"results.json").read_bytes())
             grades = results["arms"][mode][key]["grades"]
             exam, = [value for name,value in results["criteria"].items() if name.startswith(key+".exam.")]

@@ -1,0 +1,14 @@
+{
+  "kind": "maintenance",
+  "request": "Repair the facilities team's dispatch board. After an update, a room can appear twice or in the wrong position. Return the list of room labels still awaiting a visit, in dispatch order.",
+  "files": {
+    "module.py": "def dispatch(log):\n    queue = {}\n    for row in log:\n        if row.strip():\n            status, room = row.strip().split(None, 1)\n            if status == 'closed':\n                queue.pop(room, None)\n            else:\n                queue[room] = status\n    return [r for s in ('urgent', 'routine') for r in queue if queue[r] == s]\n",
+    "desk.md": "The log starts with an empty board and runs from oldest to newest. Blank rows are ignored. Every other row contains a lowercase status (routine, urgent or closed) followed by a room label of one or more words. Spaces and tabs can vary throughout. Labels match regardless of capitalization or extra whitespace. Display the latest spelling with single spaces between words and no surrounding whitespace. All text is ASCII.\nA routine or urgent entry opens a visit or updates its priority. A room keeps its original opening time through any updates. A closed entry removes the room if present. A later visit to that room starts fresh. Urgent visits come first, then routine ones. Within each group the oldest open visit comes first."
+  },
+  "examples": [
+    {"args": [["routine Oak Hall", "urgent Studio", "urgent OAK  Hall"]], "expected": ["OAK Hall", "Studio"]},
+    {"args": [["urgent Atrium", "routine Gym", "closed atrium", "routine ATRIUM"]], "expected": ["Gym", "ATRIUM"]},
+    {"args": [["routine East", "urgent West", "urgent North", "routine west"]], "expected": ["North", "East", "west"]},
+    {"args": [["", "  routine   Store\t  3  ", "closed Loft"]], "expected": ["Store 3"]}
+  ]
+}

@@ -66,3 +66,37 @@ class Experiments(unittest.TestCase):
                 with self.assertRaises(Halt):
                     graph.get(previous["lease"])
                 self.assertEqual(graph.get(previous["origin"])["kind"],"measurement")
+
+    def test_irrecoverable_projection(self):
+        case = dict(self.code,examples=[*self.code["examples"],dict(args=[[1]],expected=[1])])
+        self.assertEqual(p.collision(case,dict(observed=[[],[]])),[1,2])
+        self.assertIsNone(p.collision(case,dict(observed=[[1],[True]])))
+        self.assertIsNone(p.collision(dict(case,examples=2*self.code["examples"]),dict(observed=[0,0])))
+        for body in ("partial = []\n    return partial","return xs + partial",
+                     "return [partial for partial in partial]"):
+            with self.assertRaises(p.BadLink):
+                p.join(case,self.stage,"def finish(partial):\n    "+body)
+        cell = SimpleNamespace(mode="discover",log=Mock(),times=[],inference_limits=runtime.EXTENDED,
+                   totals=dict(calls=0,tools=0,input_tokens=0,output_tokens=0,repairs=0))
+        cell.tool = lambda who,spec,*args:p.experiment(*args)
+        requested = []
+        def infer(node, layer, msg, limit):
+            requested.append(node)
+            if node=="scope":
+                if requested.count("scope")==2:
+                    self.assertNotIn("834567",msg["text"])
+                    self.assertIn("collision",msg["text"])
+                    self.assertNotIn("reuse",msg["schema"]["properties"]["action"]["enum"])
+                    return '{"question":"why","method":"other","action":"fresh"}'
+                return '{"question":"why","method":"split","action":"new"}'
+            if node=="prototype":
+                self.assertIn("Public examples",msg["text"])
+                return "    return [834567]"
+            if node=="rebuild" and requested.count("scope")==1:
+                self.assertIn("examples 1 and 2",msg["text"])
+                return "def f(xs):\n    return []"
+            return ("def f(xs):\n    return [sum(xs)]" if node=="rebuild" else "def f(xs):\n    return [0]")
+        data = iterations.run(cell,case,infer,lambda a,b,f,d:f(),lambda text:io.incident(case,text))
+        self.assertNotIn("complete_stage",requested)
+        self.assertEqual(data["terminal"],"submit")
+        self.assertEqual(len(data["trial_graph"]["withdrawals"]),1)
