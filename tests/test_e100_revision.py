@@ -160,3 +160,23 @@ class GroundedTests(unittest.TestCase):
         shown = revision.available(dict(target="test",scope="full",runs=runs))
         self.assertIsNone(shown["value"])
         self.assertFalse(shown["runs"])
+
+    def test_required_instrument_is_only_a_working_measurement(self):
+        s = DesignRevision()
+        for answer in [s.question, dict(s.question, route="rethink")]:
+            replies = [s.first, answer, s.model, s.wrong, s.second, s.right,
+                       {"choice":"new", "reason":"reconsidered"}]
+            stats, material, prompts, graph = s.produce(replies, mode="measure")
+            self.assertEqual(stats["status"], "Review")
+            self.assertEqual(runtime.allocation("measure"), runtime.allocation("grounded"))
+            self.assertNotIn("ALPHA", prompts["instrument"][0])
+            self.assertEqual(material["current"].strip(), s.second)
+            self.assertEqual(len(prompts["instrument"]), 1)
+
+    def test_optional_measurement_can_be_skipped(self):
+        s = DesignRevision()
+        replies = [s.first, dict(s.question, route="rethink"), s.second,
+                   {"choice":"old", "reason":"read again"}]
+        stats, material, prompts, graph = s.produce(replies, mode="grounded")
+        self.assertNotIn("instrument", prompts)
+        self.assertEqual(material["current"], material["first"])
