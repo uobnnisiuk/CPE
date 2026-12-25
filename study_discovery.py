@@ -12,7 +12,7 @@ from study_e77 import check_offsets, curve, measure
 from study_freedom import summarize
 
 
-def assembly(order, g, root, prior, item, calls, tools):
+def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False):
     d = item["development"]
     link = g.get(d["assembly"])
     q = g.get(link["parents"][0])
@@ -93,7 +93,8 @@ def assembly(order, g, root, prior, item, calls, tools):
         if action=="reuse":
             change = ("\nNew objective for this revision: "+io.compact(q["value"])+
                       "\nPrevious public screen: "+io.compact(prior["screen"])[:550])
-        raw, refs, msg = discovery.integrate(order,dict(program=program,report=report),recorded,change)
+        raw, refs, msg = discovery.integrate(order,dict(program=program,report=report),recorded,change,
+                                           hide_values=hide_values)
         require(refs==d["refs"], "different dependencies")
     else:
         c, = [c for c in calls if c["node"]=="rebuild"]
@@ -109,7 +110,7 @@ def assembly(order, g, root, prior, item, calls, tools):
                      assembled=bool(d["lease"]),integrated=bool(d["refs"]))
 
 
-def inspect(z, key, status, grades, seen):
+def inspect(z, key, status, grades, seen, *, hide_values=False):
     job = key+"/runs/job/"
     order = decode(z.read(key+"/input.json"))
     ticket = decode(z.read(key+".json"))
@@ -147,7 +148,7 @@ def inspect(z, key, status, grades, seen):
             msg,changes = draft["message"], {}
             require(content(draft["response"]["text"],order)==item["text"],"initial draft")
         else:
-            msg,changes = assembly(order,g,root,book[i-2],item,stage,tools[b:n])
+            msg,changes = assembly(order,g,root,book[i-2],item,stage,tools[b:n],hide_values=hide_values)
             require(candidate["parents"]==[item["development"]["assembly"]], "different join")
         require(candidate["kind"]=="candidate" and candidate["value"]==dict(
             number=i,prompt=version(msg),text=version(item["text"])), "different draft")
