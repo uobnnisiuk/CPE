@@ -69,3 +69,51 @@ class WorkTests(unittest.TestCase):
                             status="recorded"),[ref],scope="local")
         with self.assertRaises(Halt):
             b.view(g,dict(kind="argument",request="New question",files={}))
+
+    def test_public_numbers_and_source_withdrawal(self):
+        graph, board = Lineage(), pieces.Board()
+        order = dict(kind="argument",request="Two observations.",files={})
+        source = "def trial():\n    return {'x': 6}"
+        question = graph.put("question","what",scope="open")
+        ref = graph.put("prototype",source,[question],scope="order")
+        board.evidence = graph.put("measurement",dict(artifact=version(source),contract=version(order),
+                                    status="recorded",payload={"x":6}),[ref],scope="experiment")
+        def produce(text):
+            return board.perform(None,order,graph,question,dict(action="add",need="first"),
+                                 lambda *args:text,None)
+        self.assertEqual(produce("Measured @unknown."),"unknown field")
+        self.assertFalse(board.slots)
+        self.assertEqual(produce("Measured @x."),"p1")
+        self.assertEqual(produce("Measured @x."),"unchanged")
+        self.assertEqual(board.read(graph),dict(p1="Measured 6."))
+        graph.withdraw(ref,"changed experiment")
+        with self.assertRaises(Halt):
+            board.read(graph)
+        graph.check()
+
+    def test_unavailable_authority(self):
+        graph, board = Lineage(), pieces.Board()
+        order = dict(kind="writing",request="Write.",files={})
+        cell = SimpleNamespace(inference_limits=runtime.LARGE,
+                               totals=dict(calls=1,tools=1,input_tokens=1000,output_tokens=900))
+        for choice in ("finish","edit p1","approve","deploy","assemble","restart"):
+            goal, actions = board.propose(cell,graph,order,[dict(text="A draft",screen={})],
+                False,lambda *args:'{"action":"'+choice+'","need":"unchecked"}')
+            self.assertIsNone(goal)
+            self.assertNotIn(choice,actions)
+
+    def test_distinguish_authorship_and_inclusion(self):
+        from study_pieces import disposition
+        g = Lineage()
+        root = g.put("order","contract",scope="frozen")
+        parts = [g.put("part",dict(references=[name]),[root],scope="tentative")
+                 for name in ["k1","k2","k3"]]
+        rows = []
+        for group in ([],parts[:2],parts[1:]):
+            ref = g.put("candidate","draft",group or [root],scope="draft")
+            rows.append(dict(candidate=ref,selected=1,development=dict(slots=dict(enumerate(group)))))
+        data = dict(attempts=rows,trial_graph=g.__dict__)
+        self.assertEqual(disposition(data)["in_selected"],0)
+        rows[-1]["selected"] = 3
+        report = disposition(data)
+        self.assertEqual((report["created"],report["in_selected"],report["reused_in_selected"]),(3,2,1))

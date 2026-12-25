@@ -110,7 +110,7 @@ def assembly(order, g, root, prior, item, calls, tools, *, hide_values=False):
                      assembled=bool(d["lease"]),integrated=bool(d["refs"]))
 
 
-def inspect(z, key, status, grades, seen, *, hide_values=False):
+def inspect(z, key, status, grades, seen, *, hide_values=False, mode=None, compose_parts=None):
     job = key+"/runs/job/"
     order = decode(z.read(key+"/input.json"))
     ticket = decode(z.read(key+".json"))
@@ -128,12 +128,14 @@ def inspect(z, key, status, grades, seen, *, hide_values=False):
         require(not status["delivered"] and status["status"]=="Blocked","missing material")
         row["unsealed_steps"] = len(times)
         return row
-    require(candidates(data).keys()==grades.keys(), "coverage")
+    require(candidates(data,mode).keys()==grades.keys(), "coverage")
     g = Lineage(**data["trial_graph"])
     g.check()
     book = data["attempts"]
     check_offsets(times,book,calls,tools,ticket["production_ns"])
-    require(ops.count("commission")==ops.count("assemble")==len(book)-1
+    commissions = (sum(h["operation"]=="develop" for h in data["workspace"]["history"])
+                   if compose_parts else len(book)-1)
+    require(ops.count("commission")==commissions and ops.count("assemble")==len(book)-1
             and ops.count("project")==sum(t["device"]=="scratch-search/1" for t in tools)
             and ops.count("measure")==sum(t["device"]=="prototype/1" for t in tools), "routing")
     root, = g.get(book[0]["candidate"])["parents"]
@@ -148,7 +150,10 @@ def inspect(z, key, status, grades, seen, *, hide_values=False):
             msg,changes = draft["message"], {}
             require(content(draft["response"]["text"],order)==item["text"],"initial draft")
         else:
-            msg,changes = assembly(order,g,root,book[i-2],item,stage,tools[b:n],hide_values=hide_values)
+            if compose_parts:
+                msg,changes = compose_parts(order,g,root,book[i-2],item,stage,tools[b:n])
+            else:
+                msg,changes = assembly(order,g,root,book[i-2],item,stage,tools[b:n],hide_values=hide_values)
             require(candidate["parents"]==[item["development"]["assembly"]], "different join")
         require(candidate["kind"]=="candidate" and candidate["value"]==dict(
             number=i,prompt=version(msg),text=version(item["text"])), "different draft")
