@@ -14,6 +14,8 @@ def room(cell, calls, tools):
 
 
 def stop(cell, book, board):
+    if board and board.last=="assembled sources":
+        return "source work list exhausted"
     if len(book)>=3 and all(x["repeat"] for x in book[-2:]):
         return "two repeated products"
     if not room(cell,3 if board else 5,1 if board else 3):
@@ -160,6 +162,8 @@ class Board:
             if not goal:
                 self.last = "invalid work request"
                 break
+            if cell.mode=="weave" and not steps and len(book)==1 and "experiment" in actions:
+                goal = dict(goal,action="experiment")
             def approve():
                 require(goal["action"] in actions,"work outside proposal scope")
                 return graph.put("question",goal,[root,book[-1]["decision"],*self.slots.values()]+
@@ -171,6 +175,12 @@ class Board:
             step = dict(question=ref,result=result,observation=self.evidence,slots=dict(self.slots))
             steps.append(step)
             ws.record("develop",ref,step)
+            if cell.mode=="weave" and result=="experiment recorded":
+                from . import weave
+                amount = len(graph.get(self.evidence)["value"]["payload"])
+                if room(cell,amount+2,1):
+                    weave.develop(self,cell,order,book,ws,graph,root,infer,dispatch,steps)
+                    break
             if result in ("assemble","finish"):
                 break
         if not self.slots or self.slots==initial:

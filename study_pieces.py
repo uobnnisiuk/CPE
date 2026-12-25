@@ -29,12 +29,27 @@ def assembled(order, graph, root, prior, item, calls, tools):
     parts = [graph.get(k) for k in join["parents"][1:]]
     messages = [c["response"]["text"] for c in calls if c["node"]=="part"]
     actions = []
+    passages = [c for c in calls if c["node"]=="use_passage"]
+    sequence = [s["passage"] for s in steps if "passage" in s]
+    require(len(passages)==len(sequence)==len(set(sequence)), "different source count")
+    if sequence:
+        from cpe.studio import links,weave
+        index = weave.inputs(order,graph,steps[-1]["observation"])
+        select, = [c for c in calls if c["node"]=="arrange"]
+        require(sequence==weave.arrange(order,index,lambda *a:select["response"]["text"]),
+                "different design")
+    choices = iter(passages)
     for step in steps:
         node = graph.get(step["question"])
         require(node["kind"]=="question" and node["parents"][:2]==[root,prior["decision"]],
                 "work on wrong contract or iteration")
         goal = node["value"]
         actions.append(goal["action"])
+        if "passage" in step:
+            key = step["passage"]
+            response = next(choices)["response"]["text"]
+            selection = links.read_reply(response,["use","text"])
+            expected = weave.render(index[key],selection)
         if step["result"] in step["slots"]:
             made = graph.get(step["slots"][step["result"]])
             require(made["parents"][0]==step["question"],"different question")
@@ -47,7 +62,11 @@ def assembled(order, graph, root, prior, item, calls, tools):
                         report["contract"]==version(order) and report["artifact"]==version(program["value"])
                         and report["status"]=="recorded", "unbound measurement")
                 fields = report["payload"]
-            require(any(matches(raw,order,fields,made["value"]) for raw in messages), "part not generated")
+            if "passage" in step:
+                require(made["value"]["references"]==[key] and made["value"]["text"]==expected,
+                        "different inclusion")
+            else:
+                require(any(matches(raw,order,fields,made["value"]) for raw in messages), "part not generated")
     for part in parts:
         require(part["kind"]=="part" and version(part)==slots[part["value"]["slot"]],"mismatched unit")
     require(content("\n".join(p["value"]["text"] for p in parts),order)==item["text"],"regenerated join")
@@ -92,8 +111,8 @@ def disposition(material):
 def analyze(root):
     summary = summarize(root)
     grades = decode((root/"results.json").read_bytes())["arms"]
-    seen, arms, first = {}, {}, {}
-    for mode in ("spacious","pieces"):
+    seen, arms, first, budgets = {}, {}, {}, {}
+    for mode in decode((root/"campaign.json").read_bytes())["modes"]:
         tasks = {}
         with ZipFile(root/(mode+".zip")) as z:
             for key, variants in summary["orders"].items():
@@ -104,9 +123,9 @@ def analyze(root):
                 calls = [e["details"] for e in events if e["event"]=="Inference"]
                 initial = version({k:calls[0].get(k) for k in
                                    ("device","seed","message","maximum","response")}) if calls else None
-                require(status["limits"]==variants["spacious"]["limits"],"different allocation")
+                require(status["limits"]==budgets.setdefault(key,status["limits"]),"different allocation")
                 code = decode(z.read(key+"/input.json"))["kind"]==io.CODE
-                builder = (mode=="pieces" and not code)
+                builder = (mode in ("weave","pieces") and not code)
                 row = inspect(z,key,status,grades[mode][key]["grades"],seen,mode=mode,
                               compose_parts=assembled if builder else None)
                 history = material["workspace"]["history"] if material else []
@@ -129,4 +148,4 @@ def analyze(root):
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(analyze(Path("records/e84"))))
+    sys.stdout.buffer.write(encode(analyze(Path(sys.argv[1] if len(sys.argv)>1 else "records/e84"))))
