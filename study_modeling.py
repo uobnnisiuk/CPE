@@ -108,6 +108,26 @@ def account(order, material, events, assembly=False):
     return audit
 
 
+def repeat_scores(previous, outcomes, key):
+    """Compare grades only for identical bytes and the same acceptance contract."""
+    earlier = decode(read(Path("records")/previous/"results.json"))
+    exam = key+".exam.md"
+    require(earlier["criteria"][exam]==outcomes["criteria"][exam],"criterion drift")
+    def unique(campaign):
+        rows = {}
+        for mode,runs in campaign["arms"].items():
+            for name,trial in runs[key]["grades"].items():
+                if name.startswith("trial"):
+                    item = dict(votes=trial["votes"],passed=trial["passed"])
+                    found = rows.setdefault(trial["product"],dict(grade=item,appearances=[]))
+                    require(found["grade"]==item,"vote drift within one review")
+                    found["appearances"].append([mode,name])
+        return rows
+    a,b = unique(earlier),unique(outcomes)
+    return {p:dict(earlier=a[p],later=b[p],same=a[p]["grade"]==b[p]["grade"])
+            for p in sorted(a.keys() & b.keys())}
+
+
 def summary(eras):
     buckets, pairs = defaultdict(Counter),defaultdict(Counter)
     total, extra, products, tasks = Counter(), Counter(), {}, {}
@@ -137,6 +157,8 @@ def summary(eras):
                 require(known==bool(reference),"unexpected prior order")
                 if known:
                     require(digest(read(Path("examples")/reference/(key+".json")))==sha,"reproduction drift")
+                    if era=="e128":
+                        task["rescored"] = repeat_scores(reference,outcomes,key)
                 task["reproduction"] = known
             if era=="e124":
                 known = digest(read(Path("examples/e123/u1.json")))==sha
@@ -174,6 +196,11 @@ def summary(eras):
                             "same order and text but different grade")
                 rec.update(initial=s["initial"],qualified=s["qualified"],delivered=s["shipped"],
                            selected=s.get("selected"),stop=s["stop"])
+                if era=="e128":
+                    rec["first_action"] = next(iter(s.get("actions",[])),None)
+                    rec["intervention_path"] = ("unchanged" if "pool" not in rec else
+                                  "kept" if s["stop"]=="keep" else
+                                  "submitted" if s["stop"]=="reconstructed" else "fallback")
                 task["arms"][mode] = rec
                 count = Counter(runs=1, shipped=int(s["shipped"]), any_pass=int(bool(s["qualified"])),
                                 initial=int(bool(s["initial"])),drafts=s["versions"],
