@@ -42,6 +42,7 @@ def check(era, private=None):
         if era=="e132":
             del scripts["modeling"]
             scripts["outcome"] = ["study_outcome.py"]
+            scripts["overview"] = ["study_goal132.py"]
         if private:
             scripts["axes"] = ["study_axes.py",destination,*controls]
         if era=="e122":
