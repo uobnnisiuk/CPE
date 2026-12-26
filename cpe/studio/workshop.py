@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational")
+MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -251,8 +251,8 @@ def run(cell, order, infer, dispatch, exercise):
             record("initial", dict(draft=1, text=base["text"]))
 
     integrate(prepare("draft","",independent=True), "direct")
-    view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational") else None
-    if cell.mode in ("modeling","relational"):
+    view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry") else None
+    if cell.mode in ("modeling","relational","carry"):
         modeling.model(cell, order, view, prepare, integrate, infer, dispatch, put,
                        observe, experiment_prompt)
     if guided and (not code or current()["screen"]["verdict"] != "Pass"):
