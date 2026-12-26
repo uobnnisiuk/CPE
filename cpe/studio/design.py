@@ -6,9 +6,9 @@ All constraints, including bounds and relationships, come from the local model.
 import re
 
 from ..plant import Halt, decode, encode, require, version
-from . import derive, instruments as io, links, reinvest, revision
+from . import smt, smt_worker, derive, instruments as io, links, reinvest, revision
 
-MODES = ("atelier","synthesize","translate")
+MODES = ("atelier","synthesize","translate","refine")
 MENU = (" smt generates constraints from the order, solves them with Z3 and tests the current "
         "design under the same constraints. adopt installs the latest satisfying assignment "
         "directly. Neither action validates the translation of the original request.")
@@ -41,6 +41,24 @@ def prompt(order,text):
     return dict(format="json",schema=links.format_object(fields),text=text)
 
 
+def bind(source, values):
+    # Normalize accepted commands before appending facts (comments, check-sat).
+    _, script = smt_worker.constraints(source)
+    return script.decode()+"\n"+"".join(
+        f"(assert (= {k} {values[k]}))\n" for k in sorted(values))
+
+
+def query(cell, source, dispatch, put):
+    """Switch backend only after a valid problem is undecided. Charge both."""
+    result = derive.solve(cell,source,dispatch)
+    if result["status"] != "unknown" or not reinvest.fits(cell,[],2):
+        return result
+    put("undecided", dict(source=source, result=result))
+    return dispatch("retry-solver","L1",
+                    lambda:cell.tool("L1",smt.DEVICE.spec,source,"simple"),
+                    [version(source),"simple"])
+
+
 def experiment(cell,order,current,task,previous,infer,dispatch,put,*,mapping=None):
     """Same tool in either arm. Make available a witness and a forward check."""
     declarations = "".join("(declare-const "+k+" Int)\n" for k in order["fields"])
@@ -63,7 +81,7 @@ def experiment(cell,order,current,task,previous,infer,dispatch,put,*,mapping=Non
             ).replace("<|","< |"))
     response = infer("constraints","L1",msg,derive.PROGRAM)
     source = declarations+msg["start"]+response
-    result = derive.solve(cell,source,dispatch)
+    result = query(cell,source,dispatch,put)
     evidence = dict(request=version(order),source=source,result=result,
                     message=version(msg),response=version(response))
     ref = put("formulation",evidence)
@@ -77,8 +95,8 @@ def experiment(cell,order,current,task,previous,infer,dispatch,put,*,mapping=Non
     fixed = read_design(order,d["text"])
     # Invalid JSON cannot be interpreted as an assignment. Never map a subset.
     if fixed and reinvest.fits(cell,[],2):
-        bound = source+"\n"+"".join("(assert (= "+k+" "+str(v)+"))\n" for k,v in fixed.items())
-        answer = derive.solve(cell,bound,dispatch)
+        bound = bind(source,fixed)
+        answer = query(cell,bound,dispatch,put)
         link = put("binding",dict(candidate=d["candidate"],digest=version(d["text"]),
                    number=d["number"],fields=fixed,source=bound,result=answer),ref,d["candidate"])
         evidence = dict(evidence,current_within_model=answer["status"])

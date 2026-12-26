@@ -6,6 +6,7 @@ import sys
 
 from cpe.plant import decode, encode, read, require, version
 from cpe.studio.lineage import Lineage
+from cpe.studio import design
 from study_workshop import ordered, report
 from study_freedom import summarize
 
@@ -18,7 +19,7 @@ def applications(z, key):
     order = decode(z.read(key+"/input.json"))
     events = map(decode,z.read(path+"events.jsonl").splitlines())
     tools = [e["details"] for e in events if e["event"]=="Tool"]
-    z3 = deque((t["inputs"],version(t["result"])) for t in tools if t["device"]=="z3-qf-lia/1")
+    z3 = deque((t["inputs"],version(t["result"])) for t in tools if t["device"]=="z3-qf-lia/2")
     bench = deque((t["inputs"],version(t["result"])) for t in tools if t["device"]=="workbench/1")
     attempts = {}
     graph = Lineage(**data["trial_graph"])
@@ -27,6 +28,8 @@ def applications(z, key):
     by_ref = {d["candidate"]:d for d in drafts}
     trace = []
     active = None
+    pending = None
+    formulas = {}
     for node in ordered(graph):
         kind, v = node["kind"],node["value"]
         if kind=="retention":
@@ -70,7 +73,8 @@ def applications(z, key):
             if d["plan"]["route"]=="project":
                 origin = graph.get(graph.get(d["candidate"])["parents"][-1])
                 if origin["kind"]=="binding":
-                    origin = graph.get(origin["parents"][0])
+                    origin, = [graph.get(p) for p in origin["parents"]
+                               if graph.get(p)["kind"]=="formulation"]
                 require(origin["kind"]=="formulation","model not linked")
                 witness = origin["value"]["result"]["model"]
                 require(decode(d["text"].encode())=={k:witness[k] for k in order["fields"]},
@@ -81,13 +85,34 @@ def applications(z, key):
                 require(sorted(gain)==v["gain"],"public observations changed")
                 row.update(gained=v["gain"],proposal_lost=d["lost"])
             trace.append(row)
-        if kind in ("formulation","application","binding"):
+        if kind in ("formulation","application","binding","undecided","difference","revisit"):
             result = v["result"]
             status = result["status"]
             if status not in ("direct","unmapped"):
-                require(z3 and z3.popleft()==(version([v["source"]]),version(result)),"Z3 operation")
+                args = [v["source"]]
+                if pending is not None:
+                    require(pending==v["source"],"solver input changed")
+                    args.append("simple")
+                    pending = None
+                require(z3 and z3.popleft()==(version(args),version(result)),"Z3 operation")
             row = dict(step=kind,status=status,executions=result.get("executions",0))
-            if kind=="formulation":
+            if kind=="undecided":
+                require(status=="unknown","unnecessary fallback")
+                pending = v["source"]
+            elif kind=="difference":
+                require(all(key in formulas for key in v["models"].values()),"missing comparison")
+                probe = v["row"]
+                if status=="sat":
+                    require(probe["example"]=={k:result["model"][k] for k in order["fields"]}
+                            and probe["violated"],"missing concrete difference")
+                row.update(allows=probe["allows"],violations=len(probe.get("violated",[])))
+            elif kind=="revisit":
+                require(v["model"] in formulas and v["source"]==design.bind(formulas[v["model"]],v["example"]),
+                        "different replay")
+                row.update(expected=v["expected"],origin=v["origin"])
+            elif kind=="formulation":
+                formulas[version(v["source"])] = v["source"]
+                row.update(formula=version(v["source"]))
                 require(v["request"]==version(order),"changed request")
                 row.update(variables=len(result.get("model",{})),unique=result.get("unique"))
             else:
@@ -101,18 +126,24 @@ def applications(z, key):
                 else:
                     row.update(selected=d["number"],inferred_bindings=len(v["assumed_mapping"]))
             trace.append(row)
+        if kind=="reconsideration":
+            require(v["order"]==version(order) and by_ref[v["incumbent"]]["number"]==active,"wrong context")
+            trace.append(dict(step=kind,choice=(v["decision"] or {}).get("choice")))
+        if kind=="model-choice-design":
+            require(not v["source"] or v["source"] in formulas,"missing model")
+            trace.append(dict(step=kind,**v))
         if kind=="interpretation":
             require(v["order"]==version(order),"changed order")
             trace.append(dict(step=kind,route=(v["notes"] or {}).get("route")))
         if kind in ("design","use"):
             decision = v.get("decision") or v.get("judgement") or {}
             trace.append(dict(step=kind,action=decision.get("action")))
-    require(not z3 and not bench,"missing observations")
+    require(not z3 and not bench and pending is None,"missing observations")
     return trace
 
 
 def study(era):
-    require(era in ("e133","e134","e135","e136","e137"),"cohort")
+    require(era in ("e133","e134","e135","e136","e137","e138","e139"),"cohort")
     root = Path("records")/era
     rows = report(era)
     require(encode(rows)==read(root/"workshop.json"),"workshop drift")
