@@ -67,3 +67,19 @@ class Progress(unittest.TestCase):
         self.assertFalse(nodes(d,"test-result")[0]["available"])
         self.assertEqual(d["stop"],"agent")
         self.assertEqual(len(nodes(d,"distance")),2)
+
+    def test_explanation_only_changes_the_decision_context(self):
+        answers=[lab.ANSWER,intent(),"Reading",action("patch","gap","1"),
+                 lab.ANSWER,"Reading",action()]
+        a,_=self.produce("purpose",answers,ORDER)
+        base=self.messages
+        b,_=self.produce("respond",answers,ORDER)
+        self.assertEqual(a["current"],b["current"])
+        self.assertEqual(runtime.allocation("purpose"),runtime.allocation("respond"))
+        self.assertEqual(len(base),len(self.messages))
+        for i,(left,right) in enumerate(zip(base,self.messages,strict=True)):
+            if i in (3,6):
+                self.assertTrue(right.startswith(left+"\nYour JSON controls"))
+                self.assertIn("Available now: submit, patch, rebuild, explore",right)
+            else:
+                self.assertEqual(left,right)

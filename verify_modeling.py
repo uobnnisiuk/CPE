@@ -7,7 +7,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130"):
+    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)
@@ -22,7 +22,8 @@ def check(era, private=None):
         controls = [private/era] if private else []
         exams = [private/era/"exam"] if private else []
         print(execute("studio_evidence.py","check","examples/"+era,destination,*exams).decode().strip())
-        print(execute("cross_modeling.py","check",era,*controls).decode().strip())
+        if era!="e131":
+            print(execute("cross_modeling.py","check",era,*controls).decode().strip())
         scripts = {"comparison":["study_freedom.py",destination],
                    "curve":["study_redesign.py",destination],
                    "workshop":["study_workshop.py",era],
@@ -35,6 +36,9 @@ def check(era, private=None):
                 scripts["history"] = ["study_trajectory129.py"]
             else:
                 scripts["series"] = ["study_purpose.py","e129","e130"]
+        if era=="e131":
+            del scripts["modeling"]
+            scripts["response"] = ["study_response.py"]
         if private:
             scripts["axes"] = ["study_axes.py",destination,*controls]
         if era=="e122":

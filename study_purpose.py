@@ -15,7 +15,7 @@ def journey(archive, key, grades, matched, panel):
     prefix = key+"/runs/job/"
     material = decode(archive.read(prefix+"g3.json"))["material"]
     if not material:
-        require(key not in matched["pairs"],"unbound comparison")
+        require(not matched or key not in matched["pairs"],"unbound comparison")
         return dict(assessments=[],edits=[],measurements=[],diagnosis=None,terminal=None)
     raw = archive.read(key+"/input.json")
     order = decode(raw)
@@ -72,8 +72,8 @@ def journey(archive, key, grades, matched, panel):
                         kept=accepted(product["selected"]),reobserved=None)
             links[edit["ref"]]=edit
             changes.append(edit)
-    plan = intervention(raw,graph,material,calls)
-    require((plan is not None)==(key in matched["pairs"]),"missing intervention")
+    plan = intervention(raw,graph,material,calls) if matched else None
+    require((plan is not None)==(key in (matched or {"pairs":{}})["pairs"]),"missing intervention")
     diagnosis = None
     if plan:
         pair = plan[0]

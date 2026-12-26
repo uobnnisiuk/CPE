@@ -68,7 +68,24 @@ def apply(order, record, route, response):
     return answer
 
 
-def survey(order, draft, goal, readback, evidence, previous, choices, infer):
+def contract(choices):
+    # JSON grammar limits generated tokens. It does not explain the operation
+    # to the model. Name only the actions actually available at this step.
+    return ("\nYour JSON controls the actual next operation. Use these field meanings. "
+            "preserve: concrete content to keep. gap: name a required user outcome the "
+            "draft fails to deliver, or what remains unverified, or none. "
+            "evidence: copy only the exact words, no label. delta: actual change since "
+            "the previous draft or first draft. next: specify the effect to achieve. "
+            "state: met = no remaining required change, gap = demonstrated defect, "
+            "unknown = need evidence to decide. unit: passage number. "
+            "action: choose one available command consistent with state. "
+            "submit keeps the draft and ends work if met. patch replaces exactly one "
+            "numbered passage. rebuild replaces the entire product for broader changes. "
+            "explore returns to open work. Other listed commands, if any, run a test "
+            "or restore an earlier version. Available now: "+", ".join(choices)+".")
+
+
+def survey(order, draft, goal, readback, evidence, previous, choices, infer, *, explicit=False):
     text = draft["text"]
     parts = numbered(order,text)
     msg = ("Use the order as the authority. Assess the actual outcome for its user. "
@@ -89,6 +106,8 @@ def survey(order, draft, goal, readback, evidence, previous, choices, infer):
            "\nWhat a reader inferred without sources (fallible): "+readback+
            "\nExperiment (check the actual operation): "+evidence+
            "\nPrevious intention: "+io.compact(previous))
+    if explicit:
+        msg += contract(choices)
     return ask(infer,"distance",msg,dict(state=["met","gap","unknown"],unit=list(parts),
                action=choices),["preserve","gap","evidence","delta","next"],470)
 
@@ -147,7 +166,10 @@ def develop(cell,order,view,drafts,current,integrate,put,infer,dispatch,observe,
             choices.append("restore")
         if reinvest.fits(cell,[470,modeling.PROGRAM,200,470,840,200,470],3):
             choices.extend(tools)
-        state = survey(order,draft,goal,reading,evidence,previous,choices,infer)
+        if not reinvest.fits(cell,[470],1):
+            return "insufficient reserve",evidence
+        state = survey(order,draft,goal,reading,evidence,previous,choices,infer,
+                       explicit=cell.mode=="respond")
         quote = state["evidence"].strip() if state else ""
         anchors = [name for name,src in {"request":order["request"],**order["files"]}.items()
                    if quote and quote in src]
