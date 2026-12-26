@@ -1,0 +1,46 @@
+import unittest
+import json
+import test_e107 as lab
+from test_design import ORDER,RIGHT,WRONG
+from test_refine import NOTES,EXACT
+from test_construct import events
+from test_ground import TEST
+from cpe.studio import finite
+
+AXES = '{"a":[3,4],"b":[3,4]}'
+
+class Predicates(unittest.TestCase):
+    produce = lab.LabIntegration.produce
+
+    def test_use(self):
+        data,r = self.produce("constructive",[WRONG,NOTES,AXES,TEST],ORDER)
+        self.assertEqual(r["status"],"Review")
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+        self.assertEqual(len(events(data,"point")),2)
+        self.assertNotIn("both four",self.messages[-1])
+        self.assertEqual(events(data,"sweep")[0]["result"]["value"],
+                         dict(visited=4,matched=1,hits={"a":2,"b":2},first=[4,4]))
+
+    def test_empty_revise(self):
+        data,r = self.produce("constructive",[WRONG,NOTES,AXES,
+                              "    return {'test':xs[0]==0}",TEST],ORDER)
+        self.assertIn("hits",self.messages[-1])
+        self.assertEqual(len(events(data,"sweep")),2)
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+
+    def test_no_extra(self):
+        for seq in ([RIGHT,NOTES,AXES,TEST],[RIGHT,NOTES.replace('solve','given')]):
+            data,r = self.produce("constructive",seq,ORDER)
+            self.assertFalse(events(data,"sweep"))
+            self.assertEqual(len(data["attempts"]),1)
+
+    def test_unsuitable(self):
+        data,r = self.produce("constructive",[WRONG,NOTES,'{"a":[],"b":[]}',EXACT],ORDER)
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+
+    def test_guard(self):
+        for axes in ([],[[1,1]],[[True]],[[1000001]],[list(range(200))]*2):
+            self.assertFalse(finite.sweep("def probe(xs): return {}",axes)["ok"])
+        for body in ("return {str(xs[0]):True}","return {'a':1}","return {}",
+                     "xs.clear(); return {'a':True}","return {'a':open('x')}"):
+            self.assertFalse(finite.sweep("def probe(xs): "+body,[[1,2]])["ok"])

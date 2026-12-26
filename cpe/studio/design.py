@@ -8,7 +8,7 @@ import re
 from ..plant import Halt, decode, encode, require, version
 from . import smt, smt_worker, derive, instruments as io, links, reinvest, revision
 
-MODES = ("atelier","synthesize","translate","refine","groundcase")
+MODES = ("atelier","synthesize","translate","refine","groundcase","constructive")
 MENU = (" smt generates constraints from the order, solves them with Z3 and tests the current "
         "design under the same constraints. adopt installs the latest satisfying assignment "
         "directly. Neither action validates the translation of the original request.")
