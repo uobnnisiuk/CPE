@@ -39,6 +39,14 @@ def isolated():
         return rows
 
     inspect("SELECT 'label' AS a, SUM(ABS(t.x)) AS s FROM t",{"t":{"x":"INTEGER"}})
+    # Importing the pinned wheel from zip alone can exceed the parser's CPU
+    # allowance. Fork the preloaded single-threaded interpreter before reading
+    # any input. Only the worker receives the query, with the original sandbox
+    # and CPU cap. The outer timeout still includes the trusted initialization.
+    worker = os.fork()
+    if worker:
+        _,status = os.waitpid(worker,0)
+        os._exit(0 if status==0 else 1)
     raw = sys.stdin.buffer.read(500000)
     isolate()
     results = {}
