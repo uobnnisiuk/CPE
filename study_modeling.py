@@ -92,6 +92,10 @@ def summary(eras):
             sha = item["signatures"][0]["order"]
             require(sha not in tasks and item["same_first"],"duplicate or unmatched")
             task = tasks[sha] = dict(key=key, cohort=era,arms={})
+            if era=="e124":
+                known = digest(read(Path("examples/e123/u1.json")))==sha
+                require(known==(key=="u1"),"reproduction cohort")
+                task["reproduction"] = known
             for mode,s in item["arms"].items():
                 grade = outcomes["arms"][mode][key]
                 with ZipFile(root/(mode+".zip")) as z:
@@ -101,6 +105,10 @@ def summary(eras):
                     m = decode(z.read(job+"g3.json"))["material"]
                     events = list(map(decode,z.read(job+"events.jsonl").splitlines()))
                 rec = account(decode(raw),m,events)
+                if era=="e124":
+                    rec["steps"] = [dict(node=x["node"],identity=version(
+                        {k:x[k] for k in ("message","seed","maximum","state","response")}))
+                        for x in (e["details"] for e in events if e["event"]=="Inference")]
                 require(m or "first" not in grade["grades"],"unaccounted initial draft")
                 if mode==("carry" if era=="e124" else "relational" if era=="e123" else "modeling"):
                     applied = [r["draft"] for r in rec.get("returns",[]) if r["draft"] is not None]
@@ -130,6 +138,17 @@ def summary(eras):
                                "output_tokens","intervention","inference_ns","test_ns")})
                 buckets[mode].update(count)
                 total.update(count)
+            if era=="e124":
+                left,right = (task["arms"][m] for m in ("relational","carry"))
+                a,b = left["steps"],right["steps"]
+                shared = next((i for i,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
+                task["shared_calls"] = shared
+                task["same_table_trials"] = left.get("tables")==right.get("tables")
+                name = "reproduction" if task["reproduction"] else "transfer"
+                pairs[name].update(orders=1,initial=int(bool(left["initial"])),
+                    before=int(left["delivered"]), after=int(right["delivered"]),
+                    lost=int(left["delivered"] and not right["delivered"]),
+                    rescued=int(right["delivered"] and not left["delivered"] and not left["initial"]))
             for left,right in (("openlab","catalog"),("catalog","modeling"),("openlab","modeling"),
                                ("catalog","relational"),("relational","carry")):
                 if left not in item["arms"] or right not in item["arms"]:
