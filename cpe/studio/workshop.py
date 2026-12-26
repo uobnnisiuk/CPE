@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond")
+MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -251,8 +251,8 @@ def run(cell, order, infer, dispatch, exercise):
             record("initial", dict(draft=1, text=base["text"]))
 
     integrate(prepare("draft","",independent=True), "direct")
-    view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry","composefacts","recompose","purpose","respond") else None
-    if cell.mode in ("modeling","relational","carry","composefacts","recompose"):
+    view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome") else None
+    if cell.mode in ("modeling","relational","carry","composefacts","recompose","outcome"):
         ref = modeling.model(cell, order, view, prepare, integrate, infer, dispatch, put,
                              observe, experiment_prompt)
         if cell.mode=="composefacts":
@@ -274,7 +274,12 @@ def run(cell, order, infer, dispatch, exercise):
         n["kind"]=="model-choice" and (n["value"]["plan"] or {}).get("method")=="direct"
         for n in graph.nodes.values())
     end = "budget"
-    if cell.mode in ("purpose","respond"):
+    if cell.mode=="outcome":
+        from . import use
+        outcome, focus = use.develop(cell,order,current,integrate,put,infer,ref or "")
+        if outcome:
+            end = outcome
+    elif cell.mode in ("purpose","respond"):
         from . import purpose
         outcome, focus = purpose.develop(cell,order,view,drafts,current,integrate,put,infer,
                                          dispatch,observe,experiment_prompt)

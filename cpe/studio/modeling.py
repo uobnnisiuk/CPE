@@ -107,7 +107,7 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
             "experiment. State what the result must measure and which original conditions "
             "to preserve. Do not supply a predicted answer. Under 75 words."+
             menu(view)+"\nOrder as data: "+io.compact(order))
-    if cell.mode in ("relational","carry","composefacts","recompose") and view:
+    if cell.mode in ("relational","carry","composefacts","recompose","outcome") and view:
         # Limit the optional first experiment only. The subsequent free loop can
         # still choose either table device, a standalone experiment or editing.
         methods = ["sql","direct"]
@@ -148,7 +148,7 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
         # Reopen the experiment only if the result can still be used.
         if not attempt and reinvest.fits(cell,[CHOOSE,PROGRAM,WRITE],3):
             options = [k for k in methods if k!="direct"]
-            if cell.mode in ("relational","carry","composefacts","recompose") and view:
+            if cell.mode in ("relational","carry","composefacts","recompose","outcome") and view:
                 options += ["python","probe"]
             options += ["drop"]+(["apply"] if ok else [])
             critique = ("Check what the program actually did. Does it answer the intended "
@@ -164,7 +164,7 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
             # A fallible critique can decline even a usable observation. In
             # carry, try a fresh draft with the original program and rows,
             # keeping the rejected interpretation out of its context.
-            if (cell.mode in ("carry","composefacts","recompose") and ok and op in tables.DEVICES and review
+            if (cell.mode in ("carry","composefacts","recompose","outcome") and ok and op in tables.DEVICES and review
                     and decision=="drop" and reinvest.fits(cell,[WRITE],1)):
                 decision = "apply"
             if decision in ("probe", *tables.DEVICES):
@@ -188,4 +188,6 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
             if str(exc)!="unusable draft":
                 raise
             put("discard",dict(reason="empty product"),link)
+        if cell.mode=="outcome":
+            return suffix
         return

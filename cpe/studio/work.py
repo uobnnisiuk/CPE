@@ -62,7 +62,7 @@ def run(cell, order, g1, steps):
     def exercise(text):
         return dispatch("check", "L1", lambda: cell.tool("L1", CHECK, order, text), text)
 
-    if cell.mode in ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond"):
+    if cell.mode in ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome"):
         from . import workshop
         return workshop.run(cell, order, infer, dispatch, exercise)
     if cell.mode in ("roam", "rederive", "grounded", "measure"):
@@ -149,7 +149,7 @@ def run(cell, order, g1, steps):
                 prompt = io.generate(order, "\nStart afresh from the sources. "+hint+suffix)
             else:
                 prompt["text"] += "\n"+hint+" Change only the faulty part. Return the complete product."
-        response = content(infer("respond" if not attempt else "repair", "L1", prompt, 280), order)
+        response = content(infer("respond","outcome" if not attempt else "repair", "L1", prompt, 280), order)
         if response.strip() != "KEEP":
             cell.totals["repairs"] += 1
             draft = response
