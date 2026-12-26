@@ -97,6 +97,17 @@ def inspect(order, product: str) -> dict:
     if type(product) is not str or not product.strip() or len(product) > 16384:
         return _result("Fail", reason="invalid product")
     files = order["files"]
+    if order.get("kind") == "design":
+        from ..plant import decode
+        try:
+            obj = decode(product.encode())
+            names = order["fields"]
+            if (isinstance(obj,dict) and sorted(obj)==sorted(names)
+                    and all(type(n) is int and abs(n)<10**31 for n in obj.values())):
+                return _result("Pass",len(names))
+        except (Halt,ValueError,KeyError,RecursionError,TypeError):
+            pass
+        return _result("Fail",1,"design interface")
     if order.get("kind") == "argument":
         if not 15 <= len(product.split()) <= 230 or re.search(
                 r"[\x00-\x09\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]|://|www\.|<(?:html|script|img|iframe|a)\b[^>]*>|```", product, re.I):

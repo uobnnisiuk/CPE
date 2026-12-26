@@ -137,6 +137,24 @@ def evaluate(order, product, tests=None):
     if type(product) is not str or not product.strip() or len(product) > 16000:
         return result("Fail", 0, "product")
     try:
+        if order["kind"] == "design":
+            fields = set(order["fields"])
+            def row(x):
+                return (type(x) is dict and x.keys()==fields
+                        and all(type(v) is int and abs(v)<10**31 for v in x.values()))
+            if not (type(tests) is list and 1<=len(tests)<=100 and all(map(row,tests))):
+                return result("Inconclusive",0,"unavailable design criteria")
+            # Inspect all pairs before constructing an object to reject duplicate fields.
+            try:
+                pairs = json.loads(product,object_pairs_hook=list)
+                if not (type(pairs) is list and len(pairs)==len(fields)
+                        and all(type(p) is tuple for p in pairs) and row(dict(pairs))):
+                    return result("Fail",1,"interface")
+            except (ValueError,TypeError,RecursionError):
+                return result("Fail",1,"interface")
+            if dict(pairs) in tests:
+                return result("Pass",len(fields)+1)
+            return result("Fail",len(fields)+1,"requirements")
         if order["kind"] == "maintenance":
             return maintenance(order, product, tests)
         if order["kind"] == "library":
