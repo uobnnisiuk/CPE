@@ -6,7 +6,7 @@ import sys
 
 from cpe.plant import decode, encode, read, require, version
 from cpe.studio.lineage import Lineage
-from cpe.studio import design
+from cpe.studio import design, ground
 from study_workshop import ordered, report
 from study_freedom import summarize
 
@@ -37,6 +37,30 @@ def applications(z, key):
         if kind=="measurement":
             require(bench and version(v["result"])==bench[0][1],"chronology")
             attempts[version(node)] = (len(attempts),bench.popleft()[0])
+        if kind=="source-case":
+            apparatus = graph.get(v["apparatus"])
+            source = apparatus["value"]["source"]
+            obs = graph.get(v["observation"])["value"]
+            row = v["row"]
+            xs = [row[k] for k in order["fields"]] if row else []
+            require(apparatus["kind"]==("source-test" if row else "compute-design")
+                    and apparatus["value"]["request"]==version(order)
+                    and obs["entry"]=="probe" and obs["xs"]==xs
+                    and obs["files"]=={"probe.py":version(source)}
+                    and attempts[v["observation"]][1]==version([{"probe.py":source},"probe",xs]),
+                    "source experiment drift")
+            result = obs["result"]
+            value = ground.checks(result) if row else (design.read_design(order,
+                    encode(result.get("value")).decode()) if result["ok"] else None)
+            require(value==v["result"],"observation mismatch")
+            if v["label"]=="current":
+                require(row==decode(drafts[active-1]["text"].encode()),"stale draft")
+            trace.append(dict(step=kind,label=v["label"],instrument=version(source),
+                              row=row,observed=value,executions=result.get("executions",0)))
+        if kind=="resolution":
+            require(by_ref[v["base"]]["number"]==active and
+                    all(graph.get(p)["kind"]=="source-case" for p in v["samples"]),"source resolution")
+            trace.append(dict(step=kind,choice=v["choice"],reason=v["reason"]))
         if kind=="situation":
             d = by_ref[v["base"]]
             latest = drafts[v["proposed"]-1]
@@ -89,6 +113,13 @@ def applications(z, key):
                 require(decode(d["text"].encode())=={k:witness[k] for k in order["fields"]},
                         "projection drift")
                 row.update(direct_projection=True)
+            if d["plan"]["route"]=="calculated":
+                source = graph.get(d["candidate"])["parents"][-1]
+                resolved = [node["value"] for node in graph.nodes.values()
+                            if node["kind"]=="source-case" and node["value"]["apparatus"]==source]
+                require(len(resolved)==1 and resolved[0]["result"]==decode(d["text"].encode()),
+                        "calculation drift")
+                row.update(direct_calculation=True)
             if kind=="effect":
                 gain = set(live["trace"]["passed"])-set(old["trace"]["passed"])
                 require(sorted(gain)==v["gain"],"public observations changed")
@@ -152,7 +183,7 @@ def applications(z, key):
 
 
 def study(era):
-    require(era in ("e133","e134","e135","e136","e137","e138","e139","e140"),"cohort")
+    require(era in ("e133","e134","e135","e136","e137","e138","e139","e140","e141","e142"),"cohort")
     root = Path("records")/era
     rows = report(era)
     require(encode(rows)==read(root/"workshop.json"),"workshop drift")

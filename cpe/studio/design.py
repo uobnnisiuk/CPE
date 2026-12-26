@@ -8,7 +8,7 @@ import re
 from ..plant import Halt, decode, encode, require, version
 from . import smt, smt_worker, derive, instruments as io, links, reinvest, revision
 
-MODES = ("atelier","synthesize","translate","refine")
+MODES = ("atelier","synthesize","translate","refine","groundcase")
 MENU = (" smt generates constraints from the order, solves them with Z3 and tests the current "
         "design under the same constraints. adopt installs the latest satisfying assignment "
         "directly. Neither action validates the translation of the original request.")
@@ -105,17 +105,18 @@ def experiment(cell,order,current,task,previous,infer,dispatch,put,*,mapping=Non
     return evidence,(candidate,link)
 
 
-def adopt(offer, current, integrate, put):
+def adopt(offer, current, integrate, put, route="project"):
     text,link = offer
     before = current()
-    draft = integrate(text,"project",parent=link)
+    draft = integrate(text,route,parent=link)
     selected = current()
     put("installation",dict(base=before["candidate"],proposal=draft["candidate"],
                             active=selected["candidate"],changed=before["text"]!=selected["text"]),
         draft["decision"],selected["candidate"])
 
 
-def build(cell,order,current,integrate,put,infer,dispatch,*,mapping=None):
+def formulate(cell,order,current,put,infer,dispatch,*,mapping=None):
+    evidence = None
     previous = ""
     for turn in range(3):
         if not reinvest.fits(cell,[derive.PROGRAM],3):
@@ -123,13 +124,20 @@ def build(cell,order,current,integrate,put,infer,dispatch,*,mapping=None):
         task = ("Derive feasibility from the original requirements." if not turn else
                 "Replace the previous formulation. Check your interpretation and syntax.")
         evidence,offer = experiment(cell,order,current,task,previous,infer,dispatch,put,mapping=mapping)
+        if offer and (evidence.get("current_within_model") in ("sat","unsat")
+                      or not read_design(order,current()["text"])):
+            return evidence,offer,previous
+        previous = "Inconclusive attempt: "+io.compact(evidence)
+    return evidence,None,previous
+
+
+def build(cell,order,current,integrate,put,infer,dispatch,*,mapping=None):
+    evidence,offer,previous = formulate(cell,order,current,put,infer,dispatch,mapping=mapping)
+    if offer:
         if evidence.get("current_within_model")=="sat":
             return "consistent within model",""
-        if offer and (evidence.get("current_within_model")=="unsat"
-                      or not read_design(order,current()["text"])):
-            adopt(offer,current,integrate,put)
-            return "projected witness",""
-        previous = "Inconclusive attempt: "+io.compact(evidence)
+        adopt(offer,current,integrate,put)
+        return "projected witness",""
     return None,previous
 
 
