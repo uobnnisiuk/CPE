@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest")
+MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -263,6 +263,11 @@ def run(cell, order, infer, dispatch, exercise):
     # inference, including malformed commands. No subjective grade is returned.
     end = "budget"
     while len(drafts) < LIMIT:
+        if cell.mode == "varylab":
+            from . import variation
+            end = variation.develop(cell,order,drafts,prepare,integrate,observe,
+                                    put,infer,experiment_prompt)
+            break
         if cell.mode == "reinvest":
             end = reinvest.develop(cell, order, drafts, prepare, integrate, observe,
                                    put, infer, experiment_prompt, witness, LIMIT)

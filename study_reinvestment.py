@@ -15,8 +15,8 @@ from study_workshop import ordered
 def inspection(g3, events, grades):
     calls = [e["details"] for e in events if e["event"]=="Inference"]
     phases = {}
-    for name, stages in (("decision",{"allocate","next"}), ("interpret",{"compare-test"}),
-                         ("experiment",{"design-test","prototype","save"})):
+    for name, stages in (("decision",{"allocate","next","design-contrast"}), ("interpret",{"compare-test","finish-check"}),
+                         ("experiment",{"design-test","prototype","save","build-contrast"})):
         phases[name] = [c for c in calls if c["node"] in stages]
     phases["other"] = [c for c in calls if not any(c in rows for rows in phases.values())]
     spending = {name:charges(values,0) for name,values in phases.items()}
@@ -72,12 +72,43 @@ def inspection(g3, events, grades):
                     item.update(transfer=True,call=c["number"])
             item["link"] = version(node)
             applied.append(item)
+        elif kind=="contrast-series":
+            source=graph.get(x["source"])["value"]["text"]
+            conditions=graph.get(x["design"])["value"]["cases"]
+            for row,ref in zip(x["rows"],x["measurements"]):
+                reading=graph.get(ref)["value"]
+                require(reading["files"]=={"inquiry.py":version(source)} and
+                        reading["xs"]==row["xs"] and reading["result"]["ok"] and
+                        version(reading["result"]["value"])==version(row["measured"]),
+                        "wrong trial pair")
+            delivered=[]
+            if x["complete"]:
+                require([r["xs"] for r in x["rows"]]==conditions and
+                        len(x["rows"])==len(x["measurements"]),"incomplete set")
+                delivered=[c["number"] for c in calls if c["node"]=="compose"
+                           and compact(x["rows"]).replace("<|","< |") in c["message"]["text"]]
+            receipts.append(dict(complete=x["complete"],observed=len(x["rows"]),
+                    measured=version(node),sent=delivered,distinct=len({version(r["measured"])
+                                                                        for r in x["rows"]})))
+        elif kind=="production":
+            item=dict(remaining=x["remaining"],receipt=x["receipt"],transfer=False,link=version(node))
+            if x["receipt"]:
+                series=graph.get(x["receipt"])["value"]
+                require(series["complete"],"used failed series")
+                n=allocation("varylab")["calls"]-x["remaining"]["calls"]
+                call=next((c for c in calls[n:] if c["state"]=="ok"),None)
+                if call:
+                    require(call["node"]=="compose" and
+                            compact(series["rows"]).replace("<|","< |") in call["message"]["text"],
+                            "absent inputs")
+                    item.update(transfer=True,call=call["number"])
+            applied.append(item)
     for t in m["attempts"][1:]:
         app = [a for a in applied if a["link"] in graph.get(t["candidate"])["parents"]]
         if not app:
             continue
         row, = app
-        require(row["base"]==t["base"] and (not row["transfer"] or row["call"]==t["calls"]),
+        require(row.get("base",t["base"])==t["base"] and (not row["transfer"] or row["call"]==t["calls"]),
                 "wrong application")
         row.update(created=t["number"],selected=t["selected"],
                    changed=t["text"]!=m["attempts"][t["base"]-1]["text"],
