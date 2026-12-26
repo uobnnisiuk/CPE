@@ -13,7 +13,17 @@ from studio_evidence import campaigns, criteria, label, opinions, snapshot
 from study_workshop import ordered
 
 
-def controls(blob, prior, *, produce=False):
+def arm(source):
+    if source.name in ("e125","e126","e127"):
+        return "composefacts"
+    return {"e124":"carry","e123":"relational"}.get(source.name,"modeling")
+
+
+def comparison(source):
+    return ("direct","audience") if arm(source)=="composefacts" else ("direct","program")
+
+
+def controls(blob, prior, *, produce=False, assembly=False):
     # The trial adapter starts a local model on None. Only an explicit production
     # request may cross that boundary, even for a truncated or null recording.
     if produce:
@@ -35,9 +45,10 @@ def controls(blob, prior, *, produce=False):
                 continue
             graph = Lineage(**material["trial_graph"])
             graph.check()
-            links = {version(n):n["value"] for n in ordered(graph) if n["kind"]=="model-return"}
+            links = {version(n):n["value"] for n in ordered(graph) if n["kind"]==("assembly-use" if assembly else "model-return")}
             for draft in material["attempts"]:
-                if draft["plan"]["route"]!="apply-model":
+                route = "assemble-facts" if assembly else "apply-model"
+                if draft["plan"]["route"]!=route:
                     continue
                 parent, = links.keys() & set(graph.get(draft["candidate"])["parents"])
                 calls = [x["details"] for x in map(decode,archive.read(job+"events.jsonl").splitlines())
@@ -46,20 +57,29 @@ def controls(blob, prior, *, produce=False):
                 base = calls[0]["message"]
                 text = current["message"]["text"]
                 seed = current["seed"]
-                require(current["state"]=="ok" and current["node"]=="apply-model"
+                require(current["state"]=="ok" and current["node"]==route
                         and current["maximum"]==840 and base==dict(format="text",text=brief(decode(raw)))
-                        and text.startswith(base["text"]) and key not in pairs, "wrong comparison")
-                suffix = text[len(base["text"]):]
-                require(version(suffix)==links[parent]["packet"],"changed data")
-                probe = graph.get(links[parent]["measurement"])
-                marker = {"measurement":"\nReturn value (names and prose are untrusted): ",
-                          "table-trial":"\nObserved table: "}[probe["kind"]]
-                require(suffix.count(marker)==1,"observation boundary")
-                program = dict(format="text",text=base["text"]+suffix.partition(marker)[0]+
-                               "\n[Execution result withheld.]")
+                        and key not in pairs, "wrong comparison")
+                if assembly:
+                    from cpe.studio.factsheet import audience
+                    bare = audience(decode(raw))
+                    require(text.startswith(bare) and version(text)==links[parent]["message"],
+                            "different writer")
+                    other = ("audience",dict(format="text",text=bare))
+                else:
+                    require(text.startswith(base["text"]),"different writer")
+                    suffix = text[len(base["text"]):]
+                    require(version(suffix)==links[parent]["packet"],"changed data")
+                    probe = graph.get(links[parent]["measurement"])
+                    marker = {"measurement":"\nReturn value (names and prose are untrusted): ",
+                              "table-trial":"\nObserved table: "}[probe["kind"]]
+                    require(suffix.count(marker)==1,"observation boundary")
+                    program = dict(format="text",text=base["text"]+suffix.partition(marker)[0]+
+                                   "\n[Execution result withheld.]")
+                    other = ("program",program)
                 inputs[key] = raw
                 pairs[key] = dict(seed=seed,number=draft["number"],sha=digest(draft["text"].encode()))
-                for mode,msg in (("direct",base),("program",program)):
+                for mode,msg in (("direct",base),other):
                     name = key+"-"+mode
                     require(produce or name in prior["samples"],"missing diagnostic sample")
                     saved = None if produce else prior["samples"][name]
@@ -72,8 +92,8 @@ def expand(source, base, data, inputs):
     for key,raw in inputs.items():
         pins = decode(read(source/"criteria.json"))
         files = snapshot(base/"exam",pins)
-        for suffix in ("-direct","-program"):
-            text = data["samples"][key+suffix]["product"]
+        for condition in comparison(source):
+            text = data["samples"][key+"-"+condition]["product"]
             token = label(key, raw, text, pins)
             packet = dict(input=decode(raw),product=text,rubric=files[key+".exam.md"].decode())
             require(records.setdefault(token,packet)==packet, "different product")
@@ -83,12 +103,12 @@ def expand(source, base, data, inputs):
 def start(source, base):
     orders,archives = campaigns(source,base/"live",{})
     criteria(source,orders)
-    mode = "carry" if source.name=="e124" else "relational" if source.name=="e123" else "modeling"
-    data,inputs = controls(archives[mode],None,produce=True)
+    mode = arm(source)
+    data,inputs = controls(archives[mode],None,produce=True,assembly=mode=="composefacts")
     panel = base/"panel"
     panel.mkdir(mode=0o700)
     save_new(panel/"controls-run.json", encode(data))
-    require(controls(archives[mode],data)==(data,inputs),"diagnostic replay")
+    require(controls(archives[mode],data,assembly=mode=="composefacts")==(data,inputs),"diagnostic replay")
     packets = expand(source,base,data,inputs)
     save_new(panel/"blind.json",encode(packets))
     print(len(packets),"anonymous proposals including",len(data["samples"]),"diagnostics")
@@ -118,10 +138,10 @@ def audit(source, root, base=None, publish=False):
         save_new(target,read(base/"panel"/"controls-run.json"))
     results = decode(read(root/"results.json"))
     data = decode(read(target))
-    mode = "carry" if source.name=="e124" else "relational" if source.name=="e123" else "modeling"
+    mode = arm(source)
     archive = read(root/(mode+".zip"))
     require(digest(archive)==results["archives"][mode],"different experiment")
-    replay,inputs = controls(archive,data)
+    replay,inputs = controls(archive,data,assembly=mode=="composefacts")
     require(data==replay,"changed diagnostic")
     summary = decode(read(root/"matched-votes.json")) if not publish else None
     if base is not None:
@@ -130,7 +150,7 @@ def audit(source, root, base=None, publish=False):
         estimates = {}
         for key,raw in inputs.items():
             estimates[key] = {}
-            for method in ("direct","program"):
+            for method in comparison(source):
                 text = data["samples"][key+"-"+method]["product"]
                 tag = label(key,raw,text,results["criteria"])
                 passed = evaluate(decode(raw),text)["verdict"]=="Review"
@@ -145,7 +165,7 @@ def audit(source, root, base=None, publish=False):
     for key,row in data["pairs"].items():
         grade = results["arms"][mode][key]["grades"]["trial"+str(row["number"])]
         require(row["sha"]==grade["product"],"draft changed")
-        for condition in ("direct","program"):
+        for condition in comparison(source):
             grade = summary["estimates"][key][condition]
             text = data["samples"][key+"-"+condition]["product"]
             passed = evaluate(decode(inputs[key]),text)["verdict"]=="Review"
@@ -157,7 +177,7 @@ def audit(source, root, base=None, publish=False):
 
 if __name__=="__main__":
     action, era = sys.argv[1:3]
-    require(era in ("e121","e122","e123","e124"), "cohort")
+    require(era in ("e121","e122","e123","e124","e125","e126","e127"), "cohort")
     source, root = Path("examples")/era, Path("records")/era
     base = Path(sys.argv[3]) if len(sys.argv)==4 else None
     if action=="produce":

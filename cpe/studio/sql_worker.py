@@ -14,6 +14,19 @@ def bag(rows):
     return Counter(tuple(None if x is None else str(x) for x in row) for row in rows)
 
 
+def projection_changes(rows, other, width):
+    """Evidence about a projection, never a claim about individual rows.
+
+    A disappearing row cannot distinguish a literal from the value beside it.
+    Keep SQL storage types and multiplicity. Ignore incidental row ordering.
+    """
+    if len(rows) != len(other) or not rows:
+        return [None]*width
+    def projected(sample, i):
+        return Counter((type(r[i]), r[i]) for r in sample)
+    return [projected(rows, i) != projected(other, i) for i in range(width)]
+
+
 def quote(name):
     if not re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}", name):
         raise ValueError("invalid identifier")
@@ -82,14 +95,16 @@ def run(data):
             raise ValueError("provide one read-only SQLite SELECT statement")
         columns, rows, reads = measure(tables, query, None, trace)
         # A trace proves access only. Remove each source in isolation and compare bags.
-        changes = {}
+        changes, projections = {}, {}
         for name in sorted({t for t, _ in reads}):
             _, without, _ = measure(tables, query, name, trace)
             changes[name] = bag(rows) != bag(without)
+            projections[name] = projection_changes(rows, without, len(columns))
         eligible = bool(rows and changes and all(changes.values())
                         and all(x is not None for r in rows for x in r))
         return dict(trace, status="sensitive" if eligible else "inconclusive",
-                    columns=columns, rows=rows, read=reads, changed_on_removal=changes)
+                    columns=columns, rows=rows, read=reads, changed_on_removal=changes,
+                    projections=projections)
     except (ValueError, sql.Error, MemoryError, OverflowError) as error:
         message = str(error)[:150].replace("<|", "")
         return dict(trace, status="invalid", reason=message or "resource limit")
