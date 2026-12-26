@@ -1,0 +1,85 @@
+{
+  "api": [
+    {
+      "name": "block_counts",
+      "purpose": "Return a list of integer block counts, one per recording in upload order.",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              511,
+              512,
+              513
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              1024,
+              1025,
+              2048
+            ]
+          ],
+          "expected": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "name": "unused_bytes",
+      "purpose": "Return one integer giving the total number of unused bytes within all blocks allocated to this upload.",
+      "tests": [
+        {
+          "args": [
+            [
+              512,
+              513
+            ]
+          ],
+          "expected": 511
+        },
+        {
+          "args": [
+            [
+              100,
+              100
+            ]
+          ],
+          "expected": 824
+        },
+        {
+          "args": [
+            [
+              1024,
+              700
+            ]
+          ],
+          "expected": 324
+        }
+      ]
+    }
+  ],
+  "files": {
+    "storage.md": "A block holds 512 bytes. Each recording gets the fewest whole blocks that can hold it. Recordings never share blocks. A zero-byte recording takes no blocks. Ignore metadata. An empty upload has no unused bytes."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our data logger needs a storage estimate before each upload. The list xs gives the sizes of 0 to 20 recordings in upload order. Each size is an integer from 0 to 1000000 bytes."
+}

@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
+MODES = ("openlab", "construct", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -141,6 +141,10 @@ def run(cell, order, infer, dispatch, exercise):
                         actual=actual, lost=sorted(before-after), added=sorted(after-before))
             # The agent may still read, rerun or edit a rejected version as a whole.
             keep = keep or bool((guided or cell.mode in ("graft","reinvest")) and before-after)
+            if cell.mode=="construct":
+                keep = keep or bool(before-after)
+                if route=="construct" and target:
+                    keep = keep or not parts or bool(set(changed)-{target})
             if route=="graft":
                 keep = keep or not after>before or not any(t["candidate"]==parent and
                         t["text"]==text and t["screen"]==check for t in drafts)
@@ -274,7 +278,12 @@ def run(cell, order, infer, dispatch, exercise):
         n["kind"]=="model-choice" and (n["value"]["plan"] or {}).get("method")=="direct"
         for n in graph.nodes.values())
     end = "budget"
-    if cell.mode=="outcome":
+    if cell.mode=="construct":
+        from . import construct
+        outcome = construct.operate(cell,order,drafts,current,put,observe,integrate,infer,LIMIT)
+        if outcome:
+            end = outcome
+    elif cell.mode=="outcome":
         from . import use
         outcome, focus = use.develop(cell,order,current,integrate,put,infer,ref or "")
         if outcome:

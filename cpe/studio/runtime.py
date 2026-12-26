@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
-LABS = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
+LABS = ("openlab", "construct", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
 EXPANDED = ("roam", "rederive", "grounded", "measure")
 
 
@@ -133,7 +133,7 @@ class Studio(Meter):
 def execute(cell, order, replay=None):
     if cell.mode in LABS:
         require(cell.mode not in ("steer","bound","varylab","catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome") or order["kind"]=="argument","inquiry installation")
-        require(cell.mode not in ("relay","fullview","graft") or order["kind"]=="library","branch installation")
+        require(cell.mode not in ("relay","fullview","graft","construct") or order["kind"]=="library","branch installation")
         require(order["kind"] == "argument" or
                 (order["kind"] == "library" and order.get("linkage")=="dag/1"),"workshop installation")
     else:

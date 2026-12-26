@@ -1,0 +1,137 @@
+{
+  "api": [
+    {
+      "name": "water_map",
+      "purpose": "Return the map as a list of strings in the original orientation, using # for land, . for sea and L for lake water.",
+      "tests": [
+        {
+          "args": [
+            [
+              "###",
+              "#.#",
+              "##."
+            ]
+          ],
+          "expected": [
+            "###",
+            "#L#",
+            "##."
+          ]
+        },
+        {
+          "args": [
+            [
+              "#####",
+              "#...#",
+              "##.##"
+            ]
+          ],
+          "expected": [
+            "#####",
+            "#...#",
+            "##.##"
+          ]
+        },
+        {
+          "args": [
+            [
+              "######",
+              "#..#.#",
+              "######"
+            ]
+          ],
+          "expected": [
+            "######",
+            "#LL#L#",
+            "######"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lake_areas",
+      "purpose": "Return the areas of the lakes in square units as a list of integers in increasing order. Keep repeated areas.",
+      "tests": [
+        {
+          "args": [
+            [
+              "######",
+              "#..#.#",
+              "######"
+            ]
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              "#####",
+              "#.#.#",
+              "#####"
+            ]
+          ],
+          "expected": [
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "#####",
+              "#...#",
+              "##.##"
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "name": "coast_length",
+      "purpose": "Return the total length of coastline on the map as a single integer.",
+      "tests": [
+        {
+          "args": [
+            [
+              "###",
+              "#.#",
+              "##."
+            ]
+          ],
+          "expected": 12
+        },
+        {
+          "args": [
+            [
+              "#####",
+              "#...#",
+              "##.##"
+            ]
+          ],
+          "expected": 24
+        },
+        {
+          "args": [
+            [
+              "#.#",
+              "...",
+              "#.#"
+            ]
+          ],
+          "expected": 16
+        }
+      ]
+    }
+  ],
+  "files": {
+    "scale.md": "Each cell is a unit square. Everything outside the map is sea. Every side of a land cell that faces sea adds one unit to the coastline, including sides at the map boundary. Shores along lakes contribute nothing.",
+    "water.md": "Water cells belong to the same body of water when connected by a path of water cells sharing sides. Diagonal contact alone does not connect them. Any body of water that touches a map edge is sea. Each remaining body is one lake."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Build a library for a coastal atlas. We need to distinguish inland lakes from open sea on each map and measure the sea coast. The list xs gives the map rows from top to bottom. There are 1 to 7 rows of equal width, each a string of 1 to 7 cells from left to right. A # marks land and a period (.) marks water."
+}

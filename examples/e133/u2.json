@@ -1,0 +1,108 @@
+{
+  "api": [
+    {
+      "name": "section_ids",
+      "purpose": "Return the final IDs as a list of strings in reading order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "..First  Note_",
+              "first-note",
+              "First Note 2",
+              "First_note"
+            ]
+          ],
+          "expected": [
+            "first-note",
+            "first-note-2",
+            "first-note-2-2",
+            "first-note-3"
+          ]
+        },
+        {
+          "args": [
+            [
+              "A-2",
+              "a",
+              "A",
+              "a"
+            ]
+          ],
+          "expected": [
+            "a-2",
+            "a",
+            "a-3",
+            "a-4"
+          ]
+        },
+        {
+          "args": [
+            [
+              "Intro 3",
+              "INTRO 003",
+              "03_Ways"
+            ]
+          ],
+          "expected": [
+            "intro-3",
+            "intro-003",
+            "03-ways"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "renamed_positions",
+      "purpose": "Return a list of the zero-based positions of headings whose assigned IDs differ from their base IDs, in reading order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "A",
+              "a   ",
+              "A-2",
+              "A"
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              "News-2",
+              "news",
+              "NEWS",
+              "NEWS 3"
+            ]
+          ],
+          "expected": [
+            2,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              "Raw File",
+              "RAW",
+              "FILE"
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "links.md": "Assign IDs in reading order. Use the base ID if no earlier heading has that ID. Otherwise append a hyphen and the smallest integer from 2 upward that makes the ID unused. Write the added number without leading zeros. Earlier IDs remain fixed. Any number already in the base stays part of it.",
+    "style.md": "The base ID consists of the heading's runs of letters and digits, in lowercase, separated by single hyphens. All spaces, periods, underscores and hyphens act as separators. Omit leading and trailing separators. Keep every digit, including leading zeros."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our handbook publisher needs unique link IDs for the section headings on each page. Each xs lists 0 to 15 headings from a single page in reading order. A heading has 1 to 24 characters drawn from ASCII letters, digits, spaces, periods, underscores and hyphens. Each contains at least one letter or digit."
+}
