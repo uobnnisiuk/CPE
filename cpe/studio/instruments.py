@@ -9,6 +9,9 @@ CODE = "maintenance"
 
 
 def validate(order):
+    if type(order) is dict and order.get("kind")=="design":
+        from . import design
+        return design.validate(order)
     if type(order) is dict and order.get("kind")=="library":
         from . import library
         return library.validate(order)
@@ -56,6 +59,11 @@ def signature(order):
 
 
 def incident(order, product):
+    if order["kind"]=="design":
+        from . import design
+        if design.read_design(order,product):
+            return dict(verdict="Pass",errors=[],checked=len(order["fields"]))
+        return dict(verdict="Fail",errors=["supply exactly the requested integer fields"],checked=1)
     if order["kind"]=="library":
         from . import library
         return library.diagnose(order["api"],product,linked=order.get("linkage")=="dag/1")
