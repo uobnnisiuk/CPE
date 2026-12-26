@@ -1,0 +1,121 @@
+{
+  "api": [
+    {
+      "name": "cue_starts",
+      "purpose": "Return a list of the starting seconds of all cues in increasing order.",
+      "tests": [
+        {
+          "args": [
+            [
+              0,
+              2,
+              2,
+              1,
+              0,
+              2,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            3,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              0,
+              3,
+              2
+            ]
+          ],
+          "expected": [
+            3,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "expected": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cue_lengths",
+      "purpose": "Return a list of the durations in seconds of those same cues, in the same order as cue_starts. Include the full duration of each cue.",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              1,
+              3,
+              0,
+              0,
+              2
+            ]
+          ],
+          "expected": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              0,
+              3,
+              2
+            ]
+          ],
+          "expected": [
+            1,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              3,
+              3
+            ]
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              0
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "lighting.md": "A cue lasts for one uninterrupted stretch of a single color. A change of color starts a new cue immediately. Time with the lamp off belongs to no cue. The show repeats without a pause, so a color that continues across the end of the cycle is one cue spanning that boundary.",
+    "timing.md": "Seconds are numbered from 0. A cue that crosses the boundary starts near the end of the cycle and continues into the next cycle. If a single color stays on for the entire cycle, show one cue starting at 0 and lasting exactly one cycle. An entirely dark show has no cues."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our gallery has a lamp that plays a light show on a continuous loop. We need a cue sheet for one cycle. Each xs lists the lamp settings in playback order for 1 to 20 seconds, one integer per second. Zero means off. The numbers 1, 2 and 3 stand for three different colors."
+}
