@@ -48,6 +48,8 @@ def check(era, private=None):
             scripts["realization"] = ["study_realization.py",era]
         if private and era in ("e138","e139"):
             scripts["fidelity"] = ["study_fidelity.py",era,*exams]
+        if era=="e138":
+            scripts["diagnostic"] = ["cross_e138.py","check",destination/"counterfactual.json",*exams]
         if era=="e136":
             scripts["series"] = ["study_series135.py","136"]
             scripts["diagnostic"] = ["cross_e136.py","check",destination/"counterfactual.json",*exams]
