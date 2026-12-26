@@ -107,6 +107,16 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
             "experiment. State what the result must measure and which original conditions "
             "to preserve. Do not supply a predicted answer. Under 75 words."+
             menu(view)+"\nOrder as data: "+io.compact(order))
+    if cell.mode=="relational" and view:
+        # Limit the optional first experiment only. The subsequent free loop can
+        # still choose either table device, a standalone experiment or editing.
+        methods = ["sql","direct"]
+        text = ("Would a result computed from the supplied tables settle an open "
+                "part of this request? Choose sql to measure it, or direct if the "
+                "texts suffice or it does not fit a read-only SQLite query. State "
+                "the intended result and conditions, without guessing an answer. "
+                "Under 75 words. Loaded tables:\n"+schema(view)+
+                "\nOrder as data: "+io.compact(order))
     if not reinvest.fits(cell,[CHOOSE,PROGRAM,WRITE],3):
         return
     plan = revision.ask(infer,"choose-model",text,
@@ -137,7 +147,10 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
         decision = "apply" if ok else "drop"
         # Reopen the experiment only if the result can still be used.
         if not attempt and reinvest.fits(cell,[CHOOSE,PROGRAM,WRITE],3):
-            options = [k for k in methods if k!="direct"]+["drop"]+(["apply"] if ok else [])
+            options = [k for k in methods if k!="direct"]
+            if cell.mode=="relational" and view:
+                options += ["python","probe"]
+            options += ["drop"]+(["apply"] if ok else [])
             critique = ("Check what the program actually did. Does it answer the intended "
                         "question under the required conditions? apply if useful, drop if "
                         "irrelevant, or select a tool for a corrected measurement. Give a "
@@ -148,7 +161,7 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
                      dict(issue=revision.TEXT,decision=dict(type="string",enum=options)),CHOOSE)
             put("model-review",dict(checked=ref,review=review),ref)
             decision = review["decision"] if review else "drop"
-            if decision in methods:
+            if decision in ("probe", *tables.DEVICES):
                 prior = review["issue"]+"\n"+packet
                 op = decision
                 continue

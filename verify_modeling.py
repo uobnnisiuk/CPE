@@ -6,7 +6,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122"):
+    if era not in ("e121","e122","e123"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)

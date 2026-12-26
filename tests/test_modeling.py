@@ -82,6 +82,20 @@ class Tables(unittest.TestCase):
         self.assertIn('[[7]]',self.messages[5])
         self.assertCountEqual([r["entry"]["data"]["method"] for r in records], ["sql","python"])
 
+    def test_optional_relational_route_with_same_tools(self):
+        self.assertEqual(runtime.allocation("catalog"),runtime.allocation("relational"))
+        direct,s=self.produce("relational",[lab.ANSWER,choose("direct"),lab.command("finish")],ORDER)
+        self.assertEqual(direct["current"],direct["first"])
+        self.assertFalse(nodes(direct,"table-trial"))
+        d,s=self.produce("relational",[lab.ANSWER,choose("sql"),SQL,check("apply"),NEW,
+                                       lab.command("finish")],ORDER)
+        self.assertEqual(d["current"],NEW+"\n")
+        self.assertIn('[[85]]',self.messages[4])
+        d,s=self.produce("relational",[lab.ANSWER,choose("sql"),"nothing FROM b",check("python"),
+                                       PYTHON,NEW,lab.command("finish")],ORDER)
+        self.assertIn('[[7]]',self.messages[5])
+        self.assertEqual(s["tools"],7)
+
     def test_unrelated_query_never_transferred(self):
         for code in ("700","* FROM sqlite_master","1; DROP TABLE a"):
             d,s=self.produce("modeling",[lab.ANSWER,choose("sql"),code,check("drop"),
