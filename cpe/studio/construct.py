@@ -107,3 +107,42 @@ def operate(cell,order,drafts,current,put,observe,integrate,infer,limit):
         if stagnant>=3 and live["screen"]["verdict"]!="Pass":
             return None  # let the ordinary agent try a different operation
     return "version limit"
+
+
+def replicate(cell, order, current, put, integrate, infer):
+    """Matched independent retry. Only the scope of the new production differs."""
+    stalled = 0
+    for _ in range(4):
+        d = current()
+        if d["screen"]["verdict"] == "Pass":
+            return "public examples met"
+        if not reinvest.fits(cell, [1600], 1):
+            return "reserve"
+        task = frontier(order, d) if cell.mode == "isolateunit" and stalled < 2 else None
+        name = task[0] if task else ""
+        plan = dict(route="local", target=name) if task else None
+        msg = branching.instructions(order, plan=plan)
+        head = ""
+        if task:
+            head = msg["start"] = "def "+name+"(xs):\n"
+            msg["text"] += "\nOnly the function body remains to be completed. No other definitions."
+        msg["text"] = msg["text"].replace("<|", "< |")
+        reply = infer("retry", "L1", msg, 1600)
+        ref = put("scope", dict(base=d["candidate"], unit=name or None, stalled=stalled,
+                               message=version(msg), response=version(reply)), d["candidate"])
+        source = reply if head and reply.lstrip().startswith(head.rstrip()) else head+reply
+        try:
+            proposal = integrate(content(source, order), cell.mode, name, parent=ref)
+        except Halt as exc:
+            if str(exc) != "unusable draft":
+                raise
+            put("discard", dict(reason=str(exc)), ref)
+            stalled += 1
+            continue
+        live = current()
+        gain = sorted(set(live["trace"]["passed"])-set(d["trace"]["passed"]))
+        put("effect", dict(base=d["candidate"], proposal=proposal["candidate"],
+                           active=live["candidate"], gain=gain, changed=live["text"]!=d["text"]),
+            proposal["decision"], live["candidate"])
+        stalled = 0 if gain else stalled+1
+    return "public examples met" if current()["screen"]["verdict"]=="Pass" else "retry limit"

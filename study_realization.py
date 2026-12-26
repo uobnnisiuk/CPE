@@ -55,6 +55,9 @@ def applications(z, key):
             trace.append(dict(step=kind,selected=v["number"],at=v["proposed"],
                               target=v["failed"].get("target"),operations=len(pairs),executions=executions,
                               measured=sum(int(p["measured"]) for p in pairs)))
+        if kind=="scope":
+            require(by_ref[v["base"]]["number"]==active,"inactive base")
+            trace.append(dict(step=kind,selected=active,unit=v["unit"],stalled=v["stalled"]))
         if kind=="construction":
             require(graph.get(v["observation"])["kind"]=="situation","missing observation")
             trace.append(dict(step=kind,target=v["unit"],proposed_design=bool(v["plan"])))
@@ -109,7 +112,7 @@ def applications(z, key):
 
 
 def study(era):
-    require(era in ("e133","e134","e135","e136"),"cohort")
+    require(era in ("e133","e134","e135","e136","e137"),"cohort")
     root = Path("records")/era
     rows = report(era)
     require(encode(rows)==read(root/"workshop.json"),"workshop drift")

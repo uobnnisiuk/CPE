@@ -22,7 +22,7 @@ def run(source, root, modes):
         raw = read(source/(key+".json"))
         require(orders[key] == raw, "order drift")
         times = []
-        stats = produce(room, raw, mode, times=times) if mode in ("openlab","construct","toolroom","derive","atelier","synthesize","translate","pivot","relay","fullview","steer","graft","bound","reinvest","varylab","catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","whole","fork","crosscheck","anticipate","parallelview","roam","rederive","grounded","measure","module","common","retire","reframe","relink","roomier","foothold","sustain","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder") else produce(room, raw, mode)
+        stats = produce(room, raw, mode, times=times) if mode in ("openlab","retrywhole","isolateunit","construct","toolroom","derive","atelier","synthesize","translate","pivot","relay","fullview","steer","graft","bound","reinvest","varylab","catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","whole","fork","crosscheck","anticipate","parallelview","roam","rederive","grounded","measure","module","common","retire","reframe","relink","roomier","foothold","sustain","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder") else produce(room, raw, mode)
         start = monotonic_ns()
         require(encode(verify(room, raw, mode)) == encode(stats), "live verification mismatch")
         end = monotonic_ns()

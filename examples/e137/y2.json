@@ -1,0 +1,177 @@
+{
+  "api": [
+    {
+      "name": "design_labels",
+      "purpose": "Return a list of bracelet labels in tray order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "RGB",
+              "GBR",
+              "BRG",
+              "RGRG"
+            ]
+          ],
+          "expected": [
+            "BGR",
+            "BGR",
+            "BGR",
+            "GRGR"
+          ]
+        },
+        {
+          "args": [
+            [
+              "BGRY",
+              "BYRG",
+              "BGR",
+              "BYGR",
+              "GBR"
+            ]
+          ],
+          "expected": [
+            "BGRY",
+            "BGRY",
+            "BGR",
+            "BRGY",
+            "BGR"
+          ]
+        },
+        {
+          "args": [
+            [
+              "YY",
+              "B",
+              "Y",
+              "B",
+              "YY"
+            ]
+          ],
+          "expected": [
+            "YY",
+            "B",
+            "Y",
+            "B",
+            "YY"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "catalogue_rows",
+      "purpose": "Return the ordered catalogue as a list of strings. Each row has the label, a single space and its bracelet count in decimal without leading zeros.",
+      "tests": [
+        {
+          "args": [
+            [
+              "RGB",
+              "GBR",
+              "BRG",
+              "RGRG"
+            ]
+          ],
+          "expected": [
+            "BGR 3",
+            "GRGR 1"
+          ]
+        },
+        {
+          "args": [
+            [
+              "BGRY",
+              "BYRG",
+              "BGR",
+              "BYGR",
+              "GBR"
+            ]
+          ],
+          "expected": [
+            "BGR 2",
+            "BGRY 2",
+            "BRGY 1"
+          ]
+        },
+        {
+          "args": [
+            [
+              "YY",
+              "B",
+              "Y",
+              "B",
+              "YY"
+            ]
+          ],
+          "expected": [
+            "B 2",
+            "YY 2",
+            "Y 1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bead_totals",
+      "purpose": "Return a list of four integer bead counts in B, G, R, Y order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "RGB",
+              "GBR",
+              "BRG",
+              "RGRG"
+            ]
+          ],
+          "expected": [
+            3,
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              "BGRY",
+              "BYRG",
+              "BGR",
+              "BYGR",
+              "GBR"
+            ]
+          ],
+          "expected": [
+            5,
+            5,
+            5,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              "YY",
+              "B",
+              "Y",
+              "B",
+              "YY"
+            ]
+          ],
+          "expected": [
+            2,
+            0,
+            0,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "labels.md": "A bracelet has no fixed starting bead or direction. Its label is the alphabetically smallest string that can be read by starting at any bead and going once around in either direction. Include every bead. Bracelets with the same label share one design.",
+    "shop.md": "The catalogue lists each design once, most common first. Break ties by label in ascending alphabetical order, with a shorter label before its extensions. The inventory covers every bracelet in the tray, including all copies."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our craft shop needs a catalogue and a bead inventory for a tray of bracelets. The list xs has 0 to 12 strings in tray order. Each describes one bracelet, using one letter per bead in order around the loop. There are 1 to 12 beads per bracelet. The colours are B (blue), G (green), R (red) and Y (yellow)."
+}

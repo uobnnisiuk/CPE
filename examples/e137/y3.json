@@ -1,0 +1,210 @@
+{
+  "api": [
+    {
+      "name": "opening_counts",
+      "purpose": "Return the first round vote counts as a list of four integers in A, B, C, D order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "CB",
+              "C",
+              "BC",
+              "CD",
+              "A"
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            3,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              "AD",
+              "A",
+              "BC",
+              "B",
+              "CA",
+              "D"
+            ]
+          ],
+          "expected": [
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "ACB",
+              "BC",
+              "BDCA",
+              "CAB",
+              "CB",
+              "DACB"
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "eliminations",
+      "purpose": "Return the eliminated films as a list of single letters in order of elimination.",
+      "tests": [
+        {
+          "args": [
+            [
+              "CB",
+              "C",
+              "BC",
+              "CD",
+              "A"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              "AD",
+              "A",
+              "BC",
+              "B",
+              "CA",
+              "D"
+            ]
+          ],
+          "expected": [
+            "D",
+            "C"
+          ]
+        },
+        {
+          "args": [
+            [
+              "ACB",
+              "BC",
+              "BDCA",
+              "CAB",
+              "CB",
+              "DACB"
+            ]
+          ],
+          "expected": [
+            "D",
+            "A"
+          ]
+        },
+        {
+          "args": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "expected": [
+            "D",
+            "C",
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deciding_tally",
+      "purpose": "Return a list of five integers for the last round. Give the votes for A, B, C and D in order, using zero for eliminated films, then the number of exhausted ballots.",
+      "tests": [
+        {
+          "args": [
+            [
+              "CB",
+              "C",
+              "BC",
+              "CD",
+              "A"
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              "AD",
+              "A",
+              "BC",
+              "B",
+              "CA",
+              "D"
+            ]
+          ],
+          "expected": [
+            3,
+            2,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "ACB",
+              "BC",
+              "BDCA",
+              "CAB",
+              "CB",
+              "DACB"
+            ]
+          ],
+          "expected": [
+            0,
+            2,
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "expected": [
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "ties.md": "If the poll continues, eliminate one remaining film with the fewest votes in the current round. Among films tied for last, eliminate the one with the fewest first choices on the original ballots. If still tied, eliminate the alphabetically last of those still tied. The remaining films go to the next round.",
+    "voting.md": "All four films start in the running, even those with no votes. In each round a ballot gives one vote to its highest ranked remaining film. A ballot with no such film is exhausted. Stop as soon as a film has more than half the votes in that round, excluding exhausted ballots. If there are no votes, stop immediately."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our film club needs a report on the vote for screening night. Four films are on the ballot, named A, B, C and D. The list xs contains 0 to 16 ballots. Each is a string of one to four distinct film letters in preference order, favourite first."
+}
