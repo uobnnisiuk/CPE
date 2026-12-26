@@ -212,7 +212,9 @@ def summary(eras):
                             retained_and_shipped=int(linked["retained_verbatim"] and right["delivered"]),
                             direct_passed=int(comparison["direct"]), audience_passed=int(comparison["audience"]),
                             only_reconstruction_passed=int(comparison["reconstructed"] and
-                                                           not comparison["direct"] and not comparison["audience"]))
+                                                           not any(m["passed"] for m in matched[key].values())))
+                        if "unselected" in comparison:
+                            pairs[name].update(unselected_passed=int(comparison["unselected"]))
             for left,right in (("openlab","catalog"),("catalog","modeling"),("openlab","modeling"),
                                ("catalog","relational"),("relational","carry"),("carry","composefacts")):
                 if left not in item["arms"] or right not in item["arms"]:
@@ -232,5 +234,5 @@ def summary(eras):
 if __name__=="__main__":
     eras = sys.argv[1:]
     require(eras in (["e121"],["e122"],["e123"],["e124"],["e121","e122"],
-                     ["e125"],["e126"],["e125","e126"]),"cohort")
+                     ["e125"],["e126"],["e125","e126"],["e127"]),"cohort")
     sys.stdout.buffer.write(encode(summary(eras)))
