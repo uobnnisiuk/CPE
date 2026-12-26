@@ -14,6 +14,8 @@ from study_workshop import ordered
 
 
 def arm(source):
+    if source.name in ("e129","e130"):
+        return "purpose"
     if source.name=="e128":
         return "recompose"
     if source.name in ("e125","e126","e127"):
@@ -22,12 +24,15 @@ def arm(source):
 
 
 def comparison(source):
+    if arm(source)=="purpose":
+        from paired_purpose import ROUTES
+        return ROUTES
     if source.name=="e127":
         return ("direct","audience","unselected")
     return ("direct","audience") if arm(source) in ("composefacts","recompose") else ("direct","program")
 
 
-def controls(blob, prior, *, produce=False, assembly=False, unselected=False):
+def controls(blob, prior, *, produce=False, assembly=False, unselected=False, purpose=False):
     # The trial adapter starts a local model on None. Only an explicit production
     # request may cross that boundary, even for a truncated or null recording.
     if produce:
@@ -49,6 +54,11 @@ def controls(blob, prior, *, produce=False, assembly=False, unselected=False):
                 continue
             graph = Lineage(**material["trial_graph"])
             graph.check()
+            if purpose:
+                from paired_purpose import compare
+                compare(key,raw,graph,material,archive.read(job+"events.jsonl"),
+                        prior,pairs,samples,inputs,produce)
+                continue
             links = {version(n):n["value"] for n in ordered(graph) if n["kind"]==("assembly-use" if assembly else "model-return")}
             for draft in material["attempts"]:
                 route = "assemble-facts" if assembly else "apply-model"
@@ -118,7 +128,7 @@ def start(source, base):
     orders,archives = campaigns(source,base/"live",{})
     criteria(source,orders)
     mode = arm(source)
-    settings = dict(assembly=mode in ("composefacts","recompose"),unselected=source.name=="e127")
+    settings = dict(assembly=mode in ("composefacts","recompose"),unselected=source.name=="e127",purpose=mode=="purpose")
     data,inputs = controls(archives[mode],None,produce=True,**settings)
     panel = base/"panel"
     panel.mkdir(mode=0o700)
@@ -156,7 +166,7 @@ def audit(source, root, base=None, publish=False):
     mode = arm(source)
     archive = read(root/(mode+".zip"))
     require(digest(archive)==results["archives"][mode],"different experiment")
-    replay,inputs = controls(archive,data,assembly=mode in ("composefacts","recompose"),unselected=source.name=="e127")
+    replay,inputs = controls(archive,data,assembly=mode in ("composefacts","recompose"),unselected=source.name=="e127",purpose=mode=="purpose")
     require(data==replay,"changed diagnostic")
     summary = decode(read(root/"matched-votes.json")) if not publish else None
     if base is not None:
@@ -200,7 +210,7 @@ def audit(source, root, base=None, publish=False):
 
 if __name__=="__main__":
     action, era = sys.argv[1:3]
-    require(era in ("e121","e122","e123","e124","e125","e126","e127","e128"), "cohort")
+    require(era in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130"), "cohort")
     source, root = Path("examples")/era, Path("records")/era
     base = Path(sys.argv[3]) if len(sys.argv)==4 else None
     if action=="produce":
