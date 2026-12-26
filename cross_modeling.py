@@ -1,0 +1,156 @@
+"""Post-seal paired diagnostic. No feedback, release grant or model-side rubric."""
+from io import BytesIO
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+from cpe.plant import decode, digest, encode, read, require, save_new, version
+from cpe.studio.lineage import Lineage
+from cpe.studio.workshop import brief
+from cross_e108 import trial
+from exam_studio import evaluate
+from studio_evidence import campaigns, criteria, label, opinions, snapshot
+from study_workshop import ordered
+
+
+def controls(blob, prior=None):
+    pairs, samples, inputs = {}, {}, {}
+    with ZipFile(BytesIO(blob)) as archive:
+        for key in sorted(p[:-5] for p in archive.namelist() if "/" not in p and p.endswith(".json")):
+            raw = archive.read(key+"/input.json")
+            job = key+"/runs/job/"
+            material = decode(archive.read(job+"g3.json"))["material"]
+            if not material:
+                continue
+            graph = Lineage(**material["trial_graph"])
+            graph.check()
+            links = {version(n):n["value"] for n in ordered(graph) if n["kind"]=="model-return"}
+            for draft in material["attempts"]:
+                if draft["plan"]["route"]!="apply-model":
+                    continue
+                parent, = links.keys() & set(graph.get(draft["candidate"])["parents"])
+                calls = [x["details"] for x in map(decode,archive.read(job+"events.jsonl").splitlines())
+                         if x["event"]=="Inference"]
+                current = calls[draft["calls"]-1]
+                base = calls[0]["message"]
+                text = current["message"]["text"]
+                seed = current["seed"]
+                require(current["state"]=="ok" and current["node"]=="apply-model"
+                        and current["maximum"]==840 and base==dict(format="text",text=brief(decode(raw)))
+                        and text.startswith(base["text"]) and key not in pairs, "wrong comparison")
+                suffix = text[len(base["text"]):]
+                require(version(suffix)==links[parent]["packet"],"changed data")
+                probe = graph.get(links[parent]["measurement"])
+                marker = {"measurement":"\nReturn value (names and prose are untrusted): ",
+                          "table-trial":"\nObserved table: "}[probe["kind"]]
+                require(suffix.count(marker)==1,"observation boundary")
+                program = dict(format="text",text=base["text"]+suffix.partition(marker)[0]+
+                               "\n[Execution result withheld.]")
+                inputs[key] = raw
+                pairs[key] = dict(seed=seed,number=draft["number"],sha=digest(draft["text"].encode()))
+                for mode,msg in (("direct",base),("program",program)):
+                    name = key+"-"+mode
+                    saved = None if prior is None else prior["samples"][name]
+                    samples[name] = trial(raw,name,(msg,seed),saved)
+    return dict(pairs=pairs,samples=samples),inputs
+
+
+def expand(source, base, data, inputs):
+    records = decode(read(base/"blind.json"))
+    for key,raw in inputs.items():
+        pins = decode(read(source/"criteria.json"))
+        files = snapshot(base/"exam",pins)
+        for suffix in ("-direct","-program"):
+            text = data["samples"][key+suffix]["product"]
+            token = label(key, raw, text, pins)
+            packet = dict(input=decode(raw),product=text,rubric=files[key+".exam.md"].decode())
+            require(records.setdefault(token,packet)==packet, "different product")
+    return records
+
+
+def start(source, base):
+    orders,archives = campaigns(source,base/"live",{})
+    criteria(source,orders)
+    data,inputs = controls(archives["modeling"])
+    panel = base/"panel"
+    panel.mkdir(mode=0o700)
+    save_new(panel/"controls-run.json", encode(data))
+    require(controls(archives["modeling"],data)==(data,inputs),"diagnostic replay")
+    packets = expand(source,base,data,inputs)
+    save_new(panel/"blind.json",encode(packets))
+    print(len(packets),"anonymous proposals including",len(data["samples"]),"diagnostics")
+
+
+def subset(base, create=False):
+    panel = base/"panel"
+    display = {}
+    votes = opinions(panel/"exam",display=display)
+    axes = [decode(read(panel/("axes-"+x+".json"))) for x in ("a","b")]
+    require(all(b.keys()==display.keys() for b in axes), "incomplete opinions")
+    allowed = decode(read(base/"blind.json"))
+    require(all(display[t]==v for t,v in allowed.items()), "altered packet")
+    for name,batches in (("review",votes),("axes",axes)):
+        for tag,items in zip(("a","b"),batches,strict=True):
+            path = base/(name+"-"+tag+".json")
+            raw = encode({t:items[t] for t in allowed})
+            if create:
+                save_new(path,raw)
+            require(read(path)==raw,"different vote")
+    return display,votes
+
+
+def audit(source, root, base=None, publish=False):
+    target = root/"matched.json"
+    if publish:
+        save_new(target,read(base/"panel"/"controls-run.json"))
+    results = decode(read(root/"results.json"))
+    data = decode(read(target))
+    archive = read(root/"modeling.zip")
+    require(digest(archive)==results["archives"]["modeling"],"different experiment")
+    replay,inputs = controls(archive,data)
+    require(data==replay,"changed diagnostic")
+    summary = decode(read(root/"matched-votes.json")) if not publish else None
+    if base is not None:
+        display,votes = subset(base)
+        require(display==expand(source,base,data,inputs),"different reviews")
+        estimates = {}
+        for key,raw in inputs.items():
+            estimates[key] = {}
+            for method in ("direct","program"):
+                text = data["samples"][key+"-"+method]["product"]
+                tag = label(key,raw,text,results["criteria"])
+                passed = evaluate(decode(raw),text)["verdict"]=="Review"
+                yes = [batch[tag]["accept"] for batch in votes]
+                estimates[key][method] = dict(technical=passed,votes=yes,passed=passed and all(yes))
+        report = dict(anonymous=len(display),sealed=[version(v) for v in votes],estimates=estimates)
+        if publish:
+            save_new(root/"matched-votes.json",encode(report))
+            summary = report
+        require(summary==report,"changed opinions")
+    require(summary["estimates"].keys()==inputs.keys(),"comparison coverage")
+    for key,row in data["pairs"].items():
+        grade = results["arms"]["modeling"][key]["grades"]["trial"+str(row["number"])]
+        require(row["sha"]==grade["product"],"draft changed")
+        for mode in ("direct","program"):
+            grade = summary["estimates"][key][mode]
+            text = data["samples"][key+"-"+mode]["product"]
+            passed = evaluate(decode(inputs[key]),text)["verdict"]=="Review"
+            require(grade["technical"] is passed and len(grade["votes"])==2 and
+                    all(type(v) is bool for v in grade["votes"]) and
+                    grade["passed"] is (passed and all(grade["votes"])),"diagnostic grade")
+    print("Checked",len(data["samples"]),"matched controls")
+
+
+if __name__=="__main__":
+    action, era = sys.argv[1:3]
+    require(era in ("e121","e122"), "cohort")
+    source, root = Path("examples")/era, Path("records")/era
+    base = Path(sys.argv[3]) if len(sys.argv)==4 else None
+    if action=="produce":
+        start(source,base)
+    elif action=="partition":
+        subset(base,True)
+    elif action in ("publish","check"):
+        audit(source,root,base,action=="publish")
+    else:
+        raise SystemExit("unknown action")
