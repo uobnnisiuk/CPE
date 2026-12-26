@@ -1,5 +1,8 @@
 import json
 import unittest
+from unittest.mock import patch
+
+from cross_modeling import controls
 
 import test_e107 as lab
 from cpe.plant import Halt, version
@@ -27,6 +30,14 @@ def nodes(data,kind):
 
 class Tables(unittest.TestCase):
     produce = lab.LabIntegration.produce
+
+    @patch("cross_modeling.trial")
+    def test_incomplete_replay_never_runs(self, trial):
+        for data in (None,{},dict(samples=None),dict(samples={"a":None}),
+                     dict(samples={"a":{"events":[],"wall_ns":1}})):
+            with self.subTest(data=data), self.assertRaises(Halt):
+                controls(b"",data)
+        trial.assert_not_called()
 
     def test_view_preserves_sources(self):
         sample = {"note.md":"One, two.\nWho, where.", "x.md":'uid,title\n01,"Text, quoted"'}

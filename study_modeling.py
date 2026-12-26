@@ -20,7 +20,7 @@ def account(order, material, events):
     calls = [e["details"] for e in events if e["event"]=="Inference"]
     g = Lineage(**material["trial_graph"])
     g.check()
-    audit = dict(available=bool(view), tables=[],laboratory=[],choices=[],reviews=[],returns=[])
+    audit = dict(table_eligible=bool(view), tables=[],laboratory=[],choices=[],reviews=[],returns=[])
     pos = 0
     for node in ordered(g):
         k,x = node["kind"],node["value"]
@@ -84,6 +84,8 @@ def summary(eras):
         data = report(era)
         require(data==decode(read(root/"workshop.json")), "workshop drift")
         diag = decode(read(root/"matched.json"))
+        matched = decode(read(root/"matched-votes.json"))["estimates"]
+        require(matched.keys()==diag["pairs"].keys(),"unpaired estimates")
         for s in diag["samples"].values():
             extra.update(calls=1, input=s["input"], output=s["output"], wall_ns=s["wall_ns"])
         for key,item in data["orders"].items():
@@ -99,6 +101,18 @@ def summary(eras):
                     m = decode(z.read(job+"g3.json"))["material"]
                     events = list(map(decode,z.read(job+"events.jsonl").splitlines()))
                 rec = account(decode(raw),m,events)
+                require(m or "first" not in grade["grades"],"unaccounted initial draft")
+                if mode=="modeling":
+                    applied = [r["draft"] for r in rec.get("returns",[]) if r["draft"] is not None]
+                    if key in matched:
+                        pair = diag["pairs"][key]
+                        require(applied==[pair["number"]],"wrong applied draft")
+                        trial = grade["grades"]["trial"+str(pair["number"])]
+                        require(trial["product"]==pair["sha"],"wrong observed product")
+                        rec["paired_drafts"] = dict(draft=pair["number"],observed=trial["passed"],
+                                  **{k:v["passed"] for k,v in matched[key].items()})
+                    else:
+                        require(not applied,"unpaired application")
                 for i in range(1,s["versions"]+1):
                     trial = grade["grades"]["trial"+str(i)]
                     require(products.setdefault((sha,trial["product"]),trial["passed"])==trial["passed"],
@@ -108,9 +122,9 @@ def summary(eras):
                 task["arms"][mode] = rec
                 count = Counter(runs=1, shipped=int(s["shipped"]), any_pass=int(bool(s["qualified"])),
                                 initial=int(bool(s["initial"])),drafts=s["versions"],
-                                retained=int(bool(s["initial"]) and s["shipped"]),
+                                initial_and_shipped=int(bool(s["initial"]) and s["shipped"]),
                                 missed=int(bool(s["qualified"]) and not s["shipped"]),
-                                measured=len(rec.get("tables",[])),wall_ns=s["elapsed_ns"],
+                                table_attempts=len(rec.get("tables",[])),wall_ns=s["elapsed_ns"],
                                 exam_ns=grade["exam_ns"],cpu_ns=grade["cpu_ns"])
                 count.update({k:grade["usage"][k] for k in ("calls","tools","input_tokens",
                                "output_tokens","intervention","inference_ns","test_ns")})
@@ -123,7 +137,7 @@ def summary(eras):
                 initial = item["arms"][left]["initial"] is True
                 pairs[left+"_"+right].update(orders=1,initial=int(initial),before=int(a),after=int(b),
                    lost=int(a and not b),added=int(b and not a),rescued=int(b and not a and not initial),
-                   lost_initial=int(initial and not b))
+                   initially_passed_unshipped_after=int(initial and not b))
     total.update(unique=len(products),unique_passed=sum(products.values()))
     return dict(orders=tasks, production=total, by_mode=buckets, paired=pairs, diagnostic=extra)
 

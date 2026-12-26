@@ -13,7 +13,18 @@ from studio_evidence import campaigns, criteria, label, opinions, snapshot
 from study_workshop import ordered
 
 
-def controls(blob, prior=None):
+def controls(blob, prior, *, produce=False):
+    # The trial adapter starts a local model on None. Only an explicit production
+    # request may cross that boundary, even for a truncated or null recording.
+    if produce:
+        require(prior is None,"mixed replay and production")
+    else:
+        require(isinstance(prior,dict) and isinstance(prior.get("samples"),dict),
+                "missing diagnostic recording")
+        for s in prior["samples"].values():
+            require(isinstance(s,dict) and isinstance(s.get("events"),list) and
+                    bool(s["events"]) and type(s.get("wall_ns")) is int and s["wall_ns"]>=0,
+                    "incomplete diagnostic recording")
     pairs, samples, inputs = {}, {}, {}
     with ZipFile(BytesIO(blob)) as archive:
         for key in sorted(p[:-5] for p in archive.namelist() if "/" not in p and p.endswith(".json")):
@@ -50,7 +61,8 @@ def controls(blob, prior=None):
                 pairs[key] = dict(seed=seed,number=draft["number"],sha=digest(draft["text"].encode()))
                 for mode,msg in (("direct",base),("program",program)):
                     name = key+"-"+mode
-                    saved = None if prior is None else prior["samples"][name]
+                    require(produce or name in prior["samples"],"missing diagnostic sample")
+                    saved = None if produce else prior["samples"][name]
                     samples[name] = trial(raw,name,(msg,seed),saved)
     return dict(pairs=pairs,samples=samples),inputs
 
@@ -71,7 +83,7 @@ def expand(source, base, data, inputs):
 def start(source, base):
     orders,archives = campaigns(source,base/"live",{})
     criteria(source,orders)
-    data,inputs = controls(archives["modeling"])
+    data,inputs = controls(archives["modeling"],None,produce=True)
     panel = base/"panel"
     panel.mkdir(mode=0o700)
     save_new(panel/"controls-run.json", encode(data))
