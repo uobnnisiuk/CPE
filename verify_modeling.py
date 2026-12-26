@@ -7,7 +7,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128"):
+    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)
@@ -28,6 +28,13 @@ def check(era, private=None):
                    "workshop":["study_workshop.py",era],
                    "modeling":["study_modeling.py",era],
                    "challenges":["challenge_revision.py",era]}
+        if era in ("e129","e130"):
+            del scripts["modeling"]
+            scripts["purpose"] = ["study_purpose.py",era]
+            if era=="e129":
+                scripts["history"] = ["study_trajectory129.py"]
+            else:
+                scripts["series"] = ["study_purpose.py","e129","e130"]
         if private:
             scripts["axes"] = ["study_axes.py",destination,*controls]
         if era=="e122":

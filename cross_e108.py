@@ -5,7 +5,7 @@ from time import monotonic, monotonic_ns
 import sys
 from zipfile import ZipFile
 
-from cpe.plant import (Plant, Guard, Ledger, audit, decode, digest, encode, read,
+from cpe.plant import (Halt, Plant, Guard, Ledger, audit, decode, digest, encode, read,
                        require, save_new, version)
 from cpe.studio import instruments as io
 from cpe.studio.runtime import Sources, Studio, Local, Transcript
@@ -44,7 +44,7 @@ def conditions(key):
     return raw,plans,{"direct71":m["first"],"both73":m["attempts"][1]["text"]}
 
 
-def trial(raw, name, plan, record=None):
+def trial(raw, name, plan, record=None, *, record_unusable=False):
     msg, seed = plan
     order = io.validate(decode(raw))
     start = monotonic_ns()
@@ -63,7 +63,13 @@ def trial(raw, name, plan, record=None):
                                           settings=model.profile,condition=name))
             with guard.commit("L3","replay production context subset"):
                 db.send("control","L3","L2","Execute",condition=name,inputs=version(msg))
-            product = content(cell.complete("L1","diagnostic",msg,840),order)
+            response = cell.complete("L1","diagnostic",msg,840)
+            try:
+                product = content(response,order)
+            except Halt as exc:
+                if not record_unusable or str(exc)!="unusable draft":
+                    raise
+                product = ""  # technical failure, retain the receipt, never resample
             require(cell.totals["calls"]==1,"unexpected additional inference")
             data = dict(product=product,public=io.incident(order,product),
                         input=cell.totals["input_tokens"],output=cell.totals["output_tokens"])

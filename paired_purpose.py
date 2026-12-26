@@ -1,5 +1,5 @@
 """Sealed counterfactuals. No production imports of panels or votes."""
-from cpe.plant import decode, digest, require, version
+from cpe.plant import Halt, decode, digest, require, version
 from cpe.studio import instruments as io, purpose
 from cpe.studio.workshop import brief
 from cross_e108 import trial
@@ -28,6 +28,12 @@ def intervention(raw, graph, material, calls):
     seed = calls[0]["seed"]+index
     actual = change["method"] if change else None
     if change:
+        # A charged transport failure is not the response that produced this draft.
+        if calls[index]["state"]=="fault":
+            require(calls[index]["node"]=="revise-"+actual and calls[index]["seed"]==seed,
+                    "unrelated retry")
+            index += 1
+            seed += 1
         call = calls[index]
         require(call["seed"]==seed and call["maximum"]==840 and call["state"]=="ok" and
                 call["node"]=="revise-"+actual and version(call["message"])==change["message"]
@@ -49,9 +55,15 @@ def compare(key, raw, graph, material, events, prior, pairs, samples, inputs, pr
         name = key+"-"+route
         require(produce or name in prior["samples"],"missing matched revision")
         msg = base if route=="direct" else purpose.writer(order,r,route)
-        sample = trial(raw,name,(msg,pair["seed"]),None if produce else prior["samples"][name])
+        sample = trial(raw,name,(msg,pair["seed"]),None if produce else prior["samples"][name],
+                       record_unusable=True)
         if route=="patch":
             sample["passage"] = sample["product"]
-            sample["product"] = purpose.apply(order,r,route,sample["passage"])
+            try:
+                sample["product"] = purpose.apply(order,r,route,sample["passage"])
+            except Halt as exc:
+                if str(exc)!="unusable draft":
+                    raise
+                sample["product"] = ""
             sample["public"] = io.incident(order,sample["product"])
         samples[name] = sample
