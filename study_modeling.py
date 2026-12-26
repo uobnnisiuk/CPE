@@ -157,7 +157,7 @@ def summary(eras):
                         for x in (e["details"] for e in events if e["event"]=="Inference")]
                 require(m or "first" not in grade["grades"],"unaccounted initial draft")
                 if mode==arm(Path(era)):
-                    applied = [r["draft"] for r in rec.get("returns",[]) if r["draft"] is not None]
+                    applied = [r["draft"] for r in rec.get("returns",[]) if r["draft"] is not None and (not assembly or "substituted" in r)]
                     if key in matched:
                         pair = diag["pairs"][key]
                         require(applied==[pair["number"]],"wrong applied draft")
@@ -206,7 +206,7 @@ def summary(eras):
                     pairs[name].update(lost_first=int(bool(left["initial"]) and not right["delivered"]))
                     comparison = right.get("paired_drafts")
                     if comparison:
-                        linked, = right["returns"]
+                        linked, = [r for r in right["returns"] if "substituted" in r]
                         pairs[name].update(
                             reconstructed=1, with_substitution=int(bool(linked["substituted"])),
                             reconstructed_passed=int(comparison["reconstructed"]),
