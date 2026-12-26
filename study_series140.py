@@ -6,9 +6,9 @@ import sys
 from cpe.plant import decode, encode, read, require
 
 
-def study():
+def study(start=137,stop=141):
     totals, groups = {}, {}
-    for n in range(137,141):
+    for n in range(start,stop):
         era = "e"+str(n)
         root = Path("records")/era
         experiment = decode(read(root/"realization.json"))
@@ -42,4 +42,4 @@ def study():
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(study()))
+    sys.stdout.buffer.write(encode(study(*map(int,sys.argv[1:]))))
