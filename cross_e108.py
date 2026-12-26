@@ -44,7 +44,7 @@ def conditions(key):
     return raw,plans,{"direct71":m["first"],"both73":m["attempts"][1]["text"]}
 
 
-def trial(raw, name, plan, record=None, *, record_unusable=False, maximum=840, assemble=None):
+def trial(raw, name, plan, record=None, *, record_unusable=False, maximum=840, assemble=None, projection=None):
     msg, seed = plan
     order = io.validate(decode(raw))
     start = monotonic_ns()
@@ -57,7 +57,7 @@ def trial(raw, name, plan, record=None, *, record_unusable=False, maximum=840, a
         guard = Guard(db,Sources(root))
         guard.deadline = monotonic()+300
         def collect(model):
-            cell = Studio(guard,model,"pivot")
+            cell = Studio(guard,model,"translate" if projection else "pivot")
             cell.seed = seed
             db.put("L4","objective",dict(scope="diagnostic only",source=version(order),seed=seed,
                                           settings=model.profile,condition=name))
@@ -65,7 +65,10 @@ def trial(raw, name, plan, record=None, *, record_unusable=False, maximum=840, a
                 db.send("control","L3","L2","Execute",condition=name,inputs=version(msg))
             response = cell.complete("L1","diagnostic",msg,maximum)
             try:
-                product = content(response,order) if assemble is None else assemble(response)
+                if projection:
+                    product = projection(cell,response)
+                else:
+                    product = content(response,order) if assemble is None else assemble(response)
             except Halt as exc:
                 if not record_unusable or str(exc)!="unusable draft":
                     raise
@@ -90,7 +93,7 @@ def trial(raw, name, plan, record=None, *, record_unusable=False, maximum=840, a
         duration = monotonic_ns()-start
         if record is not None:
             for event,stored in zip(events,record["events"],strict=True):
-                if event["event"]=="Inference":
+                if event["event"] in ("Inference","Tool"):
                     event["details"]["elapsed_ns"] = stored["details"]["elapsed_ns"]
             duration = record["wall_ns"]
         require(duration>=sum(e["details"]["elapsed_ns"] for e in events
