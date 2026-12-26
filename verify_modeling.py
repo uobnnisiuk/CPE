@@ -46,6 +46,8 @@ def check(era, private=None):
         if era in ("e133","e134","e135"):
             del scripts["modeling"]
             scripts["realization"] = ["study_realization.py",era]
+        if era=="e134":
+            scripts["binding"] = ["study_binding134.py"]
         if private and era=="e134":
             scripts["calibration"] = ["panel134.py","check",*controls]
         if private and era not in ("e133","e135"):
