@@ -19,13 +19,28 @@ def valid(sources, entry, xs):
                 (type(x) is str and len(x) <= 80 and "<|" not in x) for x in xs))
 
 
-def run(sources, entry, xs, *, trace=True):
+def bounded(domains):
+    if type(domains) is not list or not 1<=len(domains)<=16:
+        return False
+    size = 1
+    for axis in domains:
+        if (type(axis) is not list or not 1<=len(axis)<=256 or
+                not all(type(x) is int and abs(x)<=1000000 for x in axis)
+                or len(set(axis))!=len(axis)):
+            return False
+        size *= len(axis)
+    return size<=32768
+
+
+def run(sources, entry, xs, *, trace=True, domains=None):
     """One tool operation, two fresh children. Inconsistent results are unusable."""
     from ..plant import Halt, decode, encode
     try:
         if type(trace) is not bool or not valid(sources, entry, xs):
             raise ValueError
-        raw = encode(dict(sources=sources, entry=entry, xs=xs, trace=trace))
+        if domains is not None and not bounded(domains):
+            raise ValueError
+        raw = encode(dict(sources=sources, entry=entry, xs=xs, trace=trace, domains=domains))
         if len(raw) > MAX_BYTES:
             raise ValueError
     except ValueError:
@@ -48,6 +63,7 @@ def run(sources, entry, xs, *, trace=True):
 if __name__ == "__main__":
     import ast
     import graphlib
+    from itertools import product
     import json
     import os
     import warnings
@@ -133,7 +149,30 @@ if __name__ == "__main__":
 
         return collect
 
-    def observe(sources, entry, xs, trace):
+    def search(fn, domains):
+        # Trusted caller inside the same isolated child. No new builtins in generated code.
+        require(bounded(domains), "domains")
+        seen,matched,counts,selected = 0,0,{},None
+        for point in product(*domains):
+            args = list(point)
+            flags = fn(args)
+            require(worker.exact(args,list(point)), "modified input")
+            require(type(flags) is dict and 0<len(flags)<=32 and all(
+                type(k) is str and k.strip() and len(k)<=100 and "<|" not in k
+                and type(v) is bool for k,v in flags.items()),"boolean predicates")
+            if not counts:
+                counts = dict.fromkeys(flags,0)
+            require(flags.keys()==counts.keys(), "varying predicates")
+            for key,flag in flags.items():
+                counts[key] += int(flag)
+            matched += int(all(flags.values()))
+            if matched and selected is None:
+                selected = list(point)
+            seen += 1
+        return dict(visited=seen, matched=matched, hits=counts, first=selected)
+
+
+    def observe(sources, entry, xs, trace, domains=None):
         require(type(trace) is bool and valid(sources, entry, xs), "request")
         try:
             files = build(sources, entry)
@@ -151,7 +190,7 @@ if __name__ == "__main__":
                 exec(code, env)
             if trace:
                 sys.settrace(recorder(env[entry].__code__, rows))
-            value = env[entry](args)
+            value = env[entry](args) if domains is None else search(env[entry],domains)
         except Exception as exc:
             sys.settrace(None)
             # Limit diagnostics to the innermost virtual source location and exception class.

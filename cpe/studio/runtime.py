@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
-LABS = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "groundcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
+LABS = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "groundcase", "constructive", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
 EXPANDED = ("roam", "rederive", "grounded", "measure")
 
 
@@ -107,9 +107,12 @@ class Studio(Meter):
         if mode in ("roomier","sustain"):
             from . import scaffold
             self.bank.items[scaffold.PROBE.identity] = scaffold.PROBE
-        if mode in ("toolroom","derive","atelier","synthesize","translate","refine","groundcase"):
+        if mode in ("toolroom","derive","atelier","synthesize","translate","refine","groundcase","constructive"):
             from . import smt
             self.bank.items[smt.DEVICE.identity] = smt.DEVICE
+        if mode in ("translate","constructive"):
+            from . import finite
+            self.bank.items[finite.DEVICE.identity] = finite.DEVICE
         if mode in LABS:
             from . import workshop
             self.bank.items[workshop.DEVICE.identity] = workshop.DEVICE
@@ -134,7 +137,7 @@ class Studio(Meter):
 
 
 def execute(cell, order, replay=None):
-    require((cell.mode in ("atelier","synthesize","translate","refine","groundcase"))==(order["kind"]=="design"),"design installation")
+    require((cell.mode in ("atelier","synthesize","translate","refine","groundcase","constructive"))==(order["kind"]=="design"),"design installation")
     if cell.mode in LABS:
         require(cell.mode not in ("steer","bound","varylab","catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","toolroom","derive") or order["kind"]=="argument","inquiry installation")
         require(cell.mode not in ("relay","fullview","graft","construct","retrywhole","isolateunit","assembleunits","reprobe") or order["kind"]=="library","branch installation")
