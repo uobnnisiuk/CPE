@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "construct", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
+MODES = ("openlab", "construct", "toolroom", "derive", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -283,6 +283,11 @@ def run(cell, order, infer, dispatch, exercise):
         outcome = construct.operate(cell,order,drafts,current,put,observe,integrate,infer,LIMIT)
         if outcome:
             end = outcome
+    elif cell.mode=="derive":
+        from . import derive
+        outcome, focus = derive.develop(cell,order,current,integrate,put,infer,dispatch)
+        if outcome:
+            end = outcome
     elif cell.mode=="outcome":
         from . import use
         outcome, focus = use.develop(cell,order,current,integrate,put,infer,ref or "")
@@ -330,6 +335,11 @@ def run(cell, order, infer, dispatch, exercise):
             choices = [c for c in choices if c.partition(":")[0] not in
                        ("rewrite","independent","edit","save","probe","test")]
         menu = inquiries_view.menu(choices,left) if inquiries_view else ""
+        if cell.mode in ("toolroom","derive"):
+            from . import derive
+            if reinvest.fits(cell,[320,derive.PROGRAM],1):
+                choices.append("smt")
+                menu += derive.MENU
         if view and reinvest.fits(cell,[320,modeling.PROGRAM],2):
             choices.extend(["sql","python"])
             menu += modeling.menu(view)
@@ -374,7 +384,14 @@ def run(cell, order, infer, dispatch, exercise):
             end = "agent"
             break
         try:
-            if op in ("sql","python"):
+            if op=="smt":
+                if not reinvest.fits(cell,[derive.PROGRAM],1):
+                    end = "reserve"
+                    break
+                model, ref = derive.measure(cell,order,task,focus,infer,dispatch,put)
+                focus = io.compact(model)
+                record(op,dict(observation=ref,result=model["result"]))
+            elif op in ("sql","python"):
                 if not reinvest.fits(cell,[modeling.PROGRAM],2):
                     end = "reserve"
                     break
