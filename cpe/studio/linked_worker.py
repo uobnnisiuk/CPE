@@ -5,7 +5,46 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from types import CodeType
 import warnings
+
+
+# Shared by all tests and nested code in a one-shot linked child.
+INSTRUCTION_LIMIT = 1_000_000
+LIMIT_REASON = "candidate instruction limit"
+
+
+class _InstructionLimit(BaseException):
+    """Escape the judge's ordinary per-test exception handling."""
+
+
+def _compile_candidate(tree, filename, mode):
+    code = compile(tree, filename, mode)
+    remaining = INSTRUCTION_LIMIT
+
+    def count(code, offset):
+        nonlocal remaining
+        remaining -= 1
+        if remaining < 0:
+            raise _InstructionLimit
+
+    # Install after the original allowlist, before exec. Monitor only this
+    # compilation, including helpers, lambdas and generator expressions.
+    try:
+        monitor = sys.monitoring
+        tool = 3
+        event = monitor.events.INSTRUCTION
+        monitor.use_tool_id(tool, "linked candidate")
+        monitor.register_callback(tool, event, count)
+        pending = [code]
+        while pending:
+            item = pending.pop()
+            monitor.set_local_events(tool, item, event)
+            pending.extend(c for c in item.co_consts if type(c) is CodeType)
+    except Exception as exc:
+        # Fail closed on unavailable monitoring. Never run without the cap.
+        raise SystemExit(1) from exc
+    return code
 
 
 def inspect(source, functions, *, observe=False):
@@ -74,7 +113,7 @@ def matrix(source, names, probes):
     tree = ast.parse(source)
     linked_contract(tree,{n:dict(args=["xs"],uses=[]) for n in names})
     env = {"__builtins__":BUILTINS.copy()}
-    exec(compile(tree,"<candidate>","exec"),env)
+    exec(_compile_candidate(tree,"<candidate>","exec"),env)
     rows = []
     for xs in probes:
         row = {}
@@ -117,7 +156,12 @@ if __name__ == "__main__":
         layout.update(linked_contract(tree, contracts))
 
     worker.validate = verify_links
-    answer = worker.evaluate(job)
+    worker.compile = _compile_candidate
+    try:
+        answer = worker.evaluate(job)
+    except _InstructionLimit:
+        # Never turn an incomplete run into per-case evidence or a failure.
+        answer = worker.result("Inconclusive", 0, LIMIT_REASON)
     if job["observe"] and layout:
         answer["layout"] = layout
     os.write(1,json.dumps(answer,allow_nan=False,ensure_ascii=True).encode()+b"\n")
