@@ -79,7 +79,7 @@ def start(parent):
     archives={}
     orders=None
     for mode,era in CASES.items():
-        files,blobs,_=campaigns(Path("examples")/era,parent/era/"live",{})
+        files,blobs=campaigns(Path("examples")/era,parent/era/"live",{})
         require(orders is None or files==orders,"different tasks")
         archives[era]=blobs[mode]
         orders=files
