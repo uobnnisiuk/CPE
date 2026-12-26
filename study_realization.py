@@ -98,6 +98,9 @@ def applications(z, key):
                 else:
                     row.update(selected=d["number"],inferred_bindings=len(v["assumed_mapping"]))
             trace.append(row)
+        if kind=="interpretation":
+            require(v["order"]==version(order),"changed order")
+            trace.append(dict(step=kind,route=(v["notes"] or {}).get("route")))
         if kind in ("design","use"):
             decision = v.get("decision") or v.get("judgement") or {}
             trace.append(dict(step=kind,action=decision.get("action")))

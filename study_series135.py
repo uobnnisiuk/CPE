@@ -7,10 +7,11 @@ from cpe.plant import decode, encode, read, require
 from study_realization import study
 
 
-def compare():
+def compare(last=135):
+    require(last in (135,136),"study range")
     totals = {"control":Counter(),"proposal":Counter()}
     orders = {}
-    for n in range(133,136):
+    for n in range(133,last+1):
         era = "e"+str(n)
         root = Path("records")/era
         result = study(era)
@@ -30,9 +31,9 @@ def compare():
                             missed=int(bool(data["passed"]) and not data["delivered"]))
         for side,mode in zip(totals.values(),[first,second],strict=True):
             side.update(result["resources"][mode])
-    require(len(orders)==9,"coverage")
+    require(len(orders)==3*(last-132),"coverage")
     return dict(orders=orders,totals=totals)
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(compare()))
+    sys.stdout.buffer.write(encode(compare(*map(int,sys.argv[1:]))))
