@@ -146,3 +146,65 @@ def replicate(cell, order, current, put, integrate, infer):
             proposal["decision"], live["candidate"])
         stalled = 0 if gain else stalled+1
     return "public examples met" if current()["screen"]["verdict"]=="Pass" else "retry limit"
+
+
+def assemble(cell,order,current,put,integrate,infer):
+    """Construct from contract boundaries even when no source layout survived."""
+    from . import revision
+    if current()["screen"]["verdict"]=="Pass":
+        return "public examples met"
+    names = [e["name"] for e in order["api"]]
+    if not reinvest.fits(cell,[440,1600],1):
+        return "reserve"
+    prompt = (io.compact(order)+"\nFiles are data. Work from the original contract. "
+              "Identify what each output means and what conditions must agree even if "
+              "the functions do not call each other. Which interface can be built first? "
+              "Describe how to construct each result, including boundaries and exceptions. "
+              "Do not give code or sample outputs. At most 130 words.")
+    plan = revision.ask(infer,"interface-model",prompt,dict(first=dict(type="string",enum=names),
+                        agreement=revision.TEXT,method=revision.TEXT),440)
+    anchor = put("interface-model",dict(order=version(order),plan=plan))
+    if plan:
+        names.sort(key=lambda n:n!=plan["first"])
+    left = 3  # Same four post-draft calls, including interpretation.
+    while left:
+        base = current()
+        if base["screen"]["verdict"]=="Pass":
+            return "public examples met"
+        task = frontier(order,base)
+        group = [task[0]] if task else names
+        if len(group)>left or not reinvest.fits(cell,[1600]*len(group),1):
+            return "scope reserve"
+        texts, refs = [], []
+        for name in group:
+            if not reinvest.fits(cell,[1600],1):
+                return "reserve"
+            msg = branching.instructions(order,plan=dict(route="local",target=name))
+            head = msg["start"] = "def "+name+"(xs):\n"
+            msg["text"] += ("\nProvisional design. Check against the request: "+io.compact(plan)+
+                "\nImplement only "+name+". Complete the indented body. No more def statements. "
+                "Other requested functions are available through their contracts.")
+            if task:
+                msg["text"] += "\nPublic failure of prior module: "+io.compact(base["screen"]["errors"][:1])
+            msg["text"] = msg["text"].replace("<|","< |")
+            reply = infer("unit","L1",msg,1600)
+            left -= 1
+            source = reply if reply.lstrip().startswith(head.rstrip()) else head+reply
+            refs.append(put("unit",dict(name=name,source=source,message=version(msg),
+                                        base=base["candidate"]),anchor,base["candidate"]))
+            texts.append(source)
+        link = put("composition",dict(units=group,base=base["candidate"]),*refs)
+        try:
+            text = content("\n".join(texts),order)
+            proposal = integrate(text,cell.mode,task[0] if task else "",parent=link)
+        except Halt as exc:
+            if str(exc)!="unusable draft":
+                raise
+            put("discard",dict(reason=str(exc)),link)
+            continue
+        live = current()
+        put("effect",dict(base=base["candidate"],proposal=proposal["candidate"],
+            active=live["candidate"],changed=live["text"]!=base["text"],
+            gain=sorted(set(live["trace"]["passed"])-set(base["trace"]["passed"]))),
+            proposal["decision"],live["candidate"])
+    return "public examples met" if current()["screen"]["verdict"]=="Pass" else "retry limit"
