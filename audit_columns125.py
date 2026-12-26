@@ -110,5 +110,5 @@ if __name__=="__main__":
         isolated()
     else:
         from cpe.plant import encode, require
-        require(sys.argv[1] in ("e124","e125","e126"),"cohort")
+        require(sys.argv[1] in ("e124","e125","e126","e127"),"cohort")
         sys.stdout.buffer.write(encode(study(sys.argv[1],Path(sys.argv[2]))))
