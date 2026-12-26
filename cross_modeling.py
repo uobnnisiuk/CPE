@@ -83,11 +83,12 @@ def expand(source, base, data, inputs):
 def start(source, base):
     orders,archives = campaigns(source,base/"live",{})
     criteria(source,orders)
-    data,inputs = controls(archives["modeling"],None,produce=True)
+    mode = "relational" if source.name=="e123" else "modeling"
+    data,inputs = controls(archives[mode],None,produce=True)
     panel = base/"panel"
     panel.mkdir(mode=0o700)
     save_new(panel/"controls-run.json", encode(data))
-    require(controls(archives["modeling"],data)==(data,inputs),"diagnostic replay")
+    require(controls(archives[mode],data)==(data,inputs),"diagnostic replay")
     packets = expand(source,base,data,inputs)
     save_new(panel/"blind.json",encode(packets))
     print(len(packets),"anonymous proposals including",len(data["samples"]),"diagnostics")
@@ -117,8 +118,9 @@ def audit(source, root, base=None, publish=False):
         save_new(target,read(base/"panel"/"controls-run.json"))
     results = decode(read(root/"results.json"))
     data = decode(read(target))
-    archive = read(root/"modeling.zip")
-    require(digest(archive)==results["archives"]["modeling"],"different experiment")
+    mode = "relational" if source.name=="e123" else "modeling"
+    archive = read(root/(mode+".zip"))
+    require(digest(archive)==results["archives"][mode],"different experiment")
     replay,inputs = controls(archive,data)
     require(data==replay,"changed diagnostic")
     summary = decode(read(root/"matched-votes.json")) if not publish else None
@@ -141,11 +143,11 @@ def audit(source, root, base=None, publish=False):
         require(summary==report,"changed opinions")
     require(summary["estimates"].keys()==inputs.keys(),"comparison coverage")
     for key,row in data["pairs"].items():
-        grade = results["arms"]["modeling"][key]["grades"]["trial"+str(row["number"])]
+        grade = results["arms"][mode][key]["grades"]["trial"+str(row["number"])]
         require(row["sha"]==grade["product"],"draft changed")
-        for mode in ("direct","program"):
-            grade = summary["estimates"][key][mode]
-            text = data["samples"][key+"-"+mode]["product"]
+        for condition in ("direct","program"):
+            grade = summary["estimates"][key][condition]
+            text = data["samples"][key+"-"+condition]["product"]
             passed = evaluate(decode(inputs[key]),text)["verdict"]=="Review"
             require(grade["technical"] is passed and len(grade["votes"])==2 and
                     all(type(v) is bool for v in grade["votes"]) and
@@ -155,7 +157,7 @@ def audit(source, root, base=None, publish=False):
 
 if __name__=="__main__":
     action, era = sys.argv[1:3]
-    require(era in ("e121","e122"), "cohort")
+    require(era in ("e121","e122","e123"), "cohort")
     source, root = Path("examples")/era, Path("records")/era
     base = Path(sys.argv[3]) if len(sys.argv)==4 else None
     if action=="produce":
