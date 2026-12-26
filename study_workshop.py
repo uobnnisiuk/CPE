@@ -107,13 +107,16 @@ def report(era):
         same = None
         require(len({s["order"] for s in signatures})==1 and
                 len({s["installation"] for s in signatures})==1, "unmatched installations")
-        if len(pair)==2:
-            a,b = pair.values()
-            same = signatures[0]==signatures[1] and a["initial"] is not None
+        a = next(iter(pair.values()))
+        if len(pair)>=2:
+            same = all(s==signatures[0] for s in signatures) and a["initial"] is not None
             if same:
-                require(a["initial"]==b["initial"],"different initial assessment")
+                require(all(a["initial"]==r["initial"] for r in pair.values()),"different initial assessment")
         winners = [name for name,v in pair.items() if v["shipped"]]
-        outcome = ("both" if len(winners)==2 else winners[0]+"_only" if winners else "neither")
+        if len(pair)>2:
+            outcome = "+".join(winners) or "none"
+        else:
+            outcome = ("both" if len(winners)==2 else winners[0]+"_only" if winners else "neither")
         outcomes.update([outcome])
         outcomes.update(orders=1,matched=int(bool(same)),
                         first=int(bool(same) and a["initial"] is True),
