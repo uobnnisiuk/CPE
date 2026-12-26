@@ -44,3 +44,26 @@ class Predicates(unittest.TestCase):
         for body in ("return {str(xs[0]):True}","return {'a':1}","return {}",
                      "xs.clear(); return {'a':True}","return {'a':open('x')}"):
             self.assertFalse(finite.sweep("def probe(xs): "+body,[[1,2]])["ok"])
+
+
+class Compact(unittest.TestCase):
+    produce = lab.LabIntegration.produce
+
+    def test_adapter(self):
+        self.assertIn("a, = xs",finite.adapter(["a"]))
+        self.assertNotIn("class =",finite.adapter(["class"]))
+        self.assertNotIn("probe =",finite.adapter(["probe"]))
+        self.assertNotIn("x, y",finite.adapter(["x, y"]))
+
+    def test_compose(self):
+        data,r = self.produce("compactcase",[WRONG,NOTES,AXES,"    return a==4 and b==a"],ORDER)
+        self.assertEqual(r["calls"],4)
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+        self.assertEqual(events(data,"sweep")[0]["result"]["value"]["matched"],1)
+
+    def test_strict_boolean_and_revision(self):
+        data,r = self.produce("compactcase",[WRONG,NOTES,AXES,"    return 1",
+                          "    return a==b and a==4"],ORDER)
+        self.assertEqual(r["calls"],5)
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+        self.assertEqual(sum(t["result"]["ok"] for t in events(data,"sweep")),1)

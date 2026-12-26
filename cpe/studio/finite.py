@@ -1,4 +1,6 @@
 """Use the exact same, fallible source predicate for concrete tests and construction."""
+import keyword
+
 from ..plant import encode, version
 from ..resources import Device, Need
 from . import design, ground, instruments as io, lab_worker, links, reinvest, relay
@@ -10,6 +12,16 @@ def sweep(source,domains):
 
 DEVICE = Device("finite-product/1",Need("enumerate","files","predicate/1","repeated/1",
                 "production"),frozenset({"L1"}),sweep)
+
+
+def adapter(fields):
+    # Names already passed design.validate. Never interpolate source text or values.
+    head = ('def probe(xs):\n    return {"feasible": accepts(xs)}\n\n'
+            'def accepts(xs):\n')
+    if all(k.isidentifier() and not keyword.iskeyword(k) and
+           k not in ("probe","accepts","xs") for k in fields):
+        head += "    "+", ".join(fields)+("," if len(fields)==1 else "")+" = xs\n"
+    return head
 
 
 def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
@@ -44,8 +56,20 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
                     "Test relations separately. No guessing, searching, printing or examples."+prior)
             text = prompt(order,"probe",[],{},task).replace("with xs=[]",
                 "with xs=an integer list in field order",1)
-            msg = dict(format="python",start=ground.HEADER,text=text.replace("<|","< |"))
-            source = ground.HEADER+infer("relation","L1",msg,reinvest.EXPERIMENT)
+            head = ground.HEADER
+            if cell.mode=="compactcase":
+                head = adapter(fields)
+                task = ("Complete only the indented body of accepts(xs). xs is one proposed "
+                        "list of integers for "+io.compact(fields)+" in that order. Each "
+                        "is in its own list "+io.compact(grid)+". Return a single Python "
+                        "bool: True exactly if the original requirements are satisfied. "
+                        "Derive actual outcomes from these variables. Check every relation "
+                        "including exceptions. No solution search, comments or reports. "
+                        "Use compact expressions and direct lookups. next is unavailable."+prior)
+                text = prompt(order,"accepts",[],{},task).replace("with xs=[]",
+                    "with xs=an integer list in field order",1)
+            msg = dict(format="python",start=head,text=text.replace("<|","< |"))
+            source = head+infer("relation","L1",msg,reinvest.EXPERIMENT)
             evidence = put("predicate",dict(source=source,domain=anchor,request=version(order)),anchor)
             if not lab_worker.valid({"probe.py":source},"probe",[]):
                 break

@@ -75,16 +75,16 @@ def audit(order,data,calls,allowed):
     return coverage
 
 
-def study(exam):
+def study(exam,era="e144",mode="constructive"):
     from zipfile import ZipFile
-    p = Path("records/e144")
+    p = Path("records")/era
     report = {}
-    for name,pin in decode(read(Path("examples/e144/criteria.json"))).items():
+    for name,pin in decode(read(Path("examples")/era/"criteria.json")).items():
         raw = read(exam/name)
         require(digest(raw)==pin,"changed exam")
         key = name.split(".")[0]
-        order,data,_ = receipts(p,"constructive",key)
-        with ZipFile(p/"constructive.zip") as z:
+        order,data,_ = receipts(p,mode,key)
+        with ZipFile(p/(mode+".zip")) as z:
             events = map(decode,z.read(key+"/runs/job/events.jsonl").splitlines())
             tools = [e["details"] for e in events if e["event"]=="Tool"]
         report[key] = audit(order,data,tools,decode(raw))
@@ -92,4 +92,7 @@ def study(exam):
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(study(Path(sys.argv[1]))))
+    root = Path(sys.argv[1])
+    results = study(root) if len(sys.argv)==2 else {
+        mode:study(root,sys.argv[2],mode) for mode in ("constructive","compactcase")}
+    sys.stdout.buffer.write(encode(results))
