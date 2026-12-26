@@ -23,6 +23,8 @@ def verify(era):
         for name,script,arg in checks:
             if output(script+".py",arg)!=(root/(name+".json")).read_bytes():
                 raise SystemExit(era+" changed "+name)
+        if era=="e119" and output("study_series114.py")!=(root/"series.json").read_bytes():
+            raise SystemExit("series drift")
         if era=="e117":
             print(output("cross_e117.py","check").decode().strip())
         for v in ("312","314"):
