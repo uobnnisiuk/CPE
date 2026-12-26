@@ -58,6 +58,15 @@ def applications(z, key):
             trace.append(dict(step=kind,selected=v["number"],at=v["proposed"],
                               target=v["failed"].get("target"),operations=len(pairs),executions=executions,
                               measured=sum(int(p["measured"]) for p in pairs)))
+        if kind=="interface-model":
+            require(v["order"]==version(order),"changed order")
+            trace.append(dict(step=kind,first=(v["plan"] or {}).get("first")))
+        if kind=="composition":
+            require(by_ref[v["base"]]["number"]==active,"wrong source")
+            sources = [graph.get(p)["value"] for p in node["parents"] if graph.get(p)["kind"]=="unit"]
+            require(sorted(n["name"] for n in sources)==sorted(v["units"]) and
+                    all(n["base"]==v["base"] for n in sources),"composition")
+            trace.append(dict(step=kind,units=v["units"],selected=active))
         if kind=="scope":
             require(by_ref[v["base"]]["number"]==active,"inactive base")
             trace.append(dict(step=kind,selected=active,unit=v["unit"],stalled=v["stalled"]))
@@ -143,7 +152,7 @@ def applications(z, key):
 
 
 def study(era):
-    require(era in ("e133","e134","e135","e136","e137","e138","e139"),"cohort")
+    require(era in ("e133","e134","e135","e136","e137","e138","e139","e140"),"cohort")
     root = Path("records")/era
     rows = report(era)
     require(encode(rows)==read(root/"workshop.json"),"workshop drift")
