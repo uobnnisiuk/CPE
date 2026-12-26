@@ -113,7 +113,7 @@ def summary(eras):
     total, extra, products, tasks = Counter(), Counter(), {}, {}
     fresh = defaultdict(Counter)
     for era in eras:
-        assembly = arm(Path(era))=="composefacts"
+        assembly = arm(Path(era)) in ("composefacts","recompose")
         if assembly:
             seen = {entry["sha256"] for p in Path("examples").glob("e[0-9]*/manifest.json")
                     if p.parent.name[1:].isdigit() and int(p.parent.name[1:])<int(era[1:])
@@ -133,9 +133,10 @@ def summary(eras):
             task = tasks[sha] = dict(key=key, cohort=era,arms={})
             if assembly:
                 known = sha in seen
-                require(known==(era=="e125" and key=="v2"),"unexpected prior order")
+                reference = {("e125","v2"):"e124", ("e128","b3"):"e126"}.get((era,key))
+                require(known==bool(reference),"unexpected prior order")
                 if known:
-                    require(digest(read(Path("examples/e124/v2.json")))==sha,"reproduction drift")
+                    require(digest(read(Path("examples")/reference/(key+".json")))==sha,"reproduction drift")
                 task["reproduction"] = known
             if era=="e124":
                 known = digest(read(Path("examples/e123/u1.json")))==sha
@@ -187,7 +188,7 @@ def summary(eras):
                 if assembly and not task["reproduction"]:
                     fresh[mode].update(count)
             if era=="e124" or assembly:
-                modes = ("carry","composefacts") if assembly else ("relational","carry")
+                modes = ("carry",arm(Path(era))) if assembly else ("relational","carry")
                 left,right = (task["arms"][m] for m in modes)
                 a,b = left["steps"],right["steps"]
                 shared = next((i for i,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
@@ -216,7 +217,7 @@ def summary(eras):
                         if "unselected" in comparison:
                             pairs[name].update(unselected_passed=int(comparison["unselected"]))
             for left,right in (("openlab","catalog"),("catalog","modeling"),("openlab","modeling"),
-                               ("catalog","relational"),("relational","carry"),("carry","composefacts")):
+                               ("catalog","relational"),("relational","carry"),("carry","composefacts"),("carry","recompose")):
                 if left not in item["arms"] or right not in item["arms"]:
                     continue
                 a,b = (item["arms"][k]["shipped"] for k in (left,right))
@@ -234,5 +235,5 @@ def summary(eras):
 if __name__=="__main__":
     eras = sys.argv[1:]
     require(eras in (["e121"],["e122"],["e123"],["e124"],["e121","e122"],
-                     ["e125"],["e126"],["e125","e126"],["e127"]),"cohort")
+                     ["e125"],["e126"],["e125","e126"],["e127"],["e128"]),"cohort")
     sys.stdout.buffer.write(encode(summary(eras)))

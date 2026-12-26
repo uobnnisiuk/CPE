@@ -59,7 +59,7 @@ def study(era, wheel):
     from study_workshop import ordered
     root = Path("records")/era
     metadata = decode(read(root/"results.json"))
-    mode = "carry" if era=="e124" else "composefacts"
+    mode = "carry" if era=="e124" else "recompose" if era=="e128" else "composefacts"
     inputs,details = {},{}
     archive = root/(mode+".zip")
     require(digest(read(archive))==metadata["archives"][mode],"archive")
@@ -110,5 +110,5 @@ if __name__=="__main__":
         isolated()
     else:
         from cpe.plant import encode, require
-        require(sys.argv[1] in ("e124","e125","e126","e127"),"cohort")
+        require(sys.argv[1] in ("e124","e125","e126","e127","e128"),"cohort")
         sys.stdout.buffer.write(encode(study(sys.argv[1],Path(sys.argv[2]))))

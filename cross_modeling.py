@@ -14,6 +14,8 @@ from study_workshop import ordered
 
 
 def arm(source):
+    if source.name=="e128":
+        return "recompose"
     if source.name in ("e125","e126","e127"):
         return "composefacts"
     return {"e124":"carry","e123":"relational"}.get(source.name,"modeling")
@@ -22,7 +24,7 @@ def arm(source):
 def comparison(source):
     if source.name=="e127":
         return ("direct","audience","unselected")
-    return ("direct","audience") if arm(source)=="composefacts" else ("direct","program")
+    return ("direct","audience") if arm(source) in ("composefacts","recompose") else ("direct","program")
 
 
 def controls(blob, prior, *, produce=False, assembly=False, unselected=False):
@@ -116,7 +118,7 @@ def start(source, base):
     orders,archives = campaigns(source,base/"live",{})
     criteria(source,orders)
     mode = arm(source)
-    settings = dict(assembly=mode=="composefacts",unselected=source.name=="e127")
+    settings = dict(assembly=mode in ("composefacts","recompose"),unselected=source.name=="e127")
     data,inputs = controls(archives[mode],None,produce=True,**settings)
     panel = base/"panel"
     panel.mkdir(mode=0o700)
@@ -154,7 +156,7 @@ def audit(source, root, base=None, publish=False):
     mode = arm(source)
     archive = read(root/(mode+".zip"))
     require(digest(archive)==results["archives"][mode],"different experiment")
-    replay,inputs = controls(archive,data,assembly=mode=="composefacts",unselected=source.name=="e127")
+    replay,inputs = controls(archive,data,assembly=mode in ("composefacts","recompose"),unselected=source.name=="e127")
     require(data==replay,"changed diagnostic")
     summary = decode(read(root/"matched-votes.json")) if not publish else None
     if base is not None:
@@ -198,7 +200,7 @@ def audit(source, root, base=None, publish=False):
 
 if __name__=="__main__":
     action, era = sys.argv[1:3]
-    require(era in ("e121","e122","e123","e124","e125","e126","e127"), "cohort")
+    require(era in ("e121","e122","e123","e124","e125","e126","e127","e128"), "cohort")
     source, root = Path("examples")/era, Path("records")/era
     base = Path(sys.argv[3]) if len(sys.argv)==4 else None
     if action=="produce":

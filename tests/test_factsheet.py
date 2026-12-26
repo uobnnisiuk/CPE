@@ -55,3 +55,29 @@ class Evidence(unittest.TestCase):
         for text in ["@@missing", "@@{x.y}", "@@x", "@@"]:
             with self.assertRaises(Halt):
                 factsheet.render(text,{"x":{"value":"@@secret"}},ORDER)
+
+    def test_explicit_rewrite_only(self):
+        self.assertEqual(runtime.allocation("carry"),runtime.allocation("recompose"))
+        base = [lab.ANSWER,choose("direct")]
+        d,stats=self.produce("recompose",base+[lab.command("finish")],ORDER)
+        self.assertEqual(stats["calls"],3)
+        self.assertEqual(d["current"],d["first"])
+        self.assertFalse(nodes(d,"fragments"))
+        start=base+[lab.command("rewrite")]
+        d,stats=self.produce("recompose",start+[plan("v1","keep")],ORDER)
+        self.assertEqual(d["stop"],"keep")
+        d,stats=self.produce("recompose",start+[plan("v1"),"@@v1 "+lab.ANSWER],ORDER)
+        self.assertEqual(d["stop"],"reconstructed")
+        self.assertEqual(stats["calls"],5)
+        self.assertEqual(d["attempts"][-1]["plan"]["route"],"assemble-facts")
+        self.assertEqual(nodes(d,"assembly-use")[0]["substitutions"],["v1"])
+        d,stats=self.produce("recompose",start+[plan("v1"),"Too short",lab.command("finish")],ORDER)
+        self.assertEqual(d["stop"],"agent")
+        self.assertEqual(d["current"],d["first"])
+
+    def test_no_resampling_after_a_note(self):
+        replies=[lab.ANSWER,choose("direct"),lab.command("note"),lab.command("rewrite"),
+                 lab.ANSWER,lab.command("finish")]
+        d,stats=self.produce("recompose",replies,ORDER)
+        self.assertEqual(d["attempts"][-1]["plan"]["route"],"rewrite")
+        self.assertFalse(nodes(d,"fragments"))
