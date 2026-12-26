@@ -44,7 +44,7 @@ def conditions(key):
     return raw,plans,{"direct71":m["first"],"both73":m["attempts"][1]["text"]}
 
 
-def trial(raw, name, plan, record=None, *, record_unusable=False):
+def trial(raw, name, plan, record=None, *, record_unusable=False, maximum=840, assemble=None):
     msg, seed = plan
     order = io.validate(decode(raw))
     start = monotonic_ns()
@@ -63,9 +63,9 @@ def trial(raw, name, plan, record=None, *, record_unusable=False):
                                           settings=model.profile,condition=name))
             with guard.commit("L3","replay production context subset"):
                 db.send("control","L3","L2","Execute",condition=name,inputs=version(msg))
-            response = cell.complete("L1","diagnostic",msg,840)
+            response = cell.complete("L1","diagnostic",msg,maximum)
             try:
-                product = content(response,order)
+                product = content(response,order) if assemble is None else assemble(response)
             except Halt as exc:
                 if not record_unusable or str(exc)!="unusable draft":
                     raise
