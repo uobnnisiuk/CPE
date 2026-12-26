@@ -23,7 +23,7 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
     draft = read(initial["text"])
     if notes["route"]=="given" and draft:
         return "direct assignment proposed",""
-    first,offer,history = design.formulate(cell,order,current,put,infer,dispatch,mapping=notes)
+    first,offer,_ = design.formulate(cell,order,current,put,infer,dispatch,mapping=notes)
     if offer and first.get("current_within_model")=="sat":
         return "consistent within model",""
     alternative = read(offer[0]) if offer else None
@@ -87,7 +87,10 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
         return bool(observed.get(name)) and all(observed[name].values())
 
     if offer:
-        if not draft or not all(observed.values()) or set(observed["current"])!=set(observed["witness"]):
+        if (not observed.get("current") or not observed.get("witness")
+                or set(observed["current"])!=set(observed["witness"])):
+            if observed.get("witness") and not supports("witness"):
+                return finish("current","projection contradicted, baseline unconfirmed")
             return finish("witness","no comparable evidence",offer)
         if supports("witness"):
             return finish("witness","no counterexample to the projection",offer)
@@ -100,7 +103,7 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
     # then switch representation if necessary. Keep a screen in reserve.
     facts = relay.clip(io.compact(dict(inputs=rows,tests=observed)),1300)
     history = facts+"\nLast model: "+relay.clip(io.compact(first),1450)
-    if offer and reinvest.fits(cell,[derive.PROGRAM],4):
+    if offer and reinvest.fits(cell,[derive.PROGRAM],6):
         task = ("Rebuild the model from the source. Both proposals failed independent "
                 "Python checks. Identify the unsupported assumptions, retain correct "
                 "relationships and repair the disputed ones. Checks are fallible.")
@@ -112,7 +115,7 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
             if supports("revised") and set(observed["revised"])==set(observed["current"]):
                 return finish("revised","retested revised model",new)
         history = facts+"\nRevision: "+relay.clip(io.compact(model),1450)
-    if reinvest.fits(cell,[reinvest.EXPERIMENT],3):
+    if apparatus and any(observed.values()) and reinvest.fits(cell,[reinvest.EXPERIMENT],3):
         task = ("Use a different representation to compute a solution from the original "
                 "data. Derive the rules yourself. Return exactly one dictionary with integer "
                 "values for all output fields. No test labels or explanation. Fallible "

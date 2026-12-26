@@ -109,21 +109,61 @@ def operate(cell,order,drafts,current,put,observe,integrate,infer,limit):
     return "version limit"
 
 
-def replicate(cell, order, current, put, integrate, infer):
-    """Matched independent retry. Only the scope of the new production differs."""
+def examine(cell,order,d,task,stalled,put,observe,proposed):
+    """Run the actual version. Never transfer a test result across contracts."""
+    from . import relay
+    samples,refs = [],[]
+    situation = dict(issue=d["screen"]["errors"][:2])
+    if task:
+        name,cases,_ = task
+        case = cases[stalled%len(cases)]
+        situation.update(target=name,required=case,actual=samples)
+        # First the broken unit. Use the same input on another interface only
+        # if published as one of its cases (the domains can differ).
+        tests = [(api["name"],t) for api in order["api"] for t in api["tests"]
+                 if api["name"]!=name and version(t["args"])==version(case["args"])]
+        for key,example in [(name,case),*tests[:1]]:
+            if not reinvest.fits(cell,[1600],2):
+                break
+            result,ref = observe({"product.py":d["text"]},key,case["args"][0],private=True)
+            refs.append(ref)
+            samples.append(dict(function=key,measured=result["ok"],value=result.get("value"),
+                                error=result.get("error"),expected=example["expected"],
+                                intermediate=relay.clip(io.compact(result.get("trace",[])),600)))
+    ref = put("situation",dict(base=d["candidate"],number=d["number"],proposed=proposed,
+              selected=d["number"],failed=situation,stagnant=stalled),d["candidate"],*refs)
+    return situation,ref
+
+
+def replicate(cell, order, current, put, integrate, infer, observe=None):
+    """Matched retry budget. Only reprobe receives execution evidence."""
     stalled = 0
+    proposed = current()["number"]
     for _ in range(4):
         d = current()
         if d["screen"]["verdict"] == "Pass":
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
-        task = frontier(order, d) if cell.mode == "isolateunit" and stalled < 2 else None
-        name = task[0] if task else ""
-        plan = dict(route="local", target=name) if task else None
+        task = frontier(order, d) if cell.mode!="retrywhole" else None
+        name = task[0] if task and stalled<2 else ""
+        plan = dict(route="local", target=name) if name else None
         msg = branching.instructions(order, plan=plan)
         head = ""
-        if task:
+        if cell.mode=="reprobe":
+            evidence,anchor = examine(cell,order,d,task,stalled,put,observe,proposed)
+            msg["text"] += ("\nFrom the original contract, derive the operations on the "
+                            "reported input. Reconcile any differences with the actual run "
+                            "below. Intermediate values and names may reflect a wrong rule "
+                            "shared across functions. Use each function's OWN contract. "
+                            "Drop unsupported assumptions, preserve established behavior. "
+                            "If execution was refused, correct the interface first. "
+                            "No hard-coded examples. Return only code.\n"+
+                            io.compact(evidence))
+            if stalled:
+                msg["text"] += "\nUse a different representation and algorithm."
+            put("reconstruction",dict(observation=anchor,unit=name or None),anchor)
+        if name:
             head = msg["start"] = "def "+name+"(xs):\n"
             msg["text"] += "\nOnly the function body remains to be completed. No other definitions."
         msg["text"] = msg["text"].replace("<|", "< |")
@@ -144,6 +184,7 @@ def replicate(cell, order, current, put, integrate, infer):
         put("effect", dict(base=d["candidate"], proposal=proposal["candidate"],
                            active=live["candidate"], gain=gain, changed=live["text"]!=d["text"]),
             proposal["decision"], live["candidate"])
+        proposed = proposal["number"]
         stalled = 0 if gain else stalled+1
     return "public examples met" if current()["screen"]["verdict"]=="Pass" else "retry limit"
 

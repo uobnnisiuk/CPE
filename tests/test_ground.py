@@ -45,3 +45,19 @@ class Ground(unittest.TestCase):
         data,r = self.produce("groundcase",[WRONG,NOTES,EXACT,"    return True",TEST],ORDER)
         self.assertEqual(len(events(data,"source-case")),4)
         self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+
+    def test_no_admission(self):
+        from unittest.mock import patch
+        from cpe.studio import reinvest
+        fits = reinvest.fits
+        with patch.object(reinvest,"fits",side_effect=lambda c,v,t:
+                          v!=[reinvest.EXPERIMENT] and fits(c,v,t)):
+            data,r = self.produce("groundcase",[WRONG,NOTES,EXACT],ORDER)
+            self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+            self.assertEqual(events(data,"resolution")[0]["samples"],[])
+
+    def test_disputed_with_one_unmeasurable_row(self):
+        base = '{"a":1000001,"b":4}'
+        data,r = self.produce("groundcase",[base,NOTES,EXTRA,TEST,TEST],ORDER)
+        self.assertEqual(json.loads(data["current"]),json.loads(base))
+        self.assertEqual(events(data,"resolution")[0]["choice"],"current")
