@@ -8,6 +8,15 @@ from . import inspection
 CODE = "maintenance"
 
 
+def validate_sources(files, request, code, minimum, limit):
+    require(type(files) is dict and minimum <= len(files) <= 6 and
+            all(re.fullmatch(r"[a-z][a-z0-9_]{0,23}\.md", k)
+                or (code and k == "module.py") for k in files), "source names")
+    texts = [request, *files.values()]
+    require(all(type(s) is str and s.strip() and "<|" not in s and "\x00" not in s for s in texts)
+            and sum(map(len, texts)) <= limit, "source scope")
+
+
 def validate(order):
     if type(order) is dict and order.get("kind")=="design":
         from . import design
@@ -23,12 +32,7 @@ def validate(order):
     code = order["kind"] == CODE
     require(order.keys() == {"kind", "request", "files"} | ({"examples"} if code else set()), "scope")
     files = order["files"]
-    require(type(files) is dict and (1 if order["kind"] == "argument" else 2) <= len(files) <= 6 and
-            all(re.fullmatch(r"[a-z][a-z0-9_]{0,23}\.md", k)
-                or (code and k == "module.py") for k in files), "source names")
-    texts = [order["request"], *files.values()]
-    require(all(type(s) is str and s.strip() and "<|" not in s and "\x00" not in s for s in texts)
-            and sum(map(len, texts)) <= 3000, "source scope")
+    validate_sources(files,order["request"],code,1 if order["kind"]=="argument" else 2,3000)
     if order["kind"] == "writing":
         # Any attachment may be needed as evidence. Check readability before inference.
         require(not any(inspection._BAD_CHAR.search(s) for s in files.values()),
