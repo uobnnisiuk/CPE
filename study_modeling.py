@@ -108,12 +108,32 @@ def account(order, material, events, assembly=False):
     return audit
 
 
+def repeat_scores(previous, outcomes, key):
+    """Compare grades only for identical bytes and the same acceptance contract."""
+    earlier = decode(read(Path("records")/previous/"results.json"))
+    exam = key+".exam.md"
+    require(earlier["criteria"][exam]==outcomes["criteria"][exam],"criterion drift")
+    def unique(campaign):
+        rows = {}
+        for mode,runs in campaign["arms"].items():
+            for name,trial in runs[key]["grades"].items():
+                if name.startswith("trial"):
+                    item = dict(votes=trial["votes"],passed=trial["passed"])
+                    found = rows.setdefault(trial["product"],dict(grade=item,appearances=[]))
+                    require(found["grade"]==item,"vote drift within one review")
+                    found["appearances"].append([mode,name])
+        return rows
+    a,b = unique(earlier),unique(outcomes)
+    return {p:dict(earlier=a[p],later=b[p],same=a[p]["grade"]==b[p]["grade"])
+            for p in sorted(a.keys() & b.keys())}
+
+
 def summary(eras):
     buckets, pairs = defaultdict(Counter),defaultdict(Counter)
     total, extra, products, tasks = Counter(), Counter(), {}, {}
     fresh = defaultdict(Counter)
     for era in eras:
-        assembly = arm(Path(era))=="composefacts"
+        assembly = arm(Path(era)) in ("composefacts","recompose")
         if assembly:
             seen = {entry["sha256"] for p in Path("examples").glob("e[0-9]*/manifest.json")
                     if p.parent.name[1:].isdigit() and int(p.parent.name[1:])<int(era[1:])
@@ -133,9 +153,12 @@ def summary(eras):
             task = tasks[sha] = dict(key=key, cohort=era,arms={})
             if assembly:
                 known = sha in seen
-                require(known==(era=="e125" and key=="v2"),"unexpected prior order")
+                reference = {("e125","v2"):"e124", ("e128","b3"):"e126"}.get((era,key))
+                require(known==bool(reference),"unexpected prior order")
                 if known:
-                    require(digest(read(Path("examples/e124/v2.json")))==sha,"reproduction drift")
+                    require(digest(read(Path("examples")/reference/(key+".json")))==sha,"reproduction drift")
+                    if era=="e128":
+                        task["rescored"] = repeat_scores(reference,outcomes,key)
                 task["reproduction"] = known
             if era=="e124":
                 known = digest(read(Path("examples/e123/u1.json")))==sha
@@ -156,7 +179,7 @@ def summary(eras):
                         for x in (e["details"] for e in events if e["event"]=="Inference")]
                 require(m or "first" not in grade["grades"],"unaccounted initial draft")
                 if mode==arm(Path(era)):
-                    applied = [r["draft"] for r in rec.get("returns",[]) if r["draft"] is not None]
+                    applied = [r["draft"] for r in rec.get("returns",[]) if r["draft"] is not None and (not assembly or "substituted" in r)]
                     if key in matched:
                         pair = diag["pairs"][key]
                         require(applied==[pair["number"]],"wrong applied draft")
@@ -173,6 +196,11 @@ def summary(eras):
                             "same order and text but different grade")
                 rec.update(initial=s["initial"],qualified=s["qualified"],delivered=s["shipped"],
                            selected=s.get("selected"),stop=s["stop"])
+                if era=="e128":
+                    rec["first_action"] = next(iter(s.get("actions",[])),None)
+                    rec["intervention_path"] = ("unchanged" if "pool" not in rec else
+                                  "kept" if s["stop"]=="keep" else
+                                  "submitted" if s["stop"]=="reconstructed" else "fallback")
                 task["arms"][mode] = rec
                 count = Counter(runs=1, shipped=int(s["shipped"]), any_pass=int(bool(s["qualified"])),
                                 initial=int(bool(s["initial"])),drafts=s["versions"],
@@ -187,7 +215,7 @@ def summary(eras):
                 if assembly and not task["reproduction"]:
                     fresh[mode].update(count)
             if era=="e124" or assembly:
-                modes = ("carry","composefacts") if assembly else ("relational","carry")
+                modes = ("carry",arm(Path(era))) if assembly else ("relational","carry")
                 left,right = (task["arms"][m] for m in modes)
                 a,b = left["steps"],right["steps"]
                 shared = next((i for i,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
@@ -205,7 +233,7 @@ def summary(eras):
                     pairs[name].update(lost_first=int(bool(left["initial"]) and not right["delivered"]))
                     comparison = right.get("paired_drafts")
                     if comparison:
-                        linked, = right["returns"]
+                        linked, = [r for r in right["returns"] if "substituted" in r]
                         pairs[name].update(
                             reconstructed=1, with_substitution=int(bool(linked["substituted"])),
                             reconstructed_passed=int(comparison["reconstructed"]),
@@ -216,7 +244,7 @@ def summary(eras):
                         if "unselected" in comparison:
                             pairs[name].update(unselected_passed=int(comparison["unselected"]))
             for left,right in (("openlab","catalog"),("catalog","modeling"),("openlab","modeling"),
-                               ("catalog","relational"),("relational","carry"),("carry","composefacts")):
+                               ("catalog","relational"),("relational","carry"),("carry","composefacts"),("carry","recompose")):
                 if left not in item["arms"] or right not in item["arms"]:
                     continue
                 a,b = (item["arms"][k]["shipped"] for k in (left,right))
@@ -234,5 +262,5 @@ def summary(eras):
 if __name__=="__main__":
     eras = sys.argv[1:]
     require(eras in (["e121"],["e122"],["e123"],["e124"],["e121","e122"],
-                     ["e125"],["e126"],["e125","e126"],["e127"]),"cohort")
+                     ["e125"],["e126"],["e125","e126"],["e127"],["e128"]),"cohort")
     sys.stdout.buffer.write(encode(summary(eras)))

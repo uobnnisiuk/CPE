@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts")
+MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -251,8 +251,8 @@ def run(cell, order, infer, dispatch, exercise):
             record("initial", dict(draft=1, text=base["text"]))
 
     integrate(prepare("draft","",independent=True), "direct")
-    view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry","composefacts") else None
-    if cell.mode in ("modeling","relational","carry","composefacts"):
+    view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry","composefacts","recompose") else None
+    if cell.mode in ("modeling","relational","carry","composefacts","recompose"):
         ref = modeling.model(cell, order, view, prepare, integrate, infer, dispatch, put,
                              observe, experiment_prompt)
         if cell.mode=="composefacts":
@@ -268,6 +268,11 @@ def run(cell, order, infer, dispatch, exercise):
 
     # Both arms return to the same agent. Each iteration spends at least one
     # inference, including malformed commands. No subjective grade is returned.
+    # On a direct job let the planner submit a good first draft untouched.
+    # Only intercept an immediate rewrite. Experiments keep their own loop.
+    direct = cell.mode=="recompose" and any(
+        n["kind"]=="model-choice" and (n["value"]["plan"] or {}).get("method")=="direct"
+        for n in graph.nodes.values())
     end = "budget"
     while len(drafts) < LIMIT:
         if cell.mode == "varylab":
@@ -411,6 +416,24 @@ def run(cell, order, infer, dispatch, exercise):
             elif session.allowance(cell)["calls"] < 1 or session.allowance(cell)["output"] < 600:
                 end = "reserve"
                 break
+            elif (direct and op=="rewrite" and len(drafts)==1 and not history
+                  and reinvest.fits(cell,[modeling.CHOOSE,modeling.WRITE],1)):
+                from . import factsheet
+                direct = False
+                focus = factsheet.rebuild(cell, order, graph, None, item, infer, integrate, put)
+                if len(drafts)>1 and current()["number"]==2 and current()["screen"]["verdict"]=="Pass":
+                    # Bound speculative rewriting. A public pass permits submission
+                    # for independent review only. It cannot authorize release.
+                    end = "reconstructed"
+                    break
+                if (len(drafts)==1 and item["screen"]["verdict"]=="Pass" and any(
+                        n["kind"]=="connection" and n["value"]["valid"] and
+                        n["value"]["plan"]["decision"]=="keep" for n in graph.nodes.values())):
+                    end = "keep"
+                    break
+                if len(drafts)==1 and reinvest.fits(cell,[modeling.WRITE],1):
+                    msg = facts()+"\nProposed work, check against original requirements: "+task
+                    integrate(prepare(op,msg.replace("<|","< |")),op)
             elif op == "save":
                 others = {k:v["text"] for k,v in scratch.items() if k != name and "linked" not in v}
                 msg = experiment_prompt(order, "probe", [], others, task).replace(
