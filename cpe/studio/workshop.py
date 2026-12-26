@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose")
+MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -251,7 +251,7 @@ def run(cell, order, infer, dispatch, exercise):
             record("initial", dict(draft=1, text=base["text"]))
 
     integrate(prepare("draft","",independent=True), "direct")
-    view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry","composefacts","recompose") else None
+    view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry","composefacts","recompose","purpose") else None
     if cell.mode in ("modeling","relational","carry","composefacts","recompose"):
         ref = modeling.model(cell, order, view, prepare, integrate, infer, dispatch, put,
                              observe, experiment_prompt)
@@ -274,7 +274,17 @@ def run(cell, order, infer, dispatch, exercise):
         n["kind"]=="model-choice" and (n["value"]["plan"] or {}).get("method")=="direct"
         for n in graph.nodes.values())
     end = "budget"
+    if cell.mode=="purpose":
+        from . import purpose
+        outcome, focus = purpose.develop(cell,order,view,drafts,current,integrate,put,infer,
+                                         dispatch,observe,experiment_prompt)
+        if outcome:
+            end = outcome
+    else:
+        outcome = None
     while len(drafts) < LIMIT:
+        if outcome:
+            break
         if cell.mode == "varylab":
             from . import variation
             end = variation.develop(cell,order,drafts,prepare,integrate,observe,
