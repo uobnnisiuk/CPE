@@ -1,0 +1,133 @@
+"""Post-seal comparison of constructing a design and applying the selected product."""
+from collections import deque
+from pathlib import Path
+from zipfile import ZipFile
+import sys
+
+from cpe.plant import decode, encode, read, require, version
+from cpe.studio.lineage import Lineage
+from study_workshop import ordered, report
+from study_freedom import summarize
+
+
+def applications(z, key):
+    path = key+"/runs/job/"
+    data = decode(z.read(path+"g3.json"))["material"]
+    if not data:
+        return []
+    order = decode(z.read(key+"/input.json"))
+    events = map(decode,z.read(path+"events.jsonl").splitlines())
+    tools = [e["details"] for e in events if e["event"]=="Tool"]
+    z3 = deque((t["inputs"],version(t["result"])) for t in tools if t["device"]=="z3-qf-lia/1")
+    bench = deque((t["inputs"],version(t["result"])) for t in tools if t["device"]=="workbench/1")
+    attempts = {}
+    graph = Lineage(**data["trial_graph"])
+    graph.check()
+    drafts = data["attempts"]
+    by_ref = {d["candidate"]:d for d in drafts}
+    trace = []
+    active = None
+    for node in ordered(graph):
+        kind, v = node["kind"],node["value"]
+        if kind=="retention":
+            active = v["selected"]
+        if kind=="measurement":
+            require(bench and version(v["result"])==bench[0][1],"chronology")
+            attempts[version(node)] = (len(attempts),bench.popleft()[0])
+        if kind=="situation":
+            d = by_ref[v["base"]]
+            latest = drafts[v["proposed"]-1]
+            require(v["number"]==v["selected"]==latest["selected"]==d["number"]==active,"not active")
+            # G3 puts the preceding node first, not necessarily the first observation.
+            refs = sorted((p for p in node["parents"] if p in attempts),key=attempts.get)
+            executions = 0
+            pairs = v["failed"].get("actual",[])
+            for p,sample in zip(refs,pairs,strict=True):
+                obs = graph.get(p)["value"]
+                require(attempts[p][1]==version([{"product.py":d["text"]},obs["entry"],obs["xs"]]),
+                        "workbench input")
+                result = obs["result"]
+                executions += result["executions"]
+                require(obs["files"]=={"product.py":version(d["text"])}
+                        and obs["xs"]==v["failed"]["required"]["args"][0]
+                        and obs["entry"]==sample["function"] and result["ok"]==sample["measured"]
+                        and (not result["ok"] or result["value"]==sample["value"]),"execution drift")
+            trace.append(dict(step=kind,selected=v["number"],at=v["proposed"],
+                              target=v["failed"].get("target"),operations=len(pairs),executions=executions,
+                              measured=sum(int(p["measured"]) for p in pairs)))
+        if kind=="construction":
+            require(graph.get(v["observation"])["kind"]=="situation","missing observation")
+            trace.append(dict(step=kind,target=v["unit"],proposed_design=bool(v["plan"])))
+        if kind in ("effect","installation"):
+            d,old,live = [by_ref[v[k]] for k in ("proposal","base","active")]
+            require(d["base"]==old["number"] and d["selected"]==live["number"]==active
+                    and v["changed"]==(live["text"]!=old["text"]),"selection drift")
+            row = dict(step=kind,base=d["base"],proposal=d["number"],
+                       selected=d["selected"],changed=v["changed"])
+            if d["plan"]["route"]=="project":
+                origin = graph.get(graph.get(d["candidate"])["parents"][-1])
+                if origin["kind"]=="binding":
+                    origin = graph.get(origin["parents"][0])
+                require(origin["kind"]=="formulation","model not linked")
+                witness = origin["value"]["result"]["model"]
+                require(decode(d["text"].encode())=={k:witness[k] for k in order["fields"]},
+                        "projection drift")
+                row.update(direct_projection=True)
+            if kind=="effect":
+                gain = set(live["trace"]["passed"])-set(old["trace"]["passed"])
+                require(sorted(gain)==v["gain"],"public observations changed")
+                row.update(gained=v["gain"],proposal_lost=d["lost"])
+            trace.append(row)
+        if kind in ("formulation","application","binding"):
+            result = v["result"]
+            status = result["status"]
+            if status not in ("direct","unmapped"):
+                require(z3 and z3.popleft()==(version([v["source"]]),version(result)),"Z3 operation")
+            row = dict(step=kind,status=status,executions=result.get("executions",0))
+            if kind=="formulation":
+                require(v["request"]==version(order),"changed request")
+                row.update(variables=len(result.get("model",{})),unique=result.get("unique"))
+            else:
+                d = by_ref[v["candidate"]]
+                require(v["digest"]==version(d["text"]) and d["number"]==d["selected"]==v["number"]==active,
+                        "unselected document")
+                if kind=="binding":
+                    require(decode(d["text"].encode())==v["fields"]
+                            and set(v["fields"])==set(order["fields"]),"incomplete mapping")
+                    row.update(selected=d["number"],actual_bindings=len(v["fields"]))
+                else:
+                    row.update(selected=d["number"],inferred_bindings=len(v["assumed_mapping"]))
+            trace.append(row)
+        if kind in ("design","use"):
+            decision = v.get("decision") or v.get("judgement") or {}
+            trace.append(dict(step=kind,action=decision.get("action")))
+    require(not z3 and not bench,"missing observations")
+    return trace
+
+
+def study(era):
+    require(era in ("e133","e134","e135"),"cohort")
+    root = Path("records")/era
+    rows = report(era)
+    require(encode(rows)==read(root/"workshop.json"),"workshop drift")
+    out = {}
+    for key,order in rows["orders"].items():
+        pair = {}
+        for name,arm in order["arms"].items():
+            with ZipFile(root/(name+".zip")) as z:
+                trace = applications(z,key)
+            pair[name] = dict(first=arm["initial"],passed=arm["qualified"],
+                              selected=arm.get("selected"),delivered=arm["shipped"],
+                              stop=arm["stop"],trace=trace)
+        out[key] = dict(matched=order["same_first"],arms=pair)
+    summary = summarize(root)
+    require(summary==decode(read(root/"comparison.json")),"resource drift")
+    costs = summary["orders"]
+    fields = ("calls","tools","input_tokens","output_tokens","intervention","wall_ns","inference_ns")
+    resources = {mode:{k:sum(c[mode]["resources"][k] for c in costs.values()) for k in fields}
+                 for mode in next(iter(costs.values()))}
+    return dict(orders=out,resources=resources)
+
+
+if __name__=="__main__":
+    sys.stdout.buffer.write(encode(study(sys.argv[1])))

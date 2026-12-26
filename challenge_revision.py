@@ -26,12 +26,16 @@ def run(source, records):
                 seal = audit(job)
                 before = verify(room,order,mode)
                 material = doc["material"]
-                if "trace" in material["attempts"][0]:
+                if any(n["kind"]=="effect" for n in material["trial_graph"]["nodes"].values()):
+                    effect = next(n for n in material["trial_graph"]["nodes"].values() if n["kind"]=="effect")
+                    effect["value"]["changed"] = not effect["value"]["changed"]
+                    target = "adopted change"
+                elif "trace" in material["attempts"][0]:
                     material["attempts"][0]["trace"]["passed"].append(0)
                     target = "public conditions"
                 else:
                     nodes = material["trial_graph"]["nodes"]
-                    target = next(k for k in ("replacement","use","change","distance","aim","assembly-use","connection","fragments",
+                    target = next(k for k in ("binding","application","formulation","replacement","use","change","distance","aim","assembly-use","connection","fragments",
                                                "projection","action","scope","candidate")
                                   if any(n["kind"]==k for n in nodes.values()))
                     next(n for n in nodes.values() if n["kind"]==target)["value"] = "substitution"
@@ -50,5 +54,5 @@ def run(source, records):
 
 if __name__=="__main__":
     era = sys.argv[1]
-    require(era in ("e100","e101","e102","e103","e104","e105","e106","e107","e108","e109","e110","e111","e112","e113","e114","e115","e116","e117","e118","e119","e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132"),"cohort")
+    require(era in ("e100","e101","e102","e103","e104","e105","e106","e107","e108","e109","e110","e111","e112","e113","e114","e115","e116","e117","e118","e119","e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135"),"cohort")
     sys.stdout.buffer.write(encode(run(Path("examples")/era,Path("records")/era)))
