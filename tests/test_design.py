@@ -75,3 +75,12 @@ class Plan(unittest.TestCase):
         data,r = self.produce("translate",[RIGHT,notes],ORDER)
         self.assertEqual(r["calls"],2)
         self.assertFalse(events(data,"formulation"))
+
+    def test_design_source_scope(self):
+        order = dict(ORDER,request="x"*3999,files={"s.md":"a"})
+        self.assertEqual(instruments.validate(order),order)
+        for edit in [dict(request="x"*4000),dict(request="<|"),dict(files={"bad":"x"})]:
+            with self.assertRaises(Halt):
+                instruments.validate(dict(order,**edit))
+        with self.assertRaises(Halt):
+            instruments.validate(dict(kind="argument",request=order["request"],files=order["files"]))

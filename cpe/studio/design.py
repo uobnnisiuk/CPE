@@ -21,7 +21,7 @@ def validate(order):
             and all(type(k) is str and re.fullmatch("[a-z][a-z0-9_]{0,19}",k)
                     and k not in "and or not ite true false assert xor distinct let as".split()
                     for k in keys) and len(set(keys))==len(keys),"design fields")
-    io.validate(dict(kind="argument",files=order["files"],request=order["request"]))
+    io.validate_sources(order["files"],order["request"],False,1,4000)
     return order
 
 

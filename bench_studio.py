@@ -12,7 +12,13 @@ def run(source, root, modes):
     from cpe.studio.runtime import produce, verify
 
     pin, orders = cohort(source, modes)
+    from cpe.plant import decode
+    from cpe.studio import instruments
     sequence = schedule(modes, orders)
+    # Check the whole intake before opening a slot or leaving a partial cohort.
+    for raw in orders.values():
+        require(len(raw)<=32000,"installation")
+        instruments.validate(decode(raw))
     root.mkdir(mode=0o700, parents=True)
     for mode in modes:
         (root/mode).mkdir(mode=0o700)
