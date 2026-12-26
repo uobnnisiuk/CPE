@@ -7,12 +7,12 @@ from time import monotonic_ns
 
 from ..plant import Halt, decode, require, version
 from ..resources import Device, Need
-from . import links
+from . import links, reinvest
 from . import branching, inquiries, instruments as io, lab_worker, relay, revision, session
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound")
+MODES = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -140,7 +140,7 @@ def run(cell, order, infer, dispatch, exercise):
             item.update(trace=view, units=parts, sources=sources, expected_impact=expected,
                         actual=actual, lost=sorted(before-after), added=sorted(after-before))
             # The agent may still read, rerun or edit a rejected version as a whole.
-            keep = keep or bool((guided or cell.mode=="graft") and before-after)
+            keep = keep or bool((guided or cell.mode in ("graft","reinvest")) and before-after)
             if route=="graft":
                 keep = keep or not after>before or not any(t["candidate"]==parent and
                         t["text"]==text and t["screen"]==check for t in drafts)
@@ -263,6 +263,10 @@ def run(cell, order, infer, dispatch, exercise):
     # inference, including malformed commands. No subjective grade is returned.
     end = "budget"
     while len(drafts) < LIMIT:
+        if cell.mode == "reinvest":
+            end = reinvest.develop(cell, order, drafts, prepare, integrate, observe,
+                                   put, infer, experiment_prompt, witness, LIMIT)
+            break
         if ws.repeated >= 3 and not transfer:
             end = "repeated actions"
             break

@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
-LABS = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound")
+LABS = ("openlab", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest")
 EXPANDED = ("roam", "rederive", "grounded", "measure")
 
 
