@@ -102,7 +102,7 @@ def summary(eras):
                     events = list(map(decode,z.read(job+"events.jsonl").splitlines()))
                 rec = account(decode(raw),m,events)
                 require(m or "first" not in grade["grades"],"unaccounted initial draft")
-                if mode in ("modeling","relational"):
+                if mode==("carry" if era=="e124" else "relational" if era=="e123" else "modeling"):
                     applied = [r["draft"] for r in rec.get("returns",[]) if r["draft"] is not None]
                     if key in matched:
                         pair = diag["pairs"][key]
@@ -131,7 +131,7 @@ def summary(eras):
                 buckets[mode].update(count)
                 total.update(count)
             for left,right in (("openlab","catalog"),("catalog","modeling"),("openlab","modeling"),
-                               ("catalog","relational")):
+                               ("catalog","relational"),("relational","carry")):
                 if left not in item["arms"] or right not in item["arms"]:
                     continue
                 a,b = (item["arms"][k]["shipped"] for k in (left,right))
@@ -145,5 +145,5 @@ def summary(eras):
 
 if __name__=="__main__":
     eras = sys.argv[1:]
-    require(eras in (["e121"],["e122"],["e123"],["e121","e122"]),"cohort")
+    require(eras in (["e121"],["e122"],["e123"],["e124"],["e121","e122"]),"cohort")
     sys.stdout.buffer.write(encode(summary(eras)))

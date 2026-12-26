@@ -83,7 +83,7 @@ def expand(source, base, data, inputs):
 def start(source, base):
     orders,archives = campaigns(source,base/"live",{})
     criteria(source,orders)
-    mode = "relational" if source.name=="e123" else "modeling"
+    mode = "carry" if source.name=="e124" else "relational" if source.name=="e123" else "modeling"
     data,inputs = controls(archives[mode],None,produce=True)
     panel = base/"panel"
     panel.mkdir(mode=0o700)
@@ -118,7 +118,7 @@ def audit(source, root, base=None, publish=False):
         save_new(target,read(base/"panel"/"controls-run.json"))
     results = decode(read(root/"results.json"))
     data = decode(read(target))
-    mode = "relational" if source.name=="e123" else "modeling"
+    mode = "carry" if source.name=="e124" else "relational" if source.name=="e123" else "modeling"
     archive = read(root/(mode+".zip"))
     require(digest(archive)==results["archives"][mode],"different experiment")
     replay,inputs = controls(archive,data)
@@ -157,7 +157,7 @@ def audit(source, root, base=None, publish=False):
 
 if __name__=="__main__":
     action, era = sys.argv[1:3]
-    require(era in ("e121","e122","e123"), "cohort")
+    require(era in ("e121","e122","e123","e124"), "cohort")
     source, root = Path("examples")/era, Path("records")/era
     base = Path(sys.argv[3]) if len(sys.argv)==4 else None
     if action=="produce":

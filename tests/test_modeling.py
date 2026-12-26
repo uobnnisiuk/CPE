@@ -111,3 +111,16 @@ class Tables(unittest.TestCase):
         self.assertIn(str(341*73),self.messages[4])
         self.assertEqual(s["tools"],4)
         self.assertEqual(len(nodes(d,"measurement")),1)
+
+    def test_only_observed_table_may_reopen_declined_measurement(self):
+        self.assertEqual(runtime.allocation("relational"),runtime.allocation("carry"))
+        for mode,code,reopen in (("relational",SQL,False),("carry",SQL,True),("carry","1",False)):
+            replies = [lab.ANSWER,choose("sql"),code,check("drop")]
+            d,s=self.produce(mode,replies+([NEW] if reopen else [])+[lab.command("finish")],ORDER)
+            self.assertEqual(d["current"]==NEW+"\n",reopen)
+            self.assertEqual(len(nodes(d,"model-return")),int(reopen))
+            self.assertEqual(nodes(d,"model-review")[0]["review"]["decision"],"drop")
+            if reopen:
+                self.assertIn('[[85]]',self.messages[4])
+                self.assertNotIn(lab.ANSWER,self.messages[4])
+                self.assertNotIn("Review.",self.messages[4])
