@@ -34,13 +34,23 @@ def check(era, private=None):
             scripts["series"] = ["study_modeling.py","e121","e122"]
         if era=="e125":
             scripts["history"] = ["study_history125.py"]
+        if era=="e128":
+            scripts["overview"] = ["study_partial128.py"]
         if era=="e126":
             scripts["series"] = ["study_modeling.py","e125","e126"]
         if era in ("e125","e126","e127","e128") and os.environ.get("E125_SQLGLOT"):
             wheel = Path(os.environ["E125_SQLGLOT"]).resolve(strict=True)
-            scripts["columns"] = ["audit_columns125.py",era,wheel]
+            audit = "audit_columns125.py"
+            if era in ("e125","e126"):
+                # Only the offline SQL parser bootstrap changes. Replay G3,
+                # SQLite and every grade with the original release code.
+                audit = "recheck_columns.py"
+                (Path(tmp)/audit).write_bytes(run(
+                    ["git","show","refs/tags/cpe-e127-v1:audit_columns125.py"],
+                    stdout=-1,check=True).stdout)
+            scripts["columns"] = [audit,era,wheel]
             if era=="e125":
-                scripts["e124-columns"] = ["audit_columns125.py","e124",wheel]
+                scripts["e124-columns"] = [audit,"e124",wheel]
         elif era in ("e125","e126","e127","e128"):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         for name, argv in scripts.items():
