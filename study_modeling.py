@@ -1,0 +1,134 @@
+"""Read after full replay. Count transfer, visible intermediate success and release separately."""
+from collections import Counter, defaultdict
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+from cpe.plant import decode, digest, encode, read, require, version
+from cpe.studio import modeling, tables
+from cpe.studio.lineage import Lineage
+from study_workshop import ordered, report
+
+
+def account(order, material, events):
+    if not material:
+        return dict(blocked=True)
+    view = modeling.attachment_view(order)
+    instruments = {v.identity for v in tables.DEVICES.values()}
+    receipts = [e["details"] for e in events if e["event"]=="Tool"
+                and e["details"]["device"] in instruments]
+    calls = [e["details"] for e in events if e["event"]=="Inference"]
+    g = Lineage(**material["trial_graph"])
+    g.check()
+    audit = dict(available=bool(view), tables=[],laboratory=[],choices=[],reviews=[],returns=[])
+    pos = 0
+    for node in ordered(g):
+        k,x = node["kind"],node["value"]
+        if k=="table-trial":
+            item = x["entry"]
+            data = item["data"]
+            method,program = data["method"],data["program"]
+            require(x["g1"]==version(order) and view is not None and
+                    item==tables.record(view,method,program,data["hypothesis"],data["result"]),
+                    "wrong scope")
+            first,again = receipts[pos:pos+2]
+            pos += 2
+            for r in (first,again):
+                require(r["device"]==tables.DEVICES[method].identity and
+                        r["inputs"]==version([view,program]),"instrument mismatch")
+            require(data["result"]==first["result"] and x["repeat"]==version(again["result"])
+                    and x["stable"]==(first["result"]==again["result"]), "measurement drift")
+            details = data["result"]
+            audit["tables"].append(dict(op=method,status=details["status"],stable=x["stable"],
+                       changed=details.get("changed_on_removal"),reads=details.get("read"),
+                       runs=sum(r["result"].get("executions",0) for r in (first,again)),
+                       ref=version(node)))
+        elif k=="model-choice":
+            audit["choices"].append((x["plan"] or {}).get("method","invalid"))
+        elif k=="model-review":
+            audit["reviews"].append((x["review"] or {}).get("decision","invalid"))
+        elif k=="measurement":
+            audit["laboratory"].append(x["result"]["ok"])
+        elif k=="model-return":
+            evidence = g.get(x["measurement"])
+            if evidence["kind"]=="table-trial":
+                v = evidence["value"]
+                require(v["stable"] and v["entry"]["data"]["result"]["status"]=="sensitive",
+                        "unmatched table")
+            else:
+                require(evidence["kind"]=="measurement" and evidence["value"]["result"]["ok"],
+                        "failed probe")
+            children = [d for d in material["attempts"] if d["plan"]["route"]=="apply-model"
+                        and version(node) in g.get(d["candidate"])["parents"]]
+            candidate = None
+            if children:
+                d, = children
+                c = calls[d["calls"]-1]
+                msg = c["message"]["text"]
+                base = calls[0]["message"]["text"]
+                require(c["node"]=="apply-model" and msg.startswith(base) and
+                        version(msg[len(base):])==x["packet"],"different writing context")
+                candidate = d["number"]
+            audit["returns"].append(dict(evidence=x["measurement"],kind=evidence["kind"],
+                                           draft=candidate,remaining=x["remaining"]))
+    require(len(receipts)==pos,"unmatched measurements")
+    return audit
+
+
+def summary(eras):
+    buckets, pairs = defaultdict(Counter),defaultdict(Counter)
+    total, extra, products, tasks = Counter(), Counter(), {}, {}
+    for era in eras:
+        root = Path("records")/era
+        outcomes = decode(read(root/"results.json"))
+        data = report(era)
+        require(data==decode(read(root/"workshop.json")), "workshop drift")
+        diag = decode(read(root/"matched.json"))
+        for s in diag["samples"].values():
+            extra.update(calls=1, input=s["input"], output=s["output"], wall_ns=s["wall_ns"])
+        for key,item in data["orders"].items():
+            sha = item["signatures"][0]["order"]
+            require(sha not in tasks and item["same_first"],"duplicate or unmatched")
+            task = tasks[sha] = dict(key=key, cohort=era,arms={})
+            for mode,s in item["arms"].items():
+                grade = outcomes["arms"][mode][key]
+                with ZipFile(root/(mode+".zip")) as z:
+                    raw = z.read(key+"/input.json")
+                    require(digest(raw)==sha,"wrong order")
+                    job = key+"/runs/job/"
+                    m = decode(z.read(job+"g3.json"))["material"]
+                    events = list(map(decode,z.read(job+"events.jsonl").splitlines()))
+                rec = account(decode(raw),m,events)
+                for i in range(1,s["versions"]+1):
+                    trial = grade["grades"]["trial"+str(i)]
+                    require(products.setdefault((sha,trial["product"]),trial["passed"])==trial["passed"],
+                            "same order and text but different grade")
+                rec.update(initial=s["initial"],qualified=s["qualified"],delivered=s["shipped"],
+                           selected=s.get("selected"),stop=s["stop"])
+                task["arms"][mode] = rec
+                count = Counter(runs=1, shipped=int(s["shipped"]), any_pass=int(bool(s["qualified"])),
+                                initial=int(bool(s["initial"])),drafts=s["versions"],
+                                retained=int(bool(s["initial"]) and s["shipped"]),
+                                missed=int(bool(s["qualified"]) and not s["shipped"]),
+                                measured=len(rec.get("tables",[])),wall_ns=s["elapsed_ns"],
+                                exam_ns=grade["exam_ns"],cpu_ns=grade["cpu_ns"])
+                count.update({k:grade["usage"][k] for k in ("calls","tools","input_tokens",
+                               "output_tokens","intervention","inference_ns","test_ns")})
+                buckets[mode].update(count)
+                total.update(count)
+            for left,right in (("openlab","catalog"),("catalog","modeling"),("openlab","modeling")):
+                if left not in item["arms"]:
+                    continue
+                a,b = (item["arms"][k]["shipped"] for k in (left,right))
+                initial = item["arms"][left]["initial"] is True
+                pairs[left+"_"+right].update(orders=1,initial=int(initial),before=int(a),after=int(b),
+                   lost=int(a and not b),added=int(b and not a),rescued=int(b and not a and not initial),
+                   lost_initial=int(initial and not b))
+    total.update(unique=len(products),unique_passed=sum(products.values()))
+    return dict(orders=tasks, production=total, by_mode=buckets, paired=pairs, diagnostic=extra)
+
+
+if __name__=="__main__":
+    eras = sys.argv[1:]
+    require(eras in (["e121"],["e122"],["e121","e122"]),"cohort")
+    sys.stdout.buffer.write(encode(summary(eras)))
