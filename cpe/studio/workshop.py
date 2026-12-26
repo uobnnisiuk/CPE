@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "construct", "toolroom", "derive", "atelier", "synthesize", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
+MODES = ("openlab", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -284,7 +284,11 @@ def run(cell, order, infer, dispatch, exercise):
         for n in graph.nodes.values())
     end = "budget"
     offer = None
-    if cell.mode=="synthesize":
+    if cell.mode=="translate":
+        outcome,focus = designs.translate(cell,order,current,integrate,put,infer,dispatch)
+        if outcome:
+            end = outcome
+    elif cell.mode=="synthesize":
         outcome,focus = designs.build(cell,order,current,integrate,put,infer,dispatch)
         if outcome:
             end = outcome
@@ -350,6 +354,10 @@ def run(cell, order, infer, dispatch, exercise):
             if reinvest.fits(cell,[320,derive.PROGRAM],3):
                 choices.append("smt")
                 menu += designs.MENU
+            if cell.mode in ("atelier","translate") and reinvest.fits(cell,[320,460,derive.PROGRAM],3):
+                choices.append("formalize")
+                menu += (" formalize interprets output meanings before generating SMT assertions "
+                         "with prefix syntax examples, then checks and offers a design as in smt.")
             if offer:
                 choices.append("adopt")
         if cell.mode in ("toolroom","derive"):
@@ -404,11 +412,15 @@ def run(cell, order, infer, dispatch, exercise):
             if op=="adopt":
                 designs.adopt(offer,current,integrate,put)
                 offer = None
-            elif op=="smt" and cell.mode in designs.MODES:
+            elif op in ("smt","formalize") and cell.mode in designs.MODES:
                 if not reinvest.fits(cell,[derive.PROGRAM],3):
                     end = "reserve"
                     break
-                model,offer = designs.experiment(cell,order,current,task,focus,infer,dispatch,put)
+                mapping = designs.interpret(order,infer,put) if op=="formalize" else None
+                if not reinvest.fits(cell,[derive.PROGRAM],3):
+                    end = "reserve"
+                    break
+                model,offer = designs.experiment(cell,order,current,task,focus,infer,dispatch,put,mapping=mapping)
                 focus = io.compact(model)
                 record(op,dict(available=bool(offer),result=model["result"],
                                current_within_model=model.get("current_within_model")))

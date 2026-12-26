@@ -59,3 +59,19 @@ class Plan(unittest.TestCase):
         self.assertEqual(r["status"],"Review")
         self.assertEqual(events(data,"binding")[0]["result"]["status"],"sat")
         self.assertEqual(evaluate(ORDER,data["current"],[json.loads(RIGHT)])["verdict"],"Fail")
+
+    def test_translate_unknowns_and_install(self):
+        notes = json.dumps(dict(route="solve",meaning="two integer counts",relations="both four"))
+        for mode,seq in (("translate",[notes,CLAUSES[1:]]),
+                         ("atelier",[lab.command("formalize"),notes,CLAUSES[1:],
+                                     lab.command("adopt"),lab.command("finish")])):
+            data,r = self.produce(mode,[WRONG,*seq],ORDER)
+            self.assertEqual(r["status"],"Review")
+            self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+            self.assertEqual(events(data,"interpretation")[0]["notes"],json.loads(notes))
+
+    def test_translate_no_equipment_for_given_values(self):
+        notes = json.dumps(dict(route="given",meaning="counts",relations="given"))
+        data,r = self.produce("translate",[RIGHT,notes],ORDER)
+        self.assertEqual(r["calls"],2)
+        self.assertFalse(events(data,"formulation"))
