@@ -52,6 +52,10 @@ def check(era, private=None):
                 scripts["ground"] = ["study_ground.py",era,*exams]
         if private and era=="e139":
             scripts["interrupted"] = ["study_interruption.py",private/era/"interrupted"]
+        if era=="e143":
+            scripts["diagnostic"] = ["cross_e141.py","check",destination/"counterfactual.json"]
+            if private:
+                scripts["diagnostic"].append(private/"e138"/"exam")
         if era=="e140":
             scripts["series"] = ["study_series140.py"]
         if era=="e138":
