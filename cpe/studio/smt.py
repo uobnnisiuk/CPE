@@ -9,7 +9,7 @@ from ..resources import Device, Need
 MAX_BYTES = 32768
 
 
-def run(source: str) -> dict:
+def run(source: str, engine="default") -> dict:
     """Return one model and, when available, a different satisfying assignment.
 
     Supply declare-const (Int or Bool) and assert commands using linear integer
@@ -20,6 +20,8 @@ def run(source: str) -> dict:
     Uniqueness concerns all declared constants together. A solver result says
     nothing about whether the assertions faithfully represent an external task.
     """
+    if engine not in ("default", "simple"):
+        return dict(status="invalid", executions=0, reason="solver mode")
     try:
         if (type(source) is not str or len(source) > MAX_BYTES or not source.strip()
                 or "<|" in source or "\x00" in source):
@@ -32,7 +34,7 @@ def run(source: str) -> dict:
 
     try:
         worker = Path(__file__).resolve().with_name("smt_worker.py")
-        proc = subprocess.run([sys.executable, "-I", "-S", "-B", worker], input=payload,
+        proc = subprocess.run([sys.executable, "-I", "-S", "-B", worker, engine], input=payload,
                               cwd="/", env={}, close_fds=True, timeout=3, check=True,
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         if len(proc.stdout) > MAX_BYTES or b"<|" in proc.stdout:
@@ -45,5 +47,5 @@ def run(source: str) -> dict:
     return dict(status="unavailable", reason="Z3, isolation or resource limit")
 
 
-DEVICE = Device("z3-qf-lia/1", Need("solve", "smt", "smtlib/1", "model/1", "production"),
+DEVICE = Device("z3-qf-lia/2", Need("solve", "smt", "smtlib/1", "model/1", "production"),
                 frozenset({"L1"}), run)

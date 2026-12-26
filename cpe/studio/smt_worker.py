@@ -70,7 +70,7 @@ def constraints(source):
     return names, "\n".join(script).encode("ascii")
 
 
-def library():
+def library(simple=False):
     z = ct.CDLL("libz3.so.4")
     ptr, text, integer, boolean = ct.c_void_p, ct.c_char_p, ct.c_int, ct.c_bool
 
@@ -85,7 +85,11 @@ def library():
     bind("set_error_handler", None, ptr, ptr)
     bind("get_error_code", integer, ptr)
     bind("get_error_msg", text, ptr, integer)
-    bind("mk_solver", ptr, ptr)
+    if simple:
+        bind("mk_simple_solver", ptr, ptr)
+        z.Z3_mk_solver = z.Z3_mk_simple_solver
+    else:
+        bind("mk_solver", ptr, ptr)
     bind("solver_inc_ref", None, ptr, ptr)
     bind("solver_dec_ref", None, ptr, ptr)
     bind("solver_from_string", None, ptr, ptr, text)
@@ -200,7 +204,7 @@ if __name__ == "__main__":
     from cpe.generative.worker import isolate
     from cpe.studio.smt import MAX_BYTES
 
-    lib = library()
+    lib = library(sys.argv[1:]==["simple"])
     context = initialize(lib)
     raw = sys.stdin.buffer.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:

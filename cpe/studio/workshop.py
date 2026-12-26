@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "retrywhole", "isolateunit", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
+MODES = ("openlab", "retrywhole", "isolateunit", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -284,7 +284,12 @@ def run(cell, order, infer, dispatch, exercise):
         for n in graph.nodes.values())
     end = "budget"
     offer = None
-    if cell.mode=="translate":
+    if cell.mode=="refine":
+        from . import refine
+        outcome,focus = refine.develop(cell,order,current,integrate,put,infer,dispatch)
+        if outcome:
+            end = outcome
+    elif cell.mode=="translate":
         outcome,focus = designs.translate(cell,order,current,integrate,put,infer,dispatch)
         if outcome:
             end = outcome
@@ -358,7 +363,7 @@ def run(cell, order, infer, dispatch, exercise):
             if reinvest.fits(cell,[320,derive.PROGRAM],3):
                 choices.append("smt")
                 menu += designs.MENU
-            if cell.mode in ("atelier","translate") and reinvest.fits(cell,[320,460,derive.PROGRAM],3):
+            if cell.mode in ("atelier","translate","refine") and reinvest.fits(cell,[320,460,derive.PROGRAM],3):
                 choices.append("formalize")
                 menu += (" formalize interprets output meanings before generating SMT assertions "
                          "with prefix syntax examples, then checks and offers a design as in smt.")
