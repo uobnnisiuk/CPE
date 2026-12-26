@@ -15,6 +15,8 @@ def report():
     by_arm=defaultdict(Counter)
     cohorts={}
     all_orders = {}
+    diag=data("e117","diagnostic")
+    unique={}
     for i in range(114,120):
         era=f"e{i}"
         manifest=decode(read(Path("examples")/era/"manifest.json"))
@@ -46,7 +48,27 @@ def report():
                         "duplicate arm or disagreement")
                 require(detail["first"]==sig["initial"] and detail["delivered"]==run["shipped"]==
                         bool(r["file"]),"delivery accounting")
-                sample=Counter(runs=1,available=int(bool(run["qualified"])),
+                drafts=[r["grades"]["trial"+str(index)]
+                        for index in range(1,1+len(detail["draft_pass"]))]
+                require([d["passed"] for d in drafts]==detail["draft_pass"] and
+                        bool(run["qualified"])==any(detail["draft_pass"]),"draft accounting")
+                for draft in drafts:
+                    ident=(sha,draft["product"])
+                    require(unique.setdefault(ident,draft["passed"])==draft["passed"],
+                            "conflicting grades")
+                sent=[row["created"] for row in detail["applications"]
+                      if row["transfer"] and "created" in row]
+                if i in (115,117) and mode in ("reinvest","pivot"):
+                    matched=diag["comparisons"].get(key,{}).get(mode)
+                    if matched:
+                        slot=matched["step"]
+                        require(matched["measured"]==drafts[slot-1]["product"],"matched product")
+                        if mode=="pivot":
+                            sent.append(slot)
+                    require((sent[0] if sent else None)==(matched["step"] if matched else None),
+                            "missing matched comparison")
+                sample=Counter(runs=1,drafts=len(drafts),passed_drafts=sum(detail["draft_pass"]),
+                               available=int(bool(run["qualified"])),
                                delivered=int(run["shipped"]),initial=int(run["initial"] is True),
                                regression=int(bool(run["initial"]) and not run["shipped"]),
                                missed=int(bool(run["qualified"]) and not run["shipped"]),
@@ -57,8 +79,7 @@ def report():
                 if pair["era"]!="e114":
                     by_arm[mode].update(sample)
                 pair["arms"][mode]=dict(shipped=run["shipped"],qualified=run["qualified"],
-                     use=[row["created"] for row in detail.get("applications",[])
-                          if row["transfer"] and "created" in row],
+                     measurement_to_draft=sent if mode!="openlab" else None,
                      selected=run.get("selected"),calls=run["calls"],tokens=run["total_tokens"])
     for mode in ("reinvest","pivot","varylab"):
         c=Counter()
@@ -71,7 +92,8 @@ def report():
                      both=int(a and b),lost=int(a and not b),added=int(b and not a),
                      rescued=int(b and not a and not first))
         cohorts[mode]=dict(c)
-    samples=data("e117","diagnostic")["samples"]
+    totals.update(distinct_products=len(unique),distinct_passed=sum(unique.values()))
+    samples=diag["samples"]
     diagnostic=Counter()
     for d in samples.values():
         diagnostic.update(calls=1,input=d["input"],output=d["output"],wall_ns=d["wall_ns"])
