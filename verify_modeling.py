@@ -1,4 +1,5 @@
 """Rebuild post-production statistics at each release. Never repeat an inference."""
+import os
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
@@ -6,7 +7,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122","e123","e124","e125","e126","e127"):
+    if era not in ("e121","e122","e123","e124","e125","e126"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)
@@ -31,6 +32,17 @@ def check(era, private=None):
             scripts["axes"] = ["study_axes.py",destination,*controls]
         if era=="e122":
             scripts["series"] = ["study_modeling.py","e121","e122"]
+        if era=="e125":
+            scripts["history"] = ["study_history125.py"]
+        if era=="e126":
+            scripts["series"] = ["study_modeling.py","e125","e126"]
+        if era in ("e125","e126") and os.environ.get("E125_SQLGLOT"):
+            wheel = Path(os.environ["E125_SQLGLOT"]).resolve(strict=True)
+            scripts["columns"] = ["audit_columns125.py",era,wheel]
+            if era=="e125":
+                scripts["e124-columns"] = ["audit_columns125.py","e124",wheel]
+        elif era in ("e125","e126"):
+            print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         for name, argv in scripts.items():
             if execute(*argv)!=(destination/(name+".json")).read_bytes():
                 raise ValueError("changed "+name)

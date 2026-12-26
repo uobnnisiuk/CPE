@@ -14,7 +14,7 @@ from study_workshop import ordered
 
 
 def arm(source):
-    if source.name in ("e125","e126","e127"):
+    if source.name in ("e125","e126"):
         return "composefacts"
     return {"e124":"carry","e123":"relational"}.get(source.name,"modeling")
 
@@ -165,19 +165,27 @@ def audit(source, root, base=None, publish=False):
     for key,row in data["pairs"].items():
         grade = results["arms"][mode][key]["grades"]["trial"+str(row["number"])]
         require(row["sha"]==grade["product"],"draft changed")
+        require(set(summary["estimates"][key])==set(comparison(source)),"comparison conditions")
+        seen = {}
         for condition in comparison(source):
             grade = summary["estimates"][key][condition]
             text = data["samples"][key+"-"+condition]["product"]
             passed = evaluate(decode(inputs[key]),text)["verdict"]=="Review"
+            require(seen.setdefault(text,grade)==grade,"duplicate diagnostic mismatch")
             require(grade["technical"] is passed and len(grade["votes"])==2 and
                     all(type(v) is bool for v in grade["votes"]) and
                     grade["passed"] is (passed and all(grade["votes"])),"diagnostic grade")
+            for runs in results["arms"].values():
+                for recorded in runs[key]["grades"].values():
+                    if recorded["product"]==digest(text.encode()):
+                        require(grade["votes"]==recorded["votes"] and grade["passed"]==recorded["passed"],
+                                "different grade for same product")
     print("Checked",len(data["samples"]),"matched controls")
 
 
 if __name__=="__main__":
     action, era = sys.argv[1:3]
-    require(era in ("e121","e122","e123","e124","e125","e126","e127"), "cohort")
+    require(era in ("e121","e122","e123","e124","e125","e126"), "cohort")
     source, root = Path("examples")/era, Path("records")/era
     base = Path(sys.argv[3]) if len(sys.argv)==4 else None
     if action=="produce":
