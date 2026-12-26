@@ -1,0 +1,1104 @@
+{
+  "u1": {
+    "full71": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e661b444c8fcf4e0a82234b0236b5fbc19fa39316a6c1e59f844a7894c10867c"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "full71",
+            "inputs": "9db08b3749259c5024e52d55d97ec5c28f2a19aab798905511a07bf4cddfb72a"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 846,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 17947367303,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def unused_bytes(xs):\n",
+              "text": "Return ONLY the full replacement function def unused_bytes(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"block_counts\",\"purpose\":\"Return a list of integer block counts, one per recording in upload order.\",\"tests\":[{\"args\":[[1,511,512,513]],\"expected\":[1,1,1,2]},{\"args\":[[1024,1025,2048]],\"expected\":[2,3,4]},{\"args\":[[]],\"expected\":[]}]},{\"name\":\"unused_bytes\",\"purpose\":\"Return one integer giving the total number of unused bytes within all blocks allocated to this upload.\",\"tests\":[{\"args\":[[512,513]],\"expected\":511},{\"args\":[[100,100]],\"expected\":824},{\"args\":[[1024,700]],\"expected\":324}]}],\"files\":{\"storage.md\":\"A block holds 512 bytes. Each recording gets the fewest whole blocks that can hold it. Recordings never share blocks. A zero-byte recording takes no blocks. Ignore metadata. An empty upload has no unused bytes.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our data logger needs a storage estimate before each upload. The list xs gives the sizes of 0 to 20 recordings in upload order. Each size is an integer from 0 to 1000000 bytes.\"}\nRequired results and observed values on the same input. Public examples do not prove general correctness.\n{\"actual\":[{\"error\":null,\"function\":\"unused_bytes\",\"measured\":true,\"value\":1023},{\"error\":null,\"function\":\"block_counts\",\"measured\":true,\"value\":[1,2]}],\"current_error\":[\"unused_bytes args=[[512, 513]] expected=511 actual=1023\"],\"failed\":[{\"case\":1,\"id\":4,\"name\":\"unused_bytes\",\"result\":\"unused_bytes args=[[512, 513]] expected=511 actual=1023\"},{\"case\":3,\"id\":6,\"name\":\"unused_bytes\",\"result\":\"unused_bytes args=[[1024, 700]] expected=324 actual=836\"}],\"independent_interfaces\":[\"block_counts\"],\"required\":{\"args\":[[512,513]],\"expected\":511},\"target\":\"unused_bytes\"}\nPossible design, check the assumptions yourself: The `unused_bytes` function fails because it returns total unused bytes incorrectly. Each block is 512 bytes; a recording of size `s` uses `ceil(s/512)*512 - s` unused bytes. For `[512,513]`:  \n- 512 → 1 block → 0 unused  \n- 513 → 2 blocks → 512 - 513 = -1 → invalid  \nFix: compute per-recording unused, sum. Use `ceil(s/512) * 512 - s`.\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 846,
+              "limit": false,
+              "output": 64,
+              "prompt": "13880081543f9a47d436fa7ab66efdbe84b95cdec3361bc851ecb63e371b3550",
+              "seed": 71,
+              "text": "    total_unused = 0\n    for size in xs:\n        if size == 0:\n            continue\n        blocks = (size + 511) // 512\n        unused = blocks * 512 - size\n        total_unused += unused\n    return total_unused\n"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "50650d962beb8d5e78a7ff64795db527a26392ec767e22d8c8915d59ac900dc0"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 846,
+      "output": 64,
+      "product": "def block_counts(xs):\n    result = []\n    for size in xs:\n        if size == 0:\n            result.append(0)\n        else:\n            blocks = (size + 511) // 512\n            result.append(blocks)\n    return result\n\ndef unused_bytes(xs):\n    total_unused = 0\n    for size in xs:\n        if size == 0:\n            continue\n        blocks = (size + 511) // 512\n        unused = blocks * 512 - size\n        total_unused += unused\n    return total_unused\n",
+      "public": {
+        "checked": 6,
+        "errors": [],
+        "layout": {
+          "block_counts": {
+            "end": 9,
+            "start": 1,
+            "uses": []
+          },
+          "unused_bytes": {
+            "end": 19,
+            "start": 11,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 71,
+      "technical": {
+        "checked": 34,
+        "errors": [],
+        "verdict": "Pass"
+      },
+      "wall_ns": 22477758502
+    },
+    "independent": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "096b54a02acde79af1f09a6ec6258e52af0f0186948165ebdfc48d2590b1cafc"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "independent",
+            "inputs": "5ae490963b20a1f05c9da62910d70335737332e86673e044bd47ad5c8fc48ecb"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 520,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 17123289593,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"block_counts\",\"purpose\":\"Return a list of integer block counts, one per recording in upload order.\",\"tests\":[{\"args\":[[1,511,512,513]],\"expected\":[1,1,1,2]},{\"args\":[[1024,1025,2048]],\"expected\":[2,3,4]},{\"args\":[[]],\"expected\":[]}]},{\"name\":\"unused_bytes\",\"purpose\":\"Return one integer giving the total number of unused bytes within all blocks allocated to this upload.\",\"tests\":[{\"args\":[[512,513]],\"expected\":511},{\"args\":[[100,100]],\"expected\":824},{\"args\":[[1024,700]],\"expected\":324}]}],\"files\":{\"storage.md\":\"A block holds 512 bytes. Each recording gets the fewest whole blocks that can hold it. Recordings never share blocks. A zero-byte recording takes no blocks. Ignore metadata. An empty upload has no unused bytes.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our data logger needs a storage estimate before each upload. The list xs gives the sizes of 0 to 20 recordings in upload order. Each size is an integer from 0 to 1000000 bytes.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 520,
+              "limit": false,
+              "output": 145,
+              "prompt": "4556215c3a6203918794672bad18db7c86e64ad392e6ec33e23a334cf7bba90b",
+              "seed": 73,
+              "text": "def block_counts(xs):\n    result = []\n    for size in xs:\n        if size == 0:\n            result.append(0)\n        else:\n            blocks = (size + 511) // 512\n            result.append(blocks)\n    return result\n\ndef unused_bytes(xs):\n    total_unused = 0\n    for size in xs:\n        if size == 0:\n            continue\n        blocks = (size + 511) // 512\n        block_size = 512\n        used_bytes = size\n        unused_in_block = block_size - (size % block_size)\n        total_unused += unused_in_block\n    return total_unused\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ad16ce2c173e8043ea1905da545bfe2920278cdef66b6ec59dc06ac76993098f"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 520,
+      "output": 145,
+      "product": "def block_counts(xs):\n    result = []\n    for size in xs:\n        if size == 0:\n            result.append(0)\n        else:\n            blocks = (size + 511) // 512\n            result.append(blocks)\n    return result\n\ndef unused_bytes(xs):\n    total_unused = 0\n    for size in xs:\n        if size == 0:\n            continue\n        blocks = (size + 511) // 512\n        block_size = 512\n        used_bytes = size\n        unused_in_block = block_size - (size % block_size)\n        total_unused += unused_in_block\n    return total_unused\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "unused_bytes args=[[512, 513]] expected=511 actual=1023"
+        ],
+        "failures": [
+          [
+            4,
+            "unused_bytes args=[[512, 513]] expected=511 actual=1023"
+          ],
+          [
+            6,
+            "unused_bytes args=[[1024, 700]] expected=324 actual=836"
+          ]
+        ],
+        "layout": {
+          "block_counts": {
+            "end": 9,
+            "start": 1,
+            "uses": []
+          },
+          "unused_bytes": {
+            "end": 21,
+            "start": 11,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "technical": {
+        "checked": 18,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "wall_ns": 22462504576
+    },
+    "local": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "1db475b7e07c5d349903dac86ef950e243336f840340f0679d8e5fa7c37ea2ba"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "local",
+            "inputs": "96b771993471ed37aa5c9662620f1db1169717b127e5966331eb6d14ad7cb6cf"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 505,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 12280083162,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def unused_bytes(xs):\n",
+              "text": "Return ONLY the full replacement function def unused_bytes(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"block_counts\",\"purpose\":\"Return a list of integer block counts, one per recording in upload order.\",\"tests\":[{\"args\":[[1,511,512,513]],\"expected\":[1,1,1,2]},{\"args\":[[1024,1025,2048]],\"expected\":[2,3,4]},{\"args\":[[]],\"expected\":[]}]},{\"name\":\"unused_bytes\",\"purpose\":\"Return one integer giving the total number of unused bytes within all blocks allocated to this upload.\",\"tests\":[{\"args\":[[512,513]],\"expected\":511},{\"args\":[[100,100]],\"expected\":824},{\"args\":[[1024,700]],\"expected\":324}]}],\"files\":{\"storage.md\":\"A block holds 512 bytes. Each recording gets the fewest whole blocks that can hold it. Recordings never share blocks. A zero-byte recording takes no blocks. Ignore metadata. An empty upload has no unused bytes.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our data logger needs a storage estimate before each upload. The list xs gives the sizes of 0 to 20 recordings in upload order. Each size is an integer from 0 to 1000000 bytes.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 505,
+              "limit": false,
+              "output": 77,
+              "prompt": "d4e0141b40bb9747dd8c053297bab624ac6d92b2ccfdf691a3a50d944a3dbfdf",
+              "seed": 73,
+              "text": "    total_unused = 0\n    for size in xs:\n        if size == 0:\n            continue\n        blocks_needed = (size + 511) // 512\n        block_size = blocks_needed * 512\n        unused_in_block = block_size - size\n        total_unused += unused_in_block\n    return total_unused\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "425d491a99d4bc7f2a98daa57b08e8f4e303e48fe090d0236f1cb5ff5c5fa8d8"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 505,
+      "output": 77,
+      "product": "def block_counts(xs):\n    result = []\n    for size in xs:\n        if size == 0:\n            result.append(0)\n        else:\n            blocks = (size + 511) // 512\n            result.append(blocks)\n    return result\n\ndef unused_bytes(xs):\n    total_unused = 0\n    for size in xs:\n        if size == 0:\n            continue\n        blocks_needed = (size + 511) // 512\n        block_size = blocks_needed * 512\n        unused_in_block = block_size - size\n        total_unused += unused_in_block\n    return total_unused\n",
+      "public": {
+        "checked": 6,
+        "errors": [],
+        "layout": {
+          "block_counts": {
+            "end": 9,
+            "start": 1,
+            "uses": []
+          },
+          "unused_bytes": {
+            "end": 20,
+            "start": 11,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 73,
+      "technical": {
+        "checked": 34,
+        "errors": [],
+        "verdict": "Pass"
+      },
+      "wall_ns": 16923515237
+    },
+    "observed": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "c7ee5ea6f35b541f18a8fb9583318e605c8d05f6b145109a81772ce309635b2e"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "observed",
+            "inputs": "aa4a1b5131f8edaa3c89fade6c447809b7c74e0fb3ad7ba97f71102e66ddb1d4"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 711,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 15964313049,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def unused_bytes(xs):\n",
+              "text": "Return ONLY the full replacement function def unused_bytes(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"block_counts\",\"purpose\":\"Return a list of integer block counts, one per recording in upload order.\",\"tests\":[{\"args\":[[1,511,512,513]],\"expected\":[1,1,1,2]},{\"args\":[[1024,1025,2048]],\"expected\":[2,3,4]},{\"args\":[[]],\"expected\":[]}]},{\"name\":\"unused_bytes\",\"purpose\":\"Return one integer giving the total number of unused bytes within all blocks allocated to this upload.\",\"tests\":[{\"args\":[[512,513]],\"expected\":511},{\"args\":[[100,100]],\"expected\":824},{\"args\":[[1024,700]],\"expected\":324}]}],\"files\":{\"storage.md\":\"A block holds 512 bytes. Each recording gets the fewest whole blocks that can hold it. Recordings never share blocks. A zero-byte recording takes no blocks. Ignore metadata. An empty upload has no unused bytes.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our data logger needs a storage estimate before each upload. The list xs gives the sizes of 0 to 20 recordings in upload order. Each size is an integer from 0 to 1000000 bytes.\"}\nRequired results and observed values on the same input. Public examples do not prove general correctness.\n{\"actual\":[{\"error\":null,\"function\":\"unused_bytes\",\"measured\":true,\"value\":1023},{\"error\":null,\"function\":\"block_counts\",\"measured\":true,\"value\":[1,2]}],\"current_error\":[\"unused_bytes args=[[512, 513]] expected=511 actual=1023\"],\"failed\":[{\"case\":1,\"id\":4,\"name\":\"unused_bytes\",\"result\":\"unused_bytes args=[[512, 513]] expected=511 actual=1023\"},{\"case\":3,\"id\":6,\"name\":\"unused_bytes\",\"result\":\"unused_bytes args=[[1024, 700]] expected=324 actual=836\"}],\"independent_interfaces\":[\"block_counts\"],\"required\":{\"args\":[[512,513]],\"expected\":511},\"target\":\"unused_bytes\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 711,
+              "limit": false,
+              "output": 77,
+              "prompt": "29bdc040cbb20a5a042f93f0676366c38cc6ff344dfe94ffd41ab4a586ca90df",
+              "seed": 73,
+              "text": "    total_unused = 0\n    for size in xs:\n        if size == 0:\n            continue\n        block_count = (size + 511) // 512\n        block_size = block_count * 512\n        unused_in_block = block_size - size\n        total_unused += unused_in_block\n    return total_unused\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "60415c4a15d7d8771c932218fc83b9eb5ed9bf3a8143d68a0a006feb62f9dddd"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 711,
+      "output": 77,
+      "product": "def block_counts(xs):\n    result = []\n    for size in xs:\n        if size == 0:\n            result.append(0)\n        else:\n            blocks = (size + 511) // 512\n            result.append(blocks)\n    return result\n\ndef unused_bytes(xs):\n    total_unused = 0\n    for size in xs:\n        if size == 0:\n            continue\n        block_count = (size + 511) // 512\n        block_size = block_count * 512\n        unused_in_block = block_size - size\n        total_unused += unused_in_block\n    return total_unused\n",
+      "public": {
+        "checked": 6,
+        "errors": [],
+        "layout": {
+          "block_counts": {
+            "end": 9,
+            "start": 1,
+            "uses": []
+          },
+          "unused_bytes": {
+            "end": 20,
+            "start": 11,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 73,
+      "technical": {
+        "checked": 34,
+        "errors": [],
+        "verdict": "Pass"
+      },
+      "wall_ns": 20473880835
+    }
+  },
+  "u2": {
+    "full71": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "53728306c1f2db992b2a2f8d290bfee1e4a23bfbb2f37f5591d0099bb4dc282d"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "full71",
+            "inputs": "320bae8424d6ae35643a5383ab5edf72c07cab85119faae9b684044c9ee059ce"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1079,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 49377689297,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def renamed_positions(xs):\n",
+              "text": "Return ONLY the full replacement function def renamed_positions(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"section_ids\",\"purpose\":\"Return the final IDs as a list of strings in reading order.\",\"tests\":[{\"args\":[[\"..First  Note_\",\"first-note\",\"First Note 2\",\"First_note\"]],\"expected\":[\"first-note\",\"first-note-2\",\"first-note-2-2\",\"first-note-3\"]},{\"args\":[[\"A-2\",\"a\",\"A\",\"a\"]],\"expected\":[\"a-2\",\"a\",\"a-3\",\"a-4\"]},{\"args\":[[\"Intro 3\",\"INTRO 003\",\"03_Ways\"]],\"expected\":[\"intro-3\",\"intro-003\",\"03-ways\"]}]},{\"name\":\"renamed_positions\",\"purpose\":\"Return a list of the zero-based positions of headings whose assigned IDs differ from their base IDs, in reading order.\",\"tests\":[{\"args\":[[\"A\",\"a   \",\"A-2\",\"A\"]],\"expected\":[1,2,3]},{\"args\":[[\"News-2\",\"news\",\"NEWS\",\"NEWS 3\"]],\"expected\":[2,3]},{\"args\":[[\"Raw File\",\"RAW\",\"FILE\"]],\"expected\":[]}]}],\"files\":{\"links.md\":\"Assign IDs in reading order. Use the base ID if no earlier heading has that ID. Otherwise append a hyphen and the smallest integer from 2 upward that makes the ID unused. Write the added number without leading zeros. Earlier IDs remain fixed. Any number already in the base stays part of it.\",\"style.md\":\"The base ID consists of the heading's runs of letters and digits, in lowercase, separated by single hyphens. All spaces, periods, underscores and hyphens act as separators. Omit leading and trailing separators. Keep every digit, including leading zeros.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our handbook publisher needs unique link IDs for the section headings on each page. Each xs lists 0 to 15 headings from a single page in reading order. A heading has 1 to 24 characters drawn from ASCII letters, digits, spaces, periods, underscores and hyphens. Each contains at least one letter or digit.\"}\nRequired results and observed values on the same input. Public examples do not prove general correctness.\n{\"actual\":[{\"error\":null,\"function\":\"renamed_positions\",\"measured\":true,\"value\":[]}],\"current_error\":[\"section_ids args=[['..First  Note_', 'first-note', 'First Note 2', 'First_note']] expected=['first-note', 'first-note-2', 'first-note-2-2', 'first-note-3'] actual=['first-note', 'first-note', 'first-note-2', 'first-note-3']\"],\"failed\":[{\"case\":1,\"id\":1,\"name\":\"section_ids\",\"result\":\"section_ids args=[['..First  Note_', 'first-note', 'First Note 2', 'First_note']] expected=['first-note', 'first-note-2', 'first-note-2-2', 'first-note-3'] actual=['first-note', 'first-note', 'first-note-2', 'first-note-3']\"},{\"case\":1,\"id\":4,\"name\":\"renamed_positions\",\"result\":\"renamed_positions args=[['A', 'a   ', 'A-2', 'A']] expected=[1, 2, 3] actual=[]\"},{\"case\":2,\"id\":5,\"name\":\"renamed_positions\",\"result\":\"renamed_positions args=[['News-2', 'news', 'NEWS', 'NEWS 3']] expected=[2, 3] actual=[2]\"}],\"independent_interfaces\":[],\"required\":{\"args\":[[\"A\",\"a   \",\"A-2\",\"A\"]],\"expected\":[1,2,3]},\"target\":\"renamed_positions\"}\nPossible design, check the assumptions yourself: The `section_ids` function incorrectly assigns IDs without detecting duplicates. The `renamed_positions` function fails to identify positions where base IDs differ. A correct design: iterate headings in reading order, generate base ID (lowercase, split on non-alphanumeric), assign unique IDs by appending smallest integer suffix if duplicate. Compare actual vs expected to validate. Use consistent base ID parsing and collision resolution.\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1079,
+              "limit": false,
+              "output": 432,
+              "prompt": "51fa7af2b158437915d77ce937205effaa806822de9f30b4c9594b4df68be842",
+              "seed": 71,
+              "text": "    if not xs:\n        return []\n    \n    # Generate base IDs and track assigned IDs in reading order\n    base_ids = []\n    assigned_ids = {}\n    position_map = {}\n    \n    for i, heading in enumerate(xs):\n        # Extract base ID: lowercase, alphanumeric parts only, separated by hyphens\n        base = \"\"\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char.lower()\n            else:\n                if current:\n                    base += current\n                    current = \"\"\n        if current:\n            base += current\n        \n        # If base is empty, skip (though problem says at least one letter/digit)\n        if not base:\n            base_ids.append(\"\")\n            continue\n            \n        # Find the smallest integer to append so that the ID is unique\n        original_base = base\n        suffix = 1\n        while base in assigned_ids:\n            base = f\"{original_base}-{suffix}\"\n            suffix += 1\n        \n        # Assign this base ID with suffix\n        assigned_ids[base] = True\n        base_ids.append(base)\n    \n    # Now, determine which positions have IDs that differ from their base IDs\n    result = []\n    for i, (heading, base_id) in enumerate(zip(xs, base_ids)):\n        # Extract the actual assigned ID (from base_id if it had a suffix)\n        # The base ID is the original form; if it has a suffix, then it's different\n        # So we check if the assigned ID (with suffix) differs from the base (without suffix)\n        \n        # Get the base part of the heading (lowercase alphanumeric only)\n        base_part = \"\"\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char.lower()\n            else:\n                if current:\n                    base_part += current\n                    current = \"\"\n        if current:\n            base_part += current\n        \n        # If the assigned ID has a suffix, then it differs from the base\n        if base_id != base_part and base_id.startswith(base_part):\n            result.append(i)\n    \n    return result\n"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "96d9cb647a2951691c3c191ee3362684bac87e8e249264b7e900b5aed60c15e4"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1079,
+      "output": 432,
+      "product": "def section_ids(xs):\n    result = []\n    base_to_id = {}\n    current_id = 0\n    for heading in xs:\n        parts = []\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char\n            else:\n                if current:\n                    parts.append(current)\n                    current = \"\"\n        if current:\n            parts.append(current)\n        base = \"-\".join(part.lower() for part in parts).strip(\"-\")\n        if base in base_to_id:\n            count = 2\n            while True:\n                new_id = f\"{base}-{count}\"\n                if new_id not in base_to_id.values():\n                    break\n                count += 1\n            base_to_id[heading] = new_id\n        else:\n            base_to_id[heading] = base\n        result.append(base_to_id[heading])\n    return result\n\ndef renamed_positions(xs):\n    if not xs:\n        return []\n    \n    # Generate base IDs and track assigned IDs in reading order\n    base_ids = []\n    assigned_ids = {}\n    position_map = {}\n    \n    for i, heading in enumerate(xs):\n        # Extract base ID: lowercase, alphanumeric parts only, separated by hyphens\n        base = \"\"\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char.lower()\n            else:\n                if current:\n                    base += current\n                    current = \"\"\n        if current:\n            base += current\n        \n        # If base is empty, skip (though problem says at least one letter/digit)\n        if not base:\n            base_ids.append(\"\")\n            continue\n            \n        # Find the smallest integer to append so that the ID is unique\n        original_base = base\n        suffix = 1\n        while base in assigned_ids:\n            base = f\"{original_base}-{suffix}\"\n            suffix += 1\n        \n        # Assign this base ID with suffix\n        assigned_ids[base] = True\n        base_ids.append(base)\n    \n    # Now, determine which positions have IDs that differ from their base IDs\n    result = []\n    for i, (heading, base_id) in enumerate(zip(xs, base_ids)):\n        # Extract the actual assigned ID (from base_id if it had a suffix)\n        # The base ID is the original form; if it has a suffix, then it's different\n        # So we check if the assigned ID (with suffix) differs from the base (without suffix)\n        \n        # Get the base part of the heading (lowercase alphanumeric only)\n        base_part = \"\"\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char.lower()\n            else:\n                if current:\n                    base_part += current\n                    current = \"\"\n        if current:\n            base_part += current\n        \n        # If the assigned ID has a suffix, then it differs from the base\n        if base_id != base_part and base_id.startswith(base_part):\n            result.append(i)\n    \n    return result\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "section_ids args=[['..First  Note_', 'first-note', 'First Note 2', 'First_note']] expected=['first-note', 'first-note-2', 'first-note-2-2', 'first-note-3'] actual=['first-note', 'first-note', 'first-note-2', 'first-note-3']"
+        ],
+        "failures": [
+          [
+            1,
+            "section_ids args=[['..First  Note_', 'first-note', 'First Note 2', 'First_note']] expected=['first-note', 'first-note-2', 'first-note-2-2', 'first-note-3'] actual=['first-note', 'first-note', 'first-note-2', 'first-note-3']"
+          ],
+          [
+            4,
+            "renamed_positions args=[['A', 'a   ', 'A-2', 'A']] expected=[1, 2, 3] actual=[1, 3]"
+          ],
+          [
+            5,
+            "renamed_positions args=[['News-2', 'news', 'NEWS', 'NEWS 3']] expected=[2, 3] actual=[2]"
+          ]
+        ],
+        "layout": {
+          "renamed_positions": {
+            "end": 94,
+            "start": 31,
+            "uses": []
+          },
+          "section_ids": {
+            "end": 29,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "technical": {
+        "checked": 1,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "wall_ns": 53918429433
+    },
+    "independent": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "4668e29fa86a9991b319d2c9a1225b101eecd8f39d1441ebc2e21e97abce2597"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "independent",
+            "inputs": "936032cef7c61d2cdd5b4e9058db258f5a8b61b69c6148bba6790c054262481f"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 669,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 29061693366,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"section_ids\",\"purpose\":\"Return the final IDs as a list of strings in reading order.\",\"tests\":[{\"args\":[[\"..First  Note_\",\"first-note\",\"First Note 2\",\"First_note\"]],\"expected\":[\"first-note\",\"first-note-2\",\"first-note-2-2\",\"first-note-3\"]},{\"args\":[[\"A-2\",\"a\",\"A\",\"a\"]],\"expected\":[\"a-2\",\"a\",\"a-3\",\"a-4\"]},{\"args\":[[\"Intro 3\",\"INTRO 003\",\"03_Ways\"]],\"expected\":[\"intro-3\",\"intro-003\",\"03-ways\"]}]},{\"name\":\"renamed_positions\",\"purpose\":\"Return a list of the zero-based positions of headings whose assigned IDs differ from their base IDs, in reading order.\",\"tests\":[{\"args\":[[\"A\",\"a   \",\"A-2\",\"A\"]],\"expected\":[1,2,3]},{\"args\":[[\"News-2\",\"news\",\"NEWS\",\"NEWS 3\"]],\"expected\":[2,3]},{\"args\":[[\"Raw File\",\"RAW\",\"FILE\"]],\"expected\":[]}]}],\"files\":{\"links.md\":\"Assign IDs in reading order. Use the base ID if no earlier heading has that ID. Otherwise append a hyphen and the smallest integer from 2 upward that makes the ID unused. Write the added number without leading zeros. Earlier IDs remain fixed. Any number already in the base stays part of it.\",\"style.md\":\"The base ID consists of the heading's runs of letters and digits, in lowercase, separated by single hyphens. All spaces, periods, underscores and hyphens act as separators. Omit leading and trailing separators. Keep every digit, including leading zeros.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our handbook publisher needs unique link IDs for the section headings on each page. Each xs lists 0 to 15 headings from a single page in reading order. A heading has 1 to 24 characters drawn from ASCII letters, digits, spaces, periods, underscores and hyphens. Each contains at least one letter or digit.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 669,
+              "limit": false,
+              "output": 301,
+              "prompt": "2bfd3536047d9123f4d5a0d6df76018f89a97ea7f5a2059d0b13b75cf50d25d3",
+              "seed": 73,
+              "text": "def section_ids(xs):\n    result = []\n    base_to_id = {}\n    current_id = 0\n    for heading in xs:\n        parts = []\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char\n            else:\n                if current:\n                    parts.append(current)\n                    current = \"\"\n        if current:\n            parts.append(current)\n        base = \"-\".join(part.lower() for part in parts).strip(\"-\")\n        if base in base_to_id:\n            count = 2\n            while True:\n                new_id = f\"{base}-{count}\"\n                if new_id not in base_to_id.values():\n                    break\n                count += 1\n            base_to_id[heading] = new_id\n        else:\n            base_to_id[heading] = base\n        result.append(base_to_id[heading])\n    return result\n\ndef renamed_positions(xs):\n    result = []\n    base_to_id = {}\n    for i, heading in enumerate(xs):\n        parts = []\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char\n            else:\n                if current:\n                    parts.append(current)\n                    current = \"\"\n        if current:\n            parts.append(current)\n        base = \"-\".join(part.lower() for part in parts).strip(\"-\")\n        current_id = base_to_id.get(heading, base)\n        if current_id != base:\n            result.append(i)\n    return result\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "74cf047fd96d90b4600b602b8d08d8c60c25e9ec5f02443a33d6a31d038d467d"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 669,
+      "output": 301,
+      "product": "def section_ids(xs):\n    result = []\n    base_to_id = {}\n    current_id = 0\n    for heading in xs:\n        parts = []\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char\n            else:\n                if current:\n                    parts.append(current)\n                    current = \"\"\n        if current:\n            parts.append(current)\n        base = \"-\".join(part.lower() for part in parts).strip(\"-\")\n        if base in base_to_id:\n            count = 2\n            while True:\n                new_id = f\"{base}-{count}\"\n                if new_id not in base_to_id.values():\n                    break\n                count += 1\n            base_to_id[heading] = new_id\n        else:\n            base_to_id[heading] = base\n        result.append(base_to_id[heading])\n    return result\n\ndef renamed_positions(xs):\n    result = []\n    base_to_id = {}\n    for i, heading in enumerate(xs):\n        parts = []\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char\n            else:\n                if current:\n                    parts.append(current)\n                    current = \"\"\n        if current:\n            parts.append(current)\n        base = \"-\".join(part.lower() for part in parts).strip(\"-\")\n        current_id = base_to_id.get(heading, base)\n        if current_id != base:\n            result.append(i)\n    return result\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "section_ids args=[['..First  Note_', 'first-note', 'First Note 2', 'First_note']] expected=['first-note', 'first-note-2', 'first-note-2-2', 'first-note-3'] actual=['first-note', 'first-note', 'first-note-2', 'first-note-3']"
+        ],
+        "failures": [
+          [
+            1,
+            "section_ids args=[['..First  Note_', 'first-note', 'First Note 2', 'First_note']] expected=['first-note', 'first-note-2', 'first-note-2-2', 'first-note-3'] actual=['first-note', 'first-note', 'first-note-2', 'first-note-3']"
+          ],
+          [
+            4,
+            "renamed_positions args=[['A', 'a   ', 'A-2', 'A']] expected=[1, 2, 3] actual=[]"
+          ],
+          [
+            5,
+            "renamed_positions args=[['News-2', 'news', 'NEWS', 'NEWS 3']] expected=[2, 3] actual=[]"
+          ]
+        ],
+        "layout": {
+          "renamed_positions": {
+            "end": 50,
+            "start": 31,
+            "uses": []
+          },
+          "section_ids": {
+            "end": 29,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "technical": {
+        "checked": 1,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "wall_ns": 33574311374
+    },
+    "local": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "915ba34d152a7be204ed3625085f38bbac50ccaba41588e87b8e7925ad25220b"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "local",
+            "inputs": "a3c5d4c8438099c99a5613ab5f72c35b0464e0ee22ae9a08dd7c22fe2cff650b"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 654,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 26711447703,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def renamed_positions(xs):\n",
+              "text": "Return ONLY the full replacement function def renamed_positions(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"section_ids\",\"purpose\":\"Return the final IDs as a list of strings in reading order.\",\"tests\":[{\"args\":[[\"..First  Note_\",\"first-note\",\"First Note 2\",\"First_note\"]],\"expected\":[\"first-note\",\"first-note-2\",\"first-note-2-2\",\"first-note-3\"]},{\"args\":[[\"A-2\",\"a\",\"A\",\"a\"]],\"expected\":[\"a-2\",\"a\",\"a-3\",\"a-4\"]},{\"args\":[[\"Intro 3\",\"INTRO 003\",\"03_Ways\"]],\"expected\":[\"intro-3\",\"intro-003\",\"03-ways\"]}]},{\"name\":\"renamed_positions\",\"purpose\":\"Return a list of the zero-based positions of headings whose assigned IDs differ from their base IDs, in reading order.\",\"tests\":[{\"args\":[[\"A\",\"a   \",\"A-2\",\"A\"]],\"expected\":[1,2,3]},{\"args\":[[\"News-2\",\"news\",\"NEWS\",\"NEWS 3\"]],\"expected\":[2,3]},{\"args\":[[\"Raw File\",\"RAW\",\"FILE\"]],\"expected\":[]}]}],\"files\":{\"links.md\":\"Assign IDs in reading order. Use the base ID if no earlier heading has that ID. Otherwise append a hyphen and the smallest integer from 2 upward that makes the ID unused. Write the added number without leading zeros. Earlier IDs remain fixed. Any number already in the base stays part of it.\",\"style.md\":\"The base ID consists of the heading's runs of letters and digits, in lowercase, separated by single hyphens. All spaces, periods, underscores and hyphens act as separators. Omit leading and trailing separators. Keep every digit, including leading zeros.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our handbook publisher needs unique link IDs for the section headings on each page. Each xs lists 0 to 15 headings from a single page in reading order. A heading has 1 to 24 characters drawn from ASCII letters, digits, spaces, periods, underscores and hyphens. Each contains at least one letter or digit.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 654,
+              "limit": false,
+              "output": 267,
+              "prompt": "afa5f1a768038b9a6e5ef0ffa0c700200cd25096787cbb58f2433997fde54fb3",
+              "seed": 73,
+              "text": "    if not xs:\n        return []\n    \n    base_ids = []\n    used_ids = set()\n    positions = []\n    \n    for i, heading in enumerate(xs):\n        # Extract base ID: letters and digits in lowercase, separated by single hyphens\n        base = \"\"\n        parts = []\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char.lower()\n            else:\n                if current:\n                    parts.append(current)\n                    current = \"\"\n                if char not in \" .-_\":\n                    continue\n                # Skip non-alphanumeric, but keep as separator\n                if current:\n                    parts.append(current)\n                    current = \"\"\n        if current:\n            parts.append(current)\n        \n        base = \"-\".join(parts) if parts else \"\"\n        \n        # Check if this base ID is already used\n        if base in used_ids:\n            # Find the smallest integer >= 2 that makes the ID unique\n            num = 2\n            while True:\n                new_id = f\"{base}-{num}\"\n                if new_id not in used_ids:\n                    positions.append(i)\n                    used_ids.add(new_id)\n                    break\n                num += 1\n        else:\n            # Base ID is unused, use it\n            used_ids.add(base)\n    \n    return positions\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8eb8e6454f71b9fddb1a8130ecd4fd0d97b987b234dad66f6a64cc21bcb6ca23"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 654,
+      "output": 267,
+      "product": "def section_ids(xs):\n    result = []\n    base_to_id = {}\n    current_id = 0\n    for heading in xs:\n        parts = []\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char\n            else:\n                if current:\n                    parts.append(current)\n                    current = \"\"\n        if current:\n            parts.append(current)\n        base = \"-\".join(part.lower() for part in parts).strip(\"-\")\n        if base in base_to_id:\n            count = 2\n            while True:\n                new_id = f\"{base}-{count}\"\n                if new_id not in base_to_id.values():\n                    break\n                count += 1\n            base_to_id[heading] = new_id\n        else:\n            base_to_id[heading] = base\n        result.append(base_to_id[heading])\n    return result\n\ndef renamed_positions(xs):\n    if not xs:\n        return []\n    \n    base_ids = []\n    used_ids = set()\n    positions = []\n    \n    for i, heading in enumerate(xs):\n        # Extract base ID: letters and digits in lowercase, separated by single hyphens\n        base = \"\"\n        parts = []\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char.lower()\n            else:\n                if current:\n                    parts.append(current)\n                    current = \"\"\n                if char not in \" .-_\":\n                    continue\n                # Skip non-alphanumeric, but keep as separator\n                if current:\n                    parts.append(current)\n                    current = \"\"\n        if current:\n            parts.append(current)\n        \n        base = \"-\".join(parts) if parts else \"\"\n        \n        # Check if this base ID is already used\n        if base in used_ids:\n            # Find the smallest integer >= 2 that makes the ID unique\n            num = 2\n            while True:\n                new_id = f\"{base}-{num}\"\n                if new_id not in used_ids:\n                    positions.append(i)\n                    used_ids.add(new_id)\n                    break\n                num += 1\n        else:\n            # Base ID is unused, use it\n            used_ids.add(base)\n    \n    return positions\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "section_ids args=[['..First  Note_', 'first-note', 'First Note 2', 'First_note']] expected=['first-note', 'first-note-2', 'first-note-2-2', 'first-note-3'] actual=['first-note', 'first-note', 'first-note-2', 'first-note-3']"
+        ],
+        "failures": [
+          [
+            1,
+            "section_ids args=[['..First  Note_', 'first-note', 'First Note 2', 'First_note']] expected=['first-note', 'first-note-2', 'first-note-2-2', 'first-note-3'] actual=['first-note', 'first-note', 'first-note-2', 'first-note-3']"
+          ]
+        ],
+        "layout": {
+          "renamed_positions": {
+            "end": 77,
+            "start": 31,
+            "uses": []
+          },
+          "section_ids": {
+            "end": 29,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "technical": {
+        "checked": 1,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "wall_ns": 31122371115
+    },
+    "observed": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "c8dd3035e2769d957d14cdca809f6d4c6a3324b2e602b9007bbe1b75049144b8"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "observed",
+            "inputs": "6ab403be2a60a3d67a76f3dc04e7e16710aabe043281bc673da4917ab02aa607"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 992,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 36764225801,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def renamed_positions(xs):\n",
+              "text": "Return ONLY the full replacement function def renamed_positions(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"section_ids\",\"purpose\":\"Return the final IDs as a list of strings in reading order.\",\"tests\":[{\"args\":[[\"..First  Note_\",\"first-note\",\"First Note 2\",\"First_note\"]],\"expected\":[\"first-note\",\"first-note-2\",\"first-note-2-2\",\"first-note-3\"]},{\"args\":[[\"A-2\",\"a\",\"A\",\"a\"]],\"expected\":[\"a-2\",\"a\",\"a-3\",\"a-4\"]},{\"args\":[[\"Intro 3\",\"INTRO 003\",\"03_Ways\"]],\"expected\":[\"intro-3\",\"intro-003\",\"03-ways\"]}]},{\"name\":\"renamed_positions\",\"purpose\":\"Return a list of the zero-based positions of headings whose assigned IDs differ from their base IDs, in reading order.\",\"tests\":[{\"args\":[[\"A\",\"a   \",\"A-2\",\"A\"]],\"expected\":[1,2,3]},{\"args\":[[\"News-2\",\"news\",\"NEWS\",\"NEWS 3\"]],\"expected\":[2,3]},{\"args\":[[\"Raw File\",\"RAW\",\"FILE\"]],\"expected\":[]}]}],\"files\":{\"links.md\":\"Assign IDs in reading order. Use the base ID if no earlier heading has that ID. Otherwise append a hyphen and the smallest integer from 2 upward that makes the ID unused. Write the added number without leading zeros. Earlier IDs remain fixed. Any number already in the base stays part of it.\",\"style.md\":\"The base ID consists of the heading's runs of letters and digits, in lowercase, separated by single hyphens. All spaces, periods, underscores and hyphens act as separators. Omit leading and trailing separators. Keep every digit, including leading zeros.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our handbook publisher needs unique link IDs for the section headings on each page. Each xs lists 0 to 15 headings from a single page in reading order. A heading has 1 to 24 characters drawn from ASCII letters, digits, spaces, periods, underscores and hyphens. Each contains at least one letter or digit.\"}\nRequired results and observed values on the same input. Public examples do not prove general correctness.\n{\"actual\":[{\"error\":null,\"function\":\"renamed_positions\",\"measured\":true,\"value\":[]}],\"current_error\":[\"section_ids args=[['..First  Note_', 'first-note', 'First Note 2', 'First_note']] expected=['first-note', 'first-note-2', 'first-note-2-2', 'first-note-3'] actual=['first-note', 'first-note', 'first-note-2', 'first-note-3']\"],\"failed\":[{\"case\":1,\"id\":1,\"name\":\"section_ids\",\"result\":\"section_ids args=[['..First  Note_', 'first-note', 'First Note 2', 'First_note']] expected=['first-note', 'first-note-2', 'first-note-2-2', 'first-note-3'] actual=['first-note', 'first-note', 'first-note-2', 'first-note-3']\"},{\"case\":1,\"id\":4,\"name\":\"renamed_positions\",\"result\":\"renamed_positions args=[['A', 'a   ', 'A-2', 'A']] expected=[1, 2, 3] actual=[]\"},{\"case\":2,\"id\":5,\"name\":\"renamed_positions\",\"result\":\"renamed_positions args=[['News-2', 'news', 'NEWS', 'NEWS 3']] expected=[2, 3] actual=[2]\"}],\"independent_interfaces\":[],\"required\":{\"args\":[[\"A\",\"a   \",\"A-2\",\"A\"]],\"expected\":[1,2,3]},\"target\":\"renamed_positions\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 992,
+              "limit": false,
+              "output": 284,
+              "prompt": "80b46d0bc7f3b3e56b6f079a60fee8e41378147bd5eb3c03bf801865d4e2efd6",
+              "seed": 73,
+              "text": "    if not xs:\n        return []\n    \n    # Compute base IDs for each heading\n    base_ids = []\n    for s in xs:\n        base = extract_base(s)\n        base_ids.append(base)\n    \n    # Generate final IDs using section_ids logic\n    final_ids = []\n    used = set()\n    for i, base in enumerate(base_ids):\n        if base in used:\n            # Find the smallest integer >= 2 that makes the ID unique\n            n = 2\n            while True:\n                new_id = f\"{base}-{n}\"\n                if new_id not in used:\n                    final_ids.append(new_id)\n                    break\n                n += 1\n        else:\n            final_ids.append(base)\n            used.add(base)\n    \n    # Now determine which positions have IDs different from their base IDs\n    result = []\n    for i, (base, final) in enumerate(zip(base_ids, final_ids)):\n        if final != base:\n            result.append(i)\n    \n    return result\n\ndef extract_base(s):\n    parts = []\n    current = \"\"\n    for char in s:\n        if char.isalnum():\n            current += char\n        else:\n            if current:\n                parts.append(current)\n                current = \"\"\n    if current:\n        parts.append(current)\n    \n    # Join with single hyphens, convert to lowercase\n    return \"-\".join(parts).lower()\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "3712d184c3cafefa359f8991f9e5c8951f543312371138e5f17e8d6337715c86"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 992,
+      "output": 284,
+      "product": "def section_ids(xs):\n    result = []\n    base_to_id = {}\n    current_id = 0\n    for heading in xs:\n        parts = []\n        current = \"\"\n        for char in heading:\n            if char.isalnum():\n                current += char\n            else:\n                if current:\n                    parts.append(current)\n                    current = \"\"\n        if current:\n            parts.append(current)\n        base = \"-\".join(part.lower() for part in parts).strip(\"-\")\n        if base in base_to_id:\n            count = 2\n            while True:\n                new_id = f\"{base}-{count}\"\n                if new_id not in base_to_id.values():\n                    break\n                count += 1\n            base_to_id[heading] = new_id\n        else:\n            base_to_id[heading] = base\n        result.append(base_to_id[heading])\n    return result\n\ndef renamed_positions(xs):\n    if not xs:\n        return []\n    \n    # Compute base IDs for each heading\n    base_ids = []\n    for s in xs:\n        base = extract_base(s)\n        base_ids.append(base)\n    \n    # Generate final IDs using section_ids logic\n    final_ids = []\n    used = set()\n    for i, base in enumerate(base_ids):\n        if base in used:\n            # Find the smallest integer >= 2 that makes the ID unique\n            n = 2\n            while True:\n                new_id = f\"{base}-{n}\"\n                if new_id not in used:\n                    final_ids.append(new_id)\n                    break\n                n += 1\n        else:\n            final_ids.append(base)\n            used.add(base)\n    \n    # Now determine which positions have IDs different from their base IDs\n    result = []\n    for i, (base, final) in enumerate(zip(base_ids, final_ids)):\n        if final != base:\n            result.append(i)\n    \n    return result\n\ndef extract_base(s):\n    parts = []\n    current = \"\"\n    for char in s:\n        if char.isalnum():\n            current += char\n        else:\n            if current:\n                parts.append(current)\n                current = \"\"\n    if current:\n        parts.append(current)\n    \n    # Join with single hyphens, convert to lowercase\n    return \"-\".join(parts).lower()\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function set mismatch"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "technical": {
+        "checked": 0,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "wall_ns": 41169896982
+    }
+  }
+}

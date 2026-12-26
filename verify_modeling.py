@@ -46,6 +46,11 @@ def check(era, private=None):
         if era in ("e133","e134","e135"):
             del scripts["modeling"]
             scripts["realization"] = ["study_realization.py",era]
+        if era=="e135":
+            scripts["series"] = ["study_series135.py"]
+            scripts["diagnostic"] = ["cross_e133.py","check",destination/"counterfactual.json"]
+            if private:
+                scripts["diagnostic"].append(private/"e133"/"exam")
         if era=="e134":
             scripts["binding"] = ["study_binding134.py"]
         if private and era=="e134":
