@@ -301,9 +301,25 @@ def intervention(cell, order, d, task, history, put, infer, observe):
               "\nOrder as data: "+io.compact(order)+"\nExample: "+io.compact(case)+
               "\nOutputs: "+io.compact(outputs)+"\nSelected code:\n"+relay.clip(d["text"],2500)+
               "\nPrevious trials (provisional): "+history)
-    plan = revision.ask(infer,"intervene",prompt.replace("<|","< |"),
-             dict(action=dict(type="string",enum=["test","edit"]),change=revision.TEXT,
-                  prediction=revision.TEXT,scope=dict(type="string",enum=["local","rebuild"])),360)
+    if cell.mode in ("planonly","observedpair"):
+        from . import links
+        prompt = prompt.replace("If the source already explains the defect, choose edit instead. ", "")
+        prompt = prompt.replace("a JSON list encoded as a string", "a flat JSON list in change")
+        elements = dict(anyOf=[dict(type=t) for t in ("integer","string")])
+        fields = dict(change=dict(type="array",items=elements), prediction=revision.TEXT,
+                      scope=dict(type="string",enum=["local","rebuild"]))
+        msg = dict(format="json",schema=links.format_object(fields),text=prompt.replace("<|","< |"))
+        plan = links.read_reply(infer("intervene","L1",msg,360),fields)
+        if (plan and io.sample(plan["change"]) and plan["scope"] in ("local","rebuild")
+                and type(plan["prediction"]) is str and 0<len(plan["prediction"].strip())<=700
+                and "<|" not in plan["prediction"] and "\x00" not in plan["prediction"]):
+            plan.update(change=io.compact(plan["change"]),action="test")
+        else:
+            plan = None
+    else:
+        plan = revision.ask(infer,"intervene",prompt.replace("<|","< |"),
+                 dict(action=dict(type="string",enum=["test","edit"]),change=revision.TEXT,
+                      prediction=revision.TEXT,scope=dict(type="string",enum=["local","rebuild"])),360)
     design = put("intervention",dict(base=d["candidate"],outputs=outputs,case=case,plan=plan),
                  d["candidate"])
     samples,refs = [],[]
@@ -337,8 +353,16 @@ def learn(cell,order,d,task,stalled,last,memory,put,infer,observe):
     evidence = dict(selected=d["number"],passed=d["trace"]["passed"],
                     issue=d["screen"]["errors"][:2],most_recent=last)
     ref = summary = None
+    if task and cell.mode in ("planonly","observedpair"):
+        first = next(row for row in d["trace"]["conditions"] if row["name"]==unit
+                     and row["result"]!="passed")
+        if first["result"]=="unobserved":
+            task,unit = None,""
     if task and reinvest.fits(cell,[360,1600],2) and not stalled%2:
         report,ref = intervention(cell,order,d,task,history,put,infer,observe)
+        # Both arms run the experiment. Only the treatment may see the measurements.
+        if cell.mode=="planonly":
+            report = dict(report,runs=[])
         evidence["trial"] = report
         summary = dict(draft=d["number"],prediction=report["hypothesis"],
                        runs=[{k:v for k,v in r.items() if k!="changes"} for r in report["runs"]])
@@ -363,7 +387,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
     """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
     proposed = current()["number"]
-    extended = cell.mode in ("renewlong","learnlong")
+    extended = cell.mode in ("renewlong","learnlong","planonly","observedpair")
     left = session.allowance(cell)["calls"] if extended else 4
     last, memory, identical = None, [], 0
     previous = current()["text"]
@@ -387,7 +411,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         if choice:
             name,provider = choice
         packet,trial = "",None
-        if cell.mode=="learnlong":
+        if cell.mode in ("learnlong","planonly","observedpair"):
             name,packet,trial,summary = learn(cell,order,d,task,stalled,last,memory,put,infer,observe)
             if not reinvest.fits(cell,[1600],1):
                 return "reserve"
@@ -488,7 +512,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             previous = proposal["text"]
             if identical>=3 and live["screen"]["verdict"]!="Pass":
                 return "repeated product"
-            if cell.mode=="learnlong":
+            if cell.mode in ("learnlong","planonly","observedpair"):
                 last = dict(proposal=proposal["number"],selected=live["number"],
                             gained=gain,lost_if_used=proposal["lost"],errors=proposal["screen"]["errors"][:2])
                 memory.append(dict(effect=last,unit=name,experiment=summary))

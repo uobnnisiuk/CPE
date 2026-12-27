@@ -1,0 +1,135 @@
+{
+  "api": [
+    {
+      "name": "scan_log",
+      "purpose": "Return a list of the slide numbers scanned, in scan order. Include repeats and return an empty list if there were no scans.",
+      "tests": [
+        {
+          "args": [
+            [
+              3,
+              2,
+              3,
+              -1,
+              3
+            ]
+          ],
+          "expected": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              1,
+              3,
+              -2,
+              3,
+              -1,
+              3
+            ]
+          ],
+          "expected": [
+            2,
+            2,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              2,
+              3,
+              0,
+              1,
+              -2,
+              0,
+              3
+            ]
+          ],
+          "expected": [
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shelf_order",
+      "purpose": "Return the five slide numbers in the final physical tray order, from the stamped end to the other end, regardless of the preview setting.",
+      "tests": [
+        {
+          "args": [
+            [
+              3,
+              2,
+              3,
+              -1,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            4,
+            3,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              1,
+              3,
+              -2,
+              3,
+              -1,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            3,
+            2,
+            4,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              2,
+              3,
+              0,
+              1,
+              -2,
+              0,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            5,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "scanner.md": "Five slides start in the tray in order 1, 2, 3, 4, 5 from the stamped end. Slide 3 is selected. The preview initially shows the stamped end on the left.\nKey 0 toggles the preview between normal and reversed. It changes neither the physical tray nor which slide is selected. Left and right below always refer to the current preview.\nKey 1 selects the next slide to the right. Key -1 selects the next slide to the left.\nKey 2 physically swaps the selected slide with the slide immediately to its right. Key -2 swaps it with the slide immediately to its left. In a swap the same slide stays selected and travels to its new slot.\nIf the requested neighbor does not exist, the key does nothing. Key 3 scans the selected slide without changing the selection, tray or preview. No other key scans.\n"
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "We digitize museum slides. Replay our scanner's keypad log xs, a list of 0 to 20 integer keys in the order pressed. Each key is one of -2, -1, 0, 1, 2 or 3."
+}
