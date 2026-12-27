@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 from cpe.plant import decode, encode, read, require, version
-from cpe.studio import factors, finite, construct, workshop, links
+from cpe.studio import branching, factors, finite, construct, workshop, links
 from cpe.studio.lineage import Lineage
 from cpe.studio.work import content
 from study_outcome import receipts
@@ -94,7 +94,11 @@ def edits(order,data,calls):
                         for n in graph.nodes.values()),"unaccounted edit")
             continue
         new, = proposals
-        product = content(workshop.combine(base,name,content(source,order)),order)
+        # Canonical JSON sorts keys. Recover actual definition order from the parsed spans.
+        ordered_units = branching.files(base["text"],base["trace"]["calls"])
+        require(ordered_units==base["units"],"changed source spans")
+        original = dict(base,units=ordered_units)
+        product = content(workshop.combine(original,name,content(source,order)),order)
         require(new["text"]==product and new["base"]==base["number"],"wrong base or edit")
         entry.update(proposed=new["number"],applied=new["number"]==new["selected"],
                      first=v["change"]["first"],last=v["change"]["last"],
