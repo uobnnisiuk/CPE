@@ -67,3 +67,36 @@ class Compact(unittest.TestCase):
         self.assertEqual(r["calls"],5)
         self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
         self.assertEqual(sum(t["result"]["ok"] for t in events(data,"sweep")),1)
+
+
+class Progress(unittest.TestCase):
+    produce = lab.LabIntegration.produce
+    wrong = "    x,y = xs\n    return {'a':x==4,'extra':x<4,'pair':x==y}"
+    forward = "    return {'first':xs[0],'delta':xs[1]-xs[0]}"
+
+    def test_profile(self):
+        value = finite.profile("def probe(xs):\n"+self.wrong,[[3,4],[3,4]])["value"]
+        self.assertEqual(value,dict(visited=4,names=["a","extra","pair"],
+                                    remaining=[2,0,0],sample=[4,4]))
+        self.assertFalse(finite.profile("def probe(xs): return {'x':1}",[[1]])["ok"])
+
+    def test_separate_replay(self):
+        data,r = self.produce("progressive",[WRONG,NOTES,AXES,self.wrong,self.forward,TEST],ORDER)
+        self.assertNotIn("extra",self.messages[-2])
+        self.assertIn("extra",self.messages[-1])
+        self.assertIn("delta",self.messages[-1])
+        self.assertEqual(len(events(data,"contrast")),1)
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+
+    def test_unavailable_and_reset(self):
+        data,r = self.produce("progressive",[WRONG,NOTES,AXES,
+                            "    return {'x':1}",self.wrong,TEST],ORDER)
+        self.assertIn("unavailable",self.messages[-2])
+        self.assertNotIn("extra",self.messages[-1])
+        self.assertFalse(events(data,"prefix"))
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+
+    def test_keep(self):
+        data,r = self.produce("progressive",[RIGHT,NOTES,AXES,TEST],ORDER)
+        self.assertEqual(len(data["attempts"]),1)
+        self.assertFalse(events(data,"prefix"))

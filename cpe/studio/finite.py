@@ -14,6 +14,48 @@ DEVICE = Device("finite-product/1",Need("enumerate","files","predicate/1","repea
                 "production"),frozenset({"L1"}),sweep)
 
 
+def profile(source,domains):
+    return lab_worker.run({"probe.py":source},"probe",[],trace=True,domains=domains)
+
+
+FRONTIER = Device("finite-prefix/1",Need("enumerate","files","prefix/1","repeated/1",
+                  "production"),frozenset({"L1"}),profile)
+
+
+def explain(cell,order,grid,source,ref,put,infer,dispatch,observe,prompt):
+    """Compare a failed conjunction with a separate forward experiment on one input."""
+    result = dispatch("prefix","L1",lambda:cell.tool("L1",FRONTIER.spec,source,grid),
+                      [version(source),version(grid)])
+    study = put("prefix",dict(sweep=ref,result=result),ref)
+    if not result["ok"] or result["value"]["remaining"][-1]:
+        return ""
+    data = result["value"]
+    xs = data["sample"]
+    partial,old = observe({"probe.py":source},"probe",xs,private=True)
+    if not ground.checks(partial):
+        return ""
+    # No proposed solution, previous code, test labels or interpretation in this call.
+    task = ("For this single trial input xs in field order "+io.compact(order["fields"])+
+            ", independently replay the original operations from the source. Compute the "
+            "actual intermediate states, inputs to comparisons and final effects. Return "
+            "short named quantities. No solution search, explanations or guessed verdicts.")
+    msg = dict(format="python",start=ground.HEADER,
+               text=prompt(order,"probe",xs,{},task).replace("<|","< |"))
+    sim = ground.HEADER+infer("forward","L1",msg,1000)
+    new = put("replay-source",dict(source=sim,input=xs,request=version(order)),study)
+    text = ("\nCondition order and remaining counts after each conjunction (not causal order): "+
+            relay.clip(io.compact(data),950)+"\nOne example surviving the longest prefix: "+
+            io.compact(xs)+". Earlier tests may also be wrong. Prior implementation and run:"+
+            reinvest.show(source,partial).replace("probe([])","probe(xs)",1))
+    if lab_worker.valid({"probe.py":sim},"probe",xs):
+        replay,obs = observe({"probe.py":sim},"probe",xs,private=True)
+        put("contrast",dict(profile=study,prior=old,program=new,replay=obs),study,old,new,obs)
+        if replay["ok"]:
+            text += ("\nSeparate fallible replay of that same input:"+
+                     relay.clip(reinvest.show(sim,replay).replace("probe([])","probe(xs)",1),2650))
+    return text
+
+
 def adapter(fields):
     # Names already passed design.validate. Never interpolate source text or values.
     head = ('def probe(xs):\n    return {"feasible": accepts(xs)}\n\n'
@@ -44,8 +86,10 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
     anchor = put("domains",dict(order=version(order),fields=fields,axes=grid),base["candidate"])
     if lab_worker.bounded(grid):
         prior = ""
-        for _ in range(2):
-            if not reinvest.fits(cell,[reinvest.EXPERIMENT],4):
+        progressive = cell.mode=="progressive"
+        for turn in range(3 if progressive else 2):
+            limit = 1600 if progressive and turn else reinvest.EXPERIMENT
+            if not reinvest.fits(cell,[limit],4):
                 break
             task = ("Derive a validator from the original source for an arbitrary assignment. "
                     "xs is a LIST OF INTEGERS, in order "+io.compact(fields)+
@@ -69,9 +113,12 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
                 text = prompt(order,"accepts",[],{},task).replace("with xs=[]",
                     "with xs=an integer list in field order",1)
             msg = dict(format="python",start=head,text=text.replace("<|","< |"))
-            source = head+infer("relation","L1",msg,reinvest.EXPERIMENT)
+            source = head+infer("relation","L1",msg,limit)
             evidence = put("predicate",dict(source=source,domain=anchor,request=version(order)),anchor)
             if not lab_worker.valid({"probe.py":source},"probe",[]):
+                if progressive:
+                    prior = "\nInvalid source. Rebuild compactly from the order."
+                    continue
                 break
 
             def test(row,role):
@@ -101,5 +148,21 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
                      "Counts show how often each condition held separately. Revisit false "
                      "assumptions or equipment errors. Keep all required conditions.\n"+
                      relay.clip(io.compact(result),1100)+"\n"+relay.clip(source,2600))
+            if progressive and turn==0:
+                if not value:
+                    prior = ("\nExecution unavailable. Repair the equipment contract before "
+                             "drawing conclusions. Use only allowed operations. Keep it short. "
+                             "Return a fixed set of boolean fields for every input.\n"+
+                             io.compact(result)+"\n"+relay.clip(source,3000))
+                elif value["matched"]==0 and reinvest.fits(cell,[1000,1600],7):
+                    comparison = explain(cell,order,grid,source,ref,put,infer,dispatch,observe,prompt)
+                    if comparison:
+                        prior = (comparison+"\nNo assignments passed. Locate the earliest "
+                                 "operation at odds with the source, checking both accounts. "
+                                 "Keep supported relations. Implement a corrected general "
+                                 "validator for ALL inputs. Do not fit the sample.")
+            elif progressive and turn==1:
+                prior = ("\nReconstruct independently from the original order using a different "
+                         "representation. Keep all conditions. Only use the listed operations.")
     # Never infer that an empty or unsupported grid proves G1 infeasible.
     return design.build(cell,order,current,integrate,put,infer,dispatch,mapping=notes)

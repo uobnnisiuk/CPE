@@ -15,6 +15,7 @@ def audit(order,data,calls,allowed):
     graph = Lineage(**data["trial_graph"])
     graph.check()
     tools = iter(c for c in calls if c["device"]==finite.DEVICE.identity)
+    profiles = iter(c for c in calls if c["device"]==finite.FRONTIER.identity)
     coverage = []
     tested = {}
     for node in ordered(graph):
@@ -23,6 +24,32 @@ def audit(order,data,calls,allowed):
             require(v["order"]==version(order) and fields==v["fields"],"axis order")
         if kind=="predicate":
             require(v["request"]==version(order),"changed order")
+        if kind in ("prefix","contrast"):
+            report = v if kind=="prefix" else graph.get(v["profile"])["value"]
+            sweep = graph.get(report["sweep"])["value"]
+            p = graph.get(sweep["predicate"])["value"]
+            grid = graph.get(p["domain"])["value"]["axes"]
+            require(sweep["result"]["ok"] and not sweep["result"]["value"]["matched"],
+                    "profile without failed conjunction")
+            if kind=="prefix":
+                op = next(profiles)
+                require(op["inputs"]==version([p["source"],grid]) and
+                        version(op["result"])==version(report["result"]),"wrong profile")
+                if report["result"]["ok"]:
+                    detail = report["result"]["value"]
+                    live = detail["remaining"]
+                    require(detail["visited"]==prod(map(len,grid)) and live[-1]==0 and
+                            live==sorted(live,reverse=True) and all(
+                            x in axis for x,axis in zip(detail["sample"],grid,strict=True)),
+                            "invalid prefix")
+            else:
+                xs = report["result"]["value"]["sample"]
+                program = graph.get(v["program"])["value"]
+                require(program["request"]==version(order) and program["input"]==xs,"input")
+                for field,code in (("prior",p["source"]),("replay",program["source"])):
+                    measurement = graph.get(v[field])["value"]
+                    require(measurement["files"]=={"probe.py":version(code)} and
+                            measurement["entry"]=="probe" and measurement["xs"]==xs,"replay")
         if kind not in ("point","sweep"):
             continue
         predicate = graph.get(v["predicate"])["value"]
@@ -67,6 +94,7 @@ def audit(order,data,calls,allowed):
                  excess=None if failed else value["matched"]-hits,
                  first_valid=tested.get(v["predicate"]) in allowed if selected else None))
     require(next(tools,None) is None,"unattributed tool")
+    require(next(profiles,None) is None,"unattributed profile")
     for draft in data["attempts"]:
         if draft["plan"]["route"]=="enumerated":
             origin = graph.get(graph.get(draft["candidate"])["parents"][-1])
@@ -94,5 +122,6 @@ def study(exam,era="e144",mode="constructive"):
 if __name__=="__main__":
     root = Path(sys.argv[1])
     results = study(root) if len(sys.argv)==2 else {
-        mode:study(root,sys.argv[2],mode) for mode in ("constructive","compactcase")}
+        mode:study(root,sys.argv[2],mode) for mode in ("constructive",
+            "compactcase" if sys.argv[2]=="e145" else "progressive")}
     sys.stdout.buffer.write(encode(results))

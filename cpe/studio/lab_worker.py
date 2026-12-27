@@ -149,10 +149,13 @@ if __name__ == "__main__":
 
         return collect
 
-    def search(fn, domains):
+    def search(fn, domains, profile):
         # Trusted caller inside the same isolated child. No new builtins in generated code.
         require(bounded(domains), "domains")
         seen,matched,counts,selected = 0,0,{},None
+        live = []
+        sample = None
+        rank = (-1,-1)
         for point in product(*domains):
             args = list(point)
             flags = fn(args)
@@ -162,13 +165,27 @@ if __name__ == "__main__":
                 and type(v) is bool for k,v in flags.items()),"boolean predicates")
             if not counts:
                 counts = dict.fromkeys(flags,0)
+                live = [0]*len(flags)
             require(flags.keys()==counts.keys(), "varying predicates")
             for key,flag in flags.items():
                 counts[key] += int(flag)
+            if profile:
+                # Use the first row's key order even when later rows reorder the dict.
+                depth = 0
+                for key in counts:
+                    if not flags[key]:
+                        break
+                    live[depth] += 1
+                    depth += 1
+                score = (depth,sum(flags.values()))
+                if score > rank:
+                    sample,rank = list(point),score
             matched += int(all(flags.values()))
             if matched and selected is None:
                 selected = list(point)
             seen += 1
+        if profile:
+            return dict(visited=seen,names=list(counts),remaining=live,sample=sample)
         return dict(visited=seen, matched=matched, hits=counts, first=selected)
 
 
@@ -188,9 +205,9 @@ if __name__ == "__main__":
         try:
             for code in files:
                 exec(code, env)
-            if trace:
+            if trace and domains is None:
                 sys.settrace(recorder(env[entry].__code__, rows))
-            value = env[entry](args) if domains is None else search(env[entry],domains)
+            value = env[entry](args) if domains is None else search(env[entry],domains,trace)
         except Exception as exc:
             sys.settrace(None)
             # Limit diagnostics to the innermost virtual source location and exception class.
