@@ -67,7 +67,8 @@ def history(order, data, grades):
 
 def study(root):
     arms = decode(read(root/"results.json"))["arms"]
-    modes = ["outcome","audiencefirst"]
+    from cpe.studio.use import initial_request, initial_text
+    modes = ["audiencefirst","deliveronly"] if root.name=="e171" else ["outcome","audiencefirst"]
     require(decode(read(root/"campaign.json"))["modes"]==modes,"wrong comparison")
     costs = summarize(root)["orders"]
     result = {}
@@ -78,13 +79,14 @@ def study(root):
             row = arms[mode][key]
             grades = row["grades"]
             first = calls[0]
-            prompt = (brief(order) if mode=="outcome" else
+            prompt = (initial_request(order) if mode=="deliveronly" else brief(order) if mode=="outcome" else
                       audience(order)+" Keep source wording when it already meets the request.")
             require(first["node"]=="draft" and first["state"]=="ok" and
                     first["message"]==dict(format="text",text=prompt.replace("<|","< |")),
                     "initial instruction")
             inputs.append((order,first["seed"],first["device"],first["maximum"]))
-            initial = content(first["response"]["text"],order)
+            raw = first["response"]["text"]
+            initial = (initial_text if mode=="deliveronly" else content)(raw,order)
             # Blocked production can retain a measured first draft but cannot ship it.
             items = candidates(data or dict(first=initial),mode)
             require(items["first"]==initial and items.keys()==grades.keys(),"unbound draft")
@@ -104,6 +106,10 @@ def study(root):
                 retained_first=items["current"]==initial if data else None,
                 delivered=bool(row["file"]),stop=data["stop"] if data else row["usage"]["reason"],
                 assessments=checks,edits=edits,drafts=drafts)
+            if mode=="deliveronly":
+                marker = raw.strip()
+                pair[mode]["copied"] = (marker[1:] if marker.startswith("@") and
+                                        marker[1:] in order["files"] else None)
             if not data:
                 pair[mode]["recovered_first"] = overlap(order["files"],initial)
         require(inputs[0]==inputs[1],"different order, seed, device or output cap")
@@ -113,4 +119,4 @@ def study(root):
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(study(Path("records/e167"))))
+    sys.stdout.buffer.write(encode(study(Path("records")/(sys.argv[1] if len(sys.argv)>1 else "e167"))))

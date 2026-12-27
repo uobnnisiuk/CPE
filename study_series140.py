@@ -17,9 +17,10 @@ def study(start=137,stop=141,skip=None):
         grades = decode(read(root/"results.json"))
         names = decode(read(root/"campaign.json"))["modes"]
         require(set(names)==set(grades["arms"])==set(experiment["resources"]),"scope")
-        separate = era=="e167"
+        separate = era in ("e167","e171")
         if separate:
-            require(names==["outcome","audiencefirst"] and all(
+            expected = ["outcome","audiencefirst"] if era=="e167" else ["audiencefirst","deliveronly"]
+            require(names==expected and all(
                 grades["arms"][name].keys()==experiment["orders"].keys() for name in names),
                 "first-draft comparison")
         orders = groups[era] = {}
