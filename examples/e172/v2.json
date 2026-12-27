@@ -1,0 +1,201 @@
+{
+  "api": [
+    {
+      "name": "serve_log",
+      "purpose": "Return the list of servers, each 'A' or 'B', in rally order. Include lets and any rallies in an unfinished game. With no rallies return [].",
+      "tests": [
+        {
+          "args": [
+            [
+              "A",
+              "A",
+              "L",
+              "B",
+              "A",
+              "A",
+              "A",
+              "B"
+            ]
+          ],
+          "expected": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "args": [
+            [
+              "B",
+              "B",
+              "B",
+              "B",
+              "B"
+            ]
+          ],
+          "expected": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "args": [
+            [
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "B",
+              "B"
+            ]
+          ],
+          "expected": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "args": [
+            [
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "A",
+              "B"
+            ]
+          ],
+          "expected": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "game_ends",
+      "purpose": "Return the list of rally numbers that ended games, in order. Number all rallies from 1 across the whole log, including lets. Return [] if no game ended.",
+      "tests": [
+        {
+          "args": [
+            [
+              "A",
+              "A",
+              "L",
+              "B",
+              "A",
+              "A",
+              "A",
+              "B"
+            ]
+          ],
+          "expected": [
+            7
+          ]
+        },
+        {
+          "args": [
+            [
+              "B",
+              "B",
+              "B",
+              "B",
+              "B"
+            ]
+          ],
+          "expected": [
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "B",
+              "B"
+            ]
+          ],
+          "expected": [
+            10
+          ]
+        },
+        {
+          "args": [
+            [
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "B",
+              "A",
+              "A",
+              "B"
+            ]
+          ],
+          "expected": [
+            13
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "club.md": "Each game begins at 0-0. A serves first in the first game. Service changes after every two points scored in the game, regardless of who won them. At 4-4 the usual change occurs, then service changes after every point.\nA player wins the game as soon as they have at least 5 points and lead by at least 2, or as soon as they reach 7 points even with a smaller lead. The next rally starts a fresh game with the loser serving first."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our table tennis club plays short practice games between A and B. We need to check who served each rally and where each game ended. The list xs has 0 to 20 strings in time order, one per rally. A or B means that player won the point. L means a let, with no point and the same server for the replay. The log can stop at any time."
+}

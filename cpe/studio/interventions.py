@@ -108,3 +108,58 @@ def recover(cell, order, base, donor, put, integrate):
         candidate = integrate(text, "partial", parent=ref, recover=gains)
         if candidate["selected"]==candidate["number"]:
             break
+
+
+def omissions(order, draft):
+    """A single conditional or loop update may be spurious. Replay without it."""
+    import ast
+
+    # As in edits.moves, inspect bounded text only. Require an XRI layout first.
+    if not draft["units"] or len(draft["text"].encode())>8192:
+        return
+    failed = {r["name"] for r in draft["trace"]["conditions"] if r["result"]!="passed"}
+    calls = draft["trace"]["calls"]
+    for _ in range(len(calls)):
+        failed.update(chain.from_iterable(calls[k]["uses"] for k in tuple(failed) if k in calls))
+    try:
+        tree = ast.parse(draft["text"])
+    except (ValueError, SyntaxError, RecursionError, OverflowError):
+        return
+    data = draft["text"].encode().splitlines(keepends=True)
+    for func in tree.body:
+        if not isinstance(func, ast.FunctionDef) or func.name not in failed:
+            continue
+        for node in sorted(ast.walk(func),key=lambda n:-getattr(n,"col_offset",0)):
+            if not isinstance(node,(ast.If,ast.While,ast.For)):
+                continue
+            for op in node.body+node.orelse:
+                if not isinstance(op,(ast.Assign,ast.AugAssign,ast.Expr)):
+                    continue
+                i,j = op.lineno-1,op.end_lineno-1
+                lines = data[:i]+[data[i][:op.col_offset]+b"pass"+data[j][op.end_col_offset:]]+data[j+1:]
+                try:
+                    text = content(b"".join(lines).decode(),order)
+                except Halt as exc:
+                    if str(exc)!="unusable draft":
+                        raise
+                    continue
+                yield dict(unit=func.name,line=i+1,column=op.col_offset),text
+
+
+def omit(cell, order, live, subject, left, put, integrate):
+    """Spend at most a share of surplus tools on this independent proposal."""
+    from itertools import islice
+    from .session import allowance
+
+    if (live["screen"]["verdict"]=="Pass" or subject["repeat"] or
+            any(r["result"]=="unobserved" for r in subject["trace"]["conditions"])):
+        return
+    count = max(0, (allowance(cell)["tools"]-left)//(left+1))
+    for edit,text in islice(omissions(order,subject),count):
+        if text==live["text"]:
+            continue
+        ref = put("omission",dict(active=live["candidate"],source=subject["candidate"],**edit),
+                  live["decision"],subject["decision"])
+        trial = integrate(text,"omission",parent=ref)
+        if trial["selected"]==trial["number"]:
+            break
