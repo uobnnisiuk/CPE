@@ -81,6 +81,7 @@ def check(era, private=None):
             scripts["previous"] = ["study_movement153.py",private/"e148"/"exam","e148"]
         if era=="e172":
             scripts["series"] = ["study_series140.py","170","173"]
+            scripts["mask"] = ["study_mask172.py"]
             scripts["omissions"] = ["study_omission172.py"]
             if private:
                 scripts["diagnostic"] = ["study_omission172.py",private]
