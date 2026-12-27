@@ -1,0 +1,515 @@
+{
+  "independent": {
+    "full": {
+      "after": 11,
+      "before": 11,
+      "gained": 0,
+      "lost": 0,
+      "total": 32
+    },
+    "masked": {
+      "after": 11,
+      "before": 11,
+      "gained": 0,
+      "lost": 0,
+      "total": 32
+    },
+    "plain": {
+      "after": 8,
+      "before": 11,
+      "gained": 1,
+      "lost": 4,
+      "total": 32
+    }
+  },
+  "passed": {
+    "full": [],
+    "masked": [],
+    "plain": []
+  },
+  "reproduced": true,
+  "rows": {
+    "full": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "19e34a124161442479c5fa20ae5a5b95d337c105c5a7e7be8a67e3067fba16f2"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "full",
+            "inputs": "58d33b32d181d0abef770f4e09205d33eba7d0ee3571e2bc4cdac4ac8eb45855"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1705,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 60419355737,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"final_counts\",\"purpose\":\"Return the final counter counts as a list in left-to-right order. Keep zeros and return an empty list for an empty row.\",\"tests\":[{\"args\":[[2,3,2]],\"expected\":[0,2,0]},{\"args\":[[5,2,3,2]],\"expected\":[0,2,2,0]},{\"args\":[[8,5,3,3]],\"expected\":[2,1,1,2]}]},{\"name\":\"bank_deposits\",\"purpose\":\"Return a list of the number of counters newly added to the bank in each round, in play order. Include counters sent off the ends in that round's deposit. Return an empty list if no rounds are played.\",\"tests\":[{\"args\":[[2,3,2]],\"expected\":[1,4]},{\"args\":[[5,2,3,2]],\"expected\":[3,3,2]},{\"args\":[[8,5,3,3]],\"expected\":[6,3,3,1]}]}],\"files\":{\"rules.md\":\"Play a round whenever at least one square has 3 or more counters. Every square with at least 3 counters at the start of the round sends out exactly 3 counters, even if it holds enough for several sets of 3. All other squares send none. Each sender puts one counter in the bank, sends one to its immediate left and sends one to its immediate right. Each counter sent off either end goes into the bank. A lone square has no neighbors on either side.\\nAll transfers in a round happen simultaneously. Received counters are available from the next round. The bank never returns counters. Stop as soon as every square holds fewer than 3 counters. An empty row plays no rounds.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our maths club needs a library for a counter game played on a straight row of squares. The list xs gives the initial number of counters on each square from left to right. There are 0 to 20 squares, each starting with an integer from 0 to 8 counters.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":7,\"base\":6,\"examples\":[{\"before\":\"bank_deposits args=[[2, 3, 2]] expected=[1, 4] actual=[3]\",\"example\":1,\"function\":\"bank_deposits\",\"proposed\":\"bank_deposits args=[[2, 3, 2]] expected=[1, 4] actual=[3, 6]\"},{\"before\":\"bank_deposits args=[[5, 2, 3, 2]] expected=[3, 3, 2] actual=[6]\",\"example\":2,\"function\":\"bank_deposits\",\"proposed\":\"bank_deposits args=[[5, 2, 3, 2]] expected=[3, 3, 2] actual=[6, 6, 3]\"},{\"before\":\"final_counts args=[[2, 3, 2]] expected=[0, 2, 0] actual=[1, 0, 1]\",\"example\":1,\"function\":\"final_counts\",\"proposed\":\"final_counts args=[[2, 3, 2]] expected=[0, 2, 0] actual=[1, 0, 1]\"},{\"before\":\"final_counts args=[[5, 2, 3, 2]] expected=[0, 2, 2, 0] actual=[2, 2, 0, 1]\",\"example\":2,\"function\":\"final_counts\",\"proposed\":\"final_counts args=[[5, 2, 3, 2]] expected=[0, 2, 2, 0] actual=[2, 2, 0, 1]\"},{\"before\":\"final_counts args=[[8, 5, 3, 3]] expected=[2, 1, 1, 2] actual=[1, 1, 0, 0]\",\"example\":3,\"function\":\"final_counts\",\"proposed\":\"final_counts args=[[8, 5, 3, 3]] expected=[2, 1, 1, 2] actual=[1, 1, 0, 0]\"},{\"before\":\"bank_deposits args=[[8, 5, 3, 3]] expected=[6, 3, 3, 1] actual=[12, 6, 3]\",\"example\":3,\"function\":\"bank_deposits\",\"proposed\":\"bank_deposits args=[[8, 5, 3, 3]] expected=[6, 3, 3, 1] actual=[12, 6, 3]\"}],\"passed_before\":[],\"passed_proposed\":[],\"proposal\":7}\nActive code:\ndef final_counts(xs):\n    if not xs:\n        return []\n    counts = xs[:]\n    while any(count >= 3 for count in counts):\n        new_counts = [0] * len(counts)\n        sent = 0\n        for i, count in enumerate(counts):\n            if count >= 3:\n                sent += 3\n                new_counts[i] = count - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(counts) - 1:\n                    new_counts[i+1] += 1\n        for i in range(len(counts)):\n            counts[i] = new_counts[i]\n    return counts\n\ndef bank_deposits(xs):\n    if not xs:\n        return []\n    deposits = []\n    while any(count >= 3 for count in xs):\n        sent = 0\n        new_counts = xs[:]\n        for i in range(len(xs)):\n            if xs[i] >= 3:\n                sent += 3\n                new_counts[i] = xs[i] - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(xs) - 1:\n                    new_counts[i+1] += 1\n        deposits.append(sent)\n        xs = new_counts\n    return deposits\n\nLast change (possibly rejected):\n--- before\n+++ proposed\n@@ -25,7 +25,7 @@\n         sent = 0\n-        new_counts = [0] * len(xs)\n-        for i, count in enumerate(xs):\n-            if count >= 3:\n+        new_counts = xs[:]\n+        for i in range(len(xs)):\n+            if xs[i] >= 3:\n                 sent += 3\n-                new_counts[i] = count - 3\n+                new_counts[i] = xs[i] - 3\n                 if i > 0:\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1705,
+              "limit": false,
+              "output": 280,
+              "prompt": "c9899dc1b3c1a63761a8b2c747415821a72f20dba10e4d05f3ceb61b26cc8699",
+              "seed": 81,
+              "text": "def final_counts(xs):\n    if not xs:\n        return []\n    counts = xs[:]\n    while any(count >= 3 for count in counts):\n        new_counts = [0] * len(counts)\n        sent = 0\n        for i, count in enumerate(counts):\n            if count >= 3:\n                sent += 3\n                new_counts[i] = count - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(counts) - 1:\n                    new_counts[i+1] += 1\n        for i in range(len(counts)):\n            counts[i] = new_counts[i]\n    return counts\n\ndef bank_deposits(xs):\n    if not xs:\n        return []\n    deposits = []\n    while any(count >= 3 for count in xs):\n        sent = 0\n        new_counts = xs[:]\n        for i in range(len(xs)):\n            if xs[i] >= 3:\n                sent += 3\n                new_counts[i] = xs[i] - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(xs) - 1:\n                    new_counts[i+1] += 1\n        deposits.append(sent)\n        xs = new_counts\n    return deposits\n"
+            },
+            "seed": 81,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6e7eb250fabd8b966bc15925f728f4fd979e338c47952bfddd2af153a911cb9e"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1705,
+      "output": 280,
+      "product": "def final_counts(xs):\n    if not xs:\n        return []\n    counts = xs[:]\n    while any(count >= 3 for count in counts):\n        new_counts = [0] * len(counts)\n        sent = 0\n        for i, count in enumerate(counts):\n            if count >= 3:\n                sent += 3\n                new_counts[i] = count - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(counts) - 1:\n                    new_counts[i+1] += 1\n        for i in range(len(counts)):\n            counts[i] = new_counts[i]\n    return counts\n\ndef bank_deposits(xs):\n    if not xs:\n        return []\n    deposits = []\n    while any(count >= 3 for count in xs):\n        sent = 0\n        new_counts = xs[:]\n        for i in range(len(xs)):\n            if xs[i] >= 3:\n                sent += 3\n                new_counts[i] = xs[i] - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(xs) - 1:\n                    new_counts[i+1] += 1\n        deposits.append(sent)\n        xs = new_counts\n    return deposits\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "final_counts args=[[2, 3, 2]] expected=[0, 2, 0] actual=[1, 0, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "final_counts args=[[2, 3, 2]] expected=[0, 2, 0] actual=[1, 0, 1]"
+          ],
+          [
+            2,
+            "final_counts args=[[5, 2, 3, 2]] expected=[0, 2, 2, 0] actual=[2, 2, 0, 1]"
+          ],
+          [
+            3,
+            "final_counts args=[[8, 5, 3, 3]] expected=[2, 1, 1, 2] actual=[1, 1, 0, 0]"
+          ],
+          [
+            4,
+            "bank_deposits args=[[2, 3, 2]] expected=[1, 4] actual=[3, 6]"
+          ],
+          [
+            5,
+            "bank_deposits args=[[5, 2, 3, 2]] expected=[3, 3, 2] actual=[6, 6, 3]"
+          ],
+          [
+            6,
+            "bank_deposits args=[[8, 5, 3, 3]] expected=[6, 3, 3, 1] actual=[12, 6, 3]"
+          ]
+        ],
+        "layout": {
+          "bank_deposits": {
+            "end": 37,
+            "start": 20,
+            "uses": []
+          },
+          "final_counts": {
+            "end": 18,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 81,
+      "wall_ns": 65158919315
+    },
+    "masked": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "24c1c340ff1516afd77395e0787887ce1d62af776cec502f1e19ae23f88642ba"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "masked",
+            "inputs": "24913a71bf5d0b8091fd6248ef6b913c39d5986cb90852860c09f0b4af555a04"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1169,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 43520658436,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"final_counts\",\"purpose\":\"Return the final counter counts as a list in left-to-right order. Keep zeros and return an empty list for an empty row.\",\"tests\":[{\"args\":[[2,3,2]],\"expected\":[0,2,0]},{\"args\":[[5,2,3,2]],\"expected\":[0,2,2,0]},{\"args\":[[8,5,3,3]],\"expected\":[2,1,1,2]}]},{\"name\":\"bank_deposits\",\"purpose\":\"Return a list of the number of counters newly added to the bank in each round, in play order. Include counters sent off the ends in that round's deposit. Return an empty list if no rounds are played.\",\"tests\":[{\"args\":[[2,3,2]],\"expected\":[1,4]},{\"args\":[[5,2,3,2]],\"expected\":[3,3,2]},{\"args\":[[8,5,3,3]],\"expected\":[6,3,3,1]}]}],\"files\":{\"rules.md\":\"Play a round whenever at least one square has 3 or more counters. Every square with at least 3 counters at the start of the round sends out exactly 3 counters, even if it holds enough for several sets of 3. All other squares send none. Each sender puts one counter in the bank, sends one to its immediate left and sends one to its immediate right. Each counter sent off either end goes into the bank. A lone square has no neighbors on either side.\\nAll transfers in a round happen simultaneously. Received counters are available from the next round. The bank never returns counters. Stop as soon as every square holds fewer than 3 counters. An empty row plays no rounds.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our maths club needs a library for a counter game played on a straight row of squares. The list xs gives the initial number of counters on each square from left to right. There are 0 to 20 squares, each starting with an integer from 0 to 8 counters.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":7,\"base\":6,\"passed_before\":[],\"passed_proposed\":[],\"proposal\":7}\nActive code:\ndef final_counts(xs):\n    if not xs:\n        return []\n    counts = xs[:]\n    while any(count >= 3 for count in counts):\n        new_counts = [0] * len(counts)\n        sent = 0\n        for i, count in enumerate(counts):\n            if count >= 3:\n                sent += 3\n                new_counts[i] = count - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(counts) - 1:\n                    new_counts[i+1] += 1\n        for i in range(len(counts)):\n            counts[i] = new_counts[i]\n    return counts\n\ndef bank_deposits(xs):\n    if not xs:\n        return []\n    deposits = []\n    while any(count >= 3 for count in xs):\n        sent = 0\n        new_counts = xs[:]\n        for i in range(len(xs)):\n            if xs[i] >= 3:\n                sent += 3\n                new_counts[i] = xs[i] - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(xs) - 1:\n                    new_counts[i+1] += 1\n        deposits.append(sent)\n        xs = new_counts\n    return deposits\n\nLast change (possibly rejected):\n--- before\n+++ proposed\n@@ -25,7 +25,7 @@\n         sent = 0\n-        new_counts = [0] * len(xs)\n-        for i, count in enumerate(xs):\n-            if count >= 3:\n+        new_counts = xs[:]\n+        for i in range(len(xs)):\n+            if xs[i] >= 3:\n                 sent += 3\n-                new_counts[i] = count - 3\n+                new_counts[i] = xs[i] - 3\n                 if i > 0:\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1169,
+              "limit": false,
+              "output": 280,
+              "prompt": "f76fc7c0bcfaa5134baa29ac1c7b0a14f1c4ae4c1c7f2eb36f33ddec357848f6",
+              "seed": 81,
+              "text": "def final_counts(xs):\n    if not xs:\n        return []\n    counts = xs[:]\n    while any(count >= 3 for count in counts):\n        new_counts = [0] * len(counts)\n        sent = 0\n        for i, count in enumerate(counts):\n            if count >= 3:\n                sent += 3\n                new_counts[i] = count - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(counts) - 1:\n                    new_counts[i+1] += 1\n        for i in range(len(counts)):\n            counts[i] = new_counts[i]\n    return counts\n\ndef bank_deposits(xs):\n    if not xs:\n        return []\n    deposits = []\n    while any(count >= 3 for count in xs):\n        sent = 0\n        new_counts = xs[:]\n        for i in range(len(xs)):\n            if xs[i] >= 3:\n                sent += 3\n                new_counts[i] = xs[i] - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(xs) - 1:\n                    new_counts[i+1] += 1\n        deposits.append(sent)\n        xs = new_counts\n    return deposits\n"
+            },
+            "seed": 81,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "663d72e1fb93378ebdce68034caadf91cb285b93b078b30101b4ae6ad6f7e4ee"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1169,
+      "output": 280,
+      "product": "def final_counts(xs):\n    if not xs:\n        return []\n    counts = xs[:]\n    while any(count >= 3 for count in counts):\n        new_counts = [0] * len(counts)\n        sent = 0\n        for i, count in enumerate(counts):\n            if count >= 3:\n                sent += 3\n                new_counts[i] = count - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(counts) - 1:\n                    new_counts[i+1] += 1\n        for i in range(len(counts)):\n            counts[i] = new_counts[i]\n    return counts\n\ndef bank_deposits(xs):\n    if not xs:\n        return []\n    deposits = []\n    while any(count >= 3 for count in xs):\n        sent = 0\n        new_counts = xs[:]\n        for i in range(len(xs)):\n            if xs[i] >= 3:\n                sent += 3\n                new_counts[i] = xs[i] - 3\n                if i > 0:\n                    new_counts[i-1] += 1\n                if i < len(xs) - 1:\n                    new_counts[i+1] += 1\n        deposits.append(sent)\n        xs = new_counts\n    return deposits\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "final_counts args=[[2, 3, 2]] expected=[0, 2, 0] actual=[1, 0, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "final_counts args=[[2, 3, 2]] expected=[0, 2, 0] actual=[1, 0, 1]"
+          ],
+          [
+            2,
+            "final_counts args=[[5, 2, 3, 2]] expected=[0, 2, 2, 0] actual=[2, 2, 0, 1]"
+          ],
+          [
+            3,
+            "final_counts args=[[8, 5, 3, 3]] expected=[2, 1, 1, 2] actual=[1, 1, 0, 0]"
+          ],
+          [
+            4,
+            "bank_deposits args=[[2, 3, 2]] expected=[1, 4] actual=[3, 6]"
+          ],
+          [
+            5,
+            "bank_deposits args=[[5, 2, 3, 2]] expected=[3, 3, 2] actual=[6, 6, 3]"
+          ],
+          [
+            6,
+            "bank_deposits args=[[8, 5, 3, 3]] expected=[6, 3, 3, 1] actual=[12, 6, 3]"
+          ]
+        ],
+        "layout": {
+          "bank_deposits": {
+            "end": 37,
+            "start": 20,
+            "uses": []
+          },
+          "final_counts": {
+            "end": 18,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 81,
+      "wall_ns": 48190634350
+    },
+    "plain": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd2ce5e801987f43fc2ee4f5a95d6baccae3594384e91c55d5cb13d3f208675e"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "plain",
+            "inputs": "34d7995df820e3d510a57d67dc951c20cf287308d985b19d72d122bffbb68285"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 668,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 34145533597,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"final_counts\",\"purpose\":\"Return the final counter counts as a list in left-to-right order. Keep zeros and return an empty list for an empty row.\",\"tests\":[{\"args\":[[2,3,2]],\"expected\":[0,2,0]},{\"args\":[[5,2,3,2]],\"expected\":[0,2,2,0]},{\"args\":[[8,5,3,3]],\"expected\":[2,1,1,2]}]},{\"name\":\"bank_deposits\",\"purpose\":\"Return a list of the number of counters newly added to the bank in each round, in play order. Include counters sent off the ends in that round's deposit. Return an empty list if no rounds are played.\",\"tests\":[{\"args\":[[2,3,2]],\"expected\":[1,4]},{\"args\":[[5,2,3,2]],\"expected\":[3,3,2]},{\"args\":[[8,5,3,3]],\"expected\":[6,3,3,1]}]}],\"files\":{\"rules.md\":\"Play a round whenever at least one square has 3 or more counters. Every square with at least 3 counters at the start of the round sends out exactly 3 counters, even if it holds enough for several sets of 3. All other squares send none. Each sender puts one counter in the bank, sends one to its immediate left and sends one to its immediate right. Each counter sent off either end goes into the bank. A lone square has no neighbors on either side.\\nAll transfers in a round happen simultaneously. Received counters are available from the next round. The bank never returns counters. Stop as soon as every square holds fewer than 3 counters. An empty row plays no rounds.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our maths club needs a library for a counter game played on a straight row of squares. The list xs gives the initial number of counters on each square from left to right. There are 0 to 20 squares, each starting with an integer from 0 to 8 counters.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 668,
+              "limit": false,
+              "output": 348,
+              "prompt": "0e8935429d3ba9566baa1f2b25d8a9b9e62d1023b57c173955a43ab3ac603a1c",
+              "seed": 81,
+              "text": "def final_counts(xs):\n    if not xs:\n        return []\n    counts = xs[:]\n    while any(count >= 3 for count in counts):\n        new_counts = [0] * len(counts)\n        for i in range(len(counts)):\n            if counts[i] >= 3:\n                sent = 3\n                new_counts[i] = counts[i] - 3\n                left = (i - 1) % len(counts)\n                right = (i + 1) % len(counts)\n                new_counts[left] += 1\n                new_counts[right] += 1\n        counts = new_counts\n    result = [0] * len(xs)\n    for i in range(len(xs)):\n        if counts[i] >= 3:\n            result[i] = 0\n        else:\n            result[i] = counts[i]\n    return result\n\ndef bank_deposits(xs):\n    if not xs:\n        return []\n    deposits = []\n    while any(count >= 3 for count in xs):\n        new_counts = [0] * len(xs)\n        senders = []\n        for i in range(len(xs)):\n            if xs[i] >= 3:\n                senders.append(i)\n        if not senders:\n            break\n        for i in senders:\n            sent = 3\n            new_counts[i] = xs[i] - 3\n            left = (i - 1) % len(xs)\n            right = (i + 1) % len(xs)\n            new_counts[left] += 1\n            new_counts[right] += 1\n        deposits.append(len(senders))\n        xs = new_counts\n    return deposits\n"
+            },
+            "seed": 81,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ebcfd6bdefc6822b4d015bf006e19c761f94cc3b177008e4a7eafc1be81d1665"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 668,
+      "output": 348,
+      "product": "def final_counts(xs):\n    if not xs:\n        return []\n    counts = xs[:]\n    while any(count >= 3 for count in counts):\n        new_counts = [0] * len(counts)\n        for i in range(len(counts)):\n            if counts[i] >= 3:\n                sent = 3\n                new_counts[i] = counts[i] - 3\n                left = (i - 1) % len(counts)\n                right = (i + 1) % len(counts)\n                new_counts[left] += 1\n                new_counts[right] += 1\n        counts = new_counts\n    result = [0] * len(xs)\n    for i in range(len(xs)):\n        if counts[i] >= 3:\n            result[i] = 0\n        else:\n            result[i] = counts[i]\n    return result\n\ndef bank_deposits(xs):\n    if not xs:\n        return []\n    deposits = []\n    while any(count >= 3 for count in xs):\n        new_counts = [0] * len(xs)\n        senders = []\n        for i in range(len(xs)):\n            if xs[i] >= 3:\n                senders.append(i)\n        if not senders:\n            break\n        for i in senders:\n            sent = 3\n            new_counts[i] = xs[i] - 3\n            left = (i - 1) % len(xs)\n            right = (i + 1) % len(xs)\n            new_counts[left] += 1\n            new_counts[right] += 1\n        deposits.append(len(senders))\n        xs = new_counts\n    return deposits\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "final_counts args=[[2, 3, 2]] expected=[0, 2, 0] actual=[1, 0, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "final_counts args=[[2, 3, 2]] expected=[0, 2, 0] actual=[1, 0, 1]"
+          ],
+          [
+            2,
+            "final_counts args=[[5, 2, 3, 2]] expected=[0, 2, 2, 0] actual=[2, 2, 0, 2]"
+          ],
+          [
+            3,
+            "final_counts args=[[8, 5, 3, 3]] expected=[2, 1, 1, 2] actual=[2, 1, 0, 1]"
+          ],
+          [
+            4,
+            "bank_deposits args=[[2, 3, 2]] expected=[1, 4] actual=[1]"
+          ],
+          [
+            5,
+            "bank_deposits args=[[5, 2, 3, 2]] expected=[3, 3, 2] actual=[2]"
+          ],
+          [
+            6,
+            "bank_deposits args=[[8, 5, 3, 3]] expected=[6, 3, 3, 1] actual=[4, 2, 1]"
+          ]
+        ],
+        "layout": {
+          "bank_deposits": {
+            "end": 45,
+            "start": 24,
+            "uses": []
+          },
+          "final_counts": {
+            "end": 22,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 81,
+      "wall_ns": 41264668397
+    }
+  },
+  "technical": {
+    "full": {
+      "checked": 1,
+      "errors": [
+        "program"
+      ],
+      "verdict": "Fail"
+    },
+    "masked": {
+      "checked": 1,
+      "errors": [
+        "program"
+      ],
+      "verdict": "Fail"
+    },
+    "plain": {
+      "checked": 1,
+      "errors": [
+        "program"
+      ],
+      "verdict": "Fail"
+    }
+  }
+}

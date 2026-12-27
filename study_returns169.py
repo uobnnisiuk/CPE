@@ -6,6 +6,18 @@ from cpe.plant import decode, encode, read, require
 from study_outcome import receipts
 
 
+def patterns(attempts):
+    # Public displays may be abbreviated. Matching them is weaker than semantic equivalence.
+    groups, unknown = {}, []
+    for d in attempts:
+        view = tuple(r["result"] for r in d["trace"]["conditions"])
+        if "unobserved" in view:
+            unknown.append(d["number"])
+        else:
+            groups.setdefault(view,[]).append(d["number"])
+    return dict(unobserved=unknown, equal_displays=list(groups.values()))
+
+
 def study():
     root = Path("records/e169")
     records = decode(read(root/"learning.json"))
@@ -39,7 +51,7 @@ def study():
                            proposed_again=sorted(gains & set(y["trace"]["passed"])),
                            adopted_after=sorted(gains & set(right[y["selected"]-1]["trace"]["passed"])))
             receipts_by_seed.append(row)
-        result[key] = receipts_by_seed
+        result[key] = dict(calls=receipts_by_seed, renewlong=patterns(left), comparelong=patterns(right))
     return result
 
 

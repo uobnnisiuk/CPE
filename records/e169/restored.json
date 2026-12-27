@@ -1,0 +1,368 @@
+{
+  "records": {
+    "13": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a794b3359e307fc5ea474973f9dfc0966e78fdc77d25c0efe851c4a206e09544"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "complete13",
+            "inputs": "a3f4841d95edb883d304ca4478859bb6e1fe737aeffb03c9bed0c36e09f9b3c5"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 2086,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 60627316499,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"disk_reads\",\"purpose\":\"Return a list with one page number for each disk read in time order, including repeats. Return [] if there were no disk reads.\",\"tests\":[{\"args\":[[2,4,6,2,8,4]],\"expected\":[2,4,6,8,4]},{\"args\":[[1,2,3,-1,4,1,0,3]],\"expected\":[1,2,3,4,3]},{\"args\":[[3,-3,1,-1,2,-2,4,4,-1,4]],\"expected\":[3,1,2,4,4,4]},{\"args\":[[-7,7,5,4,-5,-4,0,7]],\"expected\":[7,5,4,7]}]},{\"name\":\"cached_pages\",\"purpose\":\"Return the list of pages in the cache at the end of the session, from least recently viewed to most recently viewed. Include protected pages. Return [] for an empty cache.\",\"tests\":[{\"args\":[[2,4,6,2,8,4]],\"expected\":[2,8,4]},{\"args\":[[1,2,3,-1,4,1,0,3]],\"expected\":[1,3]},{\"args\":[[3,-3,1,-1,2,-2,4,4,-1,4]],\"expected\":[3,2,4]},{\"args\":[[-7,7,5,4,-5,-4,0,7]],\"expected\":[5,4,7]}]}],\"files\":{\"cache.md\":\"The cache starts empty and holds up to three different pages.\\nA positive command views that page. If already cached, it becomes the most recently viewed and keeps its protection setting. This needs no disk read.\\nIf the requested page is absent, read it once from disk. If three protected pages occupy the cache, leave the cache unchanged. Otherwise, add the new page as the most recently viewed, initially unprotected. When space is needed, first remove the least recently viewed unprotected page.\\nA negative command switches protection on or off for the page with that absolute number. Ignore it if the page is absent from the cache. Zero removes every unprotected page from the cache. Neither command counts as a view or a disk read.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our atlas app keeps recently viewed map pages in memory to save disk reads. We need to replay a session and check what stays in memory. The list xs contains 0 to 20 commands in time order. Each command is an integer from -9 through 9. The pages are numbered 1 to 9.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":5,\"base\":5,\"examples\":[{\"before\":\"cached_pages args=[[2, 4, 6, 2, 8, 4]] expected=[2, 8, 4] actual=[6, 2, 4]\",\"example\":1,\"function\":\"cached_pages\",\"proposed\":\"passed\"},{\"before\":\"passed\",\"example\":4,\"function\":\"cached_pages\",\"proposed\":\"cached_pages args=[[-7, 7, 5, 4, -5, -4, 0, 7]] expected=[5, 4, 7] actual=[7]\"},{\"before\":\"cached_pages args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 3] actual=[2, 1, 3]\",\"example\":2,\"function\":\"cached_pages\",\"proposed\":\"cached_pages args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 3] actual=[3]\"},{\"before\":\"disk_reads args=[[2, 4, 6, 2, 8, 4]] expected=[2, 4, 6, 8, 4] actual=[2, 4, 6, 2, 8, 4]\",\"example\":1,\"function\":\"disk_reads\",\"proposed\":\"disk_reads args=[[2, 4, 6, 2, 8, 4]] expected=[2, 4, 6, 8, 4] actual=[2, 4, 6, 2, 8, 4]\"},{\"before\":\"disk_reads args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 2, 3, 4, 3] actual=[1, 2, 3, 4, 1, 3]\",\"example\":2,\"function\":\"disk_reads\",\"proposed\":\"disk_reads args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 2, 3, 4, 3] actual=[1, 2, 3, 4, 1, 3]\"},{\"before\":\"cached_pages args=[[3, -3, 1, -1, 2, -2, 4, 4, -1, 4]] expected=[3, 2, 4] actual=[1, 2, 4]\",\"example\":3,\"function\":\"cached_pages\",\"proposed\":\"cached_pages args=[[3, -3, 1, -1, 2, -2, 4, 4, -1, 4]] expected=[3, 2, 4] actual=[1, 2, 4]\"}],\"passed_before\":[3,4,8],\"passed_proposed\":[3,4,5],\"proposal\":12}\nActive code:\ndef disk_reads(xs):\n    result = []\n    i = 0\n    while i < len(xs):\n        cmd = xs[i]\n        if cmd > 0:\n            result.append(cmd)\n        i += 1\n    return result\n\ndef cached_pages(xs):\n    cache = []\n    for cmd in xs:\n        if cmd == 0:\n            cache = [p for p in cache if p != 0]\n        elif cmd > 0:\n            if cmd in cache:\n                # Move to end (most recently viewed)\n                cache.remove(cmd)\n                cache.append(cmd)\n            else:\n                # Check if we can add\n                if len(cache) < 3:\n                    cache.append(cmd)\n                else:\n                    # Remove least recently viewed unprotected page\n                    # Since we don't track protection, we just remove first\n                    cache.pop(0)\n        elif cmd < 0:\n            # Toggle protection on/off for the page with absolute value\n            abs_cmd = abs(cmd)\n            if abs_cmd in cache:\n                # Protection toggled, but no change to order\n                pass\n    # Return from least recently viewed to most recently viewed\n    return cache\n\nLast change (possibly rejected):\n--- before\n+++ proposed\n@@ -13,7 +13,5 @@\n     for cmd in xs:\n-        if cmd == 0:\n-            cache = [p for p in cache if p != 0]\n-        elif cmd > 0:\n+        if cmd > 0:\n             if cmd in cache:\n-                # Move to end (most recently viewed)\n+                # Move to most recently viewed\n                 cache.remove(cmd)\n@@ -21,3 +19,3 @@\n             else:\n-                # Check if we can add\n+                # Check if we can add it\n                 if len(cache) < 3:\n@@ -26,9 +24,14 @@\n                     # Remove least recently viewed unprotected page\n-                    # Since we don't track protection, we just remove first\n+                    # Find the least recently viewed (first in list)\n                     cache.pop(0)\n+                    cache.append(cmd)\n+        elif cmd == 0:\n+            # Remove all unprotected pages\n+            cache = []\n         elif cmd < 0:\n-            # Toggle protection on/off for the page with absolute value\n-            abs_cmd = abs(cmd)\n-            if abs_cmd in cache:\n-                # Protection toggled, but no change to order\n+            # Toggle protection on/off for the absolute value\n+            page = abs(cmd)\n+            if page in cache:\n+                # Protection toggle: we don't change order, just note it's protected\n+                # But we don't do anything to order or remove\n                 pass\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 2086,
+              "limit": false,
+              "output": 150,
+              "prompt": "f38bf9339a973beb1157484561f1e8637d71f3abb8e60b5926fa21db819bfd50",
+              "seed": 83,
+              "text": "def disk_reads(xs):\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            result.append(cmd)\n    return result\n\ndef cached_pages(xs):\n    cache = []\n    for cmd in xs:\n        if cmd == 0:\n            cache = []\n        elif cmd > 0:\n            if cmd in cache:\n                cache.remove(cmd)\n                cache.append(cmd)\n            else:\n                if len(cache) < 3:\n                    cache.append(cmd)\n                else:\n                    cache.pop(0)\n                    cache.append(cmd)\n        elif cmd < 0:\n            page = abs(cmd)\n            if page in cache:\n                # Toggle protection, no change to order or cache\n                pass\n    return cache\n"
+            },
+            "seed": 83,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d2212b6c626585847e07c93af3651897e85910af10011c2d888b565cb5274b6d"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 2086,
+      "output": 150,
+      "product": "def disk_reads(xs):\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            result.append(cmd)\n    return result\n\ndef cached_pages(xs):\n    cache = []\n    for cmd in xs:\n        if cmd == 0:\n            cache = []\n        elif cmd > 0:\n            if cmd in cache:\n                cache.remove(cmd)\n                cache.append(cmd)\n            else:\n                if len(cache) < 3:\n                    cache.append(cmd)\n                else:\n                    cache.pop(0)\n                    cache.append(cmd)\n        elif cmd < 0:\n            page = abs(cmd)\n            if page in cache:\n                # Toggle protection, no change to order or cache\n                pass\n    return cache\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "disk_reads args=[[2, 4, 6, 2, 8, 4]] expected=[2, 4, 6, 8, 4] actual=[2, 4, 6, 2, 8, 4]"
+        ],
+        "failures": [
+          [
+            1,
+            "disk_reads args=[[2, 4, 6, 2, 8, 4]] expected=[2, 4, 6, 8, 4] actual=[2, 4, 6, 2, 8, 4]"
+          ],
+          [
+            2,
+            "disk_reads args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 2, 3, 4, 3] actual=[1, 2, 3, 4, 1, 3]"
+          ],
+          [
+            6,
+            "cached_pages args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 3] actual=[3]"
+          ],
+          [
+            7,
+            "cached_pages args=[[3, -3, 1, -1, 2, -2, 4, 4, -1, 4]] expected=[3, 2, 4] actual=[1, 2, 4]"
+          ],
+          [
+            8,
+            "cached_pages args=[[-7, 7, 5, 4, -5, -4, 0, 7]] expected=[5, 4, 7] actual=[7]"
+          ]
+        ],
+        "layout": {
+          "cached_pages": {
+            "end": 28,
+            "start": 8,
+            "uses": []
+          },
+          "disk_reads": {
+            "end": 6,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 83,
+      "wall_ns": 65375519977
+    },
+    "16": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "47a5e9a5ee8d21b99ff95af731c64bf1495f0b4d22cb06a66a9cb54af0e66cf0"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "complete16",
+            "inputs": "0cc939576d97c1bf0bafec903ddf52e87629aaee57c89cbf55b304691a1a5a61"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 2523,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 114130763669,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"disk_reads\",\"purpose\":\"Return a list with one page number for each disk read in time order, including repeats. Return [] if there were no disk reads.\",\"tests\":[{\"args\":[[2,4,6,2,8,4]],\"expected\":[2,4,6,8,4]},{\"args\":[[1,2,3,-1,4,1,0,3]],\"expected\":[1,2,3,4,3]},{\"args\":[[3,-3,1,-1,2,-2,4,4,-1,4]],\"expected\":[3,1,2,4,4,4]},{\"args\":[[-7,7,5,4,-5,-4,0,7]],\"expected\":[7,5,4,7]}]},{\"name\":\"cached_pages\",\"purpose\":\"Return the list of pages in the cache at the end of the session, from least recently viewed to most recently viewed. Include protected pages. Return [] for an empty cache.\",\"tests\":[{\"args\":[[2,4,6,2,8,4]],\"expected\":[2,8,4]},{\"args\":[[1,2,3,-1,4,1,0,3]],\"expected\":[1,3]},{\"args\":[[3,-3,1,-1,2,-2,4,4,-1,4]],\"expected\":[3,2,4]},{\"args\":[[-7,7,5,4,-5,-4,0,7]],\"expected\":[5,4,7]}]}],\"files\":{\"cache.md\":\"The cache starts empty and holds up to three different pages.\\nA positive command views that page. If already cached, it becomes the most recently viewed and keeps its protection setting. This needs no disk read.\\nIf the requested page is absent, read it once from disk. If three protected pages occupy the cache, leave the cache unchanged. Otherwise, add the new page as the most recently viewed, initially unprotected. When space is needed, first remove the least recently viewed unprotected page.\\nA negative command switches protection on or off for the page with that absolute number. Ignore it if the page is absent from the cache. Zero removes every unprotected page from the cache. Neither command counts as a view or a disk read.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our atlas app keeps recently viewed map pages in memory to save disk reads. We need to replay a session and check what stays in memory. The list xs contains 0 to 20 commands in time order. Each command is an integer from -9 through 9. The pages are numbered 1 to 9.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":5,\"base\":5,\"examples\":[{\"before\":\"disk_reads args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 2, 3, 4, 3] actual=[1, 2, 3, 4, 1, 3]\",\"example\":2,\"function\":\"disk_reads\",\"proposed\":\"passed\"},{\"before\":\"passed\",\"example\":3,\"function\":\"disk_reads\",\"proposed\":\"disk_reads args=[[3, -3, 1, -1, 2, -2, 4, 4, -1, 4]] expected=[3, 1, 2, 4, 4, 4] actual=[3, 1, 2, 4]\"},{\"before\":\"passed\",\"example\":4,\"function\":\"cached_pages\",\"proposed\":\"cached_pages args=[[-7, 7, 5, 4, -5, -4, 0, 7]] expected=[5, 4, 7] actual=[7]\"},{\"before\":\"disk_reads args=[[2, 4, 6, 2, 8, 4]] expected=[2, 4, 6, 8, 4] actual=[2, 4, 6, 2, 8, 4]\",\"example\":1,\"function\":\"disk_reads\",\"proposed\":\"disk_reads args=[[2, 4, 6, 2, 8, 4]] expected=[2, 4, 6, 8, 4] actual=[2, 4, 6, 8]\"},{\"before\":\"cached_pages args=[[2, 4, 6, 2, 8, 4]] expected=[2, 8, 4] actual=[6, 2, 4]\",\"example\":1,\"function\":\"cached_pages\",\"proposed\":\"cached_pages args=[[2, 4, 6, 2, 8, 4]] expected=[2, 8, 4] actual=[6, 2, 8, 4]\"},{\"before\":\"cached_pages args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 3] actual=[2, 1, 3]\",\"example\":2,\"function\":\"cached_pages\",\"proposed\":\"cached_pages args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 3] actual=[3]\"},{\"before\":\"cached_pages args=[[3, -3, 1, -1, 2, -2, 4, 4, -1, 4]] expected=[3, 2, 4] actual=[1, 2, 4]\",\"example\":3,\"function\":\"cached_pages\",\"proposed\":\"cached_pages args=[[3, -3, 1, -1, 2, -2, 4, 4, -1, 4]] expected=[3, 2, 4] actual=[1, 4]\"}],\"passed_before\":[3,4,8],\"passed_proposed\":[2,4],\"proposal\":15}\nActive code:\ndef disk_reads(xs):\n    result = []\n    i = 0\n    while i < len(xs):\n        cmd = xs[i]\n        if cmd > 0:\n            result.append(cmd)\n        i += 1\n    return result\n\ndef cached_pages(xs):\n    cache = []\n    for cmd in xs:\n        if cmd == 0:\n            cache = [p for p in cache if p != 0]\n        elif cmd > 0:\n            if cmd in cache:\n                # Move to end (most recently viewed)\n                cache.remove(cmd)\n                cache.append(cmd)\n            else:\n                # Check if we can add\n                if len(cache) < 3:\n                    cache.append(cmd)\n                else:\n                    # Remove least recently viewed unprotected page\n                    # Since we don't track protection, we just remove first\n                    cache.pop(0)\n        elif cmd < 0:\n            # Toggle protection on/off for the page with absolute value\n            abs_cmd = abs(cmd)\n            if abs_cmd in cache:\n                # Protection toggled, but no change to order\n                pass\n    # Return from least recently viewed to most recently viewed\n    return cache\n\nLast change (possibly rejected):\n--- before\n+++ proposed\n@@ -1,36 +1,63 @@\n def disk_reads(xs):\n-    result = []\n-    i = 0\n-    while i < len(xs):\n-        cmd = xs[i]\n+    reads = []\n+    cache = {}\n+    page_order = []\n+    \n+    for cmd in xs:\n         if cmd > 0:\n-            result.append(cmd)\n-        i += 1\n-    return result\n+            page = cmd\n+            if page in cache:\n+                # Page is already in cache, update order\n+                page_order.remove(page)\n+                page_order.append(page)\n+            else:\n+                # Page not in cache, need to read from disk\n+                reads.append(page)\n+                cache[page] = True\n+                page_order.append(page)\n+        elif cmd < 0:\n+            # Toggle protection for absolute value of command\n+            page = abs(cmd)\n+            if page in cache:\n+                # Protection toggle doesn't affect order or reads\n+                pass\n+        elif cmd == 0:\n+            # Remove all unprotected pages\n+            cache = {page: True for page in page_order if page not in cache}\n+            page_order = []\n+    \n+    return reads\n \n def cached_pages(xs):\n-    cache = []\n+    cache = {}\n+    page_order = []\n+    \n     for cmd in xs:\n-        if cmd == 0:\n-            cache = [p for p in cache if p != 0]\n-        elif cmd > 0:\n-            if cmd in cache:\n-                # Move to end (most recently viewed)\n-                cache.remove(cmd)\n-                cache.append(cmd)\n+        if cmd > 0:\n+            page = cmd\n+            if page in cache:\n+                # Page is already in cache, update order\n+                page_order.remove(page)\n+                page_order.append(page)\n             else:\n-                # Check if we can add\n-                if len(cache) < 3:\n-                    cache.append(cmd)\n-                else:\n-                    # Remove least recently viewed unprotected page\n-                    # Since we don't track protection, we just remove first\n-                    cache.pop(0)\n+                # Page not in cache, need to read from disk\n+                cache[page] = False\n+                page_order.append(page)\n         elif cmd < 0:\n-            # Toggle protection on/off for the page with absolute value\n-            abs_cmd = abs(cmd)\n-            if abs_cmd in cache:\n-                # Protection toggled, but no change to order\n-                pass\n+            # Toggle protection for absolute value of command\n+            page = abs(cmd)\n+            if page in cache:\n+                # Toggle protection, but doesn't affect order or removal\n+                cache[page] = not cache.get(page, False)\n+        elif cmd == 0:\n+            # Remove all unprotected pages\n+            cache = {page: True for page in page_order if page in cache and cache[page]}\n+            page_order = []\n+    \n     # Return from least recently viewed to most recently viewed\n-    return cache\n+    result = []\n+    for page in page_order:\n+        if page in cache and not cache[page]:\n+            result.append(page)\n+    \n+    return result\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 2523,
+              "limit": false,
+              "output": 434,
+              "prompt": "31f5eef7366a434582079295051c154a09949f06761e856086f589edd8441722",
+              "seed": 86,
+              "text": "def disk_reads(xs):\n    reads = []\n    cache = {}\n    page_order = []\n    \n    for cmd in xs:\n        if cmd > 0:\n            page = cmd\n            if page in cache:\n                # Page is already in cache, update order\n                page_order.remove(page)\n                page_order.append(page)\n            else:\n                # Page not in cache, need to read from disk\n                reads.append(page)\n                cache[page] = True\n                page_order.append(page)\n        elif cmd < 0:\n            # Toggle protection for absolute value of command\n            page = abs(cmd)\n            if page in cache:\n                # Toggle protection, but doesn't affect order or removal\n                cache[page] = not cache.get(page, False)\n        elif cmd == 0:\n            # Remove all unprotected pages\n            cache = {page: True for page in page_order if page in cache and cache[page]}\n            page_order = []\n    \n    return reads\n\ndef cached_pages(xs):\n    cache = {}\n    page_order = []\n    \n    for cmd in xs:\n        if cmd > 0:\n            page = cmd\n            if page in cache:\n                # Page is already in cache, update order\n                page_order.remove(page)\n                page_order.append(page)\n            else:\n                # Page not in cache, add it (unprotected initially)\n                cache[page] = False\n                page_order.append(page)\n        elif cmd < 0:\n            # Toggle protection for absolute value of command\n            page = abs(cmd)\n            if page in cache:\n                # Toggle protection, doesn't affect order or removal\n                cache[page] = not cache.get(page, False)\n        elif cmd == 0:\n            # Remove all unprotected pages\n            cache = {page: True for page in page_order if page in cache and cache[page]}\n            page_order = []\n    \n    # Return from least recently viewed to most recently viewed\n    result = []\n    for page in page_order:\n        if page in cache and not cache[page]:\n            result.append(page)\n    \n    return result\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "602fe56b9cfa1be61427252ab4def10df63d0ba1b27f5dc69a274b3d36c2daf4"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 2523,
+      "output": 434,
+      "product": "def disk_reads(xs):\n    reads = []\n    cache = {}\n    page_order = []\n    \n    for cmd in xs:\n        if cmd > 0:\n            page = cmd\n            if page in cache:\n                # Page is already in cache, update order\n                page_order.remove(page)\n                page_order.append(page)\n            else:\n                # Page not in cache, need to read from disk\n                reads.append(page)\n                cache[page] = True\n                page_order.append(page)\n        elif cmd < 0:\n            # Toggle protection for absolute value of command\n            page = abs(cmd)\n            if page in cache:\n                # Toggle protection, but doesn't affect order or removal\n                cache[page] = not cache.get(page, False)\n        elif cmd == 0:\n            # Remove all unprotected pages\n            cache = {page: True for page in page_order if page in cache and cache[page]}\n            page_order = []\n    \n    return reads\n\ndef cached_pages(xs):\n    cache = {}\n    page_order = []\n    \n    for cmd in xs:\n        if cmd > 0:\n            page = cmd\n            if page in cache:\n                # Page is already in cache, update order\n                page_order.remove(page)\n                page_order.append(page)\n            else:\n                # Page not in cache, add it (unprotected initially)\n                cache[page] = False\n                page_order.append(page)\n        elif cmd < 0:\n            # Toggle protection for absolute value of command\n            page = abs(cmd)\n            if page in cache:\n                # Toggle protection, doesn't affect order or removal\n                cache[page] = not cache.get(page, False)\n        elif cmd == 0:\n            # Remove all unprotected pages\n            cache = {page: True for page in page_order if page in cache and cache[page]}\n            page_order = []\n    \n    # Return from least recently viewed to most recently viewed\n    result = []\n    for page in page_order:\n        if page in cache and not cache[page]:\n            result.append(page)\n    \n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "disk_reads args=[[2, 4, 6, 2, 8, 4]] expected=[2, 4, 6, 8, 4] actual=[2, 4, 6, 8]"
+        ],
+        "failures": [
+          [
+            1,
+            "disk_reads args=[[2, 4, 6, 2, 8, 4]] expected=[2, 4, 6, 8, 4] actual=[2, 4, 6, 8]"
+          ],
+          [
+            2,
+            "disk_reads args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 2, 3, 4, 3] raised=ValueError"
+          ],
+          [
+            3,
+            "disk_reads args=[[3, -3, 1, -1, 2, -2, 4, 4, -1, 4]] expected=[3, 1, 2, 4, 4, 4] actual=[3, 1, 2, 4]"
+          ],
+          [
+            4,
+            "disk_reads args=[[-7, 7, 5, 4, -5, -4, 0, 7]] expected=[7, 5, 4, 7] raised=ValueError"
+          ],
+          [
+            5,
+            "cached_pages args=[[2, 4, 6, 2, 8, 4]] expected=[2, 8, 4] actual=[6, 2, 8, 4]"
+          ],
+          [
+            6,
+            "cached_pages args=[[1, 2, 3, -1, 4, 1, 0, 3]] expected=[1, 3] actual=[3]"
+          ],
+          [
+            7,
+            "cached_pages args=[[3, -3, 1, -1, 2, -2, 4, 4, -1, 4]] expected=[3, 2, 4] actual=[1, 4]"
+          ],
+          [
+            8,
+            "cached_pages args=[[-7, 7, 5, 4, -5, -4, 0, 7]] expected=[5, 4, 7] actual=[7]"
+          ]
+        ],
+        "layout": {
+          "cached_pages": {
+            "end": 63,
+            "start": 31,
+            "uses": []
+          },
+          "disk_reads": {
+            "end": 29,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 118767539250
+    }
+  },
+  "summary": {
+    "13": {
+      "independent": {
+        "after": 39,
+        "before": 32,
+        "gained": 8,
+        "lost": 1,
+        "total": 64
+      },
+      "passed": [
+        3,
+        4,
+        5
+      ],
+      "recovered": [
+        5
+      ],
+      "retained": false,
+      "technical": {
+        "checked": 1,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "vs_donor": {
+        "gained": 0,
+        "lost": 0
+      }
+    },
+    "16": {
+      "independent": {
+        "after": 31,
+        "before": 32,
+        "gained": 8,
+        "lost": 9,
+        "total": 64
+      },
+      "passed": [],
+      "recovered": [],
+      "retained": false,
+      "technical": {
+        "checked": 1,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "vs_donor": {
+        "gained": 0,
+        "lost": 4
+      }
+    }
+  }
+}

@@ -1,0 +1,1072 @@
+{
+  "records": {
+    "e140-both": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a27f1131e1fbf72b01ffba658edb97cf798c895be99eddb490691d3511f9af5d"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e140-both",
+            "inputs": "c012a0963121fac9937f2789041b2e94c5238f8e8a4016483169674c1a001500"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1370,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 57316136886,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def act_places(xs):\n",
+              "text": "Return ONLY the full replacement function def act_places(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"act_scores\",\"purpose\":\"Return the scores as a list of integers in performance order.\",\"tests\":[{\"args\":[[\"5842\",\"373\",\"9801\",\"63125\"]],\"expected\":[9,3,9,10]},{\"args\":[[\"012\",\"834\",\"475\",\"90123\"]],\"expected\":[1,4,5,6]},{\"args\":[[\"9000\",\"0001\",\"4075\"]],\"expected\":[0,0,9]}]},{\"name\":\"act_places\",\"purpose\":\"Return the places as a list of integers in performance order.\",\"tests\":[{\"args\":[[\"5842\",\"373\",\"9801\",\"63125\"]],\"expected\":[2,4,2,1]},{\"args\":[[\"012\",\"834\",\"475\",\"90123\"]],\"expected\":[4,3,2,1]},{\"args\":[[\"9000\",\"0001\",\"4075\"]],\"expected\":[2,2,1]}]}],\"files\":{\"scoring.md\":\"Each act loses one highest mark and one lowest mark, even if all marks are equal. Its score is the sum of the remaining marks. Highest score takes first place. Tied acts share the best of the places they occupy. Two acts tied for first leave third place for the next act.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our dance festival needs a results board. The list xs contains scorecards for 0 to 12 acts in performance order. Each card is a string of 3 to 8 digits, one mark from 0 to 9 per judge. A leading zero is a mark.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":3,\"base\":3,\"examples\":[{\"before\":\"passed\",\"example\":1,\"function\":\"act_places\",\"proposed\":\"act_places args=[['5842', '373', '9801', '63125']] expected=[2, 4, 2, 1] actual=[2, 3, 2, 1]\"},{\"before\":\"act_places args=[['9000', '0001', '4075']] expected=[2, 2, 1] raised=IndexError\",\"example\":3,\"function\":\"act_places\",\"proposed\":\"passed\"}],\"passed_before\":[1,2,3,4,5],\"passed_proposed\":[1,2,3,5,6],\"proposal\":4}\nActive code:\ndef act_scores(xs):\n    scores = []\n    for card in xs:\n        marks = [int(d) for d in card]\n        if len(marks) == 1:\n            scores.append(0)\n        else:\n            sorted_marks = sorted(marks)\n            # Remove highest and lowest\n            new_marks = sorted_marks[1:-1]\n            score = sum(new_marks)\n            scores.append(score)\n    return scores\n\ndef act_places(xs):\n    scores = []\n    for card in xs:\n        marks = [int(d) for d in card]\n        if len(marks) == 0:\n            scores.append(0)\n        else:\n            marks.sort()\n            # Remove one highest and one lowest mark\n            new_marks = marks[1:-1] if len(marks) > 2 else []\n            score = sum(new_marks) if new_marks else 0\n            scores.append(score)\n    \n    # Sort acts by score in descending order (highest score first)\n    sorted_scores = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)\n    \n    # Assign places: highest score gets first place, tied acts share the best place\n    places = []\n    current_place = 1\n    for i, score in sorted_scores:\n        if i == 0 or sorted_scores[i][1] != sorted_scores[i-1][1]:\n            places.append(current_place)\n            current_place += 1\n        else:\n            places.append(places[-1])\n    \n    # Adjust for the rule: \"Two acts tied for first leave third place for the next act\"\n    # This implies that if two acts are tied for first, the next act gets third place\n    # But since we already assign places based on score, and tied acts share the best place,\n    # we need to ensure that when tied for first, the next act gets third.\n    \n    # Reassign places based on the rule: tied acts share the best place, and if two tied for first,\n    # then the next act gets third.\n    place_map = {}\n    for i, (idx, score) in enumerate(sorted_scores):\n        if i == 0:\n            place_map[idx] = 1\n        elif sorted_scores[i][1] != sorted_scores[i-1][1]:\n            place_map[idx] = i + 1\n        else:\n            place_map[idx] = place_map[sorted_scores[i-1][0]]\n    \n    # Now, map back to original order (performance order)\n    result = [place_map[i] for i in range(len(xs))]\n    \n    return result\n\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1370,
+              "limit": false,
+              "output": 394,
+              "prompt": "0868090768a35ad56dd7668966c894336090d57c66f4114ff6017bf7e65cd781",
+              "seed": 75,
+              "text": "    scores = []\n    for card in xs:\n        marks = [int(d) for d in card]\n        if len(marks) == 0:\n            scores.append(0)\n        else:\n            marks.sort()\n            new_marks = marks[1:-1] if len(marks) > 2 else []\n            score = sum(new_marks) if new_marks else 0\n            scores.append(score)\n    \n    # Sort acts by score in descending order (highest score first)\n    sorted_scores = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)\n    \n    # Assign places: highest score gets first place, tied acts share the best place\n    places = []\n    current_place = 1\n    for i, score in sorted_scores:\n        if i == 0 or sorted_scores[i][1] != sorted_scores[i-1][1]:\n            places.append(current_place)\n            current_place += 1\n        else:\n            places.append(places[-1])\n    \n    # Adjust for the rule: \"Two acts tied for first leave third place for the next act\"\n    # This means if two acts are tied for first, the next act (after them) gets third place\n    # So we need to reassign the place of the next act after a tie for first\n    \n    # Rebuild place mapping from sorted order\n    place_map = {}\n    place_index = 1\n    for i, (idx, score) in enumerate(sorted_scores):\n        if i == 0 or sorted_scores[i][1] != sorted_scores[i-1][1]:\n            place_map[idx] = place_index\n            place_index += 1\n        else:\n            place_map[idx] = place_map[sorted_scores[i-1][0]]\n    \n    # Map back to original performance order\n    result = [place_map[i] for i in range(len(xs))]\n    \n    return result\n"
+            },
+            "seed": 75,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "16733680876f5931b7a4dd53461f5b1f9c63d87d4362f514cdb72b73f0638603"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1370,
+      "output": 394,
+      "product": "def act_scores(xs):\n    scores = []\n    for card in xs:\n        marks = [int(d) for d in card]\n        if len(marks) == 1:\n            scores.append(0)\n        else:\n            sorted_marks = sorted(marks)\n            # Remove highest and lowest\n            new_marks = sorted_marks[1:-1]\n            score = sum(new_marks)\n            scores.append(score)\n    return scores\n\ndef act_places(xs):\n    scores = []\n    for card in xs:\n        marks = [int(d) for d in card]\n        if len(marks) == 0:\n            scores.append(0)\n        else:\n            marks.sort()\n            new_marks = marks[1:-1] if len(marks) > 2 else []\n            score = sum(new_marks) if new_marks else 0\n            scores.append(score)\n    \n    # Sort acts by score in descending order (highest score first)\n    sorted_scores = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)\n    \n    # Assign places: highest score gets first place, tied acts share the best place\n    places = []\n    current_place = 1\n    for i, score in sorted_scores:\n        if i == 0 or sorted_scores[i][1] != sorted_scores[i-1][1]:\n            places.append(current_place)\n            current_place += 1\n        else:\n            places.append(places[-1])\n    \n    # Adjust for the rule: \"Two acts tied for first leave third place for the next act\"\n    # This means if two acts are tied for first, the next act (after them) gets third place\n    # So we need to reassign the place of the next act after a tie for first\n    \n    # Rebuild place mapping from sorted order\n    place_map = {}\n    place_index = 1\n    for i, (idx, score) in enumerate(sorted_scores):\n        if i == 0 or sorted_scores[i][1] != sorted_scores[i-1][1]:\n            place_map[idx] = place_index\n            place_index += 1\n        else:\n            place_map[idx] = place_map[sorted_scores[i-1][0]]\n    \n    # Map back to original performance order\n    result = [place_map[i] for i in range(len(xs))]\n    \n    return result\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "act_places args=[['5842', '373', '9801', '63125']] expected=[2, 4, 2, 1] actual=[2, 3, 2, 1]"
+        ],
+        "failures": [
+          [
+            4,
+            "act_places args=[['5842', '373', '9801', '63125']] expected=[2, 4, 2, 1] actual=[2, 3, 2, 1]"
+          ],
+          [
+            6,
+            "act_places args=[['9000', '0001', '4075']] expected=[2, 2, 1] raised=IndexError"
+          ]
+        ],
+        "layout": {
+          "act_places": {
+            "end": 57,
+            "start": 15,
+            "uses": []
+          },
+          "act_scores": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 75,
+      "wall_ns": 61886728650
+    },
+    "e140-current": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd2f80bd0d0f4cc00fd884d826f56fd6b4fcbbd01c092968f577429c9879b0a3"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e140-current",
+            "inputs": "5d1ac728a2ba9742318e88fc55b03a8556cf24acd6d6b6aa1ee96a639fe5b10a"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1293,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 55849809082,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def act_places(xs):\n",
+              "text": "Return ONLY the full replacement function def act_places(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"act_scores\",\"purpose\":\"Return the scores as a list of integers in performance order.\",\"tests\":[{\"args\":[[\"5842\",\"373\",\"9801\",\"63125\"]],\"expected\":[9,3,9,10]},{\"args\":[[\"012\",\"834\",\"475\",\"90123\"]],\"expected\":[1,4,5,6]},{\"args\":[[\"9000\",\"0001\",\"4075\"]],\"expected\":[0,0,9]}]},{\"name\":\"act_places\",\"purpose\":\"Return the places as a list of integers in performance order.\",\"tests\":[{\"args\":[[\"5842\",\"373\",\"9801\",\"63125\"]],\"expected\":[2,4,2,1]},{\"args\":[[\"012\",\"834\",\"475\",\"90123\"]],\"expected\":[4,3,2,1]},{\"args\":[[\"9000\",\"0001\",\"4075\"]],\"expected\":[2,2,1]}]}],\"files\":{\"scoring.md\":\"Each act loses one highest mark and one lowest mark, even if all marks are equal. Its score is the sum of the remaining marks. Highest score takes first place. Tied acts share the best of the places they occupy. Two acts tied for first leave third place for the next act.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our dance festival needs a results board. The list xs contains scorecards for 0 to 12 acts in performance order. Each card is a string of 3 to 8 digits, one mark from 0 to 9 per judge. A leading zero is a mark.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":3,\"base\":3,\"examples\":[{\"before\":\"passed\",\"example\":1,\"function\":\"act_places\"},{\"before\":\"act_places args=[['9000', '0001', '4075']] expected=[2, 2, 1] raised=IndexError\",\"example\":3,\"function\":\"act_places\"}],\"passed_before\":[1,2,3,4,5],\"proposal\":4}\nActive code:\ndef act_scores(xs):\n    scores = []\n    for card in xs:\n        marks = [int(d) for d in card]\n        if len(marks) == 1:\n            scores.append(0)\n        else:\n            sorted_marks = sorted(marks)\n            # Remove highest and lowest\n            new_marks = sorted_marks[1:-1]\n            score = sum(new_marks)\n            scores.append(score)\n    return scores\n\ndef act_places(xs):\n    scores = []\n    for card in xs:\n        marks = [int(d) for d in card]\n        if len(marks) == 0:\n            scores.append(0)\n        else:\n            marks.sort()\n            # Remove one highest and one lowest mark\n            new_marks = marks[1:-1] if len(marks) > 2 else []\n            score = sum(new_marks) if new_marks else 0\n            scores.append(score)\n    \n    # Sort acts by score in descending order (highest score first)\n    sorted_scores = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)\n    \n    # Assign places: highest score gets first place, tied acts share the best place\n    places = []\n    current_place = 1\n    for i, score in sorted_scores:\n        if i == 0 or sorted_scores[i][1] != sorted_scores[i-1][1]:\n            places.append(current_place)\n            current_place += 1\n        else:\n            places.append(places[-1])\n    \n    # Adjust for the rule: \"Two acts tied for first leave third place for the next act\"\n    # This implies that if two acts are tied for first, the next act gets third place\n    # But since we already assign places based on score, and tied acts share the best place,\n    # we need to ensure that when tied for first, the next act gets third.\n    \n    # Reassign places based on the rule: tied acts share the best place, and if two tied for first,\n    # then the next act gets third.\n    place_map = {}\n    for i, (idx, score) in enumerate(sorted_scores):\n        if i == 0:\n            place_map[idx] = 1\n        elif sorted_scores[i][1] != sorted_scores[i-1][1]:\n            place_map[idx] = i + 1\n        else:\n            place_map[idx] = place_map[sorted_scores[i-1][0]]\n    \n    # Now, map back to original order (performance order)\n    result = [place_map[i] for i in range(len(xs))]\n    \n    return result\n\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1293,
+              "limit": false,
+              "output": 401,
+              "prompt": "b1fc97f18e05192ba01bf9b1b377f268b0c517bee8bb66bf8939fa22a3922df8",
+              "seed": 75,
+              "text": "    scores = []\n    for card in xs:\n        marks = [int(d) for d in card]\n        if len(marks) == 0:\n            scores.append(0)\n        else:\n            marks.sort()\n            new_marks = marks[1:-1] if len(marks) > 2 else []\n            score = sum(new_marks) if new_marks else 0\n            scores.append(score)\n    \n    # Sort acts by score in descending order (highest score first)\n    sorted_scores = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)\n    \n    # Assign places: highest score gets first place, tied acts share the best place\n    places = []\n    current_place = 1\n    for i, score in sorted_scores:\n        if i == 0 or sorted_scores[i][1] != sorted_scores[i-1][1]:\n            places.append(current_place)\n            current_place += 1\n        else:\n            places.append(places[-1])\n    \n    # Adjust for the rule: \"Two acts tied for first leave third place for the next act\"\n    # This means if two acts are tied for first, then the next act (after them) gets third place\n    # We need to reassign places after the initial assignment to reflect this rule\n    \n    # Rebuild place mapping with the special rule\n    place_map = {}\n    current_place = 1\n    for i, (idx, score) in enumerate(sorted_scores):\n        if i == 0:\n            place_map[idx] = 1\n        elif sorted_scores[i][1] != sorted_scores[i-1][1]:\n            current_place += 1\n            place_map[idx] = current_place\n        else:\n            place_map[idx] = places[-1]\n    \n    # Now, map back to original order (performance order)\n    result = [place_map[i] for i in range(len(xs))]\n    \n    return result\n"
+            },
+            "seed": 75,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "efdd7cb3190776c055fef7778e191577efa9c8d543af2df4275da87506814a67"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1293,
+      "output": 401,
+      "product": "def act_scores(xs):\n    scores = []\n    for card in xs:\n        marks = [int(d) for d in card]\n        if len(marks) == 1:\n            scores.append(0)\n        else:\n            sorted_marks = sorted(marks)\n            # Remove highest and lowest\n            new_marks = sorted_marks[1:-1]\n            score = sum(new_marks)\n            scores.append(score)\n    return scores\n\ndef act_places(xs):\n    scores = []\n    for card in xs:\n        marks = [int(d) for d in card]\n        if len(marks) == 0:\n            scores.append(0)\n        else:\n            marks.sort()\n            new_marks = marks[1:-1] if len(marks) > 2 else []\n            score = sum(new_marks) if new_marks else 0\n            scores.append(score)\n    \n    # Sort acts by score in descending order (highest score first)\n    sorted_scores = sorted(enumerate(scores), key=lambda x: x[1], reverse=True)\n    \n    # Assign places: highest score gets first place, tied acts share the best place\n    places = []\n    current_place = 1\n    for i, score in sorted_scores:\n        if i == 0 or sorted_scores[i][1] != sorted_scores[i-1][1]:\n            places.append(current_place)\n            current_place += 1\n        else:\n            places.append(places[-1])\n    \n    # Adjust for the rule: \"Two acts tied for first leave third place for the next act\"\n    # This means if two acts are tied for first, then the next act (after them) gets third place\n    # We need to reassign places after the initial assignment to reflect this rule\n    \n    # Rebuild place mapping with the special rule\n    place_map = {}\n    current_place = 1\n    for i, (idx, score) in enumerate(sorted_scores):\n        if i == 0:\n            place_map[idx] = 1\n        elif sorted_scores[i][1] != sorted_scores[i-1][1]:\n            current_place += 1\n            place_map[idx] = current_place\n        else:\n            place_map[idx] = places[-1]\n    \n    # Now, map back to original order (performance order)\n    result = [place_map[i] for i in range(len(xs))]\n    \n    return result\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "act_places args=[['5842', '373', '9801', '63125']] expected=[2, 4, 2, 1] actual=[2, 3, 3, 1]"
+        ],
+        "failures": [
+          [
+            4,
+            "act_places args=[['5842', '373', '9801', '63125']] expected=[2, 4, 2, 1] actual=[2, 3, 3, 1]"
+          ],
+          [
+            6,
+            "act_places args=[['9000', '0001', '4075']] expected=[2, 2, 1] raised=IndexError"
+          ]
+        ],
+        "layout": {
+          "act_places": {
+            "end": 59,
+            "start": 15,
+            "uses": []
+          },
+          "act_scores": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 75,
+      "wall_ns": 60696395371
+    },
+    "e148-both": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f61ce1dd359fd7a137de02abbbab30b0f967f98e3dbf48e1026e82f9baf93f90"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e148-both",
+            "inputs": "ed79007d8fbd9ee0b8fde675e3a5d2fe7f64ce27de32a9640b10ab59d05d65b5"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1280,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 32359488002,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def session_litres(xs):\n",
+              "text": "Return ONLY the full replacement function def session_litres(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"minute_litres\",\"purpose\":\"Return a list of the litres used in each minute in time order, including dry minutes. The first reading is the starting level.\",\"tests\":[{\"args\":[[98,1,5,5,8,8,11,15]],\"expected\":[3,4,0,3,0,3,4]},{\"args\":[[0,0,4,4,7]],\"expected\":[0,4,0,3]},{\"args\":[[30,38,43,49,49,98,2,2]],\"expected\":[8,5,6,0,49,4,0]}]},{\"name\":\"session_litres\",\"purpose\":\"Return a list of the total litres used in each session that qualifies for the report, in time order.\",\"tests\":[{\"args\":[[98,1,5,5,8,8,11,15]],\"expected\":[7,7]},{\"args\":[[0,0,4,4,7]],\"expected\":[]},{\"args\":[[30,38,43,49,49,98,2,2]],\"expected\":[19,53]}]}],\"files\":{\"watering.md\":\"A watering session is a maximal run of consecutive minutes with positive usage. A single dry minute separates sessions. The session report covers every session lasting at least two minutes, including one that continues through the final minute.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our greenhouse records a water meter reading at the start of a shift and at the end of every minute after that. The list xs holds 1 to 20 readings in time order. Each reading is an integer from 0 to 99. The meter advances one step per litre and rolls from 99 to 0. We use between 0 and 99 whole litres in any one minute.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":2,\"base\":2,\"examples\":[{\"before\":\"passed\",\"example\":1,\"function\":\"session_litres\",\"proposed\":\"session_litres args=[[98, 1, 5, 5, 8, 8, 11, 15]] expected=[7, 7] actual=[7, 3, 7]\"},{\"before\":\"passed\",\"example\":2,\"function\":\"session_litres\",\"proposed\":\"session_litres args=[[0, 0, 4, 4, 7]] expected=[] actual=[4, 3]\"},{\"before\":\"session_litres args=[[30, 38, 43, 49, 49, 98, 2, 2]] expected=[19, 53] actual=[19, 11, 53]\",\"example\":3,\"function\":\"session_litres\",\"proposed\":\"passed\"}],\"passed_before\":[1,2,3,4,5],\"passed_proposed\":[1,2,3,6],\"proposal\":3}\nActive code:\ndef minute_litres(xs):\n    if not xs:\n        return []\n    diffs = []\n    start = xs[0]\n    for i in range(1, len(xs)):\n        diff = (xs[i] - start) % 100\n        if diff < 0:\n            diff += 100\n        diffs.append(diff)\n        start = xs[i]\n    return diffs\n\ndef session_litres(xs):\n    mins = minute_litres(xs)\n    sessions = []\n    i = 0\n    while i < len(mins):\n        if mins[i] > 0:\n            session_sum = 0\n            j = i\n            while j < len(mins) and mins[j] > 0:\n                session_sum += mins[j]\n                j += 1\n            if j - i >= 2:\n                sessions.append(session_sum)\n        i += 1\n    return sessions\n\nLast change (possibly rejected):\n--- before\n+++ proposed\n@@ -14,3 +14,9 @@\n def session_litres(xs):\n+    if not xs:\n+        return []\n+    \n+    # Compute minute litres using the minute_litres function logic\n     mins = minute_litres(xs)\n+    \n+    # Group consecutive positive minutes into sessions\n     sessions = []\n@@ -24,5 +30,8 @@\n                 j += 1\n-            if j - i >= 2:\n+            if session_sum >= 2:  # Session must last at least two minutes\n                 sessions.append(session_sum)\n-        i += 1\n+            i = j\n+        else:\n+            i += 1\n+    \n     return sessions\n\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1280,
+              "limit": false,
+              "output": 110,
+              "prompt": "fd55637551ba58806820c596903a7b9dded34ab07f964e415a690d36dd67e42f",
+              "seed": 76,
+              "text": "    if not xs:\n        return []\n    mins = minute_litres(xs)\n    sessions = []\n    i = 0\n    while i < len(mins):\n        if mins[i] > 0:\n            session_sum = 0\n            j = i\n            while j < len(mins) and mins[j] > 0:\n                session_sum += mins[j]\n                j += 1\n            if j - i >= 2:\n                sessions.append(session_sum)\n        i += 1\n    return sessions\n"
+            },
+            "seed": 76,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "dd775e4269d9048e4b5630ce9704b4909f456621cc5218766af391841599a9cf"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1280,
+      "output": 110,
+      "product": "def minute_litres(xs):\n    if not xs:\n        return []\n    diffs = []\n    start = xs[0]\n    for i in range(1, len(xs)):\n        diff = (xs[i] - start) % 100\n        if diff < 0:\n            diff += 100\n        diffs.append(diff)\n        start = xs[i]\n    return diffs\n\ndef session_litres(xs):\n    if not xs:\n        return []\n    mins = minute_litres(xs)\n    sessions = []\n    i = 0\n    while i < len(mins):\n        if mins[i] > 0:\n            session_sum = 0\n            j = i\n            while j < len(mins) and mins[j] > 0:\n                session_sum += mins[j]\n                j += 1\n            if j - i >= 2:\n                sessions.append(session_sum)\n        i += 1\n    return sessions\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "session_litres args=[[30, 38, 43, 49, 49, 98, 2, 2]] expected=[19, 53] actual=[19, 11, 53]"
+        ],
+        "failures": [
+          [
+            6,
+            "session_litres args=[[30, 38, 43, 49, 49, 98, 2, 2]] expected=[19, 53] actual=[19, 11, 53]"
+          ]
+        ],
+        "layout": {
+          "minute_litres": {
+            "end": 12,
+            "start": 1,
+            "uses": []
+          },
+          "session_litres": {
+            "end": 30,
+            "start": 14,
+            "uses": [
+              "minute_litres"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 76,
+      "wall_ns": 36965221435
+    },
+    "e148-current": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a8f73176ec90207c065ef8c9d83f8e756ba1090bdbb382524012fb1c00a4e5a3"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e148-current",
+            "inputs": "5d4ed76ce709971abec6d00e93e572fbcc83d9fad1a45f92a6350c763edbe6f1"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1016,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 27265234501,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def session_litres(xs):\n",
+              "text": "Return ONLY the full replacement function def session_litres(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"minute_litres\",\"purpose\":\"Return a list of the litres used in each minute in time order, including dry minutes. The first reading is the starting level.\",\"tests\":[{\"args\":[[98,1,5,5,8,8,11,15]],\"expected\":[3,4,0,3,0,3,4]},{\"args\":[[0,0,4,4,7]],\"expected\":[0,4,0,3]},{\"args\":[[30,38,43,49,49,98,2,2]],\"expected\":[8,5,6,0,49,4,0]}]},{\"name\":\"session_litres\",\"purpose\":\"Return a list of the total litres used in each session that qualifies for the report, in time order.\",\"tests\":[{\"args\":[[98,1,5,5,8,8,11,15]],\"expected\":[7,7]},{\"args\":[[0,0,4,4,7]],\"expected\":[]},{\"args\":[[30,38,43,49,49,98,2,2]],\"expected\":[19,53]}]}],\"files\":{\"watering.md\":\"A watering session is a maximal run of consecutive minutes with positive usage. A single dry minute separates sessions. The session report covers every session lasting at least two minutes, including one that continues through the final minute.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our greenhouse records a water meter reading at the start of a shift and at the end of every minute after that. The list xs holds 1 to 20 readings in time order. Each reading is an integer from 0 to 99. The meter advances one step per litre and rolls from 99 to 0. We use between 0 and 99 whole litres in any one minute.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":2,\"base\":2,\"examples\":[{\"before\":\"passed\",\"example\":1,\"function\":\"session_litres\"},{\"before\":\"passed\",\"example\":2,\"function\":\"session_litres\"},{\"before\":\"session_litres args=[[30, 38, 43, 49, 49, 98, 2, 2]] expected=[19, 53] actual=[19, 11, 53]\",\"example\":3,\"function\":\"session_litres\"}],\"passed_before\":[1,2,3,4,5],\"proposal\":3}\nActive code:\ndef minute_litres(xs):\n    if not xs:\n        return []\n    diffs = []\n    start = xs[0]\n    for i in range(1, len(xs)):\n        diff = (xs[i] - start) % 100\n        if diff < 0:\n            diff += 100\n        diffs.append(diff)\n        start = xs[i]\n    return diffs\n\ndef session_litres(xs):\n    mins = minute_litres(xs)\n    sessions = []\n    i = 0\n    while i < len(mins):\n        if mins[i] > 0:\n            session_sum = 0\n            j = i\n            while j < len(mins) and mins[j] > 0:\n                session_sum += mins[j]\n                j += 1\n            if j - i >= 2:\n                sessions.append(session_sum)\n        i += 1\n    return sessions\n\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1016,
+              "limit": false,
+              "output": 110,
+              "prompt": "83aa84f9f98e7f115f2746cbcf19c1fbdb17b46876ecbbfb2e241953ba14aa8d",
+              "seed": 76,
+              "text": "    if not xs:\n        return []\n    mins = minute_litres(xs)\n    sessions = []\n    i = 0\n    while i < len(mins):\n        if mins[i] > 0:\n            session_sum = 0\n            j = i\n            while j < len(mins) and mins[j] > 0:\n                session_sum += mins[j]\n                j += 1\n            if j - i >= 2:\n                sessions.append(session_sum)\n        i += 1\n    return sessions\n"
+            },
+            "seed": 76,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8935f30c8f8308e37c72f065daf5c56b0a41954e9150da835b9c51047c9f3641"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1016,
+      "output": 110,
+      "product": "def minute_litres(xs):\n    if not xs:\n        return []\n    diffs = []\n    start = xs[0]\n    for i in range(1, len(xs)):\n        diff = (xs[i] - start) % 100\n        if diff < 0:\n            diff += 100\n        diffs.append(diff)\n        start = xs[i]\n    return diffs\n\ndef session_litres(xs):\n    if not xs:\n        return []\n    mins = minute_litres(xs)\n    sessions = []\n    i = 0\n    while i < len(mins):\n        if mins[i] > 0:\n            session_sum = 0\n            j = i\n            while j < len(mins) and mins[j] > 0:\n                session_sum += mins[j]\n                j += 1\n            if j - i >= 2:\n                sessions.append(session_sum)\n        i += 1\n    return sessions\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "session_litres args=[[30, 38, 43, 49, 49, 98, 2, 2]] expected=[19, 53] actual=[19, 11, 53]"
+        ],
+        "failures": [
+          [
+            6,
+            "session_litres args=[[30, 38, 43, 49, 49, 98, 2, 2]] expected=[19, 53] actual=[19, 11, 53]"
+          ]
+        ],
+        "layout": {
+          "minute_litres": {
+            "end": 12,
+            "start": 1,
+            "uses": []
+          },
+          "session_litres": {
+            "end": 30,
+            "start": 14,
+            "uses": [
+              "minute_litres"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 76,
+      "wall_ns": 32003813375
+    },
+    "e153-both": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "705cc26285355bad4b78d7528691ddc79f440b7d9008a5721e16288cc4a9fb31"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e153-both",
+            "inputs": "042f2574aecf8eb0e5b56d4de330a3aff7537aff0b76f0b4254c2f0ebecce4f2"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1927,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 67490780666,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def day_bills(xs):\n",
+              "text": "Return ONLY the full replacement function def day_bills(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"ride_charges\",\"purpose\":\"Return the list of credits charged at each boarding in order, including zero charges.\",\"tests\":[{\"args\":[[10,55,80,101,170,245,312]],\"expected\":[3,0,3,0,1,0,0]},{\"args\":[[1430,1445,1460,1600,2880]],\"expected\":[3,3,0,3,3]},{\"args\":[[3000,3041,3070,3132,3400]],\"expected\":[3,0,3,1,0]}]},{\"name\":\"day_bills\",\"purpose\":\"Return a list of exactly three daily totals in credits, in calendar order, including days without rides.\",\"tests\":[{\"args\":[[10,55,80,101,170,245,312]],\"expected\":[7,0,0]},{\"args\":[[1430,1445,1460,1600,2880]],\"expected\":[3,6,3]},{\"args\":[[3000,3041,3070,3132,3400]],\"expected\":[0,0,7]}]}],\"files\":{\"fares.md\":\"Each boarding costs 3 credits. A rider who pays a positive fare may transfer free of charge for up to and including 60 minutes after that paid boarding. A free transfer does not extend that period. A rider pays at most 7 credits each day, with the fare reduced as necessary to meet the cap. At midnight both the transfer privilege and the day's cap reset.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our tram company needs fares for a three-day festival. The list xs gives the boarding times of a single rider, in strictly increasing order. It contains 0 to 20 integers from 0 through 4319, measured in minutes from midnight at the start of the festival. Each day lasts 1440 minutes.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":2,\"base\":2,\"examples\":[{\"before\":\"passed\",\"example\":1,\"function\":\"day_bills\",\"proposed\":\"day_bills args=[[10, 55, 80, 101, 170, 245, 312]] expected=[7, 0, 0] actual=[9, 0, 0]\"},{\"before\":\"day_bills args=[[1430, 1445, 1460, 1600, 2880]] expected=[3, 6, 3] actual=[3, 3, 3]\",\"example\":2,\"function\":\"day_bills\",\"proposed\":\"passed\"},{\"before\":\"passed\",\"example\":3,\"function\":\"day_bills\",\"proposed\":\"day_bills args=[[3000, 3041, 3070, 3132, 3400]] expected=[0, 0, 7] actual=[0, 0, 9]\"},{\"before\":\"ride_charges args=[[10, 55, 80, 101, 170, 245, 312]] expected=[3, 0, 3, 0, 1, 0, 0] actual=[3, 0, 0, 0, 3, 3, 3]\",\"example\":1,\"function\":\"ride_charges\",\"proposed\":\"ride_charges args=[[10, 55, 80, 101, 170, 245, 312]] expected=[3, 0, 3, 0, 1, 0, 0] actual=[3, 0, 0, 0, 3, 3, 3]\"},{\"before\":\"ride_charges args=[[1430, 1445, 1460, 1600, 2880]] expected=[3, 3, 0, 3, 3] actual=[3, 0, 0, 3, 3]\",\"example\":2,\"function\":\"ride_charges\",\"proposed\":\"ride_charges args=[[1430, 1445, 1460, 1600, 2880]] expected=[3, 3, 0, 3, 3] actual=[3, 0, 0, 3, 3]\"},{\"before\":\"ride_charges args=[[3000, 3041, 3070, 3132, 3400]] expected=[3, 0, 3, 1, 0] actual=[3, 0, 0, 3, 3]\",\"example\":3,\"function\":\"ride_charges\",\"proposed\":\"ride_charges args=[[3000, 3041, 3070, 3132, 3400]] expected=[3, 0, 3, 1, 0] actual=[3, 0, 0, 3, 3]\"}],\"passed_before\":[4,6],\"passed_proposed\":[5],\"proposal\":3}\nActive code:\ndef ride_charges(xs):\n    charges = []\n    for i in range(len(xs)):\n        time = xs[i]\n        day = time // 1440\n        if i == 0:\n            charges.append(3)\n        else:\n            prev_time = xs[i-1]\n            diff = time - prev_time\n            if diff <= 60:\n                charges.append(0)\n            else:\n                charges.append(3)\n    return charges\n\ndef day_bills(xs):\n    if not xs:\n        return [0, 0, 0]\n    \n    daily_totals = [0, 0, 0]\n    current_day = 0\n    transfer_end = -1  # Time when free transfer ends (in minutes from midnight)\n    day_cap = 7  # Maximum credits per day\n    \n    for time in xs:\n        # Determine which day this boarding occurs on\n        day = time // 1440\n        \n        # If this is a new day, we need to check if the previous day's transfer or cap is still active\n        # But since we're processing in order, we just track the current day\n        \n        # Check if this boarding is within the free transfer period of a previous ride\n        if transfer_end > -1 and time <= transfer_end:\n            # This boarding is covered by a free transfer from a previous ride\n            # So it costs 0 credits\n            pass\n        else:\n            # This boarding is not covered by a free transfer\n            # Charge 3 credits, but cap at 7 per day\n            credits = 3\n            if daily_totals[day] + credits > day_cap:\n                credits = day_cap - daily_totals[day]\n            \n            daily_totals[day] += credits\n            \n            # Update the transfer end time (60 minutes after this boarding)\n            transfer_end = time + 60\n    \n    # We need to ensure we have exactly three days, including days with no rides\n    # Fill in any missing days with 0 if they had no rides\n    return [daily_totals[0], daily_totals[1], daily_totals[2]]\n\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1927,
+              "limit": false,
+              "output": 272,
+              "prompt": "7e20e8d699e9a8d166d99a579f8e5a7484ebc0bf1126a7a2eb5e3b13ea7ca1ac",
+              "seed": 74,
+              "text": "    if not xs:\n        return [0, 0, 0]\n    \n    daily_totals = [0, 0, 0]\n    current_day = 0\n    transfer_end = -1  # Time when free transfer ends (in minutes from midnight)\n    day_cap = 7  # Maximum credits per day\n    \n    for time in xs:\n        day = time // 1440\n        \n        # Check if this boarding is within the free transfer period of a previous ride\n        if transfer_end > -1 and time <= transfer_end:\n            # This boarding is covered by a free transfer from a previous ride\n            # So it costs 0 credits\n            continue\n        else:\n            # This boarding is not covered by a free transfer\n            # Charge 3 credits, but cap at 7 per day\n            credits = 3\n            if daily_totals[day] + credits > day_cap:\n                credits = day_cap - daily_totals[day]\n            \n            daily_totals[day] += credits\n            \n            # Update the transfer end time (60 minutes after this boarding)\n            transfer_end = time + 60\n    \n    # Ensure we have exactly three days, including days with no rides\n    return [daily_totals[0], daily_totals[1], daily_totals[2]]\n"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "232465420279a1bf43c88f017333676407c409c47abd7854e3aa8603d2fc35e9"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1927,
+      "output": 272,
+      "product": "def ride_charges(xs):\n    charges = []\n    for i in range(len(xs)):\n        time = xs[i]\n        day = time // 1440\n        if i == 0:\n            charges.append(3)\n        else:\n            prev_time = xs[i-1]\n            diff = time - prev_time\n            if diff <= 60:\n                charges.append(0)\n            else:\n                charges.append(3)\n    return charges\n\ndef day_bills(xs):\n    if not xs:\n        return [0, 0, 0]\n    \n    daily_totals = [0, 0, 0]\n    current_day = 0\n    transfer_end = -1  # Time when free transfer ends (in minutes from midnight)\n    day_cap = 7  # Maximum credits per day\n    \n    for time in xs:\n        day = time // 1440\n        \n        # Check if this boarding is within the free transfer period of a previous ride\n        if transfer_end > -1 and time <= transfer_end:\n            # This boarding is covered by a free transfer from a previous ride\n            # So it costs 0 credits\n            continue\n        else:\n            # This boarding is not covered by a free transfer\n            # Charge 3 credits, but cap at 7 per day\n            credits = 3\n            if daily_totals[day] + credits > day_cap:\n                credits = day_cap - daily_totals[day]\n            \n            daily_totals[day] += credits\n            \n            # Update the transfer end time (60 minutes after this boarding)\n            transfer_end = time + 60\n    \n    # Ensure we have exactly three days, including days with no rides\n    return [daily_totals[0], daily_totals[1], daily_totals[2]]\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "ride_charges args=[[10, 55, 80, 101, 170, 245, 312]] expected=[3, 0, 3, 0, 1, 0, 0] actual=[3, 0, 0, 0, 3, 3, 3]"
+        ],
+        "failures": [
+          [
+            1,
+            "ride_charges args=[[10, 55, 80, 101, 170, 245, 312]] expected=[3, 0, 3, 0, 1, 0, 0] actual=[3, 0, 0, 0, 3, 3, 3]"
+          ],
+          [
+            2,
+            "ride_charges args=[[1430, 1445, 1460, 1600, 2880]] expected=[3, 3, 0, 3, 3] actual=[3, 0, 0, 3, 3]"
+          ],
+          [
+            3,
+            "ride_charges args=[[3000, 3041, 3070, 3132, 3400]] expected=[3, 0, 3, 1, 0] actual=[3, 0, 0, 3, 3]"
+          ],
+          [
+            5,
+            "day_bills args=[[1430, 1445, 1460, 1600, 2880]] expected=[3, 6, 3] actual=[3, 3, 3]"
+          ]
+        ],
+        "layout": {
+          "day_bills": {
+            "end": 47,
+            "start": 17,
+            "uses": []
+          },
+          "ride_charges": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 74,
+      "wall_ns": 72601407225
+    },
+    "e153-current": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "c059ce63fffb0ea22389b0ccd0d7927b21e06bec0307c0a79bd6bb5c020950f0"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e153-current",
+            "inputs": "3e37cd1c3cf33842764d4dbc5f2405c6e2f438267db9e32fef248f1df013eaca"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1574,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 57969356622,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def day_bills(xs):\n",
+              "text": "Return ONLY the full replacement function def day_bills(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"ride_charges\",\"purpose\":\"Return the list of credits charged at each boarding in order, including zero charges.\",\"tests\":[{\"args\":[[10,55,80,101,170,245,312]],\"expected\":[3,0,3,0,1,0,0]},{\"args\":[[1430,1445,1460,1600,2880]],\"expected\":[3,3,0,3,3]},{\"args\":[[3000,3041,3070,3132,3400]],\"expected\":[3,0,3,1,0]}]},{\"name\":\"day_bills\",\"purpose\":\"Return a list of exactly three daily totals in credits, in calendar order, including days without rides.\",\"tests\":[{\"args\":[[10,55,80,101,170,245,312]],\"expected\":[7,0,0]},{\"args\":[[1430,1445,1460,1600,2880]],\"expected\":[3,6,3]},{\"args\":[[3000,3041,3070,3132,3400]],\"expected\":[0,0,7]}]}],\"files\":{\"fares.md\":\"Each boarding costs 3 credits. A rider who pays a positive fare may transfer free of charge for up to and including 60 minutes after that paid boarding. A free transfer does not extend that period. A rider pays at most 7 credits each day, with the fare reduced as necessary to meet the cap. At midnight both the transfer privilege and the day's cap reset.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our tram company needs fares for a three-day festival. The list xs gives the boarding times of a single rider, in strictly increasing order. It contains 0 to 20 integers from 0 through 4319, measured in minutes from midnight at the start of the festival. Each day lasts 1440 minutes.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":2,\"base\":2,\"examples\":[{\"before\":\"passed\",\"example\":1,\"function\":\"day_bills\"},{\"before\":\"day_bills args=[[1430, 1445, 1460, 1600, 2880]] expected=[3, 6, 3] actual=[3, 3, 3]\",\"example\":2,\"function\":\"day_bills\"},{\"before\":\"passed\",\"example\":3,\"function\":\"day_bills\"},{\"before\":\"ride_charges args=[[10, 55, 80, 101, 170, 245, 312]] expected=[3, 0, 3, 0, 1, 0, 0] actual=[3, 0, 0, 0, 3, 3, 3]\",\"example\":1,\"function\":\"ride_charges\"},{\"before\":\"ride_charges args=[[1430, 1445, 1460, 1600, 2880]] expected=[3, 3, 0, 3, 3] actual=[3, 0, 0, 3, 3]\",\"example\":2,\"function\":\"ride_charges\"},{\"before\":\"ride_charges args=[[3000, 3041, 3070, 3132, 3400]] expected=[3, 0, 3, 1, 0] actual=[3, 0, 0, 3, 3]\",\"example\":3,\"function\":\"ride_charges\"}],\"passed_before\":[4,6],\"proposal\":3}\nActive code:\ndef ride_charges(xs):\n    charges = []\n    for i in range(len(xs)):\n        time = xs[i]\n        day = time // 1440\n        if i == 0:\n            charges.append(3)\n        else:\n            prev_time = xs[i-1]\n            diff = time - prev_time\n            if diff <= 60:\n                charges.append(0)\n            else:\n                charges.append(3)\n    return charges\n\ndef day_bills(xs):\n    if not xs:\n        return [0, 0, 0]\n    \n    daily_totals = [0, 0, 0]\n    current_day = 0\n    transfer_end = -1  # Time when free transfer ends (in minutes from midnight)\n    day_cap = 7  # Maximum credits per day\n    \n    for time in xs:\n        # Determine which day this boarding occurs on\n        day = time // 1440\n        \n        # If this is a new day, we need to check if the previous day's transfer or cap is still active\n        # But since we're processing in order, we just track the current day\n        \n        # Check if this boarding is within the free transfer period of a previous ride\n        if transfer_end > -1 and time <= transfer_end:\n            # This boarding is covered by a free transfer from a previous ride\n            # So it costs 0 credits\n            pass\n        else:\n            # This boarding is not covered by a free transfer\n            # Charge 3 credits, but cap at 7 per day\n            credits = 3\n            if daily_totals[day] + credits > day_cap:\n                credits = day_cap - daily_totals[day]\n            \n            daily_totals[day] += credits\n            \n            # Update the transfer end time (60 minutes after this boarding)\n            transfer_end = time + 60\n    \n    # We need to ensure we have exactly three days, including days with no rides\n    # Fill in any missing days with 0 if they had no rides\n    return [daily_totals[0], daily_totals[1], daily_totals[2]]\n\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1574,
+              "limit": false,
+              "output": 297,
+              "prompt": "2ce44d474c90f121196767fe08747dd7402a293856683bd307ce2fccbd463128",
+              "seed": 74,
+              "text": "    if not xs:\n        return [0, 0, 0]\n    \n    daily_totals = [0, 0, 0]\n    current_day = 0\n    transfer_end = -1  # Time when free transfer ends (in minutes from midnight)\n    day_cap = 7  # Maximum credits per day\n    \n    for time in xs:\n        # Determine which day this boarding occurs on\n        day = time // 1440\n        \n        # Check if this boarding is within the free transfer period of a previous ride\n        if transfer_end > -1 and time <= transfer_end:\n            # This boarding is covered by a free transfer from a previous ride\n            # So it costs 0 credits\n            continue\n        else:\n            # This boarding is not covered by a free transfer\n            # Charge 3 credits, but cap at 7 per day\n            credits = 3\n            if daily_totals[day] + credits > day_cap:\n                credits = day_cap - daily_totals[day]\n            \n            daily_totals[day] += credits\n            \n            # Update the transfer end time (60 minutes after this boarding)\n            transfer_end = time + 60\n    \n    # Ensure we have exactly three days, including days with no rides\n    # Days without rides are already handled by initializing daily_totals to zero\n    return [daily_totals[0], daily_totals[1], daily_totals[2]]\n"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "50722ce17788309a8069fbaaf11133ef58f8de7a632d2c02aa9ad13f6665c9e7"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1574,
+      "output": 297,
+      "product": "def ride_charges(xs):\n    charges = []\n    for i in range(len(xs)):\n        time = xs[i]\n        day = time // 1440\n        if i == 0:\n            charges.append(3)\n        else:\n            prev_time = xs[i-1]\n            diff = time - prev_time\n            if diff <= 60:\n                charges.append(0)\n            else:\n                charges.append(3)\n    return charges\n\ndef day_bills(xs):\n    if not xs:\n        return [0, 0, 0]\n    \n    daily_totals = [0, 0, 0]\n    current_day = 0\n    transfer_end = -1  # Time when free transfer ends (in minutes from midnight)\n    day_cap = 7  # Maximum credits per day\n    \n    for time in xs:\n        # Determine which day this boarding occurs on\n        day = time // 1440\n        \n        # Check if this boarding is within the free transfer period of a previous ride\n        if transfer_end > -1 and time <= transfer_end:\n            # This boarding is covered by a free transfer from a previous ride\n            # So it costs 0 credits\n            continue\n        else:\n            # This boarding is not covered by a free transfer\n            # Charge 3 credits, but cap at 7 per day\n            credits = 3\n            if daily_totals[day] + credits > day_cap:\n                credits = day_cap - daily_totals[day]\n            \n            daily_totals[day] += credits\n            \n            # Update the transfer end time (60 minutes after this boarding)\n            transfer_end = time + 60\n    \n    # Ensure we have exactly three days, including days with no rides\n    # Days without rides are already handled by initializing daily_totals to zero\n    return [daily_totals[0], daily_totals[1], daily_totals[2]]\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "ride_charges args=[[10, 55, 80, 101, 170, 245, 312]] expected=[3, 0, 3, 0, 1, 0, 0] actual=[3, 0, 0, 0, 3, 3, 3]"
+        ],
+        "failures": [
+          [
+            1,
+            "ride_charges args=[[10, 55, 80, 101, 170, 245, 312]] expected=[3, 0, 3, 0, 1, 0, 0] actual=[3, 0, 0, 0, 3, 3, 3]"
+          ],
+          [
+            2,
+            "ride_charges args=[[1430, 1445, 1460, 1600, 2880]] expected=[3, 3, 0, 3, 3] actual=[3, 0, 0, 3, 3]"
+          ],
+          [
+            3,
+            "ride_charges args=[[3000, 3041, 3070, 3132, 3400]] expected=[3, 0, 3, 1, 0] actual=[3, 0, 0, 3, 3]"
+          ],
+          [
+            5,
+            "day_bills args=[[1430, 1445, 1460, 1600, 2880]] expected=[3, 6, 3] actual=[3, 3, 3]"
+          ]
+        ],
+        "layout": {
+          "day_bills": {
+            "end": 49,
+            "start": 17,
+            "uses": []
+          },
+          "ride_charges": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 74,
+      "wall_ns": 66257207273
+    }
+  },
+  "results": {
+    "e140-both": {
+      "admissible": false,
+      "base": 3,
+      "donor": 4,
+      "independent": {
+        "after": 17,
+        "before": 22,
+        "gained": 0,
+        "lost": 5,
+        "total": 24
+      },
+      "new_in_donor": [
+        6
+      ],
+      "observed": true,
+      "passed": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "public_pass": false,
+      "retained_and_recovered": false,
+      "target": "act_places",
+      "technical": {
+        "checked": 16,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "witnessed_before": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "e140-current": {
+      "admissible": false,
+      "base": 3,
+      "donor": 4,
+      "independent": {
+        "after": 17,
+        "before": 22,
+        "gained": 0,
+        "lost": 5,
+        "total": 24
+      },
+      "new_in_donor": [
+        6
+      ],
+      "observed": true,
+      "passed": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "public_pass": false,
+      "retained_and_recovered": false,
+      "target": "act_places",
+      "technical": {
+        "checked": 16,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "witnessed_before": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "e148-both": {
+      "admissible": true,
+      "base": 2,
+      "donor": 3,
+      "independent": {
+        "after": 19,
+        "before": 19,
+        "gained": 0,
+        "lost": 0,
+        "total": 24
+      },
+      "new_in_donor": [
+        6
+      ],
+      "observed": true,
+      "passed": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "public_pass": false,
+      "retained_and_recovered": false,
+      "target": "session_litres",
+      "technical": {
+        "checked": 18,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "witnessed_before": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "e148-current": {
+      "admissible": true,
+      "base": 2,
+      "donor": 3,
+      "independent": {
+        "after": 19,
+        "before": 19,
+        "gained": 0,
+        "lost": 0,
+        "total": 24
+      },
+      "new_in_donor": [
+        6
+      ],
+      "observed": true,
+      "passed": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "public_pass": false,
+      "retained_and_recovered": false,
+      "target": "session_litres",
+      "technical": {
+        "checked": 18,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "witnessed_before": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "e153-both": {
+      "admissible": true,
+      "base": 2,
+      "donor": 3,
+      "independent": {
+        "after": 20,
+        "before": 20,
+        "gained": 0,
+        "lost": 0,
+        "total": 32
+      },
+      "new_in_donor": [
+        5
+      ],
+      "observed": true,
+      "passed": [
+        4,
+        6
+      ],
+      "public_pass": false,
+      "retained_and_recovered": false,
+      "target": "day_bills",
+      "technical": {
+        "checked": 1,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "witnessed_before": [
+        4,
+        6
+      ]
+    },
+    "e153-current": {
+      "admissible": true,
+      "base": 2,
+      "donor": 3,
+      "independent": {
+        "after": 20,
+        "before": 20,
+        "gained": 0,
+        "lost": 0,
+        "total": 32
+      },
+      "new_in_donor": [
+        5
+      ],
+      "observed": true,
+      "passed": [
+        4,
+        6
+      ],
+      "public_pass": false,
+      "retained_and_recovered": false,
+      "target": "day_bills",
+      "technical": {
+        "checked": 1,
+        "errors": [
+          "program"
+        ],
+        "verdict": "Fail"
+      },
+      "witnessed_before": [
+        4,
+        6
+      ]
+    }
+  }
+}
