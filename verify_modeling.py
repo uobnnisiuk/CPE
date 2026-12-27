@@ -76,6 +76,7 @@ def check(era, private=None):
             scripts["units"] = ["study_units152.py",era]
         if private and era=="e153":
             scripts["movement"] = ["study_movement153.py",*exams]
+            scripts["previous"] = ["study_movement153.py",private/"e148"/"exam","e148"]
         if era=="e151":
             scripts["series"] = ["study_series140.py","146","152","150"]
             scripts["diagnostic"] = ["cross_e151.py","check",destination/"counterfactual.json",*exams]

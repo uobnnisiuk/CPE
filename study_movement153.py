@@ -59,4 +59,6 @@ def study(root, exam):
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(study(Path("records/e153"),Path(sys.argv[1]))))
+    era = "e153" if len(sys.argv)==2 else sys.argv[2]
+    require(era in ("e148","e153"),"outside study")
+    sys.stdout.buffer.write(encode(study(Path("records")/era,Path(sys.argv[1]))))
