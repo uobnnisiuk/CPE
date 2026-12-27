@@ -1,0 +1,181 @@
+{
+  "api": [
+    {
+      "name": "disk_reads",
+      "purpose": "Return a list with one page number for each disk read in time order, including repeats. Return [] if there were no disk reads.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              4,
+              6,
+              2,
+              8,
+              4
+            ]
+          ],
+          "expected": [
+            2,
+            4,
+            6,
+            8,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              -1,
+              4,
+              1,
+              0,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              -3,
+              1,
+              -1,
+              2,
+              -2,
+              4,
+              4,
+              -1,
+              4
+            ]
+          ],
+          "expected": [
+            3,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              -7,
+              7,
+              5,
+              4,
+              -5,
+              -4,
+              0,
+              7
+            ]
+          ],
+          "expected": [
+            7,
+            5,
+            4,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cached_pages",
+      "purpose": "Return the list of pages in the cache at the end of the session, from least recently viewed to most recently viewed. Include protected pages. Return [] for an empty cache.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              4,
+              6,
+              2,
+              8,
+              4
+            ]
+          ],
+          "expected": [
+            2,
+            8,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              -1,
+              4,
+              1,
+              0,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              -3,
+              1,
+              -1,
+              2,
+              -2,
+              4,
+              4,
+              -1,
+              4
+            ]
+          ],
+          "expected": [
+            3,
+            2,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              -7,
+              7,
+              5,
+              4,
+              -5,
+              -4,
+              0,
+              7
+            ]
+          ],
+          "expected": [
+            5,
+            4,
+            7
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "cache.md": "The cache starts empty and holds up to three different pages.\nA positive command views that page. If already cached, it becomes the most recently viewed and keeps its protection setting. This needs no disk read.\nIf the requested page is absent, read it once from disk. If three protected pages occupy the cache, leave the cache unchanged. Otherwise, add the new page as the most recently viewed, initially unprotected. When space is needed, first remove the least recently viewed unprotected page.\nA negative command switches protection on or off for the page with that absolute number. Ignore it if the page is absent from the cache. Zero removes every unprotected page from the cache. Neither command counts as a view or a disk read."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our atlas app keeps recently viewed map pages in memory to save disk reads. We need to replay a session and check what stays in memory. The list xs contains 0 to 20 commands in time order. Each command is an integer from -9 through 9. The pages are numbered 1 to 9."
+}

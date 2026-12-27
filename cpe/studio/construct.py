@@ -469,7 +469,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
     """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
     proposed = current()["number"]
-    extended = cell.mode in ("renewlong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
+    extended = cell.mode in ("renewlong","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
     left = session.allowance(cell)["calls"] if extended else 4
     last, memory, identical = None, [], 0
     measured = None
@@ -488,7 +488,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
-        task = frontier(order, d) if cell.mode not in ("retrywhole","renewlong") else None
+        task = frontier(order, d) if cell.mode not in ("retrywhole","renewlong","comparelong") else None
         name = task[0] if task and stalled<2 else ""
         choice = apply_pair(pair,d) if pair and not stalled else None
         provider = None
@@ -522,7 +522,12 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             packet += ("\nThe observations describe this code, not guaranteed answers. "
                        "If the cause is elsewhere, change the repair scope now.")
         msg = branching.instructions(order, plan=plan)
-        if cell.mode == "comparetrial" and previous_trial:
+        # At a plateau periodically drop the prior explanation and implementation.
+        # A mixed result still gets an immediate chance to inform the next attempt.
+        compare = cell.mode == "comparetrial" or (cell.mode == "comparelong"
+                  and (stalled % 3 != 0 or not stalled or
+                       (previous_trial and previous_trial[1]["added"])))
+        if compare and previous_trial:
             before, attempt = previous_trial
             packet = comparison_prompt(d, before, attempt)
             trial = put("comparison", dict(base=before["candidate"], proposal=attempt["candidate"],
