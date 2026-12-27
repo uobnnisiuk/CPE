@@ -86,6 +86,20 @@ def applications(z, key):
             trace.append(dict(step=kind,selected=v["number"],at=v["proposed"],
                               target=v["failed"].get("target"),operations=len(pairs),executions=executions,
                               measured=sum(int(p["measured"]) for p in pairs)))
+        if kind=="paired":
+            from cpe.studio import construct
+            procedure = graph.get(v["conditions"])["value"]
+            basis = graph.get(procedure["base"])["value"]
+            sample = basis["failed"]["actual"][0]
+            obs = graph.get(v["observation"])["value"]
+            wrapper = construct.paired_check(procedure["source"],sample["expected"],sample["value"])
+            require(procedure["order"]==version(order) and sample["measured"] and
+                    procedure["name"]==sample["function"] and basis["number"]==active and
+                    obs["xs"]==basis["failed"]["required"]["args"][0] and
+                    obs["files"]=={"probe.py":version(wrapper)} and obs["entry"]=="probe" and
+                    attempts[v["observation"]][1]==version([{"probe.py":wrapper},"probe",obs["xs"]])
+                    and v["outcome"]==construct.distinguish(obs["result"]),"property check")
+            trace.append(dict(step=kind,unit=procedure["name"],outcome=v["outcome"],selected=active))
         if kind=="interface-model":
             require(v["order"]==version(order),"changed order")
             trace.append(dict(step=kind,first=(v["plan"] or {}).get("first")))
@@ -187,7 +201,7 @@ def applications(z, key):
 
 
 def study(era):
-    require(era in ("e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147"),"cohort")
+    require(era in ("e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148"),"cohort")
     root = Path("records")/era
     rows = report(era)
     require(encode(rows)==read(root/"workshop.json"),"workshop drift")

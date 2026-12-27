@@ -135,11 +135,67 @@ def examine(cell,order,d,task,stalled,put,observe,proposed):
     return situation,ref
 
 
+def paired_check(source, expected, actual):
+    """Only JSON values from the contract and workbench. No model-generated wrapper."""
+    return ("def probe(xs):\n    return [accepts([xs, "+repr(expected)+
+            "]), accepts([xs, "+repr(actual)+"])]\n\n"+source)
+
+
+def distinguish(result):
+    """A public example can refute a checker, never certify its general validity."""
+    pair = result.get("value")
+    if (not result["ok"] or type(pair) is not list or len(pair)!=2 or
+            not all(type(row) is dict and row and all(
+                key.strip() and type(v) is bool for key,v in row.items()) for row in pair)
+            or pair[0].keys()!=pair[1].keys()):
+        return "unobserved"
+    if not all(pair[0].values()):
+        return "rejects required output"
+    if all(pair[1].values()):
+        return "misses public failure"
+    return "separates this pair"
+
+
+def contrast(order,evidence,base,put,infer,observe):
+    from . import lab_worker, relay
+    name = evidence["target"]
+    xs = evidence["required"]["args"][0]
+    sample = evidence["actual"][0]
+    expected,actual = sample["expected"],sample["value"]
+    header = "def accepts(xs):\n"
+    prompt = ("Given the contract as data, derive independent conditions for an arbitrary "
+              "output of "+name+". Input xs is [original_input, proposed_output]. Unpack it. "
+              "Compute required properties from the original input. Return a flat dict of "
+              "short test names to booleans. True means satisfied. Check requirements "
+              "separately. Do not fit examples. Complete only this indented function body. "
+              "No other functions, imports, input mutation, prints or exceptions. Builtins: "+
+              " ".join(sorted(branching.BUILTINS))+". Methods: "+
+              " ".join(sorted(branching.METHODS))+".\n"+io.compact(order))
+    source = header+infer("properties","L1",dict(format="python",start=header,text=prompt),1200)
+    ref = put("properties",dict(order=version(order),base=base,source=source,name=name),base)
+    program = {"probe.py":paired_check(source,expected,actual)}
+    if not lab_worker.valid(program,"probe",xs):
+        put("discard",dict(reason="invalid experiment"),ref)
+        return ""
+    result,obs = observe(program,"probe",xs,private=True)
+    outcome = distinguish(result)
+    put("paired",dict(conditions=ref,observation=obs,outcome=outcome),ref,obs)
+    if outcome!="separates this pair":
+        return "\nThe auxiliary check "+outcome+". Derive the rule afresh from the contract."
+    return ("\nA provisional experiment distinguished this one example. Inspect the "
+            "first conflicting relation and construct a general algorithm for it. "
+            "Recheck other conditions independently. Do not submit the experiment.\n"+
+            relay.clip(source,2400)+"\n[required,actual] results: "+
+            relay.clip(io.compact(result["value"]),900))
+
+
 def replicate(cell, order, current, put, integrate, infer, observe=None):
-    """Matched retry budget. Only reprobe receives execution evidence."""
+    """Matched retry budget. A generated experiment consumes one of the four calls."""
     stalled = 0
     proposed = current()["number"]
-    for _ in range(4):
+    left = 4
+    investigated = set()
+    while left:
         d = current()
         if d["screen"]["verdict"] == "Pass":
             return "public examples met"
@@ -150,8 +206,23 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         plan = dict(route="local", target=name) if name else None
         msg = branching.instructions(order, plan=plan)
         head = ""
-        if cell.mode=="reprobe":
+        if cell.mode in ("reprobe","exemplify"):
             evidence,anchor = examine(cell,order,d,task,stalled,put,observe,proposed)
+            extra = ""
+            if cell.mode=="exemplify":
+                observed = evidence.get("actual",[])
+                if (name and name not in investigated and observed and observed[0]["measured"]
+                        and version(observed[0]["expected"])!=version(observed[0]["value"])
+                        and left>=2 and reinvest.fits(cell,[1200,1600],2)):
+                    investigated.add(name)
+                    left -= 1
+                    extra = contrast(order,evidence,anchor,put,infer,observe)
+                if stalled and not extra:
+                    # Return to the original specification instead of carrying a bad rule.
+                    extra = "\nReconstruct independently. Use only the specified interface names and permitted calls."
+                    evidence = dict(issue=evidence["issue"])
+                if not reinvest.fits(cell,[1600],1):
+                    return "reserve"
             msg["text"] += ("\nFrom the original contract, derive the operations on the "
                             "reported input. Reconcile any differences with the actual run "
                             "below. Intermediate values and names may reflect a wrong rule "
@@ -159,7 +230,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
                             "Drop unsupported assumptions, preserve established behavior. "
                             "If execution was refused, correct the interface first. "
                             "No hard-coded examples. Return only code.\n"+
-                            io.compact(evidence))
+                            io.compact(evidence)+extra)
             if stalled:
                 msg["text"] += "\nUse a different representation and algorithm."
             put("reconstruction",dict(observation=anchor,unit=name or None),anchor)
@@ -168,6 +239,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             msg["text"] += "\nOnly the function body remains to be completed. No other definitions."
         msg["text"] = msg["text"].replace("<|", "< |")
         reply = infer("retry", "L1", msg, 1600)
+        left -= 1
         ref = put("scope", dict(base=d["candidate"], unit=name or None, stalled=stalled,
                                message=version(msg), response=version(reply)), d["candidate"])
         source = reply if head and reply.lstrip().startswith(head.rstrip()) else head+reply

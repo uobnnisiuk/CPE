@@ -1,0 +1,133 @@
+{
+  "api": [
+    {
+      "name": "minute_litres",
+      "purpose": "Return a list of the litres used in each minute in time order, including dry minutes. The first reading is the starting level.",
+      "tests": [
+        {
+          "args": [
+            [
+              98,
+              1,
+              5,
+              5,
+              8,
+              8,
+              11,
+              15
+            ]
+          ],
+          "expected": [
+            3,
+            4,
+            0,
+            3,
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              4,
+              4,
+              7
+            ]
+          ],
+          "expected": [
+            0,
+            4,
+            0,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              30,
+              38,
+              43,
+              49,
+              49,
+              98,
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            8,
+            5,
+            6,
+            0,
+            49,
+            4,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session_litres",
+      "purpose": "Return a list of the total litres used in each session that qualifies for the report, in time order.",
+      "tests": [
+        {
+          "args": [
+            [
+              98,
+              1,
+              5,
+              5,
+              8,
+              8,
+              11,
+              15
+            ]
+          ],
+          "expected": [
+            7,
+            7
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              4,
+              4,
+              7
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              30,
+              38,
+              43,
+              49,
+              49,
+              98,
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            19,
+            53
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "watering.md": "A watering session is a maximal run of consecutive minutes with positive usage. A single dry minute separates sessions. The session report covers every session lasting at least two minutes, including one that continues through the final minute."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our greenhouse records a water meter reading at the start of a shift and at the end of every minute after that. The list xs holds 1 to 20 readings in time order. Each reading is an integer from 0 to 99. The meter advances one step per litre and rolls from 99 to 0. We use between 0 and 99 whole litres in any one minute."
+}

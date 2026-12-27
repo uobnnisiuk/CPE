@@ -35,3 +35,31 @@ class Construction(unittest.TestCase):
         data, r = self.produce("construct",["bad",lab.GOOD])
         self.assertEqual(r["status"],"Review")
         self.assertFalse(events(data,"measurement"))
+
+
+class Example(unittest.TestCase):
+    produce = lab.LabIntegration.produce
+
+    def test_use_disagreement(self):
+        data,r = self.produce("exemplify",[lab.BAD,
+            "    return {'double':xs[1]==2*len(xs[0])}", "    return 2*size(xs)"])
+        self.assertEqual(events(data,"paired")[0]["outcome"],"separates this pair")
+        self.assertIn("double",self.messages[-1])
+        self.assertEqual((r["status"],r["calls"]),("Review",3))
+        a,b = data["attempts"]
+        self.assertEqual(a["sources"]["size"],b["sources"]["size"])
+
+    def test_do_not_pass_known_bad_condition(self):
+        data,r = self.produce("exemplify",[lab.BAD,
+            "    return {'bad_rule':False}", "    return 2*size(xs)"])
+        self.assertEqual(events(data,"paired")[0]["outcome"],"rejects required output")
+        self.assertNotIn("bad_rule",self.messages[-1])
+        self.assertEqual(r["status"],"Review")
+
+    def test_separate(self):
+        from cpe.studio.construct import distinguish
+        self.assertEqual(distinguish(dict(ok=True,value=[{"a":True}]*2)),"misses public failure")
+        for pair in (None,[],[{},{}],[{"a":1},{"a":0}],[{"a":True},{"b":False}]):
+            self.assertEqual(distinguish(dict(ok=True,value=pair)),"unobserved")
+        data,r = self.produce("exemplify",[lab.GOOD])
+        self.assertEqual(r["calls"],1)
