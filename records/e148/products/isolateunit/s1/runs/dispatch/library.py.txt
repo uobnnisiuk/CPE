@@ -1,0 +1,68 @@
+def minute_litres(xs):
+    if not xs:
+        return []
+    
+    # Compute the difference between consecutive readings to get litres per minute
+    diffs = []
+    for i in range(1, len(xs)):
+        diff = (xs[i] - xs[i-1]) % 100
+        if diff < 0:
+            diff += 100
+        diffs.append(diff)
+    
+    # The first reading is the starting level, so we include it as the initial level
+    # The first minute's usage is from start to first reading
+    result = [xs[0]]  # This is not correct; we need to compute per-minute usage
+    
+    # Correct approach: usage in each minute is (current - previous) mod 100
+    # But since we are given readings at the start of each minute, the usage in minute i
+    # is (reading[i] - reading[i-1]) mod 100, with the first minute being (reading[0] - 0)
+    # However, the problem states: "The first reading is the starting level"
+    # So usage in minute 0 is (reading[1] - reading[0]) mod 100
+    # But actually, the readings are at the start of each minute, so:
+    # Usage in minute i = (reading[i+1] - reading[i]) mod 100
+    
+    # We need to compute usage for each minute from 0 to len(xs)-2
+    # and include dry minutes (0) when usage is 0
+    
+    # Start with the first minute's usage
+    result = []
+    for i in range(len(xs) - 1):
+        diff = (xs[i+1] - xs[i]) % 100
+        if diff < 0:
+            diff += 100
+        result.append(diff)
+    
+    # Add the last minute's usage? No, we only have readings at start of each minute
+    # So we have one reading per minute, and usage in minute i is (reading[i+1] - reading[i])
+    # But the problem says "including dry minutes", so if a minute has 0 usage, it's included
+    
+    # We already computed all minute usages from minute 0 to minute n-2
+    # So we return the list of usages in time order
+    
+    return result
+
+def session_litres(xs):
+    if not xs:
+        return []
+    
+    # Compute minute litres using the provided minute_litres function
+    minute_litres_vals = minute_litres(xs)
+    
+    # Group consecutive positive values into sessions
+    sessions = []
+    i = 0
+    while i < len(minute_litres_vals):
+        if minute_litres_vals[i] > 0:
+            session = []
+            start = i
+            while i < len(minute_litres_vals) and minute_litres_vals[i] > 0:
+                session.append(minute_litres_vals[i])
+                i += 1
+            # Only include sessions of at least two minutes
+            if len(session) >= 2:
+                sessions.append(sum(session))
+        else:
+            i += 1
+    
+    return sessions
