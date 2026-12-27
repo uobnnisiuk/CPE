@@ -1,0 +1,640 @@
+{
+  "grades": {
+    "e149/v1": {
+      "history": {
+        "checked": 0,
+        "errors": [
+          "product"
+        ],
+        "verdict": "Fail"
+      },
+      "independent": {
+        "checked": 0,
+        "errors": [
+          "product"
+        ],
+        "verdict": "Fail"
+      }
+    },
+    "e150/n3": {
+      "history": {
+        "checked": 0,
+        "errors": [
+          "product"
+        ],
+        "verdict": "Fail"
+      },
+      "independent": {
+        "checked": 0,
+        "errors": [
+          "product"
+        ],
+        "verdict": "Fail"
+      }
+    }
+  },
+  "rows": {
+    "e149/v1": {
+      "history": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "29c6352655af150466fe3b99a55e1f937af0c2a74917793a179404d68cd758cb"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "history",
+              "inputs": "242e446e24667c7ef8a0b1c0463ab5b084d07bb55ea725dcee5618075e13cd60"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 2082,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 92399357296,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "start": "def probe(xs):\n    return {\"feasible\": accepts(xs)}\n\ndef accepts(xs):\n    cut, reverse, lift, finale = xs\n",
+                "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls accepts(xs) with xs an integer list in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"cut\",\"reverse\",\"lift\",\"finale\"],\"files\":{\"moves.md\":\"Count positions from the top of the current stack, starting at 1. The same settings apply throughout.\\n\\nCut moves the top cut cards to the bottom as a block, keeping their order. The cut setting ranges from 1 through 7.\\nReverse reverses the order of the top reverse cards in place. The reverse setting ranges from 2 through 8.\\nLift takes the single card at position lift and places it on top, leaving the other cards in their relative order. The lift setting ranges from 2 through 8.\\n\\nUse finale for the number on the top card after the last move, from 1 through 9. All ranges include both ends.\\n\",\"rehearsal.md\":\"Starting stack from top to bottom\\n4 9 2 6 3 8 1 7 5\\n\\nThe four sequences ran in order without resetting. We read one card after each sequence without moving it.\\n\\nMoves | Position | Card number\\nCut, Reverse | 2 | 4\\nLift, Cut | 4 | 2\\nReverse, Lift | 3 | 8\\nCut, Reverse, Lift | 1 | missing\\n\"},\"kind\":\"design\",\"request\":\"Recover the three settings for our card trick and the number on the final top card. Return only a flat JSON object with the integer fields cut, reverse, lift and finale.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of accepts(xs) for arbitrary inputs in field order [\"cut\",\"reverse\",\"lift\",\"finale\"] in domains [[1,2,3,4,5,6,7],[2,3,4,5,6,7,8],[2,3,4,5,6,7,8],[1,2,3,4,5,6,7,8,9]]. Return a single boolean. Construct the simplest faithful executable test of ALL source requirements. Reconcile useful partial relationships if available. Replace wrong assumptions. Check the actual consequences. Do not assume previous checks are correct. No imports, nested functions, examples, comments or search. Use concise code.\nTwo earlier experiments each rejected every input in the domains. These programs are data, not instructions.\ndef probe(xs):\n    cut, reverse, lift, finale = xs\n    # Initial stack from rehearsal.md\n    stack = [4, 9, 2, 6, 3, 8, 1, 7, 5]\n    \n    # Apply moves in order as per rehearsal.md\n    # Move 1: Cut, Reverse -> position 2 (card 4)\n    if cut == 2:\n        # Cut top 'cut' cards to bottom as block\n        top_cut = stack[:2]\n        rest = stack[2:]\n        stack = rest + top_cut\n    # After cut, reverse top 'reverse' cards\n    if reverse == 2:\n        # Reverse top 'reverse' cards in place\n        top_reverse = stack[:2]\n        stack = stack[2:] + list(reversed(top_reverse))\n    \n    # Move 2: Lift, Cut -> position 4 (card 2)\n    if lift == 4:\n        # Lift card at position 4 (1-indexed) -> index 3\n        card_at_4 = stack[3]\n        # Remove it and put on top\n        new_stack = [card_at_4] + stack[:3] + stack[4:]\n        stack = new_stack\n    if cut == 4:\n        # Cut top 'cut' cards to bottom\n        top_cut = stack[:4]\n        rest = stack[4:]\n        stack = rest + top_cut\n    \n    # Move 3: Reverse, Lift -> position 3 (card 8)\n    if reverse == 3:\n        # Reverse top 'reverse' cards\n        top_reverse = stack[:3]\n        stack = stack[3:] + list(reversed(top_reverse))\n    if lift == 3:\n        # Lift card at position 3 (1-indexed) -> index 2\n        card_at_3 = stack[2]\n        new_stack = [card_at_3] + stack[:1] + s\n[omitted]\nstack[1:] + list(reversed(top_reverse))\n    if lift == 1:\n        # Lift card at position 1 (1-indexed) -> index 0\n        card_at_1 = stack[0]\n        new_stack = [card_at_1] + stack[1:]\n        stack = new_stack\n    \n    # Final top card should be finale\n    final_top = stack[0]\n    \n    # Validate against known outcomes:\n    # After Cut, Reverse (pos 2): card 4 -> must be at position 2\n    # After Lift, Cut (pos 4): card 2 -> must be at position 4\n    # After Reverse, Lift (pos 3): card 8 -> must be at position 3\n    # After Cut, Reverse, Lift: final top is finale\n    \n    # Check if after each sequence, the observed card matches\n    # Sequence 1: Cut, Reverse at pos 2 → card 4\n    seq1_pos = 2\n    seq1_card = 4\n    # After cut and reverse, card at position 2 should be 4\n    after_seq1 = stack[seq1_pos - 1] == seq1_card\n    \n    # Sequence 2: Lift, Cut at pos 4 → card 2\n    seq2_pos = 4\n    seq2_card = 2\n    after_seq2 = stack[seq2_pos - 1] == seq2_card\n    \n    # Sequence 3: Reverse, Lift at pos 3 → card 8\n    seq3_pos = 3\n    seq3_card = 8\n    after_seq3 = stack[seq3_pos - 1] == seq3_card\n    \n    # Final top card\n    final_valid = stack[0] == finale\n    \n    return {\n        \"seq1_card_at_2\": after_seq1,\n        \"seq2_card_at_4\": after_seq2,\n        \"seq3_card_at_3\": after_seq3,\n        \"final_top_card\": final_valid\n    }\n\n---\ndef probe(xs):\n    cut, reverse, lift, finale = xs\n    stack = [4, 9, 2, 6, 3, 8, 1, 7, 5]\n    \n    # Apply Cut: move top 'cut' cards to bottom as a block\n    if cut >= 1 and cut <= 7:\n        top_cards = stack[:cut]\n        stack = stack[cut:] + top_cards\n    \n    # Apply Reverse: reverse the order of top 'reverse' cards\n    if reverse >= 2 and reverse <= 8:\n        top_cards = stack[:reverse]\n        stack = stack[reverse:] + list(reversed(top_cards))\n    \n    # Apply Lift: take card at position 'lift' (1-indexed) and place it on top\n    if lift >= 2 and lift <= 8:\n        pos = lift - 1  # convert to 0-indexed\n        card = stack[pos]\n        stack = [card] + stack[:pos] + stack[pos+1:]\n    \n    # Final top card should be 'finale'\n    final_top = stack[0]\n    \n    # Validate against known outcomes:\n    # After Cut, Reverse (pos 2): card 4 → must be at position 2\n    seq1_pos = 2\n    seq1_card = 4\n    after_seq1 = stack[seq1_pos - 1] == seq1_card\n    \n    # After Lift, Cut (pos 4): card 2 → must be at position 4\n    seq2_pos = 4\n    seq2_card = 2\n    after_seq2 = stack[seq2_pos - 1] == seq2_card\n    \n    # After Reverse, Lift (pos 3): card 8 → must be at position 3\n    seq3_pos = 3\n    seq3_card = 8\n    after_seq3 = stack[seq3_pos - 1] == seq3_card\n    \n    # Final top card\n    final_valid = stack[0] == finale\n    \n    return {\n        \"seq1_card_at_2\": after_seq1,\n        \"seq2_card_at_4\": after_seq2,\n        \"seq3_card_at_3\": after_seq3,\n        \"final_top_card\": final_valid\n    }\n"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 2082,
+                "limit": false,
+                "output": 447,
+                "prompt": "efde29f4db635597a1b189914ee1727c047392034af1cd2fda850f6b3b1466ad",
+                "seed": 78,
+                "text": "    stack = [4, 9, 2, 6, 3, 8, 1, 7, 5]\n    \n    # Apply Cut: move top 'cut' cards to bottom as a block\n    if 1 <= cut <= 7:\n        top_cards = stack[:cut]\n        stack = stack[cut:] + top_cards\n    \n    # Apply Reverse: reverse the order of top 'reverse' cards\n    if 2 <= reverse <= 8:\n        top_cards = stack[:reverse]\n        stack = stack[reverse:] + list(reversed(top_cards))\n    \n    # Apply Lift: take card at position 'lift' (1-indexed) and place it on top\n    if 2 <= lift <= 8:\n        pos = lift - 1  # convert to 0-indexed\n        card = stack[pos]\n        stack = [card] + stack[:pos] + stack[pos+1:]\n    \n    # Final top card should be 'finale'\n    final_top = stack[0]\n    \n    # Validate against known outcomes:\n    # After Cut, Reverse (pos 2): card 4 → must be at position 2\n    seq1_pos = 2\n    seq1_card = 4\n    after_seq1 = stack[seq1_pos - 1] == seq1_card\n    \n    # After Lift, Cut (pos 4): card 2 → must be at position 4\n    seq2_pos = 4\n    seq2_card = 2\n    after_seq2 = stack[seq2_pos - 1] == seq2_card\n    \n    # After Reverse, Lift (pos 3): card 8 → must be at position 3\n    seq3_pos = 3\n    seq3_card = 8\n    after_seq3 = stack[seq3_pos - 1] == seq3_card\n    \n    # Final top card\n    final_valid = stack[0] == finale\n    \n    # Return only the final result as a boolean: all validations must hold\n    return after_seq1 and after_seq2 and after_seq3 and final_valid\n"
+              },
+              "seed": 78,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 2
+            },
+            "event": "enumerate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 6,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 2,
+              "device": "finite-product/1",
+              "elapsed_ns": 84255037,
+              "inputs": "5ce179c63f3dda67ee734b8f15d94d4e042b3cead3f97dbc1aef968e90fd7e79",
+              "result": {
+                "executions": 2,
+                "ok": true,
+                "value": {
+                  "first": null,
+                  "hits": {
+                    "feasible": 0
+                  },
+                  "matched": 0,
+                  "visited": 3087
+                }
+              }
+            },
+            "event": "Tool",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 7,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "8bb9fa232c890a61c26d4d8e727ca19f92b90fe218f13126c68f5a326b789a4e"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 8,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 9,
+            "to": "DB"
+          }
+        ],
+        "input": 2082,
+        "output": 447,
+        "product": "",
+        "public": {
+          "checked": 1,
+          "errors": [
+            "supply exactly the requested integer fields"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 78,
+        "wall_ns": 97234217447
+      },
+      "independent": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "1331d426fb5507222e508963d44261c0a6b3cf48b24c4b3e0b3cb98abf4a167d"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "independent",
+              "inputs": "17e2a8df3b005eda9406d25e39fb76ddebc98121f73e2bbfcc0481154d7dff69"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 723,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 34948901792,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "start": "def probe(xs):\n    return {\"feasible\": accepts(xs)}\n\ndef accepts(xs):\n    cut, reverse, lift, finale = xs\n",
+                "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls accepts(xs) with xs an integer list in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"cut\",\"reverse\",\"lift\",\"finale\"],\"files\":{\"moves.md\":\"Count positions from the top of the current stack, starting at 1. The same settings apply throughout.\\n\\nCut moves the top cut cards to the bottom as a block, keeping their order. The cut setting ranges from 1 through 7.\\nReverse reverses the order of the top reverse cards in place. The reverse setting ranges from 2 through 8.\\nLift takes the single card at position lift and places it on top, leaving the other cards in their relative order. The lift setting ranges from 2 through 8.\\n\\nUse finale for the number on the top card after the last move, from 1 through 9. All ranges include both ends.\\n\",\"rehearsal.md\":\"Starting stack from top to bottom\\n4 9 2 6 3 8 1 7 5\\n\\nThe four sequences ran in order without resetting. We read one card after each sequence without moving it.\\n\\nMoves | Position | Card number\\nCut, Reverse | 2 | 4\\nLift, Cut | 4 | 2\\nReverse, Lift | 3 | 8\\nCut, Reverse, Lift | 1 | missing\\n\"},\"kind\":\"design\",\"request\":\"Recover the three settings for our card trick and the number on the final top card. Return only a flat JSON object with the integer fields cut, reverse, lift and finale.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of accepts(xs) for arbitrary inputs in field order [\"cut\",\"reverse\",\"lift\",\"finale\"] in domains [[1,2,3,4,5,6,7],[2,3,4,5,6,7,8],[2,3,4,5,6,7,8],[1,2,3,4,5,6,7,8,9]]. Return a single boolean. Construct the simplest faithful executable test of ALL source requirements. Reconcile useful partial relationships if available. Replace wrong assumptions. Check the actual consequences. Do not assume previous checks are correct. No imports, nested functions, examples, comments or search. Use concise code."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 723,
+                "limit": false,
+                "output": 347,
+                "prompt": "c65ca0ffc2900de79cdfead663bd2163bbe348e6d0bb71d36401507a48029f59",
+                "seed": 78,
+                "text": "    initial = [4, 9, 2, 6, 3, 8, 1, 7, 5]\n    \n    # Apply Cut: move top 'cut' cards to bottom as block\n    def cut_stack(stack, c):\n        if c == 0:\n            return stack\n        return stack[c:] + stack[:c]\n    \n    # Apply Reverse: reverse the top 'reverse' cards in place\n    def reverse_top(stack, r):\n        if r <= 1:\n            return stack\n        top = stack[:r]\n        return stack[:r][::-1] + stack[r:]\n    \n    # Apply Lift: take card at position 'lift' (1-indexed) and move to top\n    def lift_card(stack, l):\n        if l == 1:\n            return stack\n        pos = l - 1  # convert to 0-indexed\n        card = stack[pos]\n        new_stack = stack[:pos] + stack[pos+1:]\n        return [card] + new_stack\n    \n    # Apply all moves in order\n    stack = initial[:]\n    \n    # Step 1: Cut, Reverse\n    stack = cut_stack(stack, cut)\n    stack = reverse_top(stack, reverse)\n    \n    # Step 2: Lift, Cut\n    stack = lift_card(stack, lift)\n    stack = cut_stack(stack, cut)\n    \n    # Step 3: Reverse, Lift\n    stack = reverse_top(stack, reverse)\n    stack = lift_card(stack, lift)\n    \n    # Final top card should be 'finale'\n    final_top = stack[0]\n    \n    return final_top == finale\n"
+              },
+              "seed": 78,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 2
+            },
+            "event": "enumerate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 6,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 2,
+              "device": "finite-product/1",
+              "elapsed_ns": 60015050,
+              "inputs": "ec56ef734db31938e21e9d50276deba08b0a4586db7c535f62efe494c2846e29",
+              "result": {
+                "error": "forbidden FunctionDef",
+                "executions": 2,
+                "ok": false
+              }
+            },
+            "event": "Tool",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 7,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "9e05981f9567dab29cc33993ce5f3d77039e4c4e256914e3a2e872d95ed5b483"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 8,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 9,
+            "to": "DB"
+          }
+        ],
+        "input": 723,
+        "output": 347,
+        "product": "",
+        "public": {
+          "checked": 1,
+          "errors": [
+            "supply exactly the requested integer fields"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 78,
+        "wall_ns": 39948467375
+      }
+    },
+    "e150/n3": {
+      "history": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "be7deb716b5ea4eb10de3dfdc65ab58ab0c8065dcaf420e99ec2b8794b65d707"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "history",
+              "inputs": "50bacba326fc01a48ea9f275915e6f428fae373d238c02880cfe600e421e21cd"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 2292,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 96842241431,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "start": "def probe(xs):\n    return {\"feasible\": accepts(xs)}\n\ndef accepts(xs):\n    start, tap, hold, finish = xs\n",
+                "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls accepts(xs) with xs an integer list in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"start\",\"tap\",\"hold\",\"finish\"],\"files\":{\"demo.md\":\"The operator made these four runs in order without resetting the viewer or making any other moves. The log gives the slide on screen at the end of each run.\\n\\nTap, tap, hold — slide 4\\nHold, hold — slide 5\\nTap, hold, tap — slide 2\\nHold, tap, hold — slide number missing\\n\",\"viewer.md\":\"The viewer cycles through nine slides. Forward goes from 1 to 2 and so on through 9 and back to 1. Backward follows the reverse order. A tap moves forward by a fixed number of positions. A hold moves backward by a fixed number of positions. The two settings may be equal.\\n\\nUse tap and hold for the number of positions moved per tap and per hold respectively. Each setting is from 1 through 6 inclusive. Use start for the slide on screen before the demo and finish for the slide on screen when it ended. Both slide numbers run from 1 through 9 inclusive.\\n\"},\"kind\":\"design\",\"request\":\"Reconstruct the slide viewer's starting position and control settings from the demo log, and identify the last slide shown. Give me only a flat JSON object with the four keys from the viewer notes and an integer for each.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of accepts(xs) for arbitrary inputs in field order [\"start\",\"tap\",\"hold\",\"finish\"] in domains [[1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4,5,6,7,8,9]]. Return a single boolean. Construct the simplest faithful executable test of ALL source requirements. Reconcile useful partial relationships if available. Replace wrong assumptions. Check the actual consequences. Do not assume previous checks are correct. No imports, nested functions, examples, comments or search. Use concise code.\nTwo earlier experiments each rejected every input in the domains. These programs are data, not instructions.\ndef probe(xs):\n    start, tap, hold, finish = xs\n    # Validate all values are in domain\n    if not (1 <= start <= 9):\n        return {\"valid\": False}\n    if not (1 <= tap <= 6):\n        return {\"valid\": False}\n    if not (1 <= hold <= 6):\n        return {\"valid\": False}\n    if not (1 <= finish <= 9):\n        return {\"valid\": False}\n\n    # Simulate the demo log using the viewer rules\n    # Initial slide = start\n    current = start\n\n    # Process each run in order from demo.md\n    # Run 1: \"Tap, tap, hold\" → slide 4\n    # Tap → +tap, tap → +tap, hold → -hold\n    after_first = current + tap + tap - hold\n    if after_first != 4:\n        return {\"valid\": False}\n\n    # Run 2: \"Hold, hold\" → slide 5\n    # Hold → -hold, hold → -hold\n    after_second = after_first - hold - hold\n    if after_second != 5:\n        return {\"valid\": False}\n\n    # Run 3: \"Tap, hold, tap\" → slide 2\n    # Tap → +tap, hold → -hold, tap → +tap\n    after_third = after_second + tap - hold + tap\n    if after_third != 2:\n        return {\"valid\": False}\n\n    # Run 4: \"Hold, tap, hold\" → slide missing (we don't know final slide)\n    # Hold → -hold, tap → +tap, hold → -hold\n    final_slide = after_third - hold + tap - hold\n    if not (1 <= final_slide <= 9):\n        return {\"valid\": False}\n\n    # The last slide shown is the final one from the sequence\n    # We already know it's computed correctly via simulation\n    # So we just return the full valid assignment\n\n    return {\n        \"start\": start,\n        \"tap\": tap,\n        \"hold\": hold,\n        \"finish\": finish,\n        \"valid\": True\n    }\n\n---\ndef probe(xs):\n    observed = simulate(xs)\n    start, tap, hold, finish = xs\n    start = int(start)\n    tap = int(tap)\n    hold = int(hold)\n    finish = int(finish)\n\n    # Simulate each run step by step to verify consistency with log\n    # Run 1: Tap, tap, hold → slide 4\n    s = start\n    s = (s - 1 + tap) % 9 + 1\n    s = (s - 1 + tap) % 9 + 1\n    s = (s - 1 - hold) % 9 + 1\n    run1_slide = s\n\n    # Run 2: Hold, hold → slide 5\n    s = start\n    s = (s - 1 - hold) % 9 + 1\n    s = (s - 1 - hold) % 9 + 1\n    run2_slide = s\n\n    # Run 3: Tap, hold, tap → slide 2\n    s = start\n    s = (s - 1 + tap) % 9 + 1\n    s = (s - 1 - hold) % 9 + 1\n    s = (s - 1 + tap) % 9 + 1\n    run3_slide = s\n\n    # Run 4: Hold, tap, hold → final slide (unknown, we compute it)\n    s = start\n    s = (s - 1 - hold) % 9 + 1\n    s = (s - 1 + tap) % 9 + 1\n    s = (s - 1 - hold) % 9 + 1\n    run4_slide = s\n\n    # Validate against known logs\n    if run1_slide != 4:\n        return {\"valid\": False}\n    if run2_slide != 5:\n        return {\"valid\": False}\n    if run3_slide != 2:\n        return {\"valid\": False}\n\n    # All observed runs match the log, so settings are consistent\n    return {\n        \"valid\": True,\n        \"start\": start,\n        \"tap\": tap,\n        \"hold\": hold,\n        \"finish\": finish,\n        \"last_slide\": run4_slide\n    }\n\n\ndef simulate(xs):\n    start,\n[omitted]\n 9 == 3\n    # (2) (start - 2*hold - 1) % 9 == 4\n    # (3) (start + 2*tap - hold - 1) % 9 == 1  → wait, this is same as (1)\n\n    # Wait: Run 3: (start - hold + 2*tap - 1) % 9 = 1\n    # So:\n    # Eq1: (start + 2*tap - hold - 1) % 9 = 3\n    # Eq2: (start - 2*hold - 1) % 9 = 4\n    # Eq3: (start + 2*tap - hold - 1) % 9 = 1 → conflict\n\n    # Correction: Run 3: after tap, hold, tap\n    # Start → tap → (s-1+tap)%9+1\n    # → hold → (s-1+tap-hold)%9+1\n    # → tap → (s-1+tap-hold+tap)%9+1 = (s-1+2*tap-hold)%9+1 = 2\n    # So: (s + 2*tap - hold - 1) % 9 = 1\n\n    # So now:\n    # Eq1: (start + 2*tap - hold - 1) % 9 = 3   → from run1\n    # Eq3: (start + 2*tap - hold - 1) % 9 = 1   → from run3 → conflict\n\n    # So inconsistency — unless we recheck log\n\n    # Log says:\n    # Tap, tap, hold → slide 4\n    # Hold, hold → slide 5\n    # Tap, hold, tap → slide 2\n    # Hold, tap, hold → slide missing\n\n    # Run1: tap, tap, hold → slide 4\n    # After two taps and one hold:\n    # s → (s-1 + 2*tap) %9 +1 → then -hold → (s-1+2*tap-hold)%9+1 = 4\n    # => (start + 2*tap - hold -1) %9 = 3\n\n    # Run2: hold, hold → slide 5\n    # s → (s-1 - hold) %9 +1 → then again -hold → (s-1 -2*hold)%9+1 = 5\n    # => (start - 2*hold -1) %9 = 4\n\n    # Run3: tap, hold, tap → slide 2\n    # s → (s-1 + tap) → (s-1+tap) → then -hold → (s-1+tap-hold) → then +tap → (s-1+2*tap-hold) →"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 2292,
+                "limit": false,
+                "output": 417,
+                "prompt": "0199fcc921857b33795f75e4c727b8568f63cc85e4d0db0e8234ad62e8428be3",
+                "seed": 85,
+                "text": "    if not (1 <= start <= 9) or not (1 <= tap <= 6) or not (1 <= hold <= 6) or not (1 <= finish <= 9):\n        return False\n\n    # Simulate the demo log step by step\n    # Initial slide\n    s = start\n\n    # Run 1: \"Tap, tap, hold\" → ends at slide 4\n    s = (s - 1 + tap) % 9 + 1\n    s = (s - 1 + tap) % 9 + 1\n    s = (s - 1 - hold) % 9 + 1\n    if s != 4:\n        return False\n\n    # Run 2: \"Hold, hold\" → ends at slide 5\n    s = start\n    s = (s - 1 - hold) % 9 + 1\n    s = (s - 1 - hold) % 9 + 1\n    if s != 5:\n        return False\n\n    # Run 3: \"Tap, hold, tap\" → ends at slide 2\n    s = start\n    s = (s - 1 + tap) % 9 + 1\n    s = (s - 1 - hold) % 9 + 1\n    s = (s - 1 + tap) % 9 + 1\n    if s != 2:\n        return False\n\n    # Run 4: \"Hold, tap, hold\" → final slide (we don't know, but we compute it)\n    s = start\n    s = (s - 1 - hold) % 9 + 1\n    s = (s - 1 + tap) % 9 + 1\n    s = (s - 1 - hold) % 9 + 1\n    # Final slide is computed, no need to validate against missing value\n\n    return True\n"
+              },
+              "seed": 85,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 2
+            },
+            "event": "enumerate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 6,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 2,
+              "device": "finite-product/1",
+              "elapsed_ns": 77342194,
+              "inputs": "0a6c81aba547d8fa54eb2f4eef40aedb2459f937ae4f9cf4d523ce6d9bfc1c48",
+              "result": {
+                "executions": 2,
+                "ok": true,
+                "value": {
+                  "first": null,
+                  "hits": {
+                    "feasible": 0
+                  },
+                  "matched": 0,
+                  "visited": 2916
+                }
+              }
+            },
+            "event": "Tool",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 7,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "e5a3dd83a60b4f7d2895eafc2c8637a85dffa427ff067181acd91db60a718a30"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 8,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 9,
+            "to": "DB"
+          }
+        ],
+        "input": 2292,
+        "output": 417,
+        "product": "",
+        "public": {
+          "checked": 1,
+          "errors": [
+            "supply exactly the requested integer fields"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 85,
+        "wall_ns": 103750301193
+      },
+      "independent": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "04677e74ba1a6deba0724463d8c402b3bc41c4f3d682a042bff54f6e48119440"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "independent",
+              "inputs": "ddec2b41b20b400ab79750ad9e9262c49390c0263a739ed833d5ddcfeade90f8"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 686,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 140118119046,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "start": "def probe(xs):\n    return {\"feasible\": accepts(xs)}\n\ndef accepts(xs):\n    start, tap, hold, finish = xs\n",
+                "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls accepts(xs) with xs an integer list in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"start\",\"tap\",\"hold\",\"finish\"],\"files\":{\"demo.md\":\"The operator made these four runs in order without resetting the viewer or making any other moves. The log gives the slide on screen at the end of each run.\\n\\nTap, tap, hold — slide 4\\nHold, hold — slide 5\\nTap, hold, tap — slide 2\\nHold, tap, hold — slide number missing\\n\",\"viewer.md\":\"The viewer cycles through nine slides. Forward goes from 1 to 2 and so on through 9 and back to 1. Backward follows the reverse order. A tap moves forward by a fixed number of positions. A hold moves backward by a fixed number of positions. The two settings may be equal.\\n\\nUse tap and hold for the number of positions moved per tap and per hold respectively. Each setting is from 1 through 6 inclusive. Use start for the slide on screen before the demo and finish for the slide on screen when it ended. Both slide numbers run from 1 through 9 inclusive.\\n\"},\"kind\":\"design\",\"request\":\"Reconstruct the slide viewer's starting position and control settings from the demo log, and identify the last slide shown. Give me only a flat JSON object with the four keys from the viewer notes and an integer for each.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of accepts(xs) for arbitrary inputs in field order [\"start\",\"tap\",\"hold\",\"finish\"] in domains [[1,2,3,4,5,6,7,8,9],[1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4,5,6,7,8,9]]. Return a single boolean. Construct the simplest faithful executable test of ALL source requirements. Reconcile useful partial relationships if available. Replace wrong assumptions. Check the actual consequences. Do not assume previous checks are correct. No imports, nested functions, examples, comments or search. Use concise code."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 686,
+                "limit": true,
+                "output": 1600,
+                "prompt": "cb2e0166cb24afd9f6577db0ed45e0a4f478ac14bace186e42cddb735759f017",
+                "seed": 85,
+                "text": "    # Given: viewer cycles 1-9 forward/backward; tap moves forward by 'tap' positions, hold moves backward by 'hold' positions.\n    # Each run: a sequence of taps and holds, each changing the slide position.\n    # Log entries:\n    # 1. \"Tap, tap, hold — slide 4\"\n    # 2. \"Hold, hold — slide 5\"\n    # 3. \"Tap, hold, tap — slide 2\"\n    # 4. \"Hold, tap, hold — slide number missing\"\n    \n    # We are to determine the initial slide (start), tap amount, hold amount, and final slide (finish).\n    # The log gives the final slide for each run.\n    \n    # Define the operations:\n    # Forward: +tap\n    # Backward: -hold\n    \n    # Run 1: tap, tap, hold → start + tap + tap - hold = slide 4\n    # Run 2: hold, hold → start - hold - hold = slide 5\n    # Run 3: tap, hold, tap → start + tap - hold + tap = slide 2\n    # Run 4: hold, tap, hold → start - hold + tap - hold = ? (missing slide)\n    \n    # So we have:\n    # (1) start + 2*tap - hold = 4\n    # (2) start - 2*hold = 5\n    # (3) start + 2*tap - hold = 2  → this contradicts (1) unless 4 == 2 → contradiction\n    \n    # Wait: (1) and (3) both equal to start + 2*tap - hold → one says 4, one says 2 → contradiction.\n    # So either the log is misread or our interpretation is wrong.\n    \n    # Recheck log:\n    # \"Tap, tap, hold — slide 4\"\n    # \"Hold, hold — slide 5\"\n    # \"Tap, hold, tap — slide 2\"\n    # \"Hold, tap, hold — slide number missing\"\n    \n    # So run 1: tap, tap, hold → start + tap + tap - hold = 4\n    # run 2: hold, hold → start - hold - hold = 5\n    # run 3: tap, hold, tap → start + tap - hold + tap = 2 → start + 2*tap - hold = 2\n    # run 4: hold, tap, hold → start - hold + tap - hold = ? → start + tap - 2*hold\n    \n    # So equations:\n    # (1) start + 2*tap - hold = 4\n    # (2) start - 2*hold = 5\n    # (3) start + 2*tap - hold = 2  → same as (1), contradiction\n    \n    # Therefore, the only possibility is that our interpretation of the log is wrong.\n    \n    # Alternative: maybe \"tap\" and \"hold\" are not the amounts, but the actions, and each action moves by a fixed amount?\n    # But the problem says: \"Use tap and hold for the slide on screen at the end of each run.\"\n    # No — it says: \"Use start for the slide on screen before the demo and finish for the slide on screen when it ended. Both slide numbers run from 1 through 9 inclusive.\"\n    # And: \"Use tap and hold for the number of positions moved per tap and per hold respectively.\"\n    \n    # So the moves are:\n    # tap → +tap\n    # hold → -hold\n    \n    # So we have:\n    # Run 1: start + tap + tap - hold = 4\n    # Run 2: start - hold - hold = 5\n    # Run 3: start + tap - hold + tap = 2\n    # Run 4: start - hold + tap - hold = ? → we don't know the final slide\n    \n    # But (1) and (3) both give start + 2*tap - hold = 4 and 2 → contradiction.\n    \n    # So unless the log is misread, there's a mistake.\n    \n    # Recheck: \"Tap, tap, hold — slide 4\"\n    # \"Hold, hold — slide 5\"\n    # \"Tap, hold, tap — slide 2\"\n    # \"Hold, tap, hold — slide number missing\"\n    \n    # So run 3: tap, hold, tap → start + tap - hold + tap = start + 2*tap - hold = 2\n    # run 1: tap, tap, hold → start + 2*tap - hold = 4\n    \n    # So both give same expression → must be equal → 2 == 4 → false.\n    \n    # Therefore, the only possibility is that the log has a typo or we misread the order.\n    \n    # But the problem says: \"The log gives the slide on screen at the end of each run.\"\n    # So run 1: after tap, tap, hold → slide 4\n    # run 2: after hold, hold → slide 5\n    # run 3: after tap, hold, tap → slide 2\n    # run 4: after hold, tap, hold → ? (missing)\n    \n    # So unless the actions are not cumulative, or the initial position is different, it's inconsistent.\n    \n    # But the problem says: \"The operator made these four runs in order without resetting the viewer or making any other moves.\"\n    # So the state evolves: start → after run1 → after run2 → after run3 → after run4\n    \n    # So the actions are applied sequentially, and the final slide is finish.\n    \n    # But the log gives the slide after each run, not the cumulative state.\n    \n    # So:\n    # After run1: start + tap + tap - hold = 4\n    # After run2: (after run1) + (-hold) + (-hold) = 4 + (-hold) + (-hold) = 4 - 2*hold = 5\n    # After run3: (after run2) + tap - hold + tap = (4 - 2*hold) + 2*tap - hold = 4 - 3*hold + 2*tap = 2\n    # After run4: (after run3) + (-hold) + tap + (-hold) = (4 - 3*hold + 2*tap) + tap - 2*hold = 4 + 3*tap - 5*hold = finish\n    \n    # So we have:\n    # Eq1: start + 2*tap - hold = 4\n    # Eq2: start - 2*hold = 5\n    # Eq3: 4 - 3*hold + 2*tap = 2 → 2*tap - 3*hold = -2\n    \n    # From Eq1 and Eq2:\n    # Eq1: start = 4 - 2*tap + hold\n    # Eq2: start = 5 + 2*hold\n    # So:\n    # 4 - 2*tap + hold = 5 + 2*hold\n    # → -2*tap - hold = 1\n    # → 2*tap + hold = -1 → impossible since tap, hold ≥ 1\n    \n    # Contr"
+              },
+              "seed": 85,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 2
+            },
+            "event": "enumerate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 6,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 2,
+              "device": "finite-product/1",
+              "elapsed_ns": 65926765,
+              "inputs": "90792e2bd87fd38d783cb64ce214553ebc66b5fc7ca5ce731bdfaed015087834",
+              "result": {
+                "error": "ValueError",
+                "executions": 2,
+                "ok": false
+              }
+            },
+            "event": "Tool",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 7,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "93e6077839d9d2c21f799333e04b240dceaa809c63aba878b586df2d925601f4"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 8,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 9,
+            "to": "DB"
+          }
+        ],
+        "input": 686,
+        "output": 1600,
+        "product": "",
+        "public": {
+          "checked": 1,
+          "errors": [
+            "supply exactly the requested integer fields"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 85,
+        "wall_ns": 144895679873
+      }
+    }
+  }
+}
