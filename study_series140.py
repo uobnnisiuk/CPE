@@ -17,17 +17,28 @@ def study(start=137,stop=141,skip=None):
         grades = decode(read(root/"results.json"))
         names = decode(read(root/"campaign.json"))["modes"]
         require(set(names)==set(grades["arms"])==set(experiment["resources"]),"scope")
+        separate = era=="e167"
+        if separate:
+            require(names==["outcome","audiencefirst"] and all(
+                grades["arms"][name].keys()==experiment["orders"].keys() for name in names),
+                "first-draft comparison")
         orders = groups[era] = {}
         for key, row in experiment["orders"].items():
-            require(row["matched"] and set(row["arms"])==set(names),"unmatched")
-            first, = set(a["first"] for a in row["arms"].values())
-            require(type(first) is bool,"no independent first grade")
+            require((separate or row["matched"]) and set(row["arms"])==set(names),"unmatched")
+            initial = {name:row["arms"][name]["first"] for name in names}
+            require(all(type(v) is bool for v in initial.values()),"no independent first grade")
+            same_product = not separate or len({
+                grades["arms"][name][key]["grades"]["first"]["product"] for name in names})==1
+            require(not row["matched"] or same_product,"different initial products")
+            if same_product:
+                require(len(set(initial.values()))==1,"different initial assessment")
             shipped, passed = [], []
             for name in names:
                 arm = row["arms"][name]
+                first = initial[name]
                 grade = grades["arms"][name][key]
                 require(bool(grade["file"])==arm["delivered"]
-                        and grade["grades"]["first"]["passed"]==first,"receipt drift")
+                        and grade["grades"]["first"]["passed"] is first,"receipt drift")
                 if arm["delivered"]:
                     shipped.append(name)
                 if arm["passed"]:
@@ -37,7 +48,8 @@ def study(start=137,stop=141,skip=None):
                     recovered=int(not first and arm["delivered"]),
                     lost=int(first and not arm["delivered"]),
                     missed=int(bool(arm["passed"]) and not arm["delivered"]))
-            orders[key] = dict(first=first,reached=passed,delivered=shipped)
+            orders[key] = dict(first=initial if separate else initial[names[0]],
+                               reached=passed,delivered=shipped)
         for name in names:
             totals[name].update(experiment["resources"][name])
     return dict(groups=groups,totals=totals)
