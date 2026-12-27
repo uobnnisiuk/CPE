@@ -53,7 +53,7 @@ def study(root, exam):
                     require(not grade["passed"] or len(now)==n,"inconsistent pass")
                     if prior is not None:
                         entry.update(gained=len(now-prior),lost=len(prior-now),kept=len(now & prior))
-                if root.name in ("e162","e163","e165"):
+                if root.name in ("e162","e163","e165","e166"):
                     if now is not None and index>1 and history[1] is not None:
                         entry.update(since_first=dict(gained=len(now-history[1]),
                                                      lost=len(history[1]-now)))
@@ -70,5 +70,5 @@ def study(root, exam):
 
 if __name__=="__main__":
     era = "e153" if len(sys.argv)==2 else sys.argv[2]
-    require(era in ("e148","e153","e155","e158","e160","e162","e163","e165"),"outside study")
+    require(era in ("e148","e153","e155","e158","e160","e162","e163","e165","e166"),"outside study")
     sys.stdout.buffer.write(encode(study(Path("records")/era,Path(sys.argv[1]))))

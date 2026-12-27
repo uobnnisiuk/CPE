@@ -94,6 +94,24 @@ def changes(data,calls,mode):
     return trace
 
 
+def first_plan(root, modes, key):
+    """The experiment template and seed must agree up to the element type."""
+    a,b = [receipts(root,m,key)[2] for m in modes]
+    index = next((i for i,c in enumerate(a) if c["node"]=="intervene"),None)
+    def signature(c):
+        return version({k:v for k,v in c.items() if k!="elapsed_ns"})
+    require(list(map(signature,a[:index]))==list(map(signature,b[:index])),"different prefix")
+    if index is None:
+        return None
+    import copy
+    x,y = a[index],b[index]
+    lhs,rhs = [copy.deepcopy(c["message"]) for c in (x,y)]
+    items = [m["schema"]["properties"]["change"].pop("items") for m in (lhs,rhs)]
+    require(y["node"]=="intervene" and x["seed"]==y["seed"] and
+            x["maximum"]==y["maximum"] and lhs==rhs,"unmatched experiment")
+    return dict(call=index+1,seed=x["seed"],template=version(lhs),elements=items)
+
+
 def study(era):
     root = Path("records")/era
     modes = decode(read(root/"campaign.json"))["modes"]
@@ -106,6 +124,8 @@ def study(era):
             _,data,calls = receipts(root,m,k)
             arms[m] = changes(data,calls,m)
         result[k] = dict(arms=arms,first_difference=compare(*arms.values()))
+        if era=="e166":
+            result[k]["first_plan"] = first_plan(root,modes,k)
     return result
 
 
