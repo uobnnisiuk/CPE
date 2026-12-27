@@ -1,0 +1,690 @@
+{
+  "grades": {
+    "w1": {
+      "blind": {
+        "checked": 5,
+        "errors": [
+          "requirements"
+        ],
+        "verdict": "Fail"
+      },
+      "shown": {
+        "checked": 5,
+        "errors": [
+          "requirements"
+        ],
+        "verdict": "Fail"
+      }
+    },
+    "w2": {
+      "blind": {
+        "checked": 5,
+        "errors": [
+          "requirements"
+        ],
+        "verdict": "Fail"
+      },
+      "shown": {
+        "checked": 0,
+        "errors": [
+          "product"
+        ],
+        "verdict": "Fail"
+      }
+    }
+  },
+  "rows": {
+    "w1": {
+      "blind": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "c23c9551cd518a93383dcef67576cf70c09ffa5a68116ef90c8380d6ad2a22a4"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "blind",
+              "inputs": "6725562607984eda9688c980084aed139f96bdbffcb612100eb358dbcd25c510"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 661,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 36269858950,
+              "maximum": 1200,
+              "message": {
+                "format": "python",
+                "start": "def probe(xs):\n",
+                "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs=an integer list in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"apple\",\"peach\",\"berry\",\"water\"],\"files\":{\"stall.md\":\"Make exactly 16 litres of punch using the entire contents of the bottles you buy. At least 75% of the finished punch by volume must be fruit juice. Use at least twice as much berry drink as peach drink by volume. We have 38 credits to spend.\\n\",\"supplier.md\":\"Every bottle holds one litre. The ranges below give the minimum and maximum number of bottles you can order, inclusive.\\n\\nDrink | Bottles | Fruit juice by volume | Credits per bottle\\napple | 1 to 8 | 100% | 2\\npeach | 1 to 7 | 60% | 3\\nberry | 1 to 7 | 80% | 4\\nwater | 1 to 5 | 0% | 1\\n\\nFor orders of six or more bottles of berry drink, the price drops to 3 credits for every bottle of berry drink in the order.\\n\"},\"kind\":\"design\",\"request\":\"Choose a recipe for our fair's fruit punch within the stall budget. Return only a flat JSON object with the integer fields apple, peach, berry and water. Give the number of bottles of each drink to buy.\"}\nOther files (read-only here): {}\nExperiment: Derive a validator from the original source for an arbitrary assignment. xs is a LIST OF INTEGERS, in order [\"apple\",\"peach\",\"berry\",\"water\"]. Domains in that order: [[1,2,3,4,5,6,7,8],[1,2,3,4,5,6,7],[1,2,3,4,5,6,7],[1,2,3,4,5]]. Unpack xs. Compute directly from the supplied facts. Apply updates and exceptions only where relevant. Return the same flat dict of short test names to booleans on every input. Each True means satisfied. Test relations separately. No guessing, searching, printing or examples."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 661,
+                "limit": false,
+                "output": 407,
+                "prompt": "3f717884f058ce95e972a5700e4d4cabdbf747acf3a21b8cb226d5762adc21a3",
+                "seed": 74,
+                "text": "    apple, peach, berry, water = xs\n    # Validate domains\n    if not (1 <= apple <= 8):\n        return {\"domain_apple\": False}\n    if not (1 <= peach <= 7):\n        return {\"domain_peach\": False}\n    if not (1 <= berry <= 7):\n        return {\"domain_berry\": False}\n    if not (1 <= water <= 5):\n        return {\"domain_water\": False}\n    \n    # Total volume: all bottles sum to total volume\n    total_volume = apple + peach + berry + water\n    \n    # Fruit juice by volume requirement: at least 75%\n    fruit_juice = (\n        apple * 1.00 + \n        peach * 0.60 + \n        berry * 0.80 + \n        water * 0.00\n    )\n    if fruit_juice < total_volume * 0.75:\n        return {\"juice_ratio\": False}\n    \n    # Berry drink must be at least twice peach drink by volume\n    if berry < 2 * peach:\n        return {\"berry_twice_peach\": False}\n    \n    # Budget: total credits must not exceed 38\n    credits = (\n        apple * 2 + \n        peach * 3 + \n        berry * 4\n    )\n    # Special pricing for 6+ berry bottles: 3 credits per bottle\n    if berry >= 6:\n        credits = apple * 2 + peach * 3 + berry * 3\n    if credits > 38:\n        return {\"budget\": False}\n    \n    # All constraints satisfied\n    return {\n        \"domain_apple\": True,\n        \"domain_peach\": True,\n        \"domain_berry\": True,\n        \"domain_water\": True,\n        \"juice_ratio\": True,\n        \"berry_twice_peach\": True,\n        \"budget\": True\n    }\n"
+              },
+              "seed": 74,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 2
+            },
+            "event": "enumerate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 6,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 2,
+              "device": "finite-product/1",
+              "elapsed_ns": 69450176,
+              "inputs": "5587556740b63315c4a8a83e8faa400d0afcd6d4fbd81f84c924f8f43bdc1855",
+              "result": {
+                "error": "ValueError",
+                "executions": 2,
+                "ok": false
+              }
+            },
+            "event": "Tool",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 7,
+            "to": "L1"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 3
+            },
+            "event": "enumerate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 8,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 3,
+              "device": "finite-product/1",
+              "elapsed_ns": 72886583,
+              "inputs": "d6c7a2c1948e6c78e5f08ad4b3e6b007088fb74411f6b3f95afda334501ddf8b",
+              "result": {
+                "executions": 2,
+                "ok": true,
+                "value": {
+                  "first": [
+                    3,
+                    1,
+                    3,
+                    1
+                  ],
+                  "hits": {
+                    "all": 71
+                  },
+                  "matched": 71,
+                  "visited": 1960
+                }
+              }
+            },
+            "event": "Tool",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 9,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "e60ba6e0af8a4941027a3c87afc0c74d40b4ad0865fda2662c4f58d35c631614"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 10,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 11,
+            "to": "DB"
+          }
+        ],
+        "input": 661,
+        "output": 407,
+        "product": "{\n  \"apple\": 3,\n  \"berry\": 3,\n  \"peach\": 1,\n  \"water\": 1\n}\n",
+        "public": {
+          "checked": 4,
+          "errors": [],
+          "verdict": "Pass"
+        },
+        "seed": 74,
+        "wall_ns": 42067554956
+      },
+      "shown": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "46d71f966037cf91e654594a5f01b8f6a7ef3d10cfac9a1fe80a262dd92dcc23"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "shown",
+              "inputs": "17206c17c66b227d9a4894c40243a32954427875c12d15f28fbdecc30a26f54c"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 869,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 31952861393,
+              "maximum": 1200,
+              "message": {
+                "format": "python",
+                "start": "def probe(xs):\n",
+                "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs=an integer list in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"apple\",\"peach\",\"berry\",\"water\"],\"files\":{\"stall.md\":\"Make exactly 16 litres of punch using the entire contents of the bottles you buy. At least 75% of the finished punch by volume must be fruit juice. Use at least twice as much berry drink as peach drink by volume. We have 38 credits to spend.\\n\",\"supplier.md\":\"Every bottle holds one litre. The ranges below give the minimum and maximum number of bottles you can order, inclusive.\\n\\nDrink | Bottles | Fruit juice by volume | Credits per bottle\\napple | 1 to 8 | 100% | 2\\npeach | 1 to 7 | 60% | 3\\nberry | 1 to 7 | 80% | 4\\nwater | 1 to 5 | 0% | 1\\n\\nFor orders of six or more bottles of berry drink, the price drops to 3 credits for every bottle of berry drink in the order.\\n\"},\"kind\":\"design\",\"request\":\"Choose a recipe for our fair's fruit punch within the stall budget. Return only a flat JSON object with the integer fields apple, peach, berry and water. Give the number of bottles of each drink to buy.\"}\nOther files (read-only here): {}\nExperiment: Derive a validator from the original source for an arbitrary assignment. xs is a LIST OF INTEGERS, in order [\"apple\",\"peach\",\"berry\",\"water\"]. Domains in that order: [[1,2,3,4,5,6,7,8],[1,2,3,4,5,6,7],[1,2,3,4,5,6,7],[1,2,3,4,5]]. Unpack xs. Compute directly from the supplied facts. Apply updates and exceptions only where relevant. Return the same flat dict of short test names to booleans on every input. Each True means satisfied. Test relations separately. No guessing, searching, printing or examples.\nFallible earlier interpretation: {\n  \"route\": \"solve\",\n  \"meaning\": \"apple, peach, berry, water = bottles of each drink; constraints: total volume = 16L, fruit juice ≥ 75% of 16L=12L, berry ≥ 2×peach, 1≤each≤max, total cost ≤38, berry≥6→cost=3/bottle\",\n  \"relations\": \"apple + peach + berry + water = 16, 1.0*apple + 0.6*peach + 0.8*berry ≥ 12, berry ≥ 2*peach, 2*apple + 3*peach + 4*berry (if berry<6) or 3*berry (if berry≥6) + water ≤38, 1≤apple≤8, 1≤peach≤7, 1≤berry≤7, 1≤water≤5\"\n}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 869,
+                "limit": false,
+                "output": 254,
+                "prompt": "61ed7d738e0b2c047950b6e9500ab5c198471d1cd6fd7a92870be818f4286f49",
+                "seed": 74,
+                "text": "    apple, peach, berry, water = xs\n    total_volume = apple + peach + berry + water\n    fruit_juice_volume = apple * 1.0 + peach * 0.6 + berry * 0.8\n    cost = (2 * apple + 3 * peach + 4 * berry) if berry < 6 else (3 * berry)\n    cost += water  # water costs 1 credit per bottle\n    \n    # Check constraints\n    valid_volume = total_volume == 16\n    valid_fruit_juice = fruit_juice_volume >= 12\n    valid_berry_peach_ratio = berry >= 2 * peach\n    valid_bounds = (\n        1 <= apple <= 8 and\n        1 <= peach <= 7 and\n        1 <= berry <= 7 and\n        1 <= water <= 5\n    )\n    valid_budget = cost <= 38\n    \n    return {\n        \"volume\": valid_volume,\n        \"juice_ratio\": valid_fruit_juice,\n        \"berry_to_peach_ratio\": valid_berry_peach_ratio,\n        \"bounds\": valid_bounds,\n        \"budget\": valid_budget\n    }\n"
+              },
+              "seed": 74,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 2
+            },
+            "event": "enumerate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 6,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 2,
+              "device": "finite-product/1",
+              "elapsed_ns": 77438685,
+              "inputs": "3447bc5d101a9ae24a7442ec13772cb980f192380c90b6554988faa8c9ca0688",
+              "result": {
+                "executions": 2,
+                "ok": true,
+                "value": {
+                  "first": [
+                    5,
+                    3,
+                    7,
+                    1
+                  ],
+                  "hits": {
+                    "berry_to_peach_ratio": 480,
+                    "bounds": 1960,
+                    "budget": 1397,
+                    "juice_ratio": 570,
+                    "volume": 190
+                  },
+                  "matched": 9,
+                  "visited": 1960
+                }
+              }
+            },
+            "event": "Tool",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 7,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "39dfd0bb9b777d0939c4a7a158cfd9100c74f425ec31b6b08c3ed9d14ba42fa5"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 8,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 9,
+            "to": "DB"
+          }
+        ],
+        "input": 869,
+        "output": 254,
+        "product": "{\n  \"apple\": 5,\n  \"berry\": 7,\n  \"peach\": 3,\n  \"water\": 1\n}\n",
+        "public": {
+          "checked": 4,
+          "errors": [],
+          "verdict": "Pass"
+        },
+        "seed": 74,
+        "wall_ns": 36918401982
+      }
+    },
+    "w2": {
+      "blind": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "a1c80f6e1c16930c292bfd49b81fe37e951238e79d7ea80b56b12ca16b128e13"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "blind",
+              "inputs": "201fe2d2286e60ab692ddceed8f2400be16e37410e11ab2567bfe63bb82f3b11"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 764,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 80553308219,
+              "maximum": 1200,
+              "message": {
+                "format": "python",
+                "start": "def probe(xs):\n",
+                "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs=an integer list in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"opener\",\"feature\",\"theme\",\"host\"],\"files\":{\"discussion.md\":\"Theme | Habitat\\n1 | coast\\n2 | forest\\n3 | meadow\\n4 | marsh\\n\\nHost | Name | Speciality\\n1 | Ada | marsh\\n2 | Bo | meadow\\n3 | Cora | coast\\n4 | Dev | forest\\n5 | Erin | forest\\n\",\"films.md\":\"Opener | Habitats | Director | Minutes\\n1 | coast marsh | Cora | 8\\n2 | coast forest | Cora | 10\\n3 | meadow marsh | Dev | 12\\n4 | forest meadow | Bo | 13\\n5 | coast meadow | Ada | 11\\n6 | forest marsh | Erin | 9\\n\\nFeature | Habitats | Director | Minutes\\n1 | coast meadow | Bo | 49\\n2 | coast forest | Ada | 55\\n3 | forest marsh | Cora | 47\\n4 | meadow marsh | Ada | 48\\n5 | forest meadow | Dev | 52\\n6 | coast marsh | Erin | 53\\n\",\"programme.md\":\"Choose one opener and one feature. The film lists are numbered separately. The two films together must run for 60 through 63 minutes inclusive. They must have exactly one habitat in common. Make that habitat the theme of the discussion. The host must specialise in the theme and cannot be the director of either selected film.\\n\"},\"kind\":\"design\",\"request\":\"Put together a double bill and discussion for our wildlife cinema. Return only a flat JSON object with the integer fields opener, feature, theme and host. Choose from 1 through 6 for each film, 1 through 4 for the theme and 1 through 5 for the host.\"}\nOther files (read-only here): {}\nExperiment: Derive a validator from the original source for an arbitrary assignment. xs is a LIST OF INTEGERS, in order [\"opener\",\"feature\",\"theme\",\"host\"]. Domains in that order: [[1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4],[1,2,3,4,5]]. Unpack xs. Compute directly from the supplied facts. Apply updates and exceptions only where relevant. Return the same flat dict of short test names to booleans on every input. Each True means satisfied. Test relations separately. No guessing, searching, printing or examples."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 764,
+                "limit": false,
+                "output": 923,
+                "prompt": "c5a5c425c9ab2d5edae46211bfef5fe59d727f23a2e8794c1b5ede1853e09a2a",
+                "seed": 74,
+                "text": "    opener, feature, theme, host = xs\n    # Validate based on the problem constraints\n    \n    # Check: opener and feature must be in valid ranges\n    if not (1 <= opener <= 6) or not (1 <= feature <= 6):\n        return {\"valid\": False}\n    \n    # Check: theme must be in [1,2,3,4]\n    if not (1 <= theme <= 4):\n        return {\"valid\": False}\n    \n    # Check: host must be in [1,2,3,4,5]\n    if not (1 <= host <= 5):\n        return {\"valid\": False}\n    \n    # Extract habitats from films\n    # From films.md: Opener and Feature have habitat lists\n    opener_habits = {\n        1: [\"coast\", \"marsh\"],\n        2: [\"coast\", \"forest\"],\n        3: [\"meadow\", \"marsh\"],\n        4: [\"forest\", \"meadow\"],\n        5: [\"coast\", \"meadow\"],\n        6: [\"forest\", \"marsh\"]\n    }\n    \n    feature_habits = {\n        1: [\"coast\", \"meadow\"],\n        2: [\"coast\", \"forest\"],\n        3: [\"forest\", \"marsh\"],\n        4: [\"meadow\", \"marsh\"],\n        5: [\"forest\", \"meadow\"],\n        6: [\"coast\", \"marsh\"]\n    }\n    \n    opener_habits_list = opener_habits.get(opener, [])\n    feature_habits_list = feature_habits.get(feature, [])\n    \n    # Must have exactly one habitat in common\n    common_habitats = set(opener_habits_list) & set(feature_habits_list)\n    if len(common_habitats) != 1:\n        return {\"valid\": False}\n    \n    # The common habitat must be the theme\n    theme_habitat = list(common_habitats)[0]\n    \n    # Theme must match one of: coast, forest, meadow, marsh\n    valid_themes = {\"coast\", \"forest\", \"meadow\", \"marsh\"}\n    if theme_habitat not in valid_themes:\n        return {\"valid\": False}\n    \n    # Host must specialize in the theme\n    # From discussion.md: Host -> Name -> Speciality\n    host_specialty_map = {\n        1: \"marsh\",\n        2: \"meadow\",\n        3: \"coast\",\n        4: \"forest\",\n        5: \"forest\"\n    }\n    \n    if host_specialty_map.get(host, \"\") != theme_habitat:\n        return {\"valid\": False}\n    \n    # Host must not be the director of either film\n    # From films.md: Director per film\n    opener_director = {\n        1: \"Cora\",\n        2: \"Cora\",\n        3: \"Dev\",\n        4: \"Bo\",\n        5: \"Ada\",\n        6: \"Erin\"\n    }\n    \n    feature_director = {\n        1: \"Bo\",\n        2: \"Ada\",\n        3: \"Cora\",\n        4: \"Ada\",\n        5: \"Dev\",\n        6: \"Erin\"\n    }\n    \n    if host == opener_director.get(opener, 0):\n        return {\"valid\": False}\n    if host == feature_director.get(feature, 0):\n        return {\"valid\": False}\n    \n    # Total runtime must be between 60 and 63 minutes inclusive\n    opener_minutes = {\n        1: 8,\n        2: 10,\n        3: 12,\n        4: 13,\n        5: 11,\n        6: 9\n    }\n    \n    feature_minutes = {\n        1: 49,\n        2: 55,\n        3: 47,\n        4: 48,\n        5: 52,\n        6: 53\n    }\n    \n    total_minutes = opener_minutes.get(opener, 0) + feature_minutes.get(feature, 0)\n    if not (60 <= total_minutes <= 63):\n        return {\"valid\": False}\n    \n    # All constraints satisfied\n    return {\"valid\": True}\n"
+              },
+              "seed": 74,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 2
+            },
+            "event": "enumerate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 6,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 2,
+              "device": "finite-product/1",
+              "elapsed_ns": 68738544,
+              "inputs": "224bd4d16044e74ee2ee5c7f0658888311f49f387e520c3003eaa8fedb2e5dd4",
+              "result": {
+                "executions": 2,
+                "ok": true,
+                "value": {
+                  "first": [
+                    1,
+                    2,
+                    1,
+                    3
+                  ],
+                  "hits": {
+                    "valid": 52
+                  },
+                  "matched": 52,
+                  "visited": 720
+                }
+              }
+            },
+            "event": "Tool",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 7,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "30c7b66a8da74fe3e216927caf12b6163e2c7d7e7bbe976b5af33e5ccf261362"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 8,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 9,
+            "to": "DB"
+          }
+        ],
+        "input": 764,
+        "output": 923,
+        "product": "{\n  \"feature\": 2,\n  \"host\": 3,\n  \"opener\": 1,\n  \"theme\": 1\n}\n",
+        "public": {
+          "checked": 4,
+          "errors": [],
+          "verdict": "Pass"
+        },
+        "seed": 74,
+        "wall_ns": 86631636162
+      },
+      "shown": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "88bd3b75d766d0db076ed2c3b967b2a1d9ad0c4b5f133eb49a2dc0fa74e3609c"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "shown",
+              "inputs": "5238c8fadee432ddbb9aade9da31a40e7bbf8e802d3c51018cf6cdc5b93a3def"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 940,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 108402371590,
+              "maximum": 1200,
+              "message": {
+                "format": "python",
+                "start": "def probe(xs):\n",
+                "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs=an integer list in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"opener\",\"feature\",\"theme\",\"host\"],\"files\":{\"discussion.md\":\"Theme | Habitat\\n1 | coast\\n2 | forest\\n3 | meadow\\n4 | marsh\\n\\nHost | Name | Speciality\\n1 | Ada | marsh\\n2 | Bo | meadow\\n3 | Cora | coast\\n4 | Dev | forest\\n5 | Erin | forest\\n\",\"films.md\":\"Opener | Habitats | Director | Minutes\\n1 | coast marsh | Cora | 8\\n2 | coast forest | Cora | 10\\n3 | meadow marsh | Dev | 12\\n4 | forest meadow | Bo | 13\\n5 | coast meadow | Ada | 11\\n6 | forest marsh | Erin | 9\\n\\nFeature | Habitats | Director | Minutes\\n1 | coast meadow | Bo | 49\\n2 | coast forest | Ada | 55\\n3 | forest marsh | Cora | 47\\n4 | meadow marsh | Ada | 48\\n5 | forest meadow | Dev | 52\\n6 | coast marsh | Erin | 53\\n\",\"programme.md\":\"Choose one opener and one feature. The film lists are numbered separately. The two films together must run for 60 through 63 minutes inclusive. They must have exactly one habitat in common. Make that habitat the theme of the discussion. The host must specialise in the theme and cannot be the director of either selected film.\\n\"},\"kind\":\"design\",\"request\":\"Put together a double bill and discussion for our wildlife cinema. Return only a flat JSON object with the integer fields opener, feature, theme and host. Choose from 1 through 6 for each film, 1 through 4 for the theme and 1 through 5 for the host.\"}\nOther files (read-only here): {}\nExperiment: Derive a validator from the original source for an arbitrary assignment. xs is a LIST OF INTEGERS, in order [\"opener\",\"feature\",\"theme\",\"host\"]. Domains in that order: [[1,2,3,4,5,6],[1,2,3,4,5,6],[1,2,3,4],[1,2,3,4,5]]. Unpack xs. Compute directly from the supplied facts. Apply updates and exceptions only where relevant. Return the same flat dict of short test names to booleans on every input. Each True means satisfied. Test relations separately. No guessing, searching, printing or examples.\nFallible earlier interpretation: {\"route\": \"solve\", \"meaning\": \"opener, feature, theme, host are unknowns; opener ∈ {1,2,3,4,5,6}, feature ∈ {1,2,3,4,5,6}, theme ∈ {1,2,3,4}, host ∈ {1,2,3,4,5}. Constraints: (opener habitat ∩ feature habitat) = exactly one habitat; total minutes = 60–63; host’s specialty = theme; host ≠ director of opener or feature.\" , \"relations\": \"min(opener) + min(feature) ∈ [60,63]; habitats(opener) ∩ habitats(feature) = {theme}; host_specialty[host] = theme; host ≠ director(opener), host ≠ director(feature)\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 940,
+                "limit": true,
+                "output": 1200,
+                "prompt": "8f00445bb444fa467d5f29c14b63233dc1f678ad2a7ec7dde5f6f8366a05f94d",
+                "seed": 74,
+                "text": "    opener, feature, theme, host = xs\n    # Validate based on the given constraints from the experiment\n\n    # Check if all values are in valid domains\n    if not (1 <= opener <= 6):\n        return {\"valid_domain_opener\": False}\n    if not (1 <= feature <= 6):\n        return {\"valid_domain_feature\": False}\n    if not (1 <= theme <= 4):\n        return {\"valid_domain_theme\": False}\n    if not (1 <= host <= 5):\n        return {\"valid_domain_host\": False}\n\n    # Parse habitats for opener and feature from the files\n    opener_hab = parse_habitats(opener, \"films.md\", \"Opener\")\n    feature_hab = parse_habitats(feature, \"films.md\", \"Feature\")\n\n    # Check if exactly one habitat in common\n    common_hab = set(opener_hab) & set(feature_hab)\n    if len(common_hab) != 1:\n        return {\"exactly_one_common_habitat\": False}\n\n    # The common habitat must be the theme\n    if list(common_hab)[0] != theme:\n        return {\"common_habitat_equals_theme\": False}\n\n    # Get directors for opener and feature\n    opener_director = get_director(opener, \"films.md\", \"Opener\")\n    feature_director = get_director(feature, \"films.md\", \"Feature\")\n\n    # Host must specialize in the theme\n    host_specialty = get_specialty(host, \"discussion.md\")\n    if host_specialty != theme:\n        return {\"host_specialty_matches_theme\": False}\n\n    # Host cannot be director of opener or feature\n    if host == opener_director or host == feature_director:\n        return {\"host_not_director_opener_feature\": False}\n\n    # Total minutes must be between 60 and 63 inclusive\n    opener_minutes = get_minutes(opener, \"films.md\", \"Opener\")\n    feature_minutes = get_minutes(feature, \"films.md\", \"Feature\")\n    total_minutes = opener_minutes + feature_minutes\n    if not (60 <= total_minutes <= 63):\n        return {\"total_minutes_in_range\": False}\n\n    # All constraints satisfied\n    return {\n        \"valid_domain_opener\": True,\n        \"valid_domain_feature\": True,\n        \"valid_domain_theme\": True,\n        \"valid_domain_host\": True,\n        \"exactly_one_common_habitat\": True,\n        \"common_habitat_equals_theme\": True,\n        \"host_specialty_matches_theme\": True,\n        \"host_not_director_opener_feature\": True,\n        \"total_minutes_in_range\": True\n    }\n\ndef parse_habitats(film_id, file_name, section):\n    content = \"\"\n    if file_name == \"films.md\":\n        if section == \"Opener\":\n            lines = \"1 | coast marsh | Cora | 8\\n2 | coast forest | Cora | 10\\n3 | meadow marsh | Dev | 12\\n4 | forest meadow | Bo | 13\\n5 | coast meadow | Ada | 11\\n6 | forest marsh | Erin | 9\\n\".splitlines()\n            content = lines[film_id - 1]\n        elif section == \"Feature\":\n            lines = \"1 | coast meadow | Bo | 49\\n2 | coast forest | Ada | 55\\n3 | forest marsh | Cora | 47\\n4 | meadow marsh | Ada | 48\\n5 | forest meadow | Dev | 52\\n6 | coast marsh | Erin | 53\\n\".splitlines()\n            content = lines[film_id - 1]\n    else:\n        return []\n    parts = content.split(\" | \")\n    habitats = parts[1].split()\n    return habitats\n\ndef get_director(film_id, file_name, section):\n    if file_name == \"films.md\":\n        if section == \"Opener\":\n            lines = \"1 | coast marsh | Cora | 8\\n2 | coast forest | Cora | 10\\n3 | meadow marsh | Dev | 12\\n4 | forest meadow | Bo | 13\\n5 | coast meadow | Ada | 11\\n6 | forest marsh | Erin | 9\\n\".splitlines()\n            parts = lines[film_id - 1].split(\" | \")\n            return int(parts[2])\n        elif section == \"Feature\":\n            lines = \"1 | coast meadow | Bo | 49\\n2 | coast forest | Ada | 55\\n3 | forest marsh | Cora | 47\\n4 | meadow marsh | Ada | 48\\n5 | forest meadow | Dev | 52\\n6 | coast marsh | Erin | 53\\n\".splitlines()\n            parts = lines[film_id - 1].split(\" | \")\n            return int(parts[2])\n    return 0\n\ndef get_minutes(film_id, file_name, section):\n    if file_name == \"films.md\":\n        if section == \"Opener\":\n            lines = \"1 | coast marsh | Cora | 8\\n2 | coast forest | Cora | 10\\n3 | meadow marsh | Dev | 12\\n4 | forest meadow | Bo | 13\\n5 | coast meadow | Ada | 11\\n6 | forest marsh | Erin | 9\\n\".splitlines()\n            parts = lines[film_id - 1].split(\" | \")\n            return int(parts[3])\n        elif section == \"Feature\":\n            lines = \"1 | coast meadow | Bo | 49\\n2 | coast forest | Ada |"
+              },
+              "seed": 74,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 2
+            },
+            "event": "enumerate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 6,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 2,
+              "device": "finite-product/1",
+              "elapsed_ns": 61447444,
+              "inputs": "85a132b667b12392e3f0e6b028c9d7aa2273f8dc7294de6a4e5c0d09aec6fec8",
+              "result": {
+                "error": "probe.py:95 SyntaxError",
+                "executions": 2,
+                "ok": false
+              }
+            },
+            "event": "Tool",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 7,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "4176dfcbe07472ed60b392aaf95ef6722ba3171f5aebda16803dfd7933e7921b"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 8,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 9,
+            "to": "DB"
+          }
+        ],
+        "input": 940,
+        "output": 1200,
+        "product": "",
+        "public": {
+          "checked": 1,
+          "errors": [
+            "supply exactly the requested integer fields"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 74,
+        "wall_ns": 113212761519
+      }
+    }
+  }
+}
