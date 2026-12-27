@@ -48,6 +48,7 @@ def audit(order,data,calls,allowed):
                 model = origin["value"]["source"]
             obs = graph.get(v["observation"])["value"]
             require(v["source"]==model and obs["result"]["ok"] and obs["entry"]=="simulate"
+                    and inputs[v["observation"]]==version([{"model.py":model},"simulate",obs["xs"]])
                     and obs["files"]=={"model.py":version(model)},"invalid model")
         if kind in ("prefix","contrast"):
             report = v if kind=="prefix" else graph.get(v["profile"])["value"]
