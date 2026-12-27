@@ -4,10 +4,29 @@ import sys
 
 from cpe.plant import decode, encode, read, require, version
 from cpe.studio.instruments import compact
+from cpe.studio.lab_worker import run
 from cpe.studio.lineage import Lineage
 from study_outcome import receipts
 from study_pair162 import timeline, compare, safe
 from study_workshop import ordered
+
+
+def replay(rows, proposed, active):
+    """Use the exact public interventions again, after sealing. No semantic oracle."""
+    result = []
+    for row in rows:
+        trial = dict(xs=row["xs"],output=row["output"],before=dict(
+            ok=row["ok"],value=row["observed"],error=row["error"]))
+        for key,draft in (("proposal",proposed),("selected",active)):
+            if key=="selected" and active["text"]==proposed["text"]:
+                trial[key] = trial["proposal"]
+                continue
+            seen = run({"product.py":draft["text"]},row["output"],row["xs"],trace=False)
+            require(seen.get("error") not in ("resource or isolation failure","inconsistent observations"),
+                    "unreliable observation")
+            trial[key] = dict(ok=seen["ok"],value=seen.get("value"),error=seen.get("error"))
+        result.append(trial)
+    return result
 
 
 def changes(data,calls,mode):
@@ -34,6 +53,7 @@ def changes(data,calls,mode):
                              for r in earlier["runs"]]==v["earlier"]["runs"],"stale evidence")
         if kind=="scope":
             item = next(retries)
+            observed = packet["runs"] if packet else []
             message = calls[item["number"]-1]["message"]
             base = drafts[v["base"]]
             require(item["base"]==base["number"],"wrong base")
@@ -62,6 +82,8 @@ def changes(data,calls,mode):
             restart = packet = None
         if kind=="effect":
             proposed,active = drafts[v["proposal"]],drafts[v["active"]]
+            if observed:
+                item["after_seal"] = replay(observed,proposed,active)
             require(proposed["base"]==item["base"] and
                     proposed["plan"]["target"]==(item["unit"] or "all") and
                     proposed["selected"]==active["number"],"execution mismatch")
