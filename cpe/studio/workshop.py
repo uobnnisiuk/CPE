@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse")
+MODES = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -167,6 +167,9 @@ def run(cell, order, infer, dispatch, exercise):
 
     def prepare(node, instructions, target="", independent=False):
         request = objective
+        if cell.mode == "audiencefirst" and node == "draft" and not drafts:
+            from .factsheet import audience
+            request = audience(order) + " Keep source wording when it already meets the request."
         if target:
             request = branching.instructions(order, None,
                        dict(route="local", target=target))["text"]
@@ -260,8 +263,8 @@ def run(cell, order, infer, dispatch, exercise):
             record("initial", dict(draft=1, text=base["text"]))
 
     integrate(prepare("draft","",independent=True), "direct")
-    view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","retaintext","sharedtext","redirectuse") else None
-    if cell.mode in ("modeling","relational","carry","composefacts","recompose","outcome","retaintext","sharedtext","redirectuse"):
+    view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst") else None
+    if cell.mode in ("modeling","relational","carry","composefacts","recompose","outcome","retaintext","sharedtext","redirectuse","audiencefirst"):
         ref = modeling.model(cell, order, view, prepare, integrate, infer, dispatch, put,
                              observe, experiment_prompt)
         if cell.mode=="composefacts":
@@ -327,7 +330,7 @@ def run(cell, order, infer, dispatch, exercise):
         outcome, focus = derive.develop(cell,order,current,integrate,put,infer,dispatch)
         if outcome:
             end = outcome
-    elif cell.mode in ("outcome","retaintext","sharedtext","redirectuse"):
+    elif cell.mode in ("outcome","retaintext","sharedtext","redirectuse","audiencefirst"):
         from . import use
         outcome, focus = use.develop(cell,order,current,integrate,put,infer,ref or "")
         if outcome:
