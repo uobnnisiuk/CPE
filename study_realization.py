@@ -123,10 +123,27 @@ def applications(z, key):
             trace.append(dict(step=kind,target=v["unit"],proposed_design=bool(v["plan"])))
         if kind in ("effect","installation"):
             d,old,live = [by_ref[v[k]] for k in ("proposal","base","active")]
-            require(d["base"]==old["number"] and d["selected"]==live["number"]==active
+            selected = d["selected"]
+            if d["plan"]["route"]=="recombine" and selected!=active:
+                # The initial donor was rejected; a subsequent partial application
+                # from this same donor must account for the installed version.
+                require(kind=="effect" and selected==old["number"] and d["added"] and d["lost"]
+                        and d["number"]<active<=len(drafts), "unexpected intervening decision")
+                for item in drafts[d["number"]:active]:
+                    edge = graph.get(graph.get(item["candidate"])["parents"][0])
+                    require(item["plan"]["route"]=="partial" and item["base"]==old["number"]
+                            and item["selected"]==(active if item["number"]==active else selected)
+                            and edge["kind"]=="intervention" and edge["value"]["base"]==v["base"]
+                            and edge["value"]["donor"]==v["proposal"], "unrelated intervention")
+                require(not live["lost"] and set(live["added"]).intersection(d["added"]),
+                        "lost conditions or no recovery")
+                selected = active
+            require(d["base"]==old["number"] and selected==live["number"]==active
                     and v["changed"]==(live["text"]!=old["text"]),"selection drift")
             row = dict(step=kind,base=d["base"],proposal=d["number"],
-                       selected=d["selected"],changed=v["changed"])
+                       selected=selected,changed=v["changed"])
+            if selected!=d["selected"]:
+                row.update(after_proposal=d["selected"])
             if d["plan"]["route"]=="project":
                 origin = graph.get(graph.get(d["candidate"])["parents"][-1])
                 if origin["kind"]=="binding":

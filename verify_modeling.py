@@ -83,6 +83,7 @@ def check(era, private=None):
             scripts["pilot"] = ["study_intervention170.py"]
             scripts["causes"] = ["study_causes170.py"]
             scripts["inside"] = ["study_inside170.py"]
+            scripts["interactions"] = ["study_interactions170.py"]
             scripts["application"] = ["study_recombination170.py"]
             scripts["series"] = ["study_series140.py","170","171"]
             if private:
