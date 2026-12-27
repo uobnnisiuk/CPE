@@ -74,6 +74,8 @@ def check(era, private=None):
                 scripts["diagnostic"].append(private/"e149"/"exam")
         if era in ("e152","e153"):
             scripts["units"] = ["study_units152.py",era]
+        if private and era=="e154":
+            scripts["calibration"] = ["panel134.py","--era",era,"check",*controls]
         if era=="e154":
             scripts["series"] = ["study_series140.py","152","155"]
             scripts["passages"] = ["study_passages154.py"]

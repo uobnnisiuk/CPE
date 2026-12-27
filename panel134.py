@@ -60,7 +60,7 @@ def mix():
     calibration = load(SOURCE / "calibration.json")
     pins = load(SOURCE / "criteria.json")
     controls = load(ROOT / "controls.json", calibration["controls"])
-    keys = {"v1", "v2", "v3"}
+    keys = {"z1","z2"} if SOURCE.name=="e154" else {"v1", "v2", "v3"}
     require(controls.keys() == calibration["tasks"].keys() == keys, "Control coverage")
     panel, references, originals = {}, {}, {}
 
@@ -83,7 +83,7 @@ def mix():
                         rubric=load(ROOT / "exam" / exam, pins[exam]))
         templates.append(template)
         references[key] = [insert(dict(template, product=text)) for text in pair]
-    require(len(panel) == 6, "Duplicate control")
+    require(len(panel) == 2*len(keys), "Duplicate control")
 
     blind = load(ROOT / "blind.json")
     require(type(blind) is dict, "Blind packet mapping")
@@ -129,9 +129,10 @@ def split(panel, originals, references):
 
 
 def main():
-    global ROOT
+    global ROOT, SOURCE
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--era",choices=("e134","e154"),default="e134")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("prepare", help="Create panel.json for both reviewers.",
                         description="Mix blind.json with controls.json and pinned exams. Write panel.json "
@@ -145,6 +146,8 @@ def main():
     verify = commands.add_parser("check", help="Rebuild panel and verify ballots and calibration.")
     verify.add_argument("path", type=Path)
     args = parser.parse_args()
+    SOURCE = Path("examples")/args.era
+    ROOT = Path("private")/args.era
     if args.command == "check":
         ROOT = args.path
     try:
