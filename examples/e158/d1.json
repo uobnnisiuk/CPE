@@ -1,0 +1,106 @@
+{
+  "api": [
+    {
+      "name": "charge_levels",
+      "purpose": "Return a list of the units stored immediately after each event, in order. Do not include a separate starting reading.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              -3,
+              0,
+              -7,
+              4
+            ]
+          ],
+          "expected": [
+            8,
+            5,
+            5,
+            0,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              -6,
+              7,
+              -1,
+              -6
+            ]
+          ],
+          "expected": [
+            0,
+            7,
+            6,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              10,
+              -9,
+              -5,
+              3
+            ]
+          ],
+          "expected": [
+            12,
+            3,
+            0,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unmet_demand",
+      "purpose": "Return the total number of requested units the battery could not supply over the entire log. Return 0 if every request was met.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              -3,
+              0,
+              -7,
+              4
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            [
+              -6,
+              7,
+              -1,
+              -6
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              10,
+              -9,
+              -5,
+              3
+            ]
+          ],
+          "expected": 2
+        }
+      ]
+    }
+  ],
+  "files": {
+    "battery.md": "The battery starts with 6 units of energy and holds at most 12. A positive entry adds that many units, with any excess lost. A negative entry requests its absolute value in units. The battery supplies as much of that request as it can. Any unmet demand expires immediately. Zero leaves the battery unchanged."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our field station runs on a rechargeable battery. We want a report on the power log. The list xs contains 0 to 20 events in time order, each an integer from -20 through 20."
+}

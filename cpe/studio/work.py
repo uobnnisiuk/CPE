@@ -62,7 +62,7 @@ def run(cell, order, g1, steps):
     def exercise(text):
         return dispatch("check", "L1", lambda: cell.tool("L1", CHECK, order, text), text)
 
-    if cell.mode in ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext"):
+    if cell.mode in ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext"):
         from . import workshop
         return workshop.run(cell, order, infer, dispatch, exercise)
     if cell.mode in ("roam", "rederive", "grounded", "measure"):
