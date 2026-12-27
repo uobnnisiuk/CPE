@@ -7,7 +7,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153"):
+    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)
@@ -22,7 +22,7 @@ def check(era, private=None):
         controls = [private/era] if private else []
         exams = [private/era/"exam"] if private else []
         print(execute("studio_evidence.py","check","examples/"+era,destination,*exams).decode().strip())
-        if era not in ("e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153"):
+        if era not in ("e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154"):
             print(execute("cross_modeling.py","check",era,*controls).decode().strip())
         scripts = {"comparison":["study_freedom.py",destination],
                    "curve":["study_redesign.py",destination],
@@ -43,7 +43,7 @@ def check(era, private=None):
             del scripts["modeling"]
             scripts["outcome"] = ["study_outcome.py"]
             scripts["overview"] = ["study_goal132.py"]
-        if era in ("e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153"):
+        if era in ("e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154"):
             del scripts["modeling"]
             scripts["realization"] = ["study_realization.py",era]
         if private and era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151","e152"):
@@ -74,6 +74,9 @@ def check(era, private=None):
                 scripts["diagnostic"].append(private/"e149"/"exam")
         if era in ("e152","e153"):
             scripts["units"] = ["study_units152.py",era]
+        if era=="e154":
+            scripts["series"] = ["study_series140.py","152","155"]
+            scripts["passages"] = ["study_passages154.py"]
         if era=="e151":
             scripts["series"] = ["study_series140.py","146","152","150"]
             scripts["diagnostic"] = ["cross_e151.py","check",destination/"counterfactual.json",*exams]

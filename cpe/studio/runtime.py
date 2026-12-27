@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
-LABS = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
+LABS = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext")
 EXPANDED = ("roam", "rederive", "grounded", "measure")
 
 
@@ -120,7 +120,7 @@ class Studio(Meter):
         if mode in LABS:
             from . import workshop
             self.bank.items[workshop.DEVICE.identity] = workshop.DEVICE
-        if mode in ("catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome"):
+        if mode in ("catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext"):
             for device in tables.DEVICES.values():
                 self.bank.items[device.identity] = device
         if mode in library.LINKED:
@@ -143,7 +143,7 @@ class Studio(Meter):
 def execute(cell, order, replay=None):
     require((cell.mode in ("atelier","synthesize","translate","refine","groundcase","constructive","compactcase","progressive","reconstruct","shortcircuit","factor"))==(order["kind"]=="design"),"design installation")
     if cell.mode in LABS:
-        require(cell.mode not in ("steer","bound","varylab","catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","toolroom","derive") or order["kind"]=="argument","inquiry installation")
+        require(cell.mode not in ("steer","bound","varylab","catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","retaintext","toolroom","derive") or order["kind"]=="argument","inquiry installation")
         require(cell.mode not in ("relay","fullview","graft","construct","retrywhole","isolateunit","assembleunits","reprobe","exemplify","keepunit") or order["kind"]=="library","branch installation")
         require(order["kind"] in ("argument","design") or
                 (order["kind"] == "library" and order.get("linkage")=="dag/1"),"workshop installation")

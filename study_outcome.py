@@ -40,16 +40,19 @@ def trace(order,data,calls,grades):
             seen.add(r["text"])
             checks.append(dict(ref=version(node),number=d["number"],observation=r["judgement"],
                                accepted_after_seal=passed(d),remaining=r["remaining"]))
-        if kind=="replacement":
+        if kind in ("replacement","passages"):
             decision=graph.get(r["estimate"])["value"]
             old=data["attempts"][decision["number"]-1]
             new,=(d for d in data["attempts"] if version(node) in graph.get(d["candidate"])["parents"])
             saved=data["attempts"][new["selected"]-1]
             call=calls[new["calls"]-1]
+            from cpe.studio import use
+            raw = call["response"]["text"]
+            rebuilt = use.apply(order,old["text"],raw) if kind=="passages" else content(raw,order)
             require(decision["judgement"]["action"]=="replace" and r["base"]==version(old["text"])
                     and call["node"]=="fresh" and version(call["message"])==r["message"]
                     and version(call["response"]["text"])==r["answer"]
-                    and content(call["response"]["text"],order)==new["text"]
+                    and rebuilt==new["text"]
                     and version(new["text"])==r["product"],"changed replacement")
             edits.append(dict(estimate=r["estimate"],base=old["number"],candidate=new["number"],
                               selected=saved["number"],before=passed(old),produced=passed(new),

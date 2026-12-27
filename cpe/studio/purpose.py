@@ -20,14 +20,16 @@ def numbered(order, text):
     return {str(i):s for i,s in enumerate(amend.units(order,text),1)}
 
 
-def edit(order, text, target, replacement):
+def edit(order, text, target, replacement, *, through=None):
     """Resolve the selected occurrence in the original bytes, including repeated sentences."""
-    p = 0
+    p,begin = 0,None
     for key,unit in numbered(order,text).items():
         start = text.index(unit,p)
         p = start+len(unit)
         if key==target:
-            return content(text[:start]+replacement.strip()+text[p:],order)
+            begin = start
+        if begin is not None and key==(target if through is None else through):
+            return content(text[:begin]+replacement.strip()+text[p:],order)
     raise Halt("unknown passage")
 
 
