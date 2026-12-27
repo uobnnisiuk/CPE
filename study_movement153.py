@@ -29,7 +29,7 @@ def study(root, exam):
     requests = {r["key"]:read(source/(r["key"]+".json"))
                 for r in decode(read(source/"manifest.json"))["orders"]}
     bank = snapshot(exam,criteria(source,requests))
-    result = {}
+    result, per_arm = {}, {}
     for mode, orders in arms.items():
         require(orders.keys()==requests.keys(),"order coverage")
         result[mode] = {}
@@ -53,12 +53,22 @@ def study(root, exam):
                     require(not grade["passed"] or len(now)==n,"inconsistent pass")
                     if prior is not None:
                         entry.update(gained=len(now-prior),lost=len(prior-now),kept=len(now & prior))
+                if root.name=="e162":
+                    if now is not None and index>1 and history[1] is not None:
+                        entry.update(since_first=dict(gained=len(now-history[1]),
+                                                     lost=len(history[1]-now)))
+                    per_arm[mode,key,index] = now
                 summary.append(entry)
             result[mode][key] = dict(cases=n,trials=summary)
+    if root.name=="e162":
+        for key, row in result["planonly"].items():
+            for item in row["trials"]:
+                a,b = (per_arm.get((m,key,item["draft"])) for m in ("observedpair","planonly"))
+                item["same_as_observedpair"] = a==b if a is not None and b is not None else None
     return result
 
 
 if __name__=="__main__":
     era = "e153" if len(sys.argv)==2 else sys.argv[2]
-    require(era in ("e148","e153","e155","e158","e160"),"outside study")
+    require(era in ("e148","e153","e155","e158","e160","e162"),"outside study")
     sys.stdout.buffer.write(encode(study(Path("records")/era,Path(sys.argv[1]))))
