@@ -60,7 +60,7 @@ def mix():
     calibration = load(SOURCE / "calibration.json")
     pins = load(SOURCE / "criteria.json")
     controls = load(ROOT / "controls.json", calibration["controls"])
-    keys = {"e154":{"z1","z2"}, "e156":{"b1","b2"}}.get(SOURCE.name, {"v1","v2","v3"})
+    keys = {"e154":{"z1","z2"}, "e156":{"b1","b2"}, "e161":{"h1","h2"}}.get(SOURCE.name, {"v1","v2","v3"})
     require(controls.keys() == calibration["tasks"].keys() == keys, "Control coverage")
     panel, references, originals = {}, {}, {}
 
@@ -132,7 +132,7 @@ def main():
     global ROOT, SOURCE
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--era",choices=("e134","e154","e156"),default="e134")
+    parser.add_argument("--era",choices=("e134","e154","e156","e161"),default="e134")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("prepare", help="Create panel.json for both reviewers.",
                         description="Mix blind.json with controls.json and pinned exams. Write panel.json "
