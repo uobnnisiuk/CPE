@@ -148,13 +148,15 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
     grid = [domains[k] for k in fields] if domains else []
     anchor = put("domains",dict(order=version(order),fields=fields,axes=grid),base["candidate"])
     if lab_worker.bounded(grid):
-        if cell.mode=="factor":
+        if cell.mode in ("factor","sharedcase"):
             from . import factors
             status = factors.make(cell,order,grid,anchor,draft,current,integrate,put,infer,
                                   dispatch,observe,prompt)
             if status:
                 return status,""
-            return design.build(cell,order,current,integrate,put,infer,dispatch,mapping=notes)
+            if cell.mode=="factor":
+                return design.build(cell,order,current,integrate,put,infer,dispatch,mapping=notes)
+            # The grid is still available. Re-derive an entire test without the shared plan.
         prior = ""
         extended = cell.mode=="reconstruct"
         progressive = extended or cell.mode=="progressive"
