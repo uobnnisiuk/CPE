@@ -63,3 +63,9 @@ class Example(unittest.TestCase):
             self.assertEqual(distinguish(dict(ok=True,value=pair)),"unobserved")
         data,r = self.produce("exemplify",[lab.GOOD])
         self.assertEqual(r["calls"],1)
+
+    def test_cannot_toggle_shared_input(self):
+        data,r = self.produce("exemplify",[lab.BAD,
+            "    xs[0][0] = 3 - xs[0][0]\n    return {'ok':xs[0][0]==2}", "    return 2*size(xs)"])
+        self.assertEqual(events(data,"paired")[0]["outcome"],"unobserved")
+        self.assertEqual(r["status"],"Review")

@@ -135,10 +135,9 @@ def examine(cell,order,d,task,stalled,put,observe,proposed):
     return situation,ref
 
 
-def paired_check(source, expected, actual):
+def paired_check(source, output):
     """Only JSON values from the contract and workbench. No model-generated wrapper."""
-    return ("def probe(xs):\n    return [accepts([xs, "+repr(expected)+
-            "]), accepts([xs, "+repr(actual)+"])]\n\n"+source)
+    return "def probe(xs):\n    return accepts([xs, "+repr(output)+"])\n\n"+source
 
 
 def distinguish(result):
@@ -173,13 +172,15 @@ def contrast(order,evidence,base,put,infer,observe):
               " ".join(sorted(branching.METHODS))+".\n"+io.compact(order))
     source = header+infer("properties","L1",dict(format="python",start=header,text=prompt),1200)
     ref = put("properties",dict(order=version(order),base=base,source=source,name=name),base)
-    program = {"probe.py":paired_check(source,expected,actual)}
-    if not lab_worker.valid(program,"probe",xs):
+    programs = [{"probe.py":paired_check(source,y)} for y in (expected,actual)]
+    if not all(lab_worker.valid(program,"probe",xs) for program in programs):
         put("discard",dict(reason="invalid experiment"),ref)
         return ""
-    result,obs = observe(program,"probe",xs,private=True)
+    runs = [observe(program,"probe",xs,private=True) for program in programs]
+    result = dict(ok=all(r["ok"] for r,_ in runs),value=[r.get("value") for r,_ in runs])
     outcome = distinguish(result)
-    put("paired",dict(conditions=ref,observation=obs,outcome=outcome),ref,obs)
+    refs = [obs for _,obs in runs]
+    put("paired",dict(conditions=ref,observations=refs,outcome=outcome),ref,*refs)
     if outcome!="separates this pair":
         return "\nThe auxiliary check "+outcome+". Derive the rule afresh from the contract."
     return ("\nA provisional experiment distinguished this one example. Inspect the "
@@ -213,7 +214,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
                 observed = evidence.get("actual",[])
                 if (name and name not in investigated and observed and observed[0]["measured"]
                         and version(observed[0]["expected"])!=version(observed[0]["value"])
-                        and left>=2 and reinvest.fits(cell,[1200,1600],2)):
+                        and left>=2 and reinvest.fits(cell,[1200,1600],3)):
                     investigated.add(name)
                     left -= 1
                     extra = contrast(order,evidence,anchor,put,infer,observe)

@@ -91,14 +91,20 @@ def applications(z, key):
             procedure = graph.get(v["conditions"])["value"]
             basis = graph.get(procedure["base"])["value"]
             sample = basis["failed"]["actual"][0]
-            obs = graph.get(v["observation"])["value"]
-            wrapper = construct.paired_check(procedure["source"],sample["expected"],sample["value"])
             require(procedure["order"]==version(order) and sample["measured"] and
-                    procedure["name"]==sample["function"] and basis["number"]==active and
-                    obs["xs"]==basis["failed"]["required"]["args"][0] and
-                    obs["files"]=={"probe.py":version(wrapper)} and obs["entry"]=="probe" and
-                    attempts[v["observation"]][1]==version([{"probe.py":wrapper},"probe",obs["xs"]])
-                    and v["outcome"]==construct.distinguish(obs["result"]),"property check")
+                    procedure["name"]==sample["function"] and basis["number"]==active,
+                    "inactive measurement")
+            pair = []
+            for ref,value in zip(v["observations"],(sample["expected"],sample["value"]),strict=True):
+                obs = graph.get(ref)["value"]
+                wrapper = construct.paired_check(procedure["source"],value)
+                require(obs["xs"]==basis["failed"]["required"]["args"][0] and
+                        obs["files"]=={"probe.py":version(wrapper)} and obs["entry"]=="probe" and
+                        attempts[ref][1]==version([{"probe.py":wrapper},"probe",obs["xs"]]),
+                        "property check")
+                pair.append(obs["result"])
+            result = dict(ok=all(r["ok"] for r in pair),value=[r.get("value") for r in pair])
+            require(v["outcome"]==construct.distinguish(result),"property result")
             trace.append(dict(step=kind,unit=procedure["name"],outcome=v["outcome"],selected=active))
         if kind=="interface-model":
             require(v["order"]==version(order),"changed order")
