@@ -25,6 +25,9 @@ def relations(data):
             continue
         p = graph.get(item["predicate"])["value"]
         grid = graph.get(p["domain"])["value"]["axes"]
+        if "units" not in p:
+            attempts.append(dict(independent=version(p["source"]),ok=item["result"]["ok"]))
+            continue
         units = [graph.get(k)["value"] for k in p["units"]]
         indices = [u["index"] for u in units]
         plan = graph.get(units[0]["partition"])["value"]
@@ -108,8 +111,27 @@ def edits(order,data,calls):
 
 
 def study(era):
-    arm = {"e152":"factor","e153":"keepunit"}[era]
     root = Path("records")/era
+    if era=="e157":
+        results = {}
+        for mode,keys in decode(read(root/"results.json"))["arms"].items():
+            output = results[mode] = {}
+            for key in keys:
+                order,data,calls = receipts(root,mode,key)
+                if not data:
+                    output[key] = None
+                    continue
+                plan = next((node["value"] for node in ordered(Lineage(**data["trial_graph"]))
+                             if node["kind"]=="partition"),None)
+                evidence = None
+                if plan and (plan.get("common") or plan.get("frame")):
+                    from cpe.studio.instruments import compact
+                    evidence = compact({k:plan[k] for k in ("common","frame")})
+                output[key] = dict(partition=plan,received=[
+                    bool(evidence and evidence in call["message"]["text"])
+                    for call in calls if call["node"]=="relation"],sweeps=relations(data))
+        return results
+    arm = {"e152":"factor","e153":"keepunit"}[era]
     output = {}
     for key in decode(read(root/"results.json"))["arms"][arm]:
         order,data,calls = receipts(root,arm,key)

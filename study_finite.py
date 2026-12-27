@@ -192,6 +192,7 @@ if __name__=="__main__":
     root = Path(sys.argv[1])
     results = study(root) if len(sys.argv)==2 else {
         mode:study(root,sys.argv[2],mode) for mode in (
+            ("factor","sharedcase") if sys.argv[2]=="e157" else
             ("constructive","factor") if sys.argv[2]=="e152" else
             ("constructive","shortcircuit") if sys.argv[2]=="e151" else
             ("progressive","reconstruct") if sys.argv[2] in ("e149","e150") else
