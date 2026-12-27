@@ -425,6 +425,46 @@ def restart_evidence(draft, measured):
     return facts
 
 
+def comparison(base, proposal):
+    """Reuse the public screens. A missing execution isn't a negative observation."""
+    changes = []
+    for a,b in zip(base["trace"]["conditions"], proposal["trace"]["conditions"], strict=True):
+        if a["result"] == b["result"] == "passed":
+            continue
+        row = dict(function=a["name"], example=a["case"],
+                   before=a["result"], proposed=b["result"])
+        changes.append(row)
+    return dict(base=base["number"], proposal=proposal["number"], active=proposal["selected"],
+                passed_before=base["trace"]["passed"], passed_proposed=proposal["trace"]["passed"],
+                observations=changes)
+
+
+def comparison_prompt(live, base, proposal):
+    """Only carry the installed source and the last experiment, within a bounded view."""
+    from difflib import unified_diff
+    evidence = comparison(base, proposal)
+    # Prefer newly passing and newly broken cases. Keep full rows with their addresses.
+    rows = evidence.pop("observations")
+    evidence["examples"] = []
+    for row in sorted(rows, key=lambda x: ("passed" not in (x["before"],x["proposed"]),
+                                           x["before"] == x["proposed"])):
+        if len(io.compact(evidence)) + len(io.compact(row)) < 1550:
+            evidence["examples"].append(row)
+    patch = "".join(unified_diff(base["text"].splitlines(True), proposal["text"].splitlines(True),
+                                 "before", "proposed", n=1))
+    prefix = ("\nCompare the last change against the order. Example numbers within each "
+              "function start at 1. Pass lists use global order. Only the active version "
+              "is installed. Unobserved means unknown. A proposal can fix one case and break "
+              "another. Keep the effective rule if valid, avoid changes that failed, and "
+              "rethink the first wrong operation. Do not hard-code examples.\n")
+    packet = prefix + io.compact(evidence)
+    if len(live["text"]) <= 2200:
+        packet += "\nActive code:\n" + live["text"]
+    if patch and len(patch) <= 1400:
+        packet += "\nLast change (possibly rejected):\n" + patch
+    return packet
+
+
 def replicate(cell, order, current, put, integrate, infer, observe=None):
     """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
@@ -435,6 +475,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
     measured = None
     previous = current()["text"]
     investigated = set()
+    previous_trial = None
     pair = None
     if (cell.mode=="sharedrule" and current()["screen"]["verdict"]!="Pass"
             and len(order["api"])>1 and reinvest.fits(cell,[330,1600],1)):
@@ -481,6 +522,12 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             packet += ("\nThe observations describe this code, not guaranteed answers. "
                        "If the cause is elsewhere, change the repair scope now.")
         msg = branching.instructions(order, plan=plan)
+        if cell.mode == "comparetrial" and previous_trial:
+            before, attempt = previous_trial
+            packet = comparison_prompt(d, before, attempt)
+            trial = put("comparison", dict(base=before["candidate"], proposal=attempt["candidate"],
+                        active=d["candidate"], packet=version(packet)),
+                        before["candidate"], attempt["decision"], d["candidate"])
         msg["text"] += packet
         head = ""
         if cell.mode in ("reprobe","exemplify"):
@@ -579,6 +626,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             stalled += 1
             continue
         live = current()
+        previous_trial = d, proposal
         gain = sorted(set(live["trace"]["passed"])-set(d["trace"]["passed"]))
         put("effect", dict(base=d["candidate"], proposal=proposal["candidate"],
                            active=live["candidate"], gain=gain, changed=live["text"]!=d["text"]),

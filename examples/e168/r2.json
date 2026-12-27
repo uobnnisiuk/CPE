@@ -1,0 +1,164 @@
+{
+  "api": [
+    {
+      "name": "screen_positions",
+      "purpose": "Return a list of the displayed positions after each frame in order. Include repeats. With no frames return [].",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              3,
+              10,
+              11,
+              11
+            ]
+          ],
+          "expected": [
+            1,
+            3,
+            3,
+            11,
+            11
+          ]
+        },
+        {
+          "args": [
+            [
+              7,
+              10,
+              9,
+              7,
+              4,
+              5
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            9,
+            7,
+            7,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              -1,
+              2,
+              0,
+              8
+            ]
+          ],
+          "expected": [
+            2,
+            2,
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              14,
+              14,
+              10,
+              14,
+              12,
+              8,
+              7
+            ]
+          ],
+          "expected": [
+            0,
+            14,
+            14,
+            14,
+            12,
+            12,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "name": "held_frames",
+      "purpose": "Return a list of the frame numbers where the reading was missing or rejected, in time order. Number frames from 1. Return [] if none.",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              3,
+              10,
+              11,
+              11
+            ]
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              7,
+              10,
+              9,
+              7,
+              4,
+              5
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              -1,
+              2,
+              0,
+              8
+            ]
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              14,
+              14,
+              10,
+              14,
+              12,
+              8,
+              7
+            ]
+          ],
+          "expected": [
+            1,
+            3,
+            6
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "viewer.md": "The display starts at 0. Accept a reading if it is within 2 units of the current display, or within 1 unit of the immediately preceding frame's reading, even if that reading was rejected. Both limits are inclusive. A missing reading always causes a hold and cannot be used for comparison on the next frame.\nOn acceptance show the new reading immediately. Otherwise hold the previous display. Accepting the same position again counts as an acceptance."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our camera app tracks a marker along a ruler. We need a steady display and a log of frames where it held the previous position. The list xs contains one integer per frame in time order, for 0 to 20 frames. A reading from 0 through 24 gives the marker position. The value -1 means the reading is missing."
+}
