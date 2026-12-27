@@ -1,0 +1,125 @@
+{
+  "api": [
+    {
+      "name": "final_strip",
+      "purpose": "Return the final list of tile colours from left to right.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              5,
+              2,
+              4,
+              -2,
+              -5
+            ]
+          ],
+          "expected": [
+            2,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              6,
+              -3,
+              0,
+              -8,
+              10,
+              -3
+            ]
+          ],
+          "expected": [
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              2,
+              7,
+              0,
+              0,
+              10,
+              8,
+              10,
+              -2
+            ]
+          ],
+          "expected": [
+            4,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "name": "removal_positions",
+      "purpose": "Return one integer per negative command in chronological order. Give the removed tile's position just before the removal, counting from 1 on the left, or 0 for a miss. Keep these reports even for later undone edits. No report is made for undo or redo.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              5,
+              2,
+              4,
+              -2,
+              -5
+            ]
+          ],
+          "expected": [
+            3,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              6,
+              -3,
+              0,
+              -8,
+              10,
+              -3
+            ]
+          ],
+          "expected": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              2,
+              7,
+              0,
+              0,
+              10,
+              8,
+              10,
+              -2
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "editor.md": "A command from 1 to 9 adds a tile of that colour at the right end. A negative command removes the rightmost tile of the opposite number, closing the gap. If the colour is absent the command is ignored. Command 0 undoes the most recent applied edit, restoring the exact earlier strip. Command 10 redoes the most recently undone edit still available. Multiple undo and redo steps are allowed. Only successful additions and removals count as edits. A new edit cancels all outstanding redos. If there is nothing to undo or redo, that command is ignored. Ignored commands leave both the strip and the history unchanged."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "We edit a strip of coloured tiles. The list xs is a session of 0 to 20 commands in time order. Each command is an integer from -9 to 10. The strip and edit history start empty. Tiles are numbered by colour, and colours may repeat."
+}

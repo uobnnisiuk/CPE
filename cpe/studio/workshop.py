@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext")
+MODES = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","learnlong", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -144,9 +144,9 @@ def run(cell, order, infer, dispatch, exercise):
                         actual=actual, lost=sorted(before-after), added=sorted(after-before))
             # The agent may still read, rerun or edit a rejected version as a whole.
             keep = keep or bool((guided or cell.mode in ("graft","reinvest")) and before-after)
-            if cell.mode in ("construct","retrywhole","isolateunit","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent"):
+            if cell.mode in ("construct","retrywhole","isolateunit","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","learnlong"):
                 keep = keep or bool(before-after)
-                if route in ("construct","isolateunit","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent") and target:
+                if route in ("construct","isolateunit","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","learnlong") and target:
                     keep = keep or not parts or bool(set(changed)-{target})
             if route=="graft":
                 keep = keep or not after>before or not any(t["candidate"]==parent and
@@ -313,7 +313,7 @@ def run(cell, order, infer, dispatch, exercise):
         from . import construct
         outcome = construct.assemble(cell,order,current,put,integrate,infer)
         end = outcome
-    elif cell.mode in ("retrywhole","isolateunit","reprobe","exemplify","keepunit","sharedrule","usecurrent"):
+    elif cell.mode in ("retrywhole","isolateunit","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","learnlong"):
         from . import construct
         outcome = construct.replicate(cell,order,current,put,integrate,infer,observe)
         end = outcome
@@ -340,7 +340,8 @@ def run(cell, order, infer, dispatch, exercise):
             end = outcome
     else:
         outcome = None
-    while len(drafts) < LIMIT:
+    limit = cell.inference_limits["calls"] if cell.mode in ("renewlong","learnlong") else LIMIT
+    while len(drafts) < limit:
         if outcome:
             break
         if cell.mode == "varylab":
@@ -572,7 +573,7 @@ def run(cell, order, infer, dispatch, exercise):
                 raise
             record("refused",dict(op=op, reason="unusable draft"))
     else:
-        end = "version limit"
+        end = outcome if cell.mode in ("renewlong","learnlong") else "version limit"
 
     put("stop", dict(reason=end, attempts=len(drafts), selected=current()["number"]))
     graph.check()

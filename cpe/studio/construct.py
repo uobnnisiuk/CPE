@@ -281,11 +281,92 @@ def transfers(order, task):
     return items
 
 
+def intervention(cell, order, d, task, history, put, infer, observe):
+    """Vary an input chosen by the model. Only the installed product is observed."""
+    from . import revision, relay
+    from ..plant import decode
+    name,cases,_ = task
+    case = cases[0]
+    xs = case["args"][0]
+    # A second output is relevant only if this same input is in both contracts.
+    peers = [a["name"] for a in order["api"] if a["name"]!=name and
+             any(version(t["args"])==version([xs]) for t in a["tests"])]
+    outputs = [name,*peers[:1]]
+    prompt = ("The selected implementation fails this example. Find a small change to xs "
+              "that distinguishes two possible rules. Predict what should change or stay "
+              "fixed in the outputs below. If the source already explains the defect, "
+              "choose edit instead. For a test, supply one different valid input for the "
+              "listed functions as a JSON list encoded as a string. Choose local to fix "
+              "just the failing function, or rebuild for a shared design error. Under 90 words."
+              "\nOrder as data: "+io.compact(order)+"\nExample: "+io.compact(case)+
+              "\nOutputs: "+io.compact(outputs)+"\nSelected code:\n"+relay.clip(d["text"],2500)+
+              "\nPrevious trials (provisional): "+history)
+    plan = revision.ask(infer,"intervene",prompt.replace("<|","< |"),
+             dict(action=dict(type="string",enum=["test","edit"]),change=revision.TEXT,
+                  prediction=revision.TEXT,scope=dict(type="string",enum=["local","rebuild"])),360)
+    design = put("intervention",dict(base=d["candidate"],outputs=outputs,case=case,plan=plan),
+                 d["candidate"])
+    samples,refs = [],[]
+    if plan and plan["action"]=="test":
+        try:
+            other = decode(plan["change"].encode())
+        except (Halt,ValueError,RecursionError):
+            other = None
+        if io.sample(other) and version(other)!=version(xs) and reinvest.fits(cell,[1600],2*len(outputs)+1):
+            for arg in [xs,other]:
+                for key in outputs:
+                    value,ref = observe({"product.py":d["text"]},key,arg,private=True)
+                    refs.append(ref)
+                    samples.append(dict(xs=arg,output=key,ok=value["ok"],
+                        observed=value.get("value"),error=value.get("error"),
+                        changes=value.get("trace",[])[:5] if key==name else []))
+    report = dict(draft=d["number"],required=case,hypothesis=plan,runs=samples)
+    ref = put("intervention-result",dict(design=design,measurements=refs,report=report),
+              design,*refs)
+    return report,ref
+
+
+def learn(cell,order,d,task,stalled,last,memory,put,infer,observe):
+    """An unsuccessful experiment may change the repair, never the acceptance criteria."""
+    from . import relay
+    history = relay.clip(io.compact(memory[-2:]),1200)
+    unit = task[0] if task else ""
+    # Keep a route back to the original question, without the preceding hypotheses.
+    if stalled and stalled%3==0:
+        return "", "", None, None
+    evidence = dict(selected=d["number"],passed=d["trace"]["passed"],
+                    issue=d["screen"]["errors"][:2],most_recent=last)
+    ref = summary = None
+    if task and reinvest.fits(cell,[360,1600],2) and not stalled%2:
+        report,ref = intervention(cell,order,d,task,history,put,infer,observe)
+        evidence["trial"] = report
+        summary = dict(draft=d["number"],prediction=report["hypothesis"],
+                       runs=[{k:v for k,v in r.items() if k!="changes"} for r in report["runs"]])
+        if report["hypothesis"] and report["hypothesis"]["scope"]=="rebuild":
+            unit = ""
+    elif task:
+        evidence.update(target=unit,required=task[1][0])
+    if not task:
+        evidence["contract"] = ("Repair the reported rejection before drawing conclusions. "
+                                "Use only the requested interfaces and permitted operations.")
+    packet = ("\nEarlier trials, tentative: "+history+"\nCurrent code:\n"+relay.clip(d["text"],2200)+
+              "\nEvidence on this version: "+relay.clip(io.compact(evidence),2700)+
+              "\nCompare actual operations with the specification. Find the first wrong "
+              "step. The changed input and prediction are hypotheses, never expected answers. "
+              "Consider whether an output loses information or whether outputs share an "
+              "underlying operation. Keep valid behavior, correct the cause. No special "
+              "cases for examples. Return code only.")
+    return unit,packet,ref,summary
+
+
 def replicate(cell, order, current, put, integrate, infer, observe=None):
-    """Matched retry budget. A generated experiment consumes one of the four calls."""
+    """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
     proposed = current()["number"]
-    left = 4
+    extended = cell.mode in ("renewlong","learnlong")
+    left = session.allowance(cell)["calls"] if extended else 4
+    last, memory, identical = None, [], 0
+    previous = current()["text"]
     investigated = set()
     pair = None
     if (cell.mode=="sharedrule" and current()["screen"]["verdict"]!="Pass"
@@ -299,14 +380,21 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
-        task = frontier(order, d) if cell.mode!="retrywhole" else None
+        task = frontier(order, d) if cell.mode not in ("retrywhole","renewlong") else None
         name = task[0] if task and stalled<2 else ""
         choice = apply_pair(pair,d) if pair and not stalled else None
         provider = None
         if choice:
             name,provider = choice
+        packet,trial = "",None
+        if cell.mode=="learnlong":
+            name,packet,trial,summary = learn(cell,order,d,task,stalled,last,memory,put,infer,observe)
+            if not reinvest.fits(cell,[1600],1):
+                return "reserve"
+            left = session.allowance(cell)["calls"]
         plan = dict(route="local", target=name) if name else None
         msg = branching.instructions(order, plan=plan)
+        msg["text"] += packet
         head = ""
         if cell.mode in ("reprobe","exemplify"):
             evidence,anchor = examine(cell,order,d,task,stalled,put,observe,proposed)
@@ -373,7 +461,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         reply = infer("retry", "L1", msg, 1600)
         left -= 1
         ref = put("scope", dict(base=d["candidate"], unit=name or None, stalled=stalled,
-                               message=version(msg), response=version(reply)), d["candidate"])
+                               message=version(msg), response=version(reply)), d["candidate"], *([trial] if trial else []))
         if edit:
             from . import links
             change = links.read_reply(reply,edit["schema"]["properties"])
@@ -395,6 +483,15 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         put("effect", dict(base=d["candidate"], proposal=proposal["candidate"],
                            active=live["candidate"], gain=gain, changed=live["text"]!=d["text"]),
             proposal["decision"], live["candidate"])
+        if extended:
+            identical = identical+1 if previous==proposal["text"] else 0
+            previous = proposal["text"]
+            if identical>=3 and live["screen"]["verdict"]!="Pass":
+                return "repeated product"
+            if cell.mode=="learnlong":
+                last = dict(proposal=proposal["number"],selected=live["number"],
+                            gained=gain,lost_if_used=proposal["lost"],errors=proposal["screen"]["errors"][:2])
+                memory.append(dict(effect=last,unit=name,experiment=summary))
         proposed = proposal["number"]
         if pair and (not gain or not choice):
             pair = None
