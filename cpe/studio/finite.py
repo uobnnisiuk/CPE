@@ -28,12 +28,12 @@ def explain(cell,order,grid,source,ref,put,infer,dispatch,observe,prompt):
                       [version(source),version(grid)])
     study = put("prefix",dict(sweep=ref,result=result),ref)
     if not result["ok"] or result["value"]["remaining"][-1]:
-        return ""
+        return "",None
     data = result["value"]
     xs = data["sample"]
     partial,old = observe({"probe.py":source},"probe",xs,private=True)
     if not ground.checks(partial):
-        return ""
+        return "",None
     # No proposed solution, previous code, test labels or interpretation in this call.
     task = ("For this single trial input xs in field order "+io.compact(order["fields"])+
             ", independently replay the original operations from the source. Compute the "
@@ -49,11 +49,50 @@ def explain(cell,order,grid,source,ref,put,infer,dispatch,observe,prompt):
             reinvest.show(source,partial).replace("probe([])","probe(xs)",1))
     if lab_worker.valid({"probe.py":sim},"probe",xs):
         replay,obs = observe({"probe.py":sim},"probe",xs,private=True)
-        put("contrast",dict(profile=study,prior=old,program=new,replay=obs),study,old,new,obs)
+        link = put("contrast",dict(profile=study,prior=old,program=new,replay=obs),study,old,new,obs)
         if replay["ok"]:
             text += ("\nSeparate fallible replay of that same input:"+
                      relay.clip(reinvest.show(sim,replay).replace("probe([])","probe(xs)",1),2650))
-    return text
+            return text,(sim,link,xs,replay["value"])
+    return text,None
+
+
+def compose(cell,order,grid,prior,put,infer,observe,prompt):
+    """Try to reuse executable intermediate quantities, not an inferred verdict."""
+    if not reinvest.fits(cell,[1600],5):
+        return None
+    fields = order["fields"]
+    sample = [a[0] for a in grid]
+    if prior:
+        sim,origin,old,value = prior
+        # Keep all the executable statements. Only the entry point is renamed.
+        model = "def simulate(xs):\n"+sim.removeprefix(ground.HEADER)
+        if sample==old:
+            sample = [a[-1] for a in grid]
+        if old!=sample and lab_worker.valid({"model.py":model},"simulate",sample):
+            run,ref = observe({"model.py":model},"simulate",sample,private=True)
+            if run["ok"] and version(value)!=version(run["value"]):
+                support = put("reuse-model",dict(origin=origin,source=model,observation=ref),
+                              origin,ref)
+                return model,support,sample,run["value"]
+    if not reinvest.fits(cell,[1400,1600],5):
+        return None
+    task = ("Build a general forward model for an arbitrary input. xs gives "+
+            io.compact(fields)+" in that order. Compute each resulting quantity from "
+            "the original operations. Return a compact dict of intermediate and final "
+            "values needed to test the requirements. No tests or verdicts. No searching. "
+            "Write only the indented body of simulate(xs).")
+    text = prompt(order,"simulate",[],{},task).replace("with xs=[]","with xs in field order",1)
+    head = "def simulate(xs):\n"
+    model = head+infer("simulate","L1",dict(format="python",start=head,text=text),1400)
+    origin = put("simulation",dict(source=model,order=version(order)))
+    if not lab_worker.valid({"model.py":model},"simulate",sample):
+        return None
+    run,ref = observe({"model.py":model},"simulate",sample,private=True)
+    if run["ok"]:
+        link = put("reuse-model",dict(origin=origin,source=model,observation=ref),origin,ref)
+        return model,link,sample,run["value"]
+    return None
 
 
 def adapter(fields):
@@ -86,8 +125,17 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
     anchor = put("domains",dict(order=version(order),fields=fields,axes=grid),base["candidate"])
     if lab_worker.bounded(grid):
         prior = ""
-        progressive = cell.mode=="progressive"
-        for turn in range(3 if progressive else 2):
+        extended = cell.mode=="reconstruct"
+        progressive = extended or cell.mode=="progressive"
+        replay = model = None
+        for turn in range(5 if extended else 3 if progressive else 2):
+            if extended and turn==2:
+                model = compose(cell,order,grid,replay,put,infer,observe,prompt)
+            if extended and turn==4:
+                if not model:
+                    break
+                model = None
+                prior = "\nUse a fresh, independent representation. Only use listed operations."
             limit = 1600 if progressive and turn else reinvest.EXPERIMENT
             if not reinvest.fits(cell,[limit],4):
                 break
@@ -101,6 +149,18 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
             text = prompt(order,"probe",[],{},task).replace("with xs=[]",
                 "with xs=an integer list in field order",1)
             head = ground.HEADER
+            if model:
+                program,link,xs,output = model
+                head += "    observed = simulate(xs)\n"
+                example = relay.clip(io.compact(dict(input=xs,observed=output)),1150)
+                detail = ("The helper simulate is already installed. It is fallible. "
+                          "Use its returned quantities in observed to test each requirement "
+                          "for arbitrary inputs. Check meaning against the source. Return "
+                          "a fixed flat dict of named booleans. Implement only the rest of "
+                          "probe, do not define functions. Order of xs: "+io.compact(fields)+
+                          ". Example run: "+example+(prior if turn==3 else ""))
+                text = prompt(order,"probe",[],{"model.py":program},detail).replace(
+                    "with xs=[]","with xs in field order",1)
             if cell.mode=="compactcase":
                 head = adapter(fields)
                 task = ("Complete only the indented body of accepts(xs). xs is one proposed "
@@ -114,7 +174,10 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
                     "with xs=an integer list in field order",1)
             msg = dict(format="python",start=head,text=text.replace("<|","< |"))
             source = head+infer("relation","L1",msg,limit)
-            evidence = put("predicate",dict(source=source,domain=anchor,request=version(order)),anchor)
+            if model:
+                source += "\n\n"+program
+            evidence = put("predicate",dict(source=source,domain=anchor,request=version(order)),
+                           anchor,*([link] if model else []))
             if not lab_worker.valid({"probe.py":source},"probe",[]):
                 if progressive:
                     prior = "\nInvalid source. Rebuild compactly from the order."
@@ -155,7 +218,7 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
                              "Return a fixed set of boolean fields for every input.\n"+
                              io.compact(result)+"\n"+relay.clip(source,3000))
                 elif value["matched"]==0 and reinvest.fits(cell,[1000,1600],7):
-                    comparison = explain(cell,order,grid,source,ref,put,infer,dispatch,observe,prompt)
+                    comparison,replay = explain(cell,order,grid,source,ref,put,infer,dispatch,observe,prompt)
                     if comparison:
                         prior = (comparison+"\nNo assignments passed. Locate the earliest "
                                  "operation at odds with the source, checking both accounts. "

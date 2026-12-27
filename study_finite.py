@@ -24,6 +24,25 @@ def audit(order,data,calls,allowed):
             require(v["order"]==version(order) and fields==v["fields"],"axis order")
         if kind=="predicate":
             require(v["request"]==version(order),"changed order")
+            for ref in node["parents"]:
+                parent = graph.get(ref)
+                if parent["kind"]=="reuse-model":
+                    require(v["source"].startswith(ground.HEADER+"    observed = simulate(xs)\n")
+                            and v["source"].endswith("\n\n"+parent["value"]["source"]),
+                            "model detached")
+        if kind=="reuse-model":
+            origin = graph.get(v["origin"])
+            if origin["kind"]=="contrast":
+                old = graph.get(origin["value"]["program"])["value"]
+                model = "def simulate(xs):\n"+old["source"].removeprefix(ground.HEADER)
+                require(graph.get(v["observation"])["value"]["xs"]!=old["input"],"same trial")
+            else:
+                require(origin["kind"]=="simulation" and
+                        origin["value"]["order"]==version(order),"unknown origin")
+                model = origin["value"]["source"]
+            obs = graph.get(v["observation"])["value"]
+            require(v["source"]==model and obs["result"]["ok"] and obs["entry"]=="simulate"
+                    and obs["files"]=={"model.py":version(model)},"invalid model")
         if kind in ("prefix","contrast"):
             report = v if kind=="prefix" else graph.get(v["profile"])["value"]
             sweep = graph.get(report["sweep"])["value"]
@@ -122,6 +141,7 @@ def study(exam,era="e144",mode="constructive"):
 if __name__=="__main__":
     root = Path(sys.argv[1])
     results = study(root) if len(sys.argv)==2 else {
-        mode:study(root,sys.argv[2],mode) for mode in ("constructive",
-            "compactcase" if sys.argv[2]=="e145" else "progressive")}
+        mode:study(root,sys.argv[2],mode) for mode in (
+            ("progressive","reconstruct") if sys.argv[2] in ("e149","e150") else
+            ("constructive","compactcase" if sys.argv[2]=="e145" else "progressive"))}
     sys.stdout.buffer.write(encode(results))
