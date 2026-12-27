@@ -27,6 +27,12 @@ def receipt(root, mode, key, grade, cost, curve):
         raw = archive.read(key+"/input.json")
         objective = decode(document("objective.json"))
         require(objective.pop("mode") == mode, "wrong mode")
+        reach = root.name in ("e149","e150")
+        if reach:
+            from cpe.studio.runtime import allocation
+            require(mode in ("progressive","reconstruct") and
+                    objective["limits"]==allocation(mode),"unregistered reach budget")
+            limits = objective.pop("limits")
         material = decode(document("g3.json"))["material"]
         events = list(map(decode,document("events.jsonl").splitlines()))
     calls = [r["details"] for r in events if r["event"] == "Inference"]
@@ -35,6 +41,8 @@ def receipt(root, mode, key, grade, cost, curve):
     first = {k:v for k,v in calls[0].items() if k!="elapsed_ns"} if calls else {}
     sig = dict(order=digest(raw), installation=version(objective), initial=version(first),
                initial_product=grade["grades"].get("first",{}).get("product"))
+    if reach:
+        sig.update(limits=limits)
     row = dict(initial=cost["first"], shipped=cost["delivered"], calls=len(calls),
                tools=len(meters), stop=cost["terminal"], total_tokens=cost["used"]["tokens"],
                elapsed_ns=cost["resources"]["wall_ns"], interventions=cost["resources"]["intervention"],
@@ -120,7 +128,8 @@ def report(era):
                 len({s["installation"] for s in signatures})==1, "unmatched installations")
         a = next(iter(pair.values()))
         if len(pair)>=2:
-            same = all(s==signatures[0] for s in signatures) and a["initial"] is not None
+            same = (all(all(s[k]==signatures[0][k] for k in ("initial","initial_product"))
+                        for s in signatures) and a["initial"] is not None)
             if same:
                 require(all(a["initial"]==r["initial"] for r in pair.values()),"different initial assessment")
         winners = [name for name,v in pair.items() if v["shipped"]]
@@ -133,6 +142,9 @@ def report(era):
                         first=int(bool(same) and a["initial"] is True),
                         missed_winner=sum(bool(v["qualified"]) and not v["shipped"] for v in pair.values()))
         orders[key] = dict(same_first=same, signatures=signatures, arms=pair, outcome=outcome)
+        if era in ("e149","e150"):
+            require(set(pair)=={"progressive","reconstruct"},"reach arms")
+            orders[key].update(same_limits=False)
     return dict(orders=orders, outcomes=outcomes, resources=totals)
 
 
