@@ -38,7 +38,7 @@ def revise(order, text, note, measurement):
                "first through last inclusive. Include every passage affected by a shared "
                "assumption. You may replace the entire text if needed. Keep unaffected "
                "passages outside the range. Supply just the final replacement wording, "
-               "without numbers, notes, or explanations of the edit. Use an empty string "
+               "without passage labels, notes, or explanations of the edit. Use an empty string "
                "to remove an unnecessary passage.")
     return dict(format="json",schema=schema,text=message.replace("<|","< |"))
 
