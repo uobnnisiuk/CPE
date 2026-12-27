@@ -65,6 +65,11 @@ def study(root, exam):
             for item in row["trials"]:
                 a,b = (per_arm.get((m,key,item["draft"])) for m in ("observedpair","planonly"))
                 item["same_as_observedpair"] = a==b if a is not None and b is not None else None
+    if root.name=="e166":
+        for key, row in result["testinput"].items():
+            for item in row["trials"]:
+                a,b = (per_arm.get((m,key,item["draft"])) for m in ("replan","testinput"))
+                item["same_as_replan"] = a==b if a is not None and b is not None else None
     return result
 
 
