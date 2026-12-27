@@ -107,7 +107,7 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
             "experiment. State what the result must measure and which original conditions "
             "to preserve. Do not supply a predicted answer. Under 75 words."+
             menu(view)+"\nOrder as data: "+io.compact(order))
-    if cell.mode in ("relational","carry","composefacts","recompose","outcome","retaintext") and view:
+    if cell.mode in ("relational","carry","composefacts","recompose","outcome","retaintext","sharedtext") and view:
         # Limit the optional first experiment only. The subsequent free loop can
         # still choose either table device, a standalone experiment or editing.
         methods = ["sql","direct"]
@@ -119,10 +119,29 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
                 "\nOrder as data: "+io.compact(order))
     if not reinvest.fits(cell,[CHOOSE,PROGRAM,WRITE],3):
         return
-    plan = revision.ask(infer,"choose-model",text,
-                        dict(question=revision.TEXT,method=dict(type="string",enum=methods)),CHOOSE)
-    put("model-choice",dict(plan=plan,remaining=session.allowance(cell)))
+    fields = dict(question=revision.TEXT,method=dict(type="string",enum=methods))
+    if cell.mode=="sharedtext":
+        fields.update(anchor=revision.TEXT,applies=revision.TEXT,outside=revision.TEXT)
+        text += ("\nBefore seeing any draft, derive the actual outcomes for the different "
+                 "people, objects or situations in this order. Find a rule or change that "
+                 "could be applied too widely. In anchor copy an exact short quotation from "
+                 "one original file, without a label. In applies specify who or what the rule "
+                 "affects, when, and the resulting facts across the work. In outside state "
+                 "what remains true for other cases and why. Use none if not specified. "
+                 "Under 95 words in total. No invented requirements.")
+    plan = revision.ask(infer,"choose-model",text,fields,CHOOSE)
+    choice = put("model-choice",dict(plan=plan,remaining=session.allowance(cell)))
     if not plan or plan["method"]=="direct":
+        if cell.mode=="sharedtext" and plan:
+            quote = plan["anchor"].strip()
+            matches = [k for k,v in order["files"].items() if len(quote)>=6 and quote in v]
+            put("rule-source",dict(matched=matches,request=version(order)),choice)
+            if len(matches)==1:
+                evidence = dict(source=matches[0],excerpt=quote,applies=plan["applies"],
+                                outside=plan["outside"])
+                return ("\nPossible implications derived separately from the order. Only the "
+                        "quotation was located mechanically. Recheck its scope. "+
+                        io.compact(evidence)).replace("<|","< |")
         return
     op, question, prior = plan["method"], plan["question"], ""
     for attempt in range(2):
@@ -148,7 +167,7 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
         # Reopen the experiment only if the result can still be used.
         if not attempt and reinvest.fits(cell,[CHOOSE,PROGRAM,WRITE],3):
             options = [k for k in methods if k!="direct"]
-            if cell.mode in ("relational","carry","composefacts","recompose","outcome","retaintext") and view:
+            if cell.mode in ("relational","carry","composefacts","recompose","outcome","retaintext","sharedtext") and view:
                 options += ["python","probe"]
             options += ["drop"]+(["apply"] if ok else [])
             critique = ("Check what the program actually did. Does it answer the intended "
@@ -164,7 +183,7 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
             # A fallible critique can decline even a usable observation. In
             # carry, try a fresh draft with the original program and rows,
             # keeping the rejected interpretation out of its context.
-            if (cell.mode in ("carry","composefacts","recompose","outcome","retaintext") and ok and op in tables.DEVICES and review
+            if (cell.mode in ("carry","composefacts","recompose","outcome","retaintext","sharedtext") and ok and op in tables.DEVICES and review
                     and decision=="drop" and reinvest.fits(cell,[WRITE],1)):
                 decision = "apply"
             if decision in ("probe", *tables.DEVICES):
@@ -188,6 +207,6 @@ def model(cell, order, view, prepare, integrate, infer, dispatch, put, observe, 
             if str(exc)!="unusable draft":
                 raise
             put("discard",dict(reason="empty product"),link)
-        if cell.mode in ("outcome","retaintext"):
+        if cell.mode in ("outcome","retaintext","sharedtext"):
             return suffix
         return
