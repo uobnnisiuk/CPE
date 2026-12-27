@@ -263,6 +263,24 @@ def apply_pair(pair, draft):
         return b,a
 
 
+def transfers(order, task):
+    """Use a witnessed input collision as an opportunity, never as an equivalence."""
+    name,cases,available = task
+    items = []
+    for api in order["api"]:
+        if api["name"] not in available:
+            continue
+        for case in cases:
+            hit = next((t for t in api["tests"] if version(t["args"])==version(case["args"])),None)
+            if hit:
+                sample = dict(function=api["name"],input=case["args"],observed=hit["expected"],
+                              required=case["expected"])
+                if len(io.compact(items+[sample]))<=850:
+                    items.append(sample)
+                break
+    return items
+
+
 def replicate(cell, order, current, put, integrate, infer, observe=None):
     """Matched retry budget. A generated experiment consumes one of the four calls."""
     stalled = 0
@@ -321,6 +339,20 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         if name:
             head = msg["start"] = "def "+name+"(xs):\n"
             msg["text"] += "\nOnly the function body remains to be completed. No other definitions."
+        if cell.mode=="usecurrent" and name and not stalled:
+            samples = transfers(order,task)
+            if samples:
+                refs = {x["function"]:d["sources"][x["function"]] for x in samples}
+                put("available",dict(base=d["candidate"],target=name,providers=refs,
+                                     samples=samples),d["candidate"],*refs.values())
+                msg["text"] += ("\nOther installed functions passed their own public examples. "
+                                "Here is what they returned on the same input where "+name+
+                                " failed, alongside what "+name+" needs. Identify any shared "
+                                "state or rule from the original requirements. If its meaning "
+                                "and domain fit, call the installed function on xs and derive "
+                                "your answer from its return value. Implement only what differs. "
+                                "If unrelated, solve independently. Examples alone cannot prove "
+                                "a rule. Never hardcode them. Body only.\n"+io.compact(samples))
         if choice:
             msg["text"] += ("\nPossible common rule, verify against the original: "+pair["rule"]+
                             "\nPublic outcomes: "+io.compact(

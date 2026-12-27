@@ -1,0 +1,126 @@
+{
+  "api": [
+    {
+      "name": "called_tickets",
+      "purpose": "Return the ticket numbers in call order as a list, with a 0 for each call when nobody was waiting.",
+      "tests": [
+        {
+          "args": [
+            [
+              "walk",
+              "pass",
+              "call",
+              "call"
+            ]
+          ],
+          "expected": [
+            2,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "call",
+              "pass",
+              "call",
+              "walk",
+              "pass",
+              "call",
+              "call"
+            ]
+          ],
+          "expected": [
+            0,
+            2,
+            5,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              "walk",
+              "walk",
+              "pass",
+              "pass",
+              "pass",
+              "call",
+              "call",
+              "call",
+              "call"
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wait_totals",
+      "purpose": "Return a list of two integers giving the total minutes waited by admitted walk-ins and by admitted pass holders, in that order. Use zero for any group with no admissions. Exclude people still waiting at the end.",
+      "tests": [
+        {
+          "args": [
+            [
+              "walk",
+              "pass",
+              "call",
+              "call"
+            ]
+          ],
+          "expected": [
+            3,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "call",
+              "pass",
+              "call",
+              "walk",
+              "pass",
+              "call",
+              "call"
+            ]
+          ],
+          "expected": [
+            3,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              "walk",
+              "walk",
+              "pass",
+              "pass",
+              "pass",
+              "call",
+              "call",
+              "call",
+              "call"
+            ]
+          ],
+          "expected": [
+            10,
+            10
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "booth.md": "The queue starts empty. Each arrival gets a ticket numbered with the minute of arrival. Each call admits one waiting visitor if possible. Anyone who has waited at least four minutes takes priority over everyone else, with the earliest arrival in that group first. If nobody has waited that long, admit the earliest waiting pass holder or, if there is none, the earliest waiting walk-in. Waiting time in minutes is the call minute minus the arrival minute. Visitors leave the queue only on admission."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "We run a portrait booth at the fair. The list xs is our log of 0 to 20 minutes, starting at minute 1. Each minute has one entry. 'walk' means a walk-in arrived, 'pass' means a pass holder arrived and 'call' means the booth was ready for one visitor."
+}
