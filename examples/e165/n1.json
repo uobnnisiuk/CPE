@@ -1,0 +1,132 @@
+{
+  "api": [
+    {
+      "name": "fault_counts",
+      "purpose": "Return six counts in lamp order 1 through 6. For each lamp, count the unordered pairs of failed lamps that include it and agree with the whole log.",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              -1
+            ]
+          ],
+          "expected": [
+            4,
+            4,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              5,
+              -2,
+              6,
+              3,
+              4,
+              2,
+              -3,
+              1
+            ]
+          ],
+          "expected": [
+            3,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              -1,
+              4,
+              2,
+              5,
+              -2
+            ]
+          ],
+          "expected": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "best_switches",
+      "purpose": "Return all equally best switch numbers in increasing order. Return an empty list if no choice can narrow down the possibilities or if the log is inconsistent.",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              -1
+            ]
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              5,
+              -2,
+              6,
+              3,
+              4,
+              2,
+              -3,
+              1
+            ]
+          ],
+          "expected": [
+            3,
+            4,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              -1,
+              4,
+              2,
+              5,
+              -2
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "panel.md": "Six lamps have individual switches numbered 1 through 6, all initially off. Exactly two lamps have failed and stay dark throughout. Each other lamp lights whenever its switch is on.\nA positive entry flips that switch. A zero or negative entry records how many lamps are lit, as the absolute value of the entry. Readings leave the switches alone. A log may contain conflicting readings.\nAfter the log the crew will flip exactly one switch of their choice and take a fresh reading. The best choice leaves the fewest possible pairs of failed lamps in the worst case over all readings that could follow that flip.\n"
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our stage crew needs help locating two failed lamps and choosing the next switch to try. Each xs is a log of 0 to 20 integers from -4 through 6 in time order."
+}
