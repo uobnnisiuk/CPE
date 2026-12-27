@@ -1,0 +1,134 @@
+{
+  "api": [
+    {
+      "name": "machine_numbers",
+      "purpose": "Return the list of machine numbers assigned to the jobs in original queue order. An empty queue gives an empty list.",
+      "tests": [
+        {
+          "args": [
+            [
+              4,
+              1,
+              2,
+              7,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              3,
+              1,
+              1,
+              2,
+              5
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              10,
+              1,
+              1,
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "finish_times",
+      "purpose": "Return the list of finish times in minutes from minute 0, one per job in original queue order. Exclude any service break after that job. An empty queue gives an empty list.",
+      "tests": [
+        {
+          "args": [
+            [
+              4,
+              1,
+              2,
+              7,
+              1
+            ]
+          ],
+          "expected": [
+            4,
+            1,
+            3,
+            11,
+            7
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              3,
+              1,
+              1,
+              2,
+              5
+            ]
+          ],
+          "expected": [
+            3,
+            3,
+            4,
+            4,
+            9,
+            12
+          ]
+        },
+        {
+          "args": [
+            [
+              10,
+              1,
+              1,
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            10,
+            1,
+            2,
+            7,
+            8
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "shop.md": "Both machines are free at minute 0. Each machine handles one job at a time. Jobs start in queue order as soon as a machine is free. If both are free, machine 1 takes the next job and machine 2 can start another at the same time.\nA job finishes when its sewing ends. Each machine needs a 3-minute service break immediately after its own 2nd, 4th, 6th and every subsequent even-numbered job. That machine becomes free when the break ends. After any other job it is free immediately. Each machine starts the day with zero jobs completed."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our embroidery shop has two machines numbered 1 and 2. We need a schedule for one queue of 0 to 20 jobs, all waiting at minute 0. The list xs gives their sewing times in queue order, each an integer from 1 to 12 minutes."
+}

@@ -72,6 +72,14 @@ def instructions(order, base=None, plan=None):
                "You may call other interfaces or define private helpers part_1, part_2, part_3. "
                "Only direct acyclic calls. Every function including helpers has exactly one "
                "argument named xs. No aliases or passing functions as values. No unused helpers. ")
+    if plan and plan["route"]=="replan":
+        request = ("Choose the repair AFTER examining the supplied observations. The earlier "
+                   "target and scope are tentative. Return either ONE complete replacement "
+                   "def for any installed function (others kept), or a complete module with "
+                   "all requested interfaces if the problem spans functions. Code only. "
+                   "You may call other interfaces or define private helpers part_1, part_2, "
+                   "part_3. Only direct acyclic calls. Every function has one argument xs. "
+                   "No aliases, passing functions as values or unused helpers. ")
     if target:
         request = ("Return ONLY the full replacement function def "+target+"(xs):. All other "
                    "functions will be kept unchanged. You may call them directly without cycles. ")

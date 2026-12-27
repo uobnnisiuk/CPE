@@ -301,7 +301,7 @@ def intervention(cell, order, d, task, history, put, infer, observe):
               "\nOrder as data: "+io.compact(order)+"\nExample: "+io.compact(case)+
               "\nOutputs: "+io.compact(outputs)+"\nSelected code:\n"+relay.clip(d["text"],2500)+
               "\nPrevious trials (provisional): "+history)
-    if cell.mode in ("planonly","observedpair"):
+    if cell.mode in ("planonly","observedpair","replan"):
         from . import links
         prompt = prompt.replace("If the source already explains the defect, choose edit instead. ", "")
         prompt = prompt.replace("a JSON list encoded as a string", "a flat JSON list in change")
@@ -353,7 +353,7 @@ def learn(cell,order,d,task,stalled,last,memory,put,infer,observe):
     evidence = dict(selected=d["number"],passed=d["trace"]["passed"],
                     issue=d["screen"]["errors"][:2],most_recent=last)
     ref = summary = None
-    if task and cell.mode in ("planonly","observedpair"):
+    if task and cell.mode in ("planonly","observedpair","replan"):
         first = next(row for row in d["trace"]["conditions"] if row["name"]==unit
                      and row["result"]!="passed")
         if first["result"]=="unobserved":
@@ -383,11 +383,22 @@ def learn(cell,order,d,task,stalled,last,memory,put,infer,observe):
     return unit,packet,ref,summary
 
 
+def repair_scope(order, draft, reply):
+    """Route explicit def headers only. Isolated compilation still checks the whole product."""
+    import re
+    names = re.findall(r"^def[ \t]+([a-zA-Z_]\w*)[ \t]*\(", reply, re.M)
+    if len(names)==1 and names[0] in draft["units"]:
+        return names[0]
+    if len(set(names))==len(names) and all(api["name"] in names for api in order["api"]):
+        return ""
+    return None
+
+
 def replicate(cell, order, current, put, integrate, infer, observe=None):
     """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
     proposed = current()["number"]
-    extended = cell.mode in ("renewlong","learnlong","planonly","observedpair")
+    extended = cell.mode in ("renewlong","learnlong","planonly","observedpair","replan")
     left = session.allowance(cell)["calls"] if extended else 4
     last, memory, identical = None, [], 0
     previous = current()["text"]
@@ -410,13 +421,20 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         provider = None
         if choice:
             name,provider = choice
-        packet,trial = "",None
-        if cell.mode in ("learnlong","planonly","observedpair"):
+        packet,trial,summary = "",None,None
+        if cell.mode in ("learnlong","planonly","observedpair","replan"):
             name,packet,trial,summary = learn(cell,order,d,task,stalled,last,memory,put,infer,observe)
             if not reinvest.fits(cell,[1600],1):
                 return "reserve"
             left = session.allowance(cell)["calls"]
         plan = dict(route="local", target=name) if name else None
+        # Defer binding until the same production call that consumes the run.
+        deferred = cell.mode=="replan" and bool(summary and summary["runs"])
+        tentative = name
+        if deferred:
+            plan, name = dict(route="replan"), ""
+            packet += ("\nThe observations describe this code, not guaranteed answers. "
+                       "If the cause is elsewhere, change the repair scope now.")
         msg = branching.instructions(order, plan=plan)
         msg["text"] += packet
         head = ""
@@ -484,8 +502,21 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             msg = edit
         reply = infer("retry", "L1", msg, 1600)
         left -= 1
-        ref = put("scope", dict(base=d["candidate"], unit=name or None, stalled=stalled,
-                               message=version(msg), response=version(reply)), d["candidate"], *([trial] if trial else []))
+        scope = dict(base=d["candidate"], stalled=stalled, message=version(msg), response=version(reply))
+        if deferred:
+            try:
+                name = repair_scope(order,d,content(reply,order))
+            except Halt as exc:
+                if str(exc)!="unusable draft":
+                    raise
+                name = None
+            scope.update(tentative=tentative or None, admitted=name is not None)
+        scope["unit"] = name or None
+        ref = put("scope", scope, d["candidate"], *([trial] if trial else []))
+        if deferred and name is None:
+            put("discard",dict(reason="ambiguous repair scope"),ref)
+            stalled += 1
+            continue
         if edit:
             from . import links
             change = links.read_reply(reply,edit["schema"]["properties"])
@@ -512,7 +543,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             previous = proposal["text"]
             if identical>=3 and live["screen"]["verdict"]!="Pass":
                 return "repeated product"
-            if cell.mode in ("learnlong","planonly","observedpair"):
+            if cell.mode in ("learnlong","planonly","observedpair","replan"):
                 last = dict(proposal=proposal["number"],selected=live["number"],
                             gained=gain,lost_if_used=proposal["lost"],errors=proposal["screen"]["errors"][:2])
                 memory.append(dict(effect=last,unit=name,experiment=summary))
