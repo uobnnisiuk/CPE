@@ -17,7 +17,7 @@ def study(start=137,stop=141,skip=None):
         grades = decode(read(root/"results.json"))
         names = decode(read(root/"campaign.json"))["modes"]
         require(set(names)==set(grades["arms"])==set(experiment["resources"]),"scope")
-        separate = era in ("e167","e171")
+        separate = era in ("e167","e171","e173")
         if separate:
             expected = ["outcome","audiencefirst"] if era=="e167" else ["audiencefirst","deliveronly"]
             require(names==expected and all(

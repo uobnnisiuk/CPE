@@ -68,7 +68,7 @@ def history(order, data, grades):
 def study(root):
     arms = decode(read(root/"results.json"))["arms"]
     from cpe.studio.use import initial_request, initial_text
-    modes = ["audiencefirst","deliveronly"] if root.name=="e171" else ["outcome","audiencefirst"]
+    modes = ["audiencefirst","deliveronly"] if root.name in ("e171","e173") else ["outcome","audiencefirst"]
     require(decode(read(root/"campaign.json"))["modes"]==modes,"wrong comparison")
     costs = summarize(root)["orders"]
     result = {}
