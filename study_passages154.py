@@ -41,7 +41,7 @@ def study(root):
         rows = {}
         for mode in ("outcome","retaintext"):
             order,data,calls = receipts(root,mode,key)
-            prior = [c for c in calls if c["node"]=="use"]
+            prior = [c for c in calls if c["node"]=="use" and c.get("state")=="ok"]
             common.append([version({k:v for k,v in c.items() if k!="elapsed_ns"})
                            for c in calls[:calls.index(prior[0])+1 if prior else len(calls)]])
             checks,edits = trace(order,data,calls,arms[mode][key]["grades"])
