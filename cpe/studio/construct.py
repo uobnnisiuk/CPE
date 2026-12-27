@@ -281,6 +281,17 @@ def transfers(order, task):
     return items
 
 
+def sample_kind(order, outputs):
+    """Narrow this probe only, never the interface or the original requirements."""
+    kinds = {type(x) for a in order["api"] if a["name"] in outputs
+             for t in a["tests"] for x in t["args"][0]}
+    if kinds=={int}:
+        return int
+    if kinds=={str}:
+        return str
+    return None
+
+
 def intervention(cell, order, d, task, history, put, infer, observe):
     """Vary an input chosen by the model. Only the installed product is observed."""
     from . import revision, relay
@@ -301,16 +312,20 @@ def intervention(cell, order, d, task, history, put, infer, observe):
               "\nOrder as data: "+io.compact(order)+"\nExample: "+io.compact(case)+
               "\nOutputs: "+io.compact(outputs)+"\nSelected code:\n"+relay.clip(d["text"],2500)+
               "\nPrevious trials (provisional): "+history)
-    if cell.mode in ("planonly","observedpair","replan","rebasefacts"):
+    if cell.mode in ("planonly","observedpair","replan","rebasefacts","testinput"):
         from . import links
         prompt = prompt.replace("If the source already explains the defect, choose edit instead. ", "")
         prompt = prompt.replace("a JSON list encoded as a string", "a flat JSON list in change")
         elements = dict(anyOf=[dict(type=t) for t in ("integer","string")])
+        kind = sample_kind(order,outputs) if cell.mode=="testinput" else None
+        if kind:
+            elements = dict(type="integer" if kind is int else "string")
         fields = dict(change=dict(type="array",items=elements), prediction=revision.TEXT,
                       scope=dict(type="string",enum=["local","rebuild"]))
         msg = dict(format="json",schema=links.format_object(fields),text=prompt.replace("<|","< |"))
         plan = links.read_reply(infer("intervene","L1",msg,360),fields)
         if (plan and io.sample(plan["change"]) and plan["scope"] in ("local","rebuild")
+                and (not kind or all(type(x) is kind for x in plan["change"]))
                 and type(plan["prediction"]) is str and 0<len(plan["prediction"].strip())<=700
                 and "<|" not in plan["prediction"] and "\x00" not in plan["prediction"]):
             plan.update(change=io.compact(plan["change"]),action="test")
@@ -353,7 +368,7 @@ def learn(cell,order,d,task,stalled,last,memory,put,infer,observe):
     evidence = dict(selected=d["number"],passed=d["trace"]["passed"],
                     issue=d["screen"]["errors"][:2],most_recent=last)
     ref = summary = None
-    if task and cell.mode in ("planonly","observedpair","replan","rebasefacts"):
+    if task and cell.mode in ("planonly","observedpair","replan","rebasefacts","testinput"):
         first = next(row for row in d["trace"]["conditions"] if row["name"]==unit
                      and row["result"]!="passed")
         if first["result"]=="unobserved":
@@ -414,7 +429,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
     """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
     proposed = current()["number"]
-    extended = cell.mode in ("renewlong","learnlong","planonly","observedpair","replan","rebasefacts")
+    extended = cell.mode in ("renewlong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
     left = session.allowance(cell)["calls"] if extended else 4
     last, memory, identical = None, [], 0
     measured = None
@@ -439,14 +454,14 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         if choice:
             name,provider = choice
         packet,trial,summary = "",None,None
-        if cell.mode in ("learnlong","planonly","observedpair","replan","rebasefacts"):
+        if cell.mode in ("learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
             name,packet,trial,summary = learn(cell,order,d,task,stalled,last,memory,put,infer,observe)
             if not reinvest.fits(cell,[1600],1):
                 return "reserve"
             left = session.allowance(cell)["calls"]
         plan = dict(route="local", target=name) if name else None
         # Defer binding until the same production call that consumes the run.
-        deferred = cell.mode in ("replan","rebasefacts") and bool(summary and summary["runs"])
+        deferred = cell.mode in ("replan","rebasefacts","testinput") and bool(summary and summary["runs"])
         if cell.mode=="rebasefacts":
             if deferred:
                 measured = (trial,dict(draft=summary["draft"],runs=summary["runs"]))
@@ -573,7 +588,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             previous = proposal["text"]
             if identical>=3 and live["screen"]["verdict"]!="Pass":
                 return "repeated product"
-            if cell.mode in ("learnlong","planonly","observedpair","replan","rebasefacts"):
+            if cell.mode in ("learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
                 last = dict(proposal=proposal["number"],selected=live["number"],
                             gained=gain,lost_if_used=proposal["lost"],errors=proposal["screen"]["errors"][:2])
                 memory.append(dict(effect=last,unit=name,experiment=summary))

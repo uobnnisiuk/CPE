@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
-LABS = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","learnlong","planonly","observedpair","replan","rebasefacts", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse")
+LABS = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse")
 EXPANDED = ("roam", "rederive", "grounded", "measure")
 
 
@@ -32,7 +32,7 @@ LARGE = dict(EXTENDED, seconds=2100, calls=24, tokens=70000, output=16000,
 
 
 def allocation(mode):
-    if mode in ("renewlong", "learnlong", "planonly", "observedpair","replan","rebasefacts"):
+    if mode in ("renewlong", "learnlong", "planonly", "observedpair","replan","rebasefacts","testinput"):
         return dict(LARGE, context=8192, calls=16, tools=48, tokens=132000, output=25600,
                     seconds=4000, per_call=1600, call_seconds=240)
     if mode=="reconstruct":
@@ -147,7 +147,7 @@ def execute(cell, order, replay=None):
     require((cell.mode in ("atelier","synthesize","translate","effective","refine","groundcase","constructive","compactcase","progressive","reconstruct","shortcircuit","factor","sharedcase"))==(order["kind"]=="design"),"design installation")
     if cell.mode in LABS:
         require(cell.mode not in ("steer","bound","varylab","catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","retaintext","sharedtext","redirectuse","toolroom","derive") or order["kind"]=="argument","inquiry installation")
-        require(cell.mode not in ("relay","fullview","graft","construct","retrywhole","isolateunit","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","learnlong","planonly","observedpair","replan","rebasefacts") or order["kind"]=="library","branch installation")
+        require(cell.mode not in ("relay","fullview","graft","construct","retrywhole","isolateunit","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","learnlong","planonly","observedpair","replan","rebasefacts","testinput") or order["kind"]=="library","branch installation")
         require(order["kind"] in ("argument","design") or
                 (order["kind"] == "library" and order.get("linkage")=="dag/1"),"workshop installation")
     else:
