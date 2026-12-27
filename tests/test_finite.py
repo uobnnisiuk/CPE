@@ -100,3 +100,29 @@ class Progress(unittest.TestCase):
         data,r = self.produce("progressive",[RIGHT,NOTES,AXES,TEST],ORDER)
         self.assertEqual(len(data["attempts"]),1)
         self.assertFalse(events(data,"prefix"))
+
+
+class Composition(unittest.TestCase):
+    produce = lab.LabIntegration.produce
+    composed = "    return {'a':observed['first']==4,'b':observed['delta']==0}"
+
+    def test_reuse_forward(self):
+        data,r = self.produce("reconstruct",[WRONG,NOTES,AXES,Progress.wrong,
+            Progress.forward,Progress.wrong,self.composed],ORDER)
+        self.assertFalse(events(data,"simulation"))
+        self.assertIn(Progress.forward,events(data,"reuse-model")[0]["source"])
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+        self.assertEqual(r["calls"],7)
+
+    def test_build_after_equipment_errors(self):
+        fail = "    return {'x':1}"
+        data,r = self.produce("reconstruct",[WRONG,NOTES,AXES,fail,fail,Progress.forward,
+                            self.composed],ORDER)
+        self.assertTrue(events(data,"simulation"))
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+
+    def test_fresh_exit(self):
+        data,r = self.produce("reconstruct",[WRONG,NOTES,AXES,Progress.wrong,
+            Progress.forward,Progress.wrong,Progress.wrong,Progress.wrong,TEST],ORDER)
+        self.assertNotIn("simulate(xs)",self.messages[-1])
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))

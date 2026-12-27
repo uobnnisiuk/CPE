@@ -13,7 +13,7 @@ from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
-LABS = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "groundcase", "constructive", "compactcase", "progressive", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
+LABS = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
 EXPANDED = ("roam", "rederive", "grounded", "measure")
 
 
@@ -32,6 +32,9 @@ LARGE = dict(EXTENDED, seconds=2100, calls=24, tokens=70000, output=16000,
 
 
 def allocation(mode):
+    if mode=="reconstruct":
+        return dict(LARGE,context=8192,calls=14,tools=30,tokens=110000,output=22000,
+                    seconds=3150,per_call=1600,call_seconds=240)
     if mode in LABS:
         return dict(LARGE, context=8192, calls=10, tools=21, per_call=1600, call_seconds=240)
     if mode in library.LINKED:
@@ -107,10 +110,10 @@ class Studio(Meter):
         if mode in ("roomier","sustain"):
             from . import scaffold
             self.bank.items[scaffold.PROBE.identity] = scaffold.PROBE
-        if mode in ("toolroom","derive","atelier","synthesize","translate","refine","groundcase","constructive","compactcase","progressive"):
+        if mode in ("toolroom","derive","atelier","synthesize","translate","refine","groundcase","constructive","compactcase","progressive","reconstruct"):
             from . import smt
             self.bank.items[smt.DEVICE.identity] = smt.DEVICE
-        if mode in ("translate","constructive","compactcase","progressive"):
+        if mode in ("translate","constructive","compactcase","progressive","reconstruct"):
             from . import finite
             self.bank.items[finite.DEVICE.identity] = finite.DEVICE
             self.bank.items[finite.FRONTIER.identity] = finite.FRONTIER
@@ -138,7 +141,7 @@ class Studio(Meter):
 
 
 def execute(cell, order, replay=None):
-    require((cell.mode in ("atelier","synthesize","translate","refine","groundcase","constructive","compactcase","progressive"))==(order["kind"]=="design"),"design installation")
+    require((cell.mode in ("atelier","synthesize","translate","refine","groundcase","constructive","compactcase","progressive","reconstruct"))==(order["kind"]=="design"),"design installation")
     if cell.mode in LABS:
         require(cell.mode not in ("steer","bound","varylab","catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","toolroom","derive") or order["kind"]=="argument","inquiry installation")
         require(cell.mode not in ("relay","fullview","graft","construct","retrywhole","isolateunit","assembleunits","reprobe","exemplify") or order["kind"]=="library","branch installation")

@@ -7,7 +7,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148"):
+    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)
@@ -22,7 +22,7 @@ def check(era, private=None):
         controls = [private/era] if private else []
         exams = [private/era/"exam"] if private else []
         print(execute("studio_evidence.py","check","examples/"+era,destination,*exams).decode().strip())
-        if era not in ("e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148"):
+        if era not in ("e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150"):
             print(execute("cross_modeling.py","check",era,*controls).decode().strip())
         scripts = {"comparison":["study_freedom.py",destination],
                    "curve":["study_redesign.py",destination],
@@ -43,14 +43,14 @@ def check(era, private=None):
             del scripts["modeling"]
             scripts["outcome"] = ["study_outcome.py"]
             scripts["overview"] = ["study_goal132.py"]
-        if era in ("e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148"):
+        if era in ("e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150"):
             del scripts["modeling"]
             scripts["realization"] = ["study_realization.py",era]
-        if private and era in ("e138","e139","e141","e142","e144","e145","e146","e147"):
+        if private and era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150"):
             scripts["fidelity"] = ["study_fidelity.py",era,*exams]
             if era=="e144":
                 scripts["coverage"] = ["study_finite.py",*exams]
-            if era in ("e145","e146","e147"):
+            if era in ("e145","e146","e147","e149","e150"):
                 scripts["coverage"] = ["study_finite.py",*exams,era]
             if era in ("e141","e142"):
                 scripts["ground"] = ["study_ground.py",era,*exams]
@@ -63,6 +63,8 @@ def check(era, private=None):
         if era=="e145":
             scripts["series"] = ["study_series140.py","141","146"]
             scripts["diagnostic"] = ["cross_e145.py","check",destination/"counterfactual.json",*exams]
+        if era=="e149":
+            scripts["series"] = ["study_series140.py","146","150"]
         if era=="e148":
             scripts["series"] = ["study_series140.py","146","149"]
         if era=="e146":
@@ -90,7 +92,7 @@ def check(era, private=None):
             scripts["binding"] = ["study_binding134.py"]
         if private and era=="e134":
             scripts["calibration"] = ["panel134.py","check",*controls]
-        if private and era not in ("e133","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148"):
+        if private and era not in ("e133","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150"):
             scripts["axes"] = ["study_axes.py",destination,*controls]
         if era=="e122":
             scripts["series"] = ["study_modeling.py","e121","e122"]
