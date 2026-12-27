@@ -125,8 +125,13 @@ def audit(order,data,calls,allowed):
         tool = next(tools)
         require(predicate["domain"]==v["domain"] and tool["inputs"]==version([source,axes])
                 and version(v["result"])==version(tool["result"]),"wrong sweep")
+        context = {}
+        if "units" in predicate:
+            group = [graph.get(r)["value"] for r in predicate["units"]]
+            total = len(graph.get(group[0]["partition"])["value"]["groups"])
+            context.update(complete=len(group)==total,groups=[u["index"] for u in group])
         if not v["result"]["ok"]:
-            coverage.append(dict(status="unavailable"))
+            coverage.append(dict(status="unavailable",**context))
             continue
         value = v["result"]["value"]
         require(value["visited"]==prod(map(len,axes)),"incomplete enumeration")
@@ -149,7 +154,13 @@ def audit(order,data,calls,allowed):
                  missing_domain=len(allowed)-inside,unconfirmed=failed,
                  rejected=inside-hits-failed,correct=hits,
                  excess=None if failed else value["matched"]-hits,
-                 first_valid=tested.get(v["predicate"]) in allowed if selected else None))
+                 first_valid=tested.get(v["predicate"]) in allowed if selected else None,**context))
+        if context.get("complete") is False:
+            # A necessary condition may intentionally retain non-solutions.
+            partial = coverage[-1]
+            partial["retained_valid"] = partial.pop("correct")
+            partial["retained_other"] = partial.pop("excess")
+            del partial["first_valid"]
     require(next(tools,None) is None,"unattributed tool")
     require(next(profiles,None) is None,"unattributed profile")
     require(next(bench,None) is None,"unattributed measurement")
