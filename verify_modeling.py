@@ -72,6 +72,8 @@ def check(era, private=None):
             scripts["diagnostic"] = ["cross_e150.py","check",destination/"counterfactual.json"]
             if private:
                 scripts["diagnostic"].append(private/"e149"/"exam")
+        if era in ("e152","e153"):
+            scripts["units"] = ["study_units152.py",era]
         if era=="e151":
             scripts["series"] = ["study_series140.py","146","152","150"]
             scripts["diagnostic"] = ["cross_e151.py","check",destination/"counterfactual.json",*exams]
