@@ -207,7 +207,7 @@ def applications(z, key):
 
 
 def study(era):
-    require(era in ("e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167"),"cohort")
+    require(era in ("e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168"),"cohort")
     root = Path("records")/era
     rows = report(era)
     require(encode(rows)==read(root/"workshop.json"),"workshop drift")
