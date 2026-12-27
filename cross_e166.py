@@ -47,7 +47,16 @@ def report(records,exam=None):
                           for k,v in records.items()})
     if exam:
         tests = decode(snapshot(exam,results["criteria"])["p1.exam.json"])
+        from study_movement153 import outcomes
         result["technical"] = {k:evaluate(order,v["product"],tests) for k,v in records.items()}
+        _,material,_ = receipts(ROOT,"testinput","p1")
+        base = outcomes(order,material["attempts"][6]["text"],tests)
+        result["independent"] = {}
+        for k,v in records.items():
+            after = outcomes(order,v["product"],tests)
+            result["independent"][k] = (dict(before=len(base),after=len(after),
+                gained=len(after-base),lost=len(base-after),total=sum(map(len,tests.values())))
+                if after is not None and base is not None else None)
     return result
 
 
