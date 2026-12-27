@@ -5,6 +5,7 @@ import sys
 from cpe.plant import decode, digest, encode, read, require, save_new, version
 from cpe.studio import purpose, use
 from cross_e108 import trial
+from exam_studio import evaluate
 from study_outcome import receipts
 from studio_evidence import decide, label, opinions, snapshot
 import panel134
@@ -90,8 +91,16 @@ if __name__=="__main__":
         else:
             require(cmd=="check","review root missing")
             outcomes = decode(read(ROOT/"opportunity-review.json"))["results"]
-            require(outcomes.keys()==rows.keys() and all(
-                outcomes[k]["product"]==digest(row["product"].encode()) and
-                outcomes[k]["passed"]==(outcomes[k]["technical"]["verdict"]=="Review"
-                                          and outcomes[k]["votes"]==[True,True])
-                for k,row in rows.items()),"unbound votes")
+            require(outcomes.keys()==rows.keys(),"changed cohort")
+            for name,row in rows.items():
+                key = name.split("-")[0]
+                order = decode(read(SOURCE/(key+".json")))
+                technical = evaluate(order,row["product"])
+                votes = outcomes[name]["votes"]
+                require(len(votes)==2 and all(type(v) is bool for v in votes),
+                        "invalid votes")
+                expected = dict(technical=technical,product=digest(row["product"].encode()),
+                                votes=votes,passed=technical["verdict"]=="Review" and all(votes),
+                                available=bool(row["product"]),tokens=row["input"]+row["output"],
+                                wall_ns=row["wall_ns"])
+                require(encode(expected)==encode(outcomes[name]),"unbound outcome")
