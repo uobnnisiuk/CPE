@@ -1,0 +1,186 @@
+{
+  "api": [
+    {
+      "name": "lane_starts",
+      "purpose": "Return one integer per positive entry in log order, giving the leftmost lane assigned or 0 for a decline. Keep these results even after a cancellation. Return [] if there were no requests.",
+      "tests": [
+        {
+          "args": [
+            [
+              3,
+              2,
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            5,
+            2,
+            9,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              -1,
+              4
+            ]
+          ],
+          "expected": [
+            5,
+            8,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              4,
+              1,
+              -2,
+              2
+            ]
+          ],
+          "expected": [
+            4,
+            0,
+            9,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              3,
+              3,
+              -1,
+              1,
+              -2,
+              3
+            ]
+          ],
+          "expected": [
+            6,
+            2,
+            8,
+            6,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lane_chart",
+      "purpose": "Return a list of eleven integers in lane order at the end of the log. Give the reference number of the request occupying each lane, or 0 for a free lane.",
+      "tests": [
+        {
+          "args": [
+            [
+              3,
+              2,
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            0,
+            2,
+            2,
+            0,
+            1,
+            1,
+            1,
+            0,
+            3,
+            3,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              -1,
+              4
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            4,
+            4,
+            4,
+            4,
+            0,
+            2,
+            2,
+            2,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              4,
+              1,
+              -2,
+              2
+            ]
+          ],
+          "expected": [
+            5,
+            5,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              3,
+              3,
+              -1,
+              1,
+              -2,
+              3
+            ]
+          ],
+          "expected": [
+            0,
+            7,
+            7,
+            7,
+            0,
+            5,
+            0,
+            3,
+            3,
+            3,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "event.md": "All eleven lanes start free, numbered 1 through 11 from left to right. A positive entry from 1 to 4 requests that many consecutive lanes for one group. Leave at least one free lane between groups. No gap is required at either end of the alley. Give the group the available block whose midpoint is closest to lane 6, preferring the leftmost block in a tie. If no block fits, decline the request. Existing groups never move.\nAn entry from -20 to -1 cancels the booking with that absolute reference number and frees its lanes immediately. Ignore it if that booking is not currently active. Declined requests never become bookings."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our bowling alley reserves lanes for a private event. Replay the booking log xs, a list of 0 to 20 integers in time order. Each entry has a reference number equal to its position in the log, starting at 1. Cancellations also take up a position."
+}

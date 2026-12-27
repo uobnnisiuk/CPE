@@ -469,7 +469,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
     """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
     proposed = current()["number"]
-    extended = cell.mode in ("renewlong","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
+    extended = cell.mode in ("renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
     left = session.allowance(cell)["calls"] if extended else 4
     last, memory, identical = None, [], 0
     measured = None
@@ -488,7 +488,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
-        task = frontier(order, d) if cell.mode not in ("retrywhole","renewlong","comparelong") else None
+        task = frontier(order, d) if cell.mode not in ("retrywhole","renewlong","recombine","comparelong") else None
         name = task[0] if task and stalled<2 else ""
         choice = apply_pair(pair,d) if pair and not stalled else None
         provider = None
@@ -630,6 +630,9 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             put("discard", dict(reason=str(exc)), ref)
             stalled += 1
             continue
+        if cell.mode=="recombine" and proposal["added"] and proposal["lost"]:
+            from .interventions import recover
+            recover(cell, order, d, proposal, put, integrate)
         live = current()
         previous_trial = d, proposal
         gain = sorted(set(live["trace"]["passed"])-set(d["trace"]["passed"]))
