@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
+MODES = ("openlab", "retrywhole", "isolateunit", "assembleunits", "reprobe", "exemplify","keepunit", "construct", "toolroom", "derive", "atelier", "synthesize", "translate", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -144,9 +144,9 @@ def run(cell, order, infer, dispatch, exercise):
                         actual=actual, lost=sorted(before-after), added=sorted(after-before))
             # The agent may still read, rerun or edit a rejected version as a whole.
             keep = keep or bool((guided or cell.mode in ("graft","reinvest")) and before-after)
-            if cell.mode in ("construct","retrywhole","isolateunit","assembleunits","reprobe","exemplify"):
+            if cell.mode in ("construct","retrywhole","isolateunit","assembleunits","reprobe","exemplify","keepunit"):
                 keep = keep or bool(before-after)
-                if route in ("construct","isolateunit","assembleunits","reprobe","exemplify") and target:
+                if route in ("construct","isolateunit","assembleunits","reprobe","exemplify","keepunit") and target:
                     keep = keep or not parts or bool(set(changed)-{target})
             if route=="graft":
                 keep = keep or not after>before or not any(t["candidate"]==parent and
@@ -289,7 +289,7 @@ def run(cell, order, infer, dispatch, exercise):
         outcome,focus = refine.develop(cell,order,current,integrate,put,infer,dispatch)
         if outcome:
             end = outcome
-    elif cell.mode in ("constructive","compactcase","progressive","reconstruct","shortcircuit"):
+    elif cell.mode in ("constructive","compactcase","progressive","reconstruct","shortcircuit","factor"):
         from . import finite
         outcome,focus = finite.develop(cell,order,current,integrate,put,infer,dispatch,
                                        observe,experiment_prompt)
@@ -313,7 +313,7 @@ def run(cell, order, infer, dispatch, exercise):
         from . import construct
         outcome = construct.assemble(cell,order,current,put,integrate,infer)
         end = outcome
-    elif cell.mode in ("retrywhole","isolateunit","reprobe","exemplify"):
+    elif cell.mode in ("retrywhole","isolateunit","reprobe","exemplify","keepunit"):
         from . import construct
         outcome = construct.replicate(cell,order,current,put,integrate,infer,observe)
         end = outcome
@@ -379,7 +379,7 @@ def run(cell, order, infer, dispatch, exercise):
             if reinvest.fits(cell,[320,derive.PROGRAM],3):
                 choices.append("smt")
                 menu += designs.MENU
-            if cell.mode in ("atelier","translate","refine","groundcase","constructive","compactcase","progressive","reconstruct","shortcircuit") and reinvest.fits(cell,[320,460,derive.PROGRAM],3):
+            if cell.mode in ("atelier","translate","refine","groundcase","constructive","compactcase","progressive","reconstruct","shortcircuit","factor") and reinvest.fits(cell,[320,460,derive.PROGRAM],3):
                 choices.append("formalize")
                 menu += (" formalize interprets output meanings before generating SMT assertions "
                          "with prefix syntax examples, then checks and offers a design as in smt.")
