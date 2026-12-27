@@ -14,7 +14,8 @@ from study_outcome import receipts
 ROOT = Path("records/e152")
 
 
-def proposals(existing=None):
+def proposals(existing=None, *, produce=False):
+    require(produce == (existing is None),"no resampling during replay")
     from textwrap import dedent, indent
     key = "x2"
     order,data,calls = receipts(ROOT,"factor",key)
@@ -56,6 +57,8 @@ def proposals(existing=None):
             ("comments",subset(True)),("fresh",fresh),("direct",calls[0]["message"]))
     for arm,msg in arms:
         direct = arm=="direct"
+        if not produce:
+            require(isinstance(existing[key][arm],dict),"missing trial")
         rows[arm] = trial(encode(order),arm,(msg,77),existing[key][arm] if existing else None,
                           record_unusable=True,maximum=calls[0]["maximum"] if direct else 1200,
                           projection=None if direct else project)
@@ -90,7 +93,7 @@ if __name__=="__main__":
     path = Path(path)
     if cmd=="generate":
         require(not path.exists(),"existing file")
-        save_new(path,encode(proposals()))
+        save_new(path,encode(proposals(produce=True)))
     elif cmd=="grade":
         rows = decode(read(path))
         require(proposals(rows)==rows,"replay")

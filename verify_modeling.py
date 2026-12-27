@@ -82,6 +82,12 @@ def check(era, private=None):
         if era=="e154":
             scripts["series"] = ["study_series140.py","152","155"]
             scripts["passages"] = ["study_passages154.py"]
+            scripts["diagnostic"] = ["cross_e152.py","check",destination/"counterfactual.json"]
+            if private:
+                scripts["diagnostic"].append(private/"e152"/"exam")
+                scripts["opportunity-review"] = ["cross_e154.py","check",private/"e154"/"scope"]
+            else:
+                execute("cross_e154.py","check")
         if era=="e151":
             scripts["series"] = ["study_series140.py","146","152","150"]
             scripts["diagnostic"] = ["cross_e151.py","check",destination/"counterfactual.json",*exams]
