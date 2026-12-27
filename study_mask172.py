@@ -38,5 +38,27 @@ def study():
     return rows
 
 
+def probes():
+    # New inputs derived after the runs from the original rules. No exam data.
+    rows = []
+    for key,name,inputs in [
+            ("v1","morning_blockers",[[2,1],[3,2,1]]),
+            ("v2","serve_log",[list("ALAA"),list("AAAAAA")])]:
+        root = Path("records/e172")
+        order,a,_ = receipts(root,"omittrial",key)
+        other,b,_ = receipts(root,"retrywhole",key)
+        require(order==other and a["current"]==b["current"],"different final products")
+        sources = [a["current"]]
+        if key=="v1":
+            sources.insert(0,a["attempts"][1]["text"])
+        for text in sources:
+            for xs in inputs:
+                observed = run(text,name,tuple(xs))
+                require(observed["ok"],"unobserved")
+                rows.append(dict(key=key,product=digest(text.encode()),name=name,xs=xs,
+                                 value=observed["value"]))
+    return rows
+
+
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(study()))
+    sys.stdout.buffer.write(encode(dict(old=study(),new=probes())))
