@@ -16,10 +16,16 @@ def audit(order,data,calls,allowed):
     graph.check()
     tools = iter(c for c in calls if c["device"]==finite.DEVICE.identity)
     profiles = iter(c for c in calls if c["device"]==finite.FRONTIER.identity)
+    bench = iter(c for c in calls if c["device"]=="workbench/1")
+    inputs = {}
     coverage = []
     tested = {}
     for node in ordered(graph):
         v,kind = node["value"],node["kind"]
+        if kind=="measurement":
+            op = next(bench)
+            require(version(v["result"])==version(op["result"]),"unbound observation")
+            inputs[version(node)] = op["inputs"]
         if kind=="domains":
             require(v["order"]==version(order) and fields==v["fields"],"axis order")
         if kind=="predicate":
@@ -49,6 +55,7 @@ def audit(order,data,calls,allowed):
                 for field,code in (("prior",p["source"]),("replay",program["source"])):
                     measurement = graph.get(v[field])["value"]
                     require(measurement["files"]=={"probe.py":version(code)} and
+                            inputs[v[field]]==version([{"probe.py":code},"probe",xs]) and
                             measurement["entry"]=="probe" and measurement["xs"]==xs,"replay")
         if kind not in ("point","sweep"):
             continue
@@ -59,6 +66,7 @@ def audit(order,data,calls,allowed):
         if kind=="point":
             obs = graph.get(v["observation"])["value"]
             require(obs["entry"]=="probe" and obs["files"]=={"probe.py":version(source)}
+                    and inputs[v["observation"]]==version([{"probe.py":source},"probe",obs["xs"]])
                     and obs["xs"]==[v["row"][k] for k in fields] and
                     ground.checks(obs["result"])==v["tests"],"experiment linkage")
             if v["role"]=="current":
@@ -95,6 +103,7 @@ def audit(order,data,calls,allowed):
                  first_valid=tested.get(v["predicate"]) in allowed if selected else None))
     require(next(tools,None) is None,"unattributed tool")
     require(next(profiles,None) is None,"unattributed profile")
+    require(next(bench,None) is None,"unattributed measurement")
     for draft in data["attempts"]:
         if draft["plan"]["route"]=="enumerated":
             origin = graph.get(graph.get(draft["candidate"])["parents"][-1])
