@@ -9,24 +9,6 @@ from study_workshop import ordered
 from study_outcome import receipts
 
 
-def adapt(source):
-    # Preserve the generator body. Reject non-boolean, empty and malformed reports.
-    require(source.startswith(ground.HEADER),"unexpected entry")
-    return """def probe(xs):
-    report = predicate(xs)
-    if not isinstance(report,dict) or not 1<=len(report)<=32:
-        return {}
-    for key,value in report.items():
-        if not isinstance(key,str) or not key.strip() or len(key)>100 or chr(60)+"|" in key:
-            return {}
-        if not isinstance(value,bool):
-            return {}
-    return {"all":all(report.values())}
-
-def predicate(xs):
-"""+source.removeprefix(ground.HEADER)
-
-
 def compare(private,eras):
     results = {}
     for era in eras:
@@ -55,7 +37,7 @@ def compare(private,eras):
                     axes = graph.get(v["domain"])["value"]["axes"]
                     require(program["request"]==version(order) and program["domain"]==v["domain"],
                             "changed program")
-                    src = adapt(program["source"])
+                    src = finite.adapt(program["source"])
                     result = finite.sweep(src,axes)
                     row = dict(source=version(program["source"]),original=v["result"]["error"],
                                available=result["ok"])
@@ -73,6 +55,6 @@ def compare(private,eras):
 if __name__=="__main__":
     for text,valid in [('{"x":1}',False),('{}',False),('{" ":True}',False),
                        ('{"x":True} if xs[0] else {"y":False}',True)]:
-        reply = finite.sweep(adapt(ground.HEADER+'    return '+text),[[0,1]])
+        reply = finite.sweep(finite.adapt(ground.HEADER+'    return '+text),[[0,1]])
         require(reply["ok"]==valid and (not valid or reply["value"]["first"]==[1]),"control")
     sys.stdout.buffer.write(encode(compare(Path(sys.argv[1]),sys.argv[2:])))

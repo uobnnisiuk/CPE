@@ -20,8 +20,17 @@ def audit(order,data,calls,allowed):
     inputs = {}
     coverage = []
     tested = {}
+    originals = {}
+    approved = set()
     for node in ordered(graph):
         v,kind = node["value"],node["kind"]
+        if kind=="candidate":
+            for parent in node["parents"]:
+                proposal = graph.get(parent)
+                if proposal["kind"]=="sweep":
+                    pred = graph.get(proposal["value"]["predicate"])["value"]
+                    if "adapter_of" in pred:
+                        require(parent in approved,"missing earlier original recheck")
         if kind=="measurement":
             op = next(bench)
             require(version(v["result"])==version(op["result"]),"unbound observation")
@@ -30,6 +39,12 @@ def audit(order,data,calls,allowed):
             require(v["order"]==version(order) and fields==v["fields"],"axis order")
         if kind=="predicate":
             require(v["request"]==version(order),"changed order")
+            if "adapter_of" in v:
+                old = graph.get(v["adapter_of"])["value"]
+                failed = graph.get(v["failed"])["value"]
+                require(old["domain"]==v["domain"] and failed["predicate"]==v["adapter_of"]
+                        and not failed["result"]["ok"] and failed["result"]["error"]=="ValueError"
+                        and v["source"]==finite.adapt(old["source"]),"adapter binding")
             for ref in node["parents"]:
                 parent = graph.get(ref)
                 if parent["kind"]=="reuse-model":
@@ -91,6 +106,11 @@ def audit(order,data,calls,allowed):
                     ground.checks(obs["result"])==v["tests"],"experiment linkage")
             if v["role"]=="current":
                 require(decode(data["first"].encode())==v["row"],"stale current")
+            elif v["role"]=="original":
+                row,ref = originals[v["predicate"]]
+                require(row==v["row"],"wrong original recheck")
+                if v["tests"] and all(v["tests"].values()):
+                    approved.add(ref)
             else:
                 require(tested[v["predicate"]]==v["row"] and v["tests"]
                         and all(v["tests"].values()),"retest")
@@ -106,6 +126,8 @@ def audit(order,data,calls,allowed):
         selected = value["first"]
         if selected is not None:
             tested[v["predicate"]] = dict(zip(fields,selected,strict=True))
+            if "adapter_of" in predicate:
+                originals[predicate["adapter_of"]] = (tested[v["predicate"]],version(node))
         hits = inside = failed = 0
         for row in allowed:
             xs = [row[k] for k in fields]
@@ -152,6 +174,7 @@ if __name__=="__main__":
     root = Path(sys.argv[1])
     results = study(root) if len(sys.argv)==2 else {
         mode:study(root,sys.argv[2],mode) for mode in (
+            ("constructive","shortcircuit") if sys.argv[2]=="e151" else
             ("progressive","reconstruct") if sys.argv[2] in ("e149","e150") else
             ("constructive","compactcase" if sys.argv[2]=="e145" else "progressive"))}
     sys.stdout.buffer.write(encode(results))
