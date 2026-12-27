@@ -66,6 +66,9 @@ def check(era, private=None):
         if private and era=="e150":
             scripts["contract"] = ["study_contract150.py",private,"e146","e147","e149","e150"]
         if era=="e150":
+            scripts["history"] = ["cross_relations.py","check",destination/"paired.json"]
+            if private:
+                scripts["history"].append(private)
             scripts["diagnostic"] = ["cross_e150.py","check",destination/"counterfactual.json"]
             if private:
                 scripts["diagnostic"].append(private/"e149"/"exam")
