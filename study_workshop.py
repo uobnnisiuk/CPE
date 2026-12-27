@@ -55,6 +55,17 @@ def receipt(root, mode, key, grade, cost, curve):
     contrast = [n["value"] for n in ledger.nodes.values() if n["kind"]=="contrast"]
     paired = []
     for c in contrast:
+        if c.keys()=={"profile","prior","program","replay"}:
+            # A separate forward model may return quantities rather than API results.
+            profile,prior,program,replay = [ledger.get(c[k]) for k in
+                                            ("profile","prior","program","replay")]
+            require(profile["kind"]=="prefix" and program["kind"]=="replay-source"
+                    and prior["kind"]==replay["kind"]=="measurement"
+                    and prior["value"]["xs"]==replay["value"]["xs"]==program["value"]["input"]
+                    ==profile["value"]["result"]["value"]["sample"],"different replay input")
+            paired.append(dict(entry="probe",profile=c["profile"],prior=c["prior"],
+                               replay=c["replay"],executed=replay["value"]["result"]["ok"]))
+            continue
         def matched(report):
             return any(v["entry"]==c["entry"] and v["xs"]==c["case"]["args"][0] and
                        version(v["result"])==version(report) for v in used)
