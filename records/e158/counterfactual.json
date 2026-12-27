@@ -1,0 +1,405 @@
+{
+  "rows": {
+    "e155_a1": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "3d1957021c371d0e07a03965515708fd56c4ca87d715e5c73dee848dff784d2c"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e155_a1",
+            "inputs": "8c6174d76d695f370f685014846d7c5cceee3d4f5f4ed7127e5d3547bc95a67b"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 671,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 15003355573,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def size_tags(xs):\n",
+              "text": "Return ONLY the full replacement function def size_tags(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"size_tags\",\"purpose\":\"Return the list of single-letter size marks in arrival order.\",\"tests\":[{\"args\":[[18,27,40,21,20]],\"expected\":[\"S\",\"M\",\"L\",\"M\",\"S\"]},{\"args\":[[35,50,35]],\"expected\":[\"L\",\"L\",\"L\"]},{\"args\":[[22,15,31,29]],\"expected\":[\"M\",\"S\",\"M\",\"M\"]}]},{\"name\":\"bin_counts\",\"purpose\":\"Return the number of chestnuts in each bin as a list of three integers in S, M, L order, including zero counts.\",\"tests\":[{\"args\":[[18,27,40,21,20]],\"expected\":[2,2,1]},{\"args\":[[35,50,35]],\"expected\":[0,0,3]},{\"args\":[[22,15,31,29]],\"expected\":[1,3,0]}]}],\"files\":{\"grading.md\":\"Mark a chestnut S if it measures less than 21 mm, M from 21 through 31 mm inclusive, and L from 32 mm upwards.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our orchard grades chestnuts for three bins. The list xs contains the diameters of 0 to 20 chestnuts in arrival order. Each diameter is a whole number of millimetres from 1 through 80.\"}\nOnly the function body remains to be completed. No other definitions.\nOther installed functions passed their own public examples. Here is what they returned on the same input where size_tags failed, alongside what size_tags needs. Identify any shared state or rule from the original requirements. If its meaning and domain fit, call the installed function on xs and derive your answer from its return value. Implement only what differs. If unrelated, solve independently. Examples alone cannot prove a rule. Never hardcode them. Body only.\n[{\"function\":\"bin_counts\",\"input\":[[18,27,40,21,20]],\"observed\":[2,2,1],\"required\":[\"S\",\"M\",\"L\",\"M\",\"S\"]}]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 671,
+              "limit": false,
+              "output": 64,
+              "prompt": "37ddcdf6cbb2fbf17540709a9402cec28c6c998a1ec53ff9225cf97edc262b8f",
+              "seed": 73,
+              "text": "    result = []\n    for diameter in xs:\n        if diameter < 21:\n            result.append(\"S\")\n        elif 21 <= diameter <= 31:\n            result.append(\"M\")\n        else:  # diameter > 31\n            result.append(\"L\")\n    return result\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "be119f8de6a9a89b175dd23a4d11459ca24dc79b934c42b0b7d300ac1786c2fb"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 671,
+      "output": 64,
+      "product": "def size_tags(xs):\n    result = []\n    for diameter in xs:\n        if diameter < 21:\n            result.append(\"S\")\n        elif 21 <= diameter <= 31:\n            result.append(\"M\")\n        else:  # diameter > 31\n            result.append(\"L\")\n    return result\n\ndef bin_counts(xs):\n    s_count = 0\n    m_count = 0\n    l_count = 0\n    for x in xs:\n        if x < 21:\n            s_count += 1\n        elif x <= 31:\n            m_count += 1\n        else:\n            l_count += 1\n    return [s_count, m_count, l_count]\n",
+      "public": {
+        "checked": 6,
+        "errors": [],
+        "layout": {
+          "bin_counts": {
+            "end": 23,
+            "start": 12,
+            "uses": []
+          },
+          "size_tags": {
+            "end": 10,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 73,
+      "wall_ns": 19927033415
+    },
+    "e158_d1": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "b2ce313f9246ccaec38c08d38745784e9518459fda1dc686d434520c0fee54fa"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e158_d1",
+            "inputs": "c52663cc5ca845a725741f09265b34488e28f3e350096d9e06dceae601e830c4"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 642,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 18767199799,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def unmet_demand(xs):\n",
+              "text": "Return ONLY the full replacement function def unmet_demand(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"charge_levels\",\"purpose\":\"Return a list of the units stored immediately after each event, in order. Do not include a separate starting reading.\",\"tests\":[{\"args\":[[2,-3,0,-7,4]],\"expected\":[8,5,5,0,4]},{\"args\":[[-6,7,-1,-6]],\"expected\":[0,7,6,0]},{\"args\":[[10,-9,-5,3]],\"expected\":[12,3,0,3]}]},{\"name\":\"unmet_demand\",\"purpose\":\"Return the total number of requested units the battery could not supply over the entire log. Return 0 if every request was met.\",\"tests\":[{\"args\":[[2,-3,0,-7,4]],\"expected\":2},{\"args\":[[-6,7,-1,-6]],\"expected\":0},{\"args\":[[10,-9,-5,3]],\"expected\":2}]}],\"files\":{\"battery.md\":\"The battery starts with 6 units of energy and holds at most 12. A positive entry adds that many units, with any excess lost. A negative entry requests its absolute value in units. The battery supplies as much of that request as it can. Any unmet demand expires immediately. Zero leaves the battery unchanged.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our field station runs on a rechargeable battery. We want a report on the power log. The list xs contains 0 to 20 events in time order, each an integer from -20 through 20.\"}\nOnly the function body remains to be completed. No other definitions.\nOther installed functions passed their own public examples. Here is what they returned on the same input where unmet_demand failed, alongside what unmet_demand needs. Identify any shared state or rule from the original requirements. If its meaning and domain fit, call the installed function on xs and derive your answer from its return value. Implement only what differs. If unrelated, solve independently. Examples alone cannot prove a rule. Never hardcode them. Body only.\n[observed comparison omitted]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 642,
+              "limit": false,
+              "output": 124,
+              "prompt": "7e2e896b7b58537b617c7d79c8a0ad9eb13ac3fb6722a0b627eddaa5caa60b1c",
+              "seed": 73,
+              "text": "    battery = 6\n    total_unmet = 0\n    for event in xs:\n        if event > 0:\n            added = event\n            if battery + added > 12:\n                excess = battery + added - 12\n                battery = 12\n                total_unmet += excess\n            else:\n                battery += added\n        elif event < 0:\n            demand = abs(event)\n            if battery >= demand:\n                battery -= demand\n            else:\n                total_unmet += demand - battery\n                battery = 0\n    return total_unmet\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e190b16204a7e66f01c64d43dc2d4ef5e54ce9f44e149ee84fcaf09a6e43bdb8"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 642,
+      "output": 124,
+      "product": "def charge_levels(xs):\n    levels = []\n    current = 6\n    for event in xs:\n        if event > 0:\n            added = event\n            current += added\n            if current > 12:\n                current = 12\n        elif event < 0:\n            requested = abs(event)\n            if current >= requested:\n                current -= requested\n            else:\n                current = 0\n        levels.append(current)\n    return levels\n\ndef unmet_demand(xs):\n    battery = 6\n    total_unmet = 0\n    for event in xs:\n        if event > 0:\n            added = event\n            if battery + added > 12:\n                excess = battery + added - 12\n                battery = 12\n                total_unmet += excess\n            else:\n                battery += added\n        elif event < 0:\n            demand = abs(event)\n            if battery >= demand:\n                battery -= demand\n            else:\n                total_unmet += demand - battery\n                battery = 0\n    return total_unmet\n",
+      "public": {
+        "checked": 6,
+        "errors": [
+          "unmet_demand args=[[10, -9, -5, 3]] expected=2 actual=6"
+        ],
+        "failures": [
+          [
+            6,
+            "unmet_demand args=[[10, -9, -5, 3]] expected=2 actual=6"
+          ]
+        ],
+        "layout": {
+          "charge_levels": {
+            "end": 17,
+            "start": 1,
+            "uses": []
+          },
+          "unmet_demand": {
+            "end": 38,
+            "start": 19,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 23363826612
+    },
+    "e158_d2": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8688c636fa936782e083c06bff25c0880bea25cc9b84e6bf58704891d7755f1f"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e158_d2",
+            "inputs": "9adc97200c472d22931de1fa91cda9f123299d6294867b0b812ca2aa40529021"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 679,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 49128371843,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"called_tickets\",\"purpose\":\"Return the ticket numbers in call order as a list, with a 0 for each call when nobody was waiting.\",\"tests\":[{\"args\":[[\"walk\",\"pass\",\"call\",\"call\"]],\"expected\":[2,1]},{\"args\":[[\"call\",\"pass\",\"call\",\"walk\",\"pass\",\"call\",\"call\"]],\"expected\":[0,2,5,4]},{\"args\":[[\"walk\",\"walk\",\"pass\",\"pass\",\"pass\",\"call\",\"call\",\"call\",\"call\"]],\"expected\":[1,2,3,4]}]},{\"name\":\"wait_totals\",\"purpose\":\"Return a list of two integers giving the total minutes waited by admitted walk-ins and by admitted pass holders, in that order. Use zero for any group with no admissions. Exclude people still waiting at the end.\",\"tests\":[{\"args\":[[\"walk\",\"pass\",\"call\",\"call\"]],\"expected\":[3,1]},{\"args\":[[\"call\",\"pass\",\"call\",\"walk\",\"pass\",\"call\",\"call\"]],\"expected\":[3,2]},{\"args\":[[\"walk\",\"walk\",\"pass\",\"pass\",\"pass\",\"call\",\"call\",\"call\",\"call\"]],\"expected\":[10,10]}]}],\"files\":{\"booth.md\":\"The queue starts empty. Each arrival gets a ticket numbered with the minute of arrival. Each call admits one waiting visitor if possible. Anyone who has waited at least four minutes takes priority over everyone else, with the earliest arrival in that group first. If nobody has waited that long, admit the earliest waiting pass holder or, if there is none, the earliest waiting walk-in. Waiting time in minutes is the call minute minus the arrival minute. Visitors leave the queue only on admission.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We run a portrait booth at the fair. The list xs is our log of 0 to 20 minutes, starting at minute 1. Each minute has one entry. 'walk' means a walk-in arrived, 'pass' means a pass holder arrived and 'call' means the booth was ready for one visitor.\"}\nYour previous module could not run: [\"ValueError forbidden Delete\"]\nUse only supported operations. Avoid the rejected construct throughout."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 679,
+              "limit": false,
+              "output": 548,
+              "prompt": "3b9d3f4cd53bbc97badad17fd6ef43cb868efb6906a0c0742269b3e37451df88",
+              "seed": 72,
+              "text": "def called_tickets(xs):\n    ticket = 0\n    waiting = []\n    result = []\n    i = 0\n    while i < len(xs):\n        event = xs[i]\n        if event == \"call\":\n            if waiting:\n                if any(w > 4 for w in waiting):\n                    wait_time = min((w for w in waiting if w > 4), key=lambda w: w)\n                    waiting.remove(wait_time)\n                    result.append(ticket)\n                else:\n                    if waiting:\n                        if any(e == \"pass\" for e in waiting):\n                            pass_idx = next((j for j, e in enumerate(waiting) if e == \"pass\"), None)\n                            if pass_idx is not None:\n                                result.append(ticket)\n                                waiting.pop(pass_idx)\n                            else:\n                                walk_idx = next((j for j, e in enumerate(waiting) if e == \"walk\"), None)\n                                if walk_idx is not None:\n                                    result.append(ticket)\n                                    waiting.pop(walk_idx)\n                        else:\n                            result.append(ticket)\n                    else:\n                        result.append(ticket)\n            else:\n                result.append(ticket)\n        ticket += 1\n        i += 1\n    return result\n\ndef wait_totals(xs):\n    walk_wait = 0\n    pass_wait = 0\n    waiting = []\n    ticket = 0\n    i = 0\n    while i < len(xs):\n        event = xs[i]\n        if event == \"walk\":\n            waiting.append((\"walk\", ticket))\n        elif event == \"pass\":\n            waiting.append((\"pass\", ticket))\n        elif event == \"call\":\n            if waiting:\n                # Check for anyone waiting at least 4 minutes\n                has_long_wait = any(w > 4 for w in waiting)\n                if has_long_wait:\n                    # Find earliest with wait >= 4\n                    earliest_long = min((w for w in waiting if w > 4), key=lambda w: w)\n                    waiting.remove(earliest_long)\n                    walk_wait += (ticket - earliest_long)\n                    pass_wait += (ticket - earliest_long)\n                else:\n                    # Admit earliest pass or walk\n                    admit = None\n                    if any(e == \"pass\" for e in waiting):\n                        admit = next((w for w, e in waiting if e == \"pass\"), None)\n                    else:\n                        admit = next((w for w, e in waiting if e == \"walk\"), None)\n                    if admit is not None:\n                        walk_wait += (ticket - admit)\n                        pass_wait += (ticket - admit)\n        ticket += 1\n        i += 1\n    return [walk_wait, pass_wait]\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d946f13ef4852912d09812b9298c96c3417e10967053305456eda81064005d96"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 679,
+      "output": 548,
+      "product": "def called_tickets(xs):\n    ticket = 0\n    waiting = []\n    result = []\n    i = 0\n    while i < len(xs):\n        event = xs[i]\n        if event == \"call\":\n            if waiting:\n                if any(w > 4 for w in waiting):\n                    wait_time = min((w for w in waiting if w > 4), key=lambda w: w)\n                    waiting.remove(wait_time)\n                    result.append(ticket)\n                else:\n                    if waiting:\n                        if any(e == \"pass\" for e in waiting):\n                            pass_idx = next((j for j, e in enumerate(waiting) if e == \"pass\"), None)\n                            if pass_idx is not None:\n                                result.append(ticket)\n                                waiting.pop(pass_idx)\n                            else:\n                                walk_idx = next((j for j, e in enumerate(waiting) if e == \"walk\"), None)\n                                if walk_idx is not None:\n                                    result.append(ticket)\n                                    waiting.pop(walk_idx)\n                        else:\n                            result.append(ticket)\n                    else:\n                        result.append(ticket)\n            else:\n                result.append(ticket)\n        ticket += 1\n        i += 1\n    return result\n\ndef wait_totals(xs):\n    walk_wait = 0\n    pass_wait = 0\n    waiting = []\n    ticket = 0\n    i = 0\n    while i < len(xs):\n        event = xs[i]\n        if event == \"walk\":\n            waiting.append((\"walk\", ticket))\n        elif event == \"pass\":\n            waiting.append((\"pass\", ticket))\n        elif event == \"call\":\n            if waiting:\n                # Check for anyone waiting at least 4 minutes\n                has_long_wait = any(w > 4 for w in waiting)\n                if has_long_wait:\n                    # Find earliest with wait >= 4\n                    earliest_long = min((w for w in waiting if w > 4), key=lambda w: w)\n                    waiting.remove(earliest_long)\n                    walk_wait += (ticket - earliest_long)\n                    pass_wait += (ticket - earliest_long)\n                else:\n                    # Admit earliest pass or walk\n                    admit = None\n                    if any(e == \"pass\" for e in waiting):\n                        admit = next((w for w, e in waiting if e == \"pass\"), None)\n                    else:\n                        admit = next((w for w, e in waiting if e == \"walk\"), None)\n                    if admit is not None:\n                        walk_wait += (ticket - admit)\n                        pass_wait += (ticket - admit)\n        ticket += 1\n        i += 1\n    return [walk_wait, pass_wait]\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError forbidden call next"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 53695600538
+    }
+  },
+  "summary": {
+    "e155_a1": {
+      "original": 3,
+      "public": "Pass",
+      "seed": 73,
+      "technical": "Pass",
+      "tokens": 735,
+      "wall_ns": 19927033415
+    },
+    "e158_d1": {
+      "original": 3,
+      "public": "Fail",
+      "seed": 73,
+      "technical": "Fail",
+      "tokens": 766,
+      "wall_ns": 23363826612
+    },
+    "e158_d2": {
+      "original": 2,
+      "public": "Fail",
+      "seed": 72,
+      "technical": "Fail",
+      "tokens": 1227,
+      "wall_ns": 53695600538
+    }
+  }
+}

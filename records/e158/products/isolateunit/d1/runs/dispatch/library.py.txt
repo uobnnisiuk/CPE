@@ -1,0 +1,35 @@
+def charge_levels(xs):
+    levels = []
+    current = 6
+    for event in xs:
+        if event > 0:
+            added = event
+            current += added
+            if current > 12:
+                current = 12
+        elif event < 0:
+            requested = abs(event)
+            if current >= requested:
+                current -= requested
+            else:
+                current = 0
+        levels.append(current)
+    return levels
+
+def unmet_demand(xs):
+    battery = 6
+    total_unmet = 0
+    for event in xs:
+        if event > 0:
+            # Add units, but cap at 12
+            added = min(event, 12 - battery)
+            battery += added
+        else:
+            # Negative event: request absolute value
+            demand = abs(event)
+            # Battery can only supply what it has
+            can_supply = min(demand, battery)
+            unmet = demand - can_supply
+            total_unmet += unmet
+            battery -= can_supply
+    return total_unmet
