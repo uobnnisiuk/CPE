@@ -1,0 +1,62 @@
+"""After sealing only. Count movements on undisclosed cases, never expose their identities."""
+from pathlib import Path
+import sys
+
+from cpe.plant import decode, digest, encode, read, require
+from cpe.studio import linked_worker
+from studio_evidence import criteria, snapshot
+from study_outcome import receipts
+
+
+def outcomes(order, source, cases):
+    """One isolated batch per draft. A partial run cannot establish the missing results."""
+    specs = [dict(name=a["name"],args=["xs"],uses=[],tests=cases[a["name"]])
+             for a in order["api"]]
+    total = sum(len(s["tests"]) for s in specs)
+    answer = linked_worker.inspect(source,specs,observe=True)
+    if answer["verdict"]=="Pass" and answer["checked"]==total:
+        return set(range(1,total+1))
+    if answer.get("failures") and answer["checked"]==total:
+        failures = {i for i,_ in answer["failures"]}
+        require(all(1<=i<=total for i in failures),"failure outside battery")
+        return set(range(1,total+1))-failures
+    return None
+
+
+def study(root, exam):
+    source = Path("examples")/root.name
+    arms = decode(read(root/"results.json"))["arms"]
+    requests = {r["key"]:read(source/(r["key"]+".json"))
+                for r in decode(read(source/"manifest.json"))["orders"]}
+    bank = snapshot(exam,criteria(source,requests))
+    result = {}
+    for mode, orders in arms.items():
+        require(orders.keys()==requests.keys(),"order coverage")
+        result[mode] = {}
+        for key, row in orders.items():
+            order,data,_ = receipts(root,mode,key)
+            require(order==decode(requests[key]) and order["linkage"]=="dag/1","order drift")
+            tests = decode(bank[key+".exam.json"])
+            n = sum(map(len,tests.values()))
+            history = {}
+            summary = []
+            for draft in data["attempts"] if data else []:
+                index,base = draft["number"],draft["base"]
+                grade = row["grades"]["trial"+str(index)]
+                require(grade["product"]==digest(draft["text"].encode()),"unbound grade")
+                now = outcomes(order,draft["text"],tests)
+                prior = history[base] if base else None
+                history[index] = now
+                entry = dict(draft=index,base=base,selected=draft["selected"],
+                             passed=None if now is None else len(now))
+                if now is not None:
+                    require(not grade["passed"] or len(now)==n,"inconsistent pass")
+                    if prior is not None:
+                        entry.update(gained=len(now-prior),lost=len(prior-now),kept=len(now & prior))
+                summary.append(entry)
+            result[mode][key] = dict(cases=n,trials=summary)
+    return result
+
+
+if __name__=="__main__":
+    sys.stdout.buffer.write(encode(study(Path("records/e153"),Path(sys.argv[1]))))
