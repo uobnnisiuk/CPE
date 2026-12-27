@@ -27,10 +27,12 @@ def receipt(root, mode, key, grade, cost, curve):
         raw = archive.read(key+"/input.json")
         objective = decode(document("objective.json"))
         require(objective.pop("mode") == mode, "wrong mode")
-        reach = root.name in ("e149","e150")
+        reach = root.name in ("e149","e150","e160")
         if reach:
             from cpe.studio.runtime import allocation
-            require(mode in ("progressive","reconstruct") and
+            expected = (("isolateunit","renewlong","learnlong") if root.name=="e160"
+                        else ("progressive","reconstruct"))
+            require(mode in expected and
                     objective["limits"]==allocation(mode),"unregistered reach budget")
             limits = objective.pop("limits")
         material = decode(document("g3.json"))["material"]
@@ -142,6 +144,11 @@ def report(era):
                         first=int(bool(same) and a["initial"] is True),
                         missed_winner=sum(bool(v["qualified"]) and not v["shipped"] for v in pair.values()))
         orders[key] = dict(same_first=same, signatures=signatures, arms=pair, outcome=outcome)
+        if era=="e160":
+            require(list(pair)==["isolateunit","renewlong","learnlong"]
+                    and signatures[1]["limits"]==signatures[2]["limits"]!=signatures[0]["limits"],
+                    "reach arms or limits")
+            orders[key].update(same_limits=False,matched_limits=["renewlong","learnlong"])
         if era in ("e149","e150"):
             require(set(pair)=={"progressive","reconstruct"},"reach arms")
             orders[key].update(same_limits=False)
