@@ -476,6 +476,9 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
     previous = current()["text"]
     investigated = set()
     previous_trial = None
+    if cell.mode=="omittrial":
+        from .interventions import omit
+        omit(cell, order, current(), current(), left, put, integrate)
     pair = None
     if (cell.mode=="sharedrule" and current()["screen"]["verdict"]!="Pass"
             and len(order["api"])>1 and reinvest.fits(cell,[330,1600],1)):
@@ -488,7 +491,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
-        task = frontier(order, d) if cell.mode not in ("retrywhole","renewlong","recombine","comparelong") else None
+        task = frontier(order, d) if cell.mode not in ("retrywhole","omittrial","renewlong","recombine","comparelong") else None
         name = task[0] if task and stalled<2 else ""
         choice = apply_pair(pair,d) if pair and not stalled else None
         provider = None
@@ -639,6 +642,8 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         put("effect", dict(base=d["candidate"], proposal=proposal["candidate"],
                            active=live["candidate"], gain=gain, changed=live["text"]!=d["text"]),
             proposal["decision"], live["candidate"])
+        if cell.mode=="omittrial":
+            omit(cell, order, live, proposal, left, put, integrate)
         if extended:
             identical = identical+1 if previous==proposal["text"] else 0
             previous = proposal["text"]

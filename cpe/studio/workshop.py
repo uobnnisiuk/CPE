@@ -12,7 +12,7 @@ from . import branching, inquiries, instruments as io, lab_worker, relay, revisi
 from .lineage import Lineage
 from .work import content
 
-MODES = ("openlab", "retrywhole", "isolateunit","comparetrial", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","deliveronly")
+MODES = ("openlab", "retrywhole","omittrial", "isolateunit","comparetrial", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","deliveronly")
 DEVICE = Device("workbench/1", Need("measure", "files", "functions/1", "repeated/1",
                                     "production"), frozenset({"L1"}), lab_worker.run)
 SLOTS = ("a.py", "b.py", "c.py", "d.py", "e.py", "f.py")
@@ -144,10 +144,13 @@ def run(cell, order, infer, dispatch, exercise):
                         actual=actual, lost=sorted(before-after), added=sorted(after-before))
             # The agent may still read, rerun or edit a rejected version as a whole.
             keep = keep or bool((guided or cell.mode in ("graft","reinvest")) and before-after)
-            if cell.mode in ("construct","retrywhole","isolateunit","comparetrial","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
+            if cell.mode in ("construct","retrywhole","omittrial","isolateunit","comparetrial","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
                 keep = keep or bool(before-after)
                 if route in ("construct","isolateunit","comparetrial","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput") and target:
                     keep = keep or not parts or bool(set(changed)-{target})
+            if route=="omission":
+                keep = keep or not (cell.mode=="omittrial" and after>before and parts
+                                    and all(r["result"]!="unobserved" for r in view["conditions"]))
             if route=="partial":
                 keep = keep or not (cell.mode=="recombine" and after>before
                                     and after.intersection(recover) and parts
@@ -324,7 +327,7 @@ def run(cell, order, infer, dispatch, exercise):
         from . import construct
         outcome = construct.assemble(cell,order,current,put,integrate,infer)
         end = outcome
-    elif cell.mode in ("retrywhole","isolateunit","comparetrial","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
+    elif cell.mode in ("retrywhole","omittrial","isolateunit","comparetrial","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
         from . import construct
         outcome = construct.replicate(cell,order,current,put,integrate,infer,observe)
         end = outcome
@@ -584,7 +587,7 @@ def run(cell, order, infer, dispatch, exercise):
                 raise
             record("refused",dict(op=op, reason="unusable draft"))
     else:
-        end = outcome if cell.mode in ("renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput") else "version limit"
+        end = outcome if cell.mode in ("omittrial","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput") else "version limit"
 
     put("stop", dict(reason=end, attempts=len(drafts), selected=current()["number"]))
     graph.check()
