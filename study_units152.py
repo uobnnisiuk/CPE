@@ -80,7 +80,7 @@ def edits(order,data,calls):
         msg = construct.repair(order,base,name)
         require(msg and scope["message"]==version(msg) and scope["unit"]==name and
                 scope["base"]==v["base"],"repair outside scope")
-        replies = [c["response"]["text"] for c in calls if version(c["message"])==scope["message"]
+        replies = [c["response"]["text"] for c in calls if c.get("state")=="ok" and version(c["message"])==scope["message"]
                    and version(c["response"]["text"])==scope["response"]]
         require(replies and links.read_reply(replies[0],msg["schema"]["properties"])==v["change"],
                 "unbound edit")
