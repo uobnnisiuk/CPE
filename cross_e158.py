@@ -81,6 +81,22 @@ def cases():
                 yield era,key,order,msg,c["seed"],assemble,original and original["number"]
                 break
 
+    # Separate exploratory diagnosis: can the repeated refusal be made actionable?
+    for era in ("e155","e158"):
+        root = Path("records")/era
+        for key in sorted(decode(read(root/"results.json"))["arms"]["isolateunit"]):
+            order,data,calls = receipts(root,"isolateunit",key)
+            if not data or any(d["screen"]["checked"] for d in data["attempts"]):
+                continue
+            a,b = data["attempts"][:2]
+            c = calls[1]
+            require(c["node"]=="retry" and c["message"]==calls[0]["message"] and
+                    b["plan"]["target"]=="all","not an independent retry")
+            issue = compact(a["screen"]["errors"][:1]).replace("<|","< |")
+            text = c["message"]["text"]+"\nYour previous module could not run: "+issue
+            text += "\nUse only supported operations. Avoid the rejected construct throughout."
+            yield era,key,order,dict(c["message"],text=text),c["seed"],None,b["number"]
+
 
 def run(existing=None):
     rows = {}
