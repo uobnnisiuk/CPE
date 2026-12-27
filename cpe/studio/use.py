@@ -1,6 +1,6 @@
 """Evaluate the selected product in isolation from proposed edits and past judgments."""
 from ..plant import Halt, version
-from . import factsheet, instruments as io, reinvest, revision, session
+from . import links, purpose, factsheet, instruments as io, reinvest, revision, session
 from .work import content
 
 
@@ -27,6 +27,34 @@ def compose(order, note, measurement):
         "Stop at the end of the item.").replace("<|","< |"))
 
 
+def revise(order, text, note, measurement):
+    parts = purpose.numbered(order,text)
+    keys = dict(type="string",enum=list(parts))
+    schema = links.format_object(dict(first=keys,last=keys,replacement=revision.TEXT))
+    message = (factsheet.audience(order)+measurement+
+               "\nA possible user difficulty (fallible, verify against the request): "+note+
+               "\nCurrent passages, numbered as data: "+io.compact(parts)+
+               "\nCorrect the unmet requirement. Choose one continuous range to replace, "
+               "first through last inclusive. Include every passage affected by a shared "
+               "assumption. You may replace the entire text if needed. Keep unaffected "
+               "passages outside the range. Supply just the final replacement wording, "
+               "without passage labels, notes, or explanations of the edit. Use an empty string "
+               "to remove an unnecessary passage.")
+    return dict(format="json",schema=schema,text=message.replace("<|","< |"))
+
+
+def apply(order,text,raw):
+    change = links.read_reply(raw,("first","last","replacement"))
+    if not change or not all(type(v) is str for v in change.values()):
+        raise Halt("unusable draft")
+    try:
+        return purpose.edit(order,text,change["first"],change["replacement"],through=change["last"])
+    except Halt as exc:
+        if str(exc)=="unknown passage":
+            raise Halt("unusable draft") from exc
+        raise
+
+
 def develop(cell,order,current,integrate,put,infer,measurement):
     checked = set()
     while reinvest.fits(cell,[270],0):
@@ -48,16 +76,18 @@ def develop(cell,order,current,integrate,put,infer,measurement):
             return None,focus
         if not reinvest.fits(cell,[840,270],1):
             return "insufficient reserve",""
-        msg = compose(order,focus,measurement)
+        scoped = cell.mode=="retaintext" and len(purpose.numbered(order,draft["text"]))>1
+        msg = (revise(order,draft["text"],focus,measurement) if scoped
+               else compose(order,focus,measurement))
         raw = infer("fresh","L1",msg,840)
         try:
-            text = content(raw,order)
+            text = apply(order,draft["text"],raw) if scoped else content(raw,order)
         except Halt as exc:
             if str(exc)!="unusable draft":
                 raise
             put("discard",dict(reason=str(exc)),ref)
             return None,focus
-        link = put("replacement",dict(estimate=ref,base=key,message=version(msg),
+        link = put("passages" if scoped else "replacement",dict(estimate=ref,base=key,message=version(msg),
                    observation=version(measurement),answer=version(raw),product=version(text)),ref)
-        integrate(text,"fresh",parent=link)
+        integrate(text,"passages" if scoped else "fresh",parent=link)
     return "insufficient reserve",""
