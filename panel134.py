@@ -122,7 +122,7 @@ def split(panel, originals, references):
                 row[tag] = dict(accept=accepted, **axes[code])
                 false_accept += accepted and not row["expected"]
                 false_reject += not accepted and row["expected"]
-        scores[tag] = dict(matched=6 - false_accept - false_reject,
+        scores[tag] = dict(matched=sum(map(len, references.values())) - false_accept - false_reject,
                            false_accept=false_accept, false_reject=false_reject)
     outputs["calibration-results.json"] = dict(controls=results, scores=scores)
     return outputs
