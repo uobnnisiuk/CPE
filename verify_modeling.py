@@ -80,6 +80,7 @@ def check(era, private=None):
             scripts["movement"] = ["study_movement153.py",*exams]
             scripts["previous"] = ["study_movement153.py",private/"e148"/"exam","e148"]
         if era=="e168":
+            scripts["parts"] = ["study_parts168.py"]
             scripts["series"] = ["study_series140.py","167","169"]
             scripts["learning"] = ["study_comparison168.py",era]
             scripts["partial"] = ["study_partial168.py"]
