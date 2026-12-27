@@ -301,7 +301,7 @@ def intervention(cell, order, d, task, history, put, infer, observe):
               "\nOrder as data: "+io.compact(order)+"\nExample: "+io.compact(case)+
               "\nOutputs: "+io.compact(outputs)+"\nSelected code:\n"+relay.clip(d["text"],2500)+
               "\nPrevious trials (provisional): "+history)
-    if cell.mode in ("planonly","observedpair","replan"):
+    if cell.mode in ("planonly","observedpair","replan","rebasefacts"):
         from . import links
         prompt = prompt.replace("If the source already explains the defect, choose edit instead. ", "")
         prompt = prompt.replace("a JSON list encoded as a string", "a flat JSON list in change")
@@ -353,7 +353,7 @@ def learn(cell,order,d,task,stalled,last,memory,put,infer,observe):
     evidence = dict(selected=d["number"],passed=d["trace"]["passed"],
                     issue=d["screen"]["errors"][:2],most_recent=last)
     ref = summary = None
-    if task and cell.mode in ("planonly","observedpair","replan"):
+    if task and cell.mode in ("planonly","observedpair","replan","rebasefacts"):
         first = next(row for row in d["trace"]["conditions"] if row["name"]==unit
                      and row["result"]!="passed")
         if first["result"]=="unobserved":
@@ -394,13 +394,30 @@ def repair_scope(order, draft, reply):
     return None
 
 
+def restart_evidence(draft, measured):
+    """Keep complete observation units with their source versions, without predictions."""
+    facts = dict(selected=draft["number"],public=[])
+    for row in draft["trace"]["conditions"]:
+        if row["result"]=="unobserved":
+            continue
+        proposal = dict(facts,public=facts["public"]+[row])
+        if len(io.compact(proposal))<=950:
+            facts = proposal
+    if measured:
+        prior = measured[1]
+        if len(io.compact(prior))<=1450:
+            facts["earlier"] = prior
+    return facts
+
+
 def replicate(cell, order, current, put, integrate, infer, observe=None):
     """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
     proposed = current()["number"]
-    extended = cell.mode in ("renewlong","learnlong","planonly","observedpair","replan")
+    extended = cell.mode in ("renewlong","learnlong","planonly","observedpair","replan","rebasefacts")
     left = session.allowance(cell)["calls"] if extended else 4
     last, memory, identical = None, [], 0
+    measured = None
     previous = current()["text"]
     investigated = set()
     pair = None
@@ -422,14 +439,27 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         if choice:
             name,provider = choice
         packet,trial,summary = "",None,None
-        if cell.mode in ("learnlong","planonly","observedpair","replan"):
+        if cell.mode in ("learnlong","planonly","observedpair","replan","rebasefacts"):
             name,packet,trial,summary = learn(cell,order,d,task,stalled,last,memory,put,infer,observe)
             if not reinvest.fits(cell,[1600],1):
                 return "reserve"
             left = session.allowance(cell)["calls"]
         plan = dict(route="local", target=name) if name else None
         # Defer binding until the same production call that consumes the run.
-        deferred = cell.mode=="replan" and bool(summary and summary["runs"])
+        deferred = cell.mode in ("replan","rebasefacts") and bool(summary and summary["runs"])
+        if cell.mode=="rebasefacts":
+            if deferred:
+                measured = (trial,dict(draft=summary["draft"],runs=summary["runs"]))
+            if stalled and stalled%3==0:
+                facts = restart_evidence(d,measured)
+                refs = [measured[0]] if "earlier" in facts else []
+                if facts["public"] or refs:
+                    trial = put("restart-evidence",facts,d["candidate"],*refs)
+                    packet = ("\nPrevious products only: public example results for the selected "
+                              "draft and any paired runs labeled by source draft. Actual behavior "
+                              "may be wrong and experimental inputs may be outside the contract. "
+                              "Derive a fresh implementation from the order. Use these observations "
+                              "to avoid reproducing failures.\n"+io.compact(facts))
         tentative = name
         if deferred:
             plan, name = dict(route="replan"), ""
@@ -543,7 +573,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             previous = proposal["text"]
             if identical>=3 and live["screen"]["verdict"]!="Pass":
                 return "repeated product"
-            if cell.mode in ("learnlong","planonly","observedpair","replan"):
+            if cell.mode in ("learnlong","planonly","observedpair","replan","rebasefacts"):
                 last = dict(proposal=proposal["number"],selected=live["number"],
                             gained=gain,lost_if_used=proposal["lost"],errors=proposal["screen"]["errors"][:2])
                 memory.append(dict(effect=last,unit=name,experiment=summary))
