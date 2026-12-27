@@ -16,7 +16,7 @@ ROOT = Path("records/e145")
 
 def proposals(existing=None):
     key = "n1"
-    order,_,calls = receipts(ROOT,"constructive",key)
+    order,data,calls = receipts(ROOT,"constructive",key)
     first = calls[0]
     require([c["seed"] for c in calls]==[71,72,73,74] and first["node"]=="draft","unexpected path")
     graph = Lineage(**data["trial_graph"])
