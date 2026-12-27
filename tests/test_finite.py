@@ -126,3 +126,32 @@ class Composition(unittest.TestCase):
             Progress.forward,Progress.wrong,Progress.wrong,Progress.wrong,TEST],ORDER)
         self.assertNotIn("simulate(xs)",self.messages[-1])
         self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+
+
+class Reports(unittest.TestCase):
+    produce = lab.LabIntegration.produce
+
+    def test_unchanged_report(self):
+        body = """    if xs[0]!=4:
+        return {'first':False}
+    return {'second':xs[1]==xs[0]}"""
+        data,r = self.produce("shortcircuit",[WRONG,NOTES,AXES,body],ORDER)
+        self.assertEqual((r["calls"],r["status"]),(4,"Review"))
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+        self.assertEqual(len(events(data,"sweep")),2)
+        self.assertEqual([e["tests"] for e in events(data,"point") if e["role"]=="original"],
+                         [{"second":True}])
+
+    def test_no_empty_success(self):
+        for result in ("{}", "None", "{'v':1}","{' ':True}","{0:False}"):
+            src = finite.adapt("def probe(xs):\n    return "+result)
+            self.assertFalse(finite.sweep(src,[[1,2]])["ok"])
+
+    def test_do_not_intervene(self):
+        data,r = self.produce("shortcircuit",[WRONG,NOTES,AXES,TEST],ORDER)
+        self.assertEqual(len(events(data,"sweep")),1)
+        self.assertEqual(json.loads(data["current"]),json.loads(RIGHT))
+
+    def test_private_name(self):
+        src = "def probe(xs):\n    return predicate(xs)\n\ndef predicate(xs):\n    return {'x':True} if xs[0] else {'y':False}"
+        self.assertEqual(finite.sweep(finite.adapt(src),[[0,1]])["value"]["first"],[1])

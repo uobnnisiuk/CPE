@@ -1,7 +1,7 @@
 """Use the exact same, fallible source predicate for concrete tests and construction."""
 import keyword
 
-from ..plant import encode, version
+from ..plant import encode, require, version
 from ..resources import Device, Need
 from . import design, ground, instruments as io, lab_worker, links, reinvest, relay
 
@@ -12,6 +12,30 @@ def sweep(source,domains):
 
 DEVICE = Device("finite-product/1",Need("enumerate","files","predicate/1","repeated/1",
                 "production"),frozenset({"L1"}),sweep)
+
+
+def adapt(source):
+    # Preserve the generator body. Reject non-boolean, empty and malformed reports.
+    require(source.startswith(ground.HEADER),"unexpected entry")
+    name = "predicate"
+    i = 0
+    while name in source:
+        i += 1
+        name = "predicate_"+str(i)
+    wrapper = """def probe(xs):
+    report = predicate(xs)
+    if not isinstance(report,dict) or not 1<=len(report)<=32:
+        return {}
+    for key,value in report.items():
+        if not isinstance(key,str) or not key.strip() or len(key)>100 or chr(60)+"|" in key:
+            return {}
+        if not isinstance(value,bool):
+            return {}
+    return {"all":all(report.values())}
+
+def predicate(xs):
+"""
+    return wrapper.replace("predicate",name)+source.removeprefix(ground.HEADER)
 
 
 def profile(source,domains):
@@ -201,6 +225,24 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
                               [version(source),version(grid)])
             value = result.get("value") if result["ok"] else None
             ref = put("sweep",dict(predicate=evidence,domain=anchor,result=result),evidence,anchor)
+            if (cell.mode=="shortcircuit" and not result["ok"] and
+                    result.get("error")=="ValueError" and reinvest.fits(cell,[],4)):
+                normalized = adapt(source)
+                if lab_worker.valid({"probe.py":normalized},"probe",[]):
+                    link = put("predicate",dict(source=normalized,domain=anchor,
+                               request=version(order),adapter_of=evidence,failed=ref),ref,evidence,anchor)
+                    trial = dispatch("enumerate","L1",
+                                     lambda:cell.tool("L1",DEVICE.spec,normalized,grid),
+                                     [version(normalized),version(grid)])
+                    sweep_ref = put("sweep",dict(predicate=link,domain=anchor,result=trial),link,anchor)
+                    if trial["ok"] and trial["value"]["first"] is not None:
+                        row = dict(zip(fields,trial["value"]["first"],strict=True))
+                        # Run the original report, not only its aggregate. Preserve names.
+                        repeated = test(row,"original")
+                        if repeated and all(repeated.values()):
+                            design.adopt((encode(row).decode(),sweep_ref),current,integrate,put,
+                                         "enumerated")
+                            return "constructed with variable reports",""
             if value and value["first"] is not None:
                 row = dict(zip(fields,value["first"],strict=True))
                 repeated = test(row,"constructed")

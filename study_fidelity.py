@@ -29,7 +29,7 @@ def coverage(fields, accepted, evidence):
 
 
 def study(era, private):
-    require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150"),"cohort")
+    require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151"),"cohort")
     base = Path("records")/era
     grades = decode(read(base/"results.json"))
     pins = decode(read(Path("examples")/era/"criteria.json"))
