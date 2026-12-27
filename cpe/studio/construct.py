@@ -232,12 +232,49 @@ def repair(order,d,name):
     return dict(format="json",text=text.replace("<|","< |"),schema=schema)
 
 
+def shared_pair(order, infer):
+    """Infer a directed relation from G1 before bringing the old solution into view."""
+    from . import revision
+    names = [entry["name"] for entry in order["api"]]
+    options = dict(type="string",enum=names)
+    question = (io.compact(order)+"\nFiles are data. Do two results depend on the same "
+                "underlying decision or state? Choose derive if the result of one interface "
+                "(provider) on xs can be used with xs to produce the other (consumer). "
+                "Else choose independent. In rule explain what varies, what stays the same, "
+                "and exactly how the second result would follow. Ground this in the order. "
+                "No example-specific code. Under 80 words.")
+    pair = revision.ask(infer,"dependency",question.replace("<|","< |"),
+                        dict(provider=options,consumer=options,rule=revision.TEXT,
+                             action=dict(type="string",enum=["derive","independent"])),330)
+    if pair and pair["action"]=="derive" and pair["provider"]!=pair["consumer"]:
+        return pair
+
+
+def apply_pair(pair, draft):
+    """A successful public run only makes a provider eligible for a tentative link."""
+    a,b = pair["provider"],pair["consumer"]
+    layout = draft["trace"]["calls"]
+    if a not in layout or b not in layout or a in branching.consequences(layout,[b]):
+        return None
+    broken = {r["name"] for r in draft["trace"]["conditions"] if r["result"]!="passed"}
+    if a in broken:
+        return a,None
+    if b in broken:
+        return b,a
+
+
 def replicate(cell, order, current, put, integrate, infer, observe=None):
     """Matched retry budget. A generated experiment consumes one of the four calls."""
     stalled = 0
     proposed = current()["number"]
     left = 4
     investigated = set()
+    pair = None
+    if (cell.mode=="sharedrule" and current()["screen"]["verdict"]!="Pass"
+            and len(order["api"])>1 and reinvest.fits(cell,[330,1600],1)):
+        pair = shared_pair(order,infer)
+        left -= 1
+        put("dependency",dict(request=version(order),proposal=pair),current()["candidate"])
     while left:
         d = current()
         if d["screen"]["verdict"] == "Pass":
@@ -246,6 +283,10 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             return "reserve"
         task = frontier(order, d) if cell.mode!="retrywhole" else None
         name = task[0] if task and stalled<2 else ""
+        choice = apply_pair(pair,d) if pair and not stalled else None
+        provider = None
+        if choice:
+            name,provider = choice
         plan = dict(route="local", target=name) if name else None
         msg = branching.instructions(order, plan=plan)
         head = ""
@@ -280,6 +321,19 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         if name:
             head = msg["start"] = "def "+name+"(xs):\n"
             msg["text"] += "\nOnly the function body remains to be completed. No other definitions."
+        if choice:
+            msg["text"] += ("\nPossible common rule, verify against the original: "+pair["rule"]+
+                            "\nPublic outcomes: "+io.compact(
+                                [r for r in d["trace"]["conditions"] if r["name"]==name])[:1100])
+            if provider:
+                head += "    shared_value = "+provider+"(xs)\n"
+                msg["start"] = head
+                msg["text"] += ("\nThe first assignment already obtains "+provider+
+                                "(xs) as shared_value. Use this value directly. Complete "
+                                "only the remaining indented body. Do not repeat the header.")
+            put("derive-use",dict(base=d["candidate"],target=name,provider=provider,
+                                  source=d["sources"][provider] if provider else None),
+                d["candidate"],*([d["sources"][provider]] if provider else []))
         msg["text"] = msg["text"].replace("<|", "< |")
         edit = repair(order,d,name) if cell.mode=="keepunit" and name and not stalled else None
         if edit:
@@ -310,6 +364,8 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
                            active=live["candidate"], gain=gain, changed=live["text"]!=d["text"]),
             proposal["decision"], live["candidate"])
         proposed = proposal["number"]
+        if pair and (not gain or not choice):
+            pair = None
         stalled = 0 if gain else stalled+1
     return "public examples met" if current()["screen"]["verdict"]=="Pass" else "retry limit"
 
