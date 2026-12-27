@@ -49,7 +49,9 @@ def trace(order,data,calls,grades):
             from cpe.studio import use
             raw = call["response"]["text"]
             rebuilt = use.apply(order,old["text"],raw) if kind=="passages" else content(raw,order)
-            require(decision["judgement"]["action"]=="replace" and r["base"]==version(old["text"])
+            action = decision["judgement"]["action"]
+            require((action=="replace" or (action=="patch" and kind=="passages"))
+                    and r["base"]==version(old["text"])
                     and call["node"]=="fresh" and version(call["message"])==r["message"]
                     and version(call["response"]["text"])==r["answer"]
                     and rebuilt==new["text"]
