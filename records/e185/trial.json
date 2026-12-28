@@ -1,0 +1,1873 @@
+{
+  "l1-a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "ac12743855f59bfc233b0611258f803dd5398b3e8af7a057adcff02b5f6e622b"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "l1-a",
+          "inputs": "ed2495cdd2399ef2d0def4ba777bf7eab2b8abcb2b18590ca272d005e3eb4e25"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 545,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 20637771112,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def build(xs):\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls build(xs) with xs=[]. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"brief\",\"full\",\"blocks\"],\"files\":{\"demo.md\":\"Record exactly 8 readings in one session, including at least one of each type. We need a card with 20 to 34 blocks in use, inclusive. Start with an empty card.\\n\",\"indexing.md\":\"The recorder saves a 3-block index after every third full reading. Brief readings do not count towards an index or interrupt the count. There is no extra index at shutdown.\\n\",\"storage.md\":\"Each brief reading uses 2 blocks. Each full reading uses 4 blocks. Apart from the readings, only the indexes take space.\\n\"},\"kind\":\"design\",\"request\":\"Choose a mix of readings for our weather recorder demo and report the used space on the card. Return only a flat JSON object with integer fields brief for the number of brief readings, full for the number of full readings and blocks for the total number of blocks used.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of build(xs). Generate feasible designs by forward calculation from the sources. Identify the free choices. Loop over their small integer ranges only. Compute dependent outputs from them in actual operation order. Use the state and scope at each exception. Enforce all local and total conditions including the requested final goal. Append each valid design as a list of integers in this exact field order [\"brief\",\"full\",\"blocks\"]. Return the list of designs, at most 32 different rows, or [] if none found. Do not guess a solution. No commentary."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 545,
+            "limit": false,
+            "output": 247,
+            "prompt": "a162992b58a0147191e19826f0b2d745d6556126ab93ded96855bfdb9f9863e7",
+            "seed": 75,
+            "text": "    designs = []\n    # Free variables: brief and full readings\n    # Constraints:\n    # - At least one of each type (brief >= 1, full >= 1)\n    # - Total blocks: brief * 2 + full * 4 + indexes\n    # - Indexes: one after every 3 full readings (so floor(full / 3))\n    # - Total blocks must be between 20 and 34 inclusive\n    # - Brief readings do not contribute to index count\n    # - No extra index at shutdown\n\n    for brief in range(1, 50):  # reasonable upper bound\n        for full in range(1, 50):\n            # Compute number of indexes: one after every 3 full readings\n            num_indexes = full // 3\n            # Each index uses 3 blocks (from storage.md)\n            # Brief: 2 blocks each, full: 4 blocks each\n            total_blocks = brief * 2 + full * 4 + num_indexes * 3\n            if 20 <= total_blocks <= 34:\n                designs.append([brief, full, total_blocks])\n    return designs\n"
+          },
+          "seed": 75,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 69021707,
+          "inputs": "e5cc4c87456fcac292a826d607738d14f3b566853e7ca2b7e56a09d8650b04f7",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "designs": []
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "brief": 1
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "full": 1
+                }
+              },
+              {
+                "after": 15,
+                "locals": {
+                  "num_indexes": 0
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "total_blocks": 6
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "full": 2
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "total_blocks": 10
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "full": 3
+                }
+              },
+              {
+                "after": 15,
+                "locals": {
+                  "num_indexes": 1
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "total_blocks": 17
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "full": 4
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "total_blocks": 21
+                }
+              }
+            ],
+            "value": [
+              [
+                1,
+                4,
+                21
+              ],
+              [
+                1,
+                5,
+                25
+              ],
+              [
+                1,
+                6,
+                32
+              ],
+              [
+                2,
+                4,
+                23
+              ],
+              [
+                2,
+                5,
+                27
+              ],
+              [
+                2,
+                6,
+                34
+              ],
+              [
+                3,
+                3,
+                21
+              ],
+              [
+                3,
+                4,
+                25
+              ],
+              [
+                3,
+                5,
+                29
+              ],
+              [
+                4,
+                3,
+                23
+              ],
+              [
+                4,
+                4,
+                27
+              ],
+              [
+                4,
+                5,
+                31
+              ],
+              [
+                5,
+                3,
+                25
+              ],
+              [
+                5,
+                4,
+                29
+              ],
+              [
+                5,
+                5,
+                33
+              ],
+              [
+                6,
+                2,
+                20
+              ],
+              [
+                6,
+                3,
+                27
+              ],
+              [
+                6,
+                4,
+                31
+              ],
+              [
+                7,
+                2,
+                22
+              ],
+              [
+                7,
+                3,
+                29
+              ],
+              [
+                7,
+                4,
+                33
+              ],
+              [
+                8,
+                1,
+                20
+              ],
+              [
+                8,
+                2,
+                24
+              ],
+              [
+                8,
+                3,
+                31
+              ],
+              [
+                9,
+                1,
+                22
+              ],
+              [
+                9,
+                2,
+                26
+              ],
+              [
+                9,
+                3,
+                33
+              ],
+              [
+                10,
+                1,
+                24
+              ],
+              [
+                10,
+                2,
+                28
+              ],
+              [
+                11,
+                1,
+                26
+              ],
+              [
+                11,
+                2,
+                30
+              ],
+              [
+                12,
+                1,
+                28
+              ],
+              [
+                12,
+                2,
+                32
+              ],
+              [
+                13,
+                1,
+                30
+              ],
+              [
+                13,
+                2,
+                34
+              ],
+              [
+                14,
+                1,
+                32
+              ],
+              [
+                15,
+                1,
+                34
+              ]
+            ]
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "d45d630116a3d89284cb9c5853f09fc3003d74fe588f3a85e0ead7f5f6000402"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 8,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 9,
+        "to": "DB"
+      }
+    ],
+    "input": 545,
+    "output": 247,
+    "product": "",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 75,
+    "wall_ns": 28127964318
+  },
+  "l1-b": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "08cc1d3b21a43f04b250bd025baab8fd7816df75d93aaa53cfdd24bd8c45a907"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "l1-b",
+          "inputs": "ed2495cdd2399ef2d0def4ba777bf7eab2b8abcb2b18590ca272d005e3eb4e25"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 545,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 25043312385,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def build(xs):\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls build(xs) with xs=[]. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"brief\",\"full\",\"blocks\"],\"files\":{\"demo.md\":\"Record exactly 8 readings in one session, including at least one of each type. We need a card with 20 to 34 blocks in use, inclusive. Start with an empty card.\\n\",\"indexing.md\":\"The recorder saves a 3-block index after every third full reading. Brief readings do not count towards an index or interrupt the count. There is no extra index at shutdown.\\n\",\"storage.md\":\"Each brief reading uses 2 blocks. Each full reading uses 4 blocks. Apart from the readings, only the indexes take space.\\n\"},\"kind\":\"design\",\"request\":\"Choose a mix of readings for our weather recorder demo and report the used space on the card. Return only a flat JSON object with integer fields brief for the number of brief readings, full for the number of full readings and blocks for the total number of blocks used.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of build(xs). Generate feasible designs by forward calculation from the sources. Identify the free choices. Loop over their small integer ranges only. Compute dependent outputs from them in actual operation order. Use the state and scope at each exception. Enforce all local and total conditions including the requested final goal. Append each valid design as a list of integers in this exact field order [\"brief\",\"full\",\"blocks\"]. Return the list of designs, at most 32 different rows, or [] if none found. Do not guess a solution. No commentary."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 545,
+            "limit": false,
+            "output": 313,
+            "prompt": "a162992b58a0147191e19826f0b2d745d6556126ab93ded96855bfdb9f9863e7",
+            "seed": 87,
+            "text": "    designs = []\n    \n    # Free variables: brief and full readings\n    # Constraints:\n    # - At least one of each type (brief >= 1, full >= 1)\n    # - Total blocks: brief * 2 + full * 4 + indexes\n    # - Indexes: one saved after every third full reading (so every 3 full readings)\n    #   => number of indexes = full // 3\n    # - Each index uses 3 blocks (from storage.md)\n    # - Total blocks used: (brief * 2) + (full * 4) + (full // 3 * 3)\n    # - Card must have 20 to 34 blocks in use (inclusive)\n    \n    # Iterate over possible brief and full values\n    for brief in range(1, 101):\n        for full in range(1, 101):\n            # Compute blocks used\n            index_count = full // 3\n            blocks_used = brief * 2 + full * 4 + index_count * 3\n            \n            # Check if within required range (20 to 34 inclusive)\n            if 20 <= blocks_used <= 34:\n                designs.append([brief, full, blocks_used])\n    \n    # Deduplicate and limit to at most 32 designs\n    unique_designs = list(set(tuple(d) for d in designs))\n    return [list(d) for d in unique_designs][:32]\n"
+          },
+          "seed": 87,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 74239668,
+          "inputs": "055ec03634b47fb13d1e695069fdf9ec2a5db79f91f6e44fbe9adea1b2aec591",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "designs": []
+                }
+              },
+              {
+                "after": 15,
+                "locals": {
+                  "brief": 1
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "full": 1
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "index_count": 0
+                }
+              },
+              {
+                "after": 19,
+                "locals": {
+                  "blocks_used": 6
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "full": 2
+                }
+              },
+              {
+                "after": 19,
+                "locals": {
+                  "blocks_used": 10
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "full": 3
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "index_count": 1
+                }
+              },
+              {
+                "after": 19,
+                "locals": {
+                  "blocks_used": 17
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "full": 4
+                }
+              },
+              {
+                "after": 19,
+                "locals": {
+                  "blocks_used": 21
+                }
+              }
+            ],
+            "value": [
+              [
+                8,
+                2,
+                24
+              ],
+              [
+                7,
+                2,
+                22
+              ],
+              [
+                6,
+                4,
+                31
+              ],
+              [
+                9,
+                1,
+                22
+              ],
+              [
+                11,
+                2,
+                30
+              ],
+              [
+                5,
+                4,
+                29
+              ],
+              [
+                1,
+                5,
+                25
+              ],
+              [
+                7,
+                3,
+                29
+              ],
+              [
+                13,
+                2,
+                34
+              ],
+              [
+                12,
+                2,
+                32
+              ],
+              [
+                8,
+                3,
+                31
+              ],
+              [
+                3,
+                4,
+                25
+              ],
+              [
+                5,
+                5,
+                33
+              ],
+              [
+                4,
+                3,
+                23
+              ],
+              [
+                2,
+                4,
+                23
+              ],
+              [
+                1,
+                4,
+                21
+              ],
+              [
+                9,
+                2,
+                26
+              ],
+              [
+                7,
+                4,
+                33
+              ],
+              [
+                3,
+                5,
+                29
+              ],
+              [
+                10,
+                1,
+                24
+              ],
+              [
+                9,
+                3,
+                33
+              ],
+              [
+                1,
+                6,
+                32
+              ],
+              [
+                4,
+                4,
+                27
+              ],
+              [
+                2,
+                5,
+                27
+              ],
+              [
+                15,
+                1,
+                34
+              ],
+              [
+                8,
+                1,
+                20
+              ],
+              [
+                2,
+                6,
+                34
+              ],
+              [
+                14,
+                1,
+                32
+              ],
+              [
+                6,
+                2,
+                20
+              ],
+              [
+                5,
+                3,
+                25
+              ],
+              [
+                13,
+                1,
+                30
+              ],
+              [
+                12,
+                1,
+                28
+              ]
+            ]
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 70657962,
+          "inputs": "9cacdca2b5e5303797098882d5ba02a363b0b69d5fa9c2c75af1ace8d9466cfb",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "values": []
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    8,
+                    2,
+                    24
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    true
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    7,
+                    2,
+                    22
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    true,
+                    true
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    6,
+                    4,
+                    31
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    true,
+                    true,
+                    false
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    9,
+                    1,
+                    22
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    true,
+                    true,
+                    false,
+                    true
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    11,
+                    2,
+                    30
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    true,
+                    true,
+                    false,
+                    true,
+                    true
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    5,
+                    4,
+                    29
+                  ]
+                }
+              }
+            ],
+            "value": [
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true,
+              true
+            ]
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 67147525,
+          "inputs": "9a0d2958174ba02b1ab2633c4feb69e7918fee5a87da12c182ff642621a50428",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "blocks": 24,
+                  "brief": 8,
+                  "full": 2
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_blocks": 24
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "full_readings_for_index": 0
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "index_space": 0
+                }
+              },
+              {
+                "after": 28,
+                "locals": {
+                  "total_used": 24
+                }
+              }
+            ],
+            "value": true
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "ff1b79020b60c1787d71d677b89af13e15d5df84766955a2ea889e889e447458"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 12,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 13,
+        "to": "DB"
+      }
+    ],
+    "input": 545,
+    "output": 313,
+    "product": "{\n  \"blocks\": 24,\n  \"brief\": 8,\n  \"full\": 2\n}\n",
+    "public": {
+      "checked": 3,
+      "errors": [],
+      "verdict": "Pass"
+    },
+    "seed": 87,
+    "wall_ns": 29999823192
+  },
+  "l2-a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "2e7f701b7c0978ca47ab4e0e5425ab1c778f53612b0c6fb2348de6a715e8d907"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "l2-a",
+          "inputs": "c91dc85d5fbc3d31ee93129289a592681970f7fd5e85a8203ce088ff32a41f5b"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 541,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 15231126654,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def build(xs):\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls build(xs) with xs=[]. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"opening\",\"increase\",\"closing\"],\"files\":{\"round.md\":\"The host announces a starting bid of 5 to 11 tokens inclusive. The first player adds 3 tokens to the bid. The second player raises it one last time, ending the round.\\n\",\"rules.md\":\"The second player normally adds 2 to 6 tokens inclusive. If the bid is already at least 11 tokens when that player takes over, the permitted increase is 5 to 8 tokens inclusive instead.\\n\",\"script.md\":\"For the scene to work, the closing bid needs to be between 16 and 18 tokens inclusive.\\n\"},\"kind\":\"design\",\"request\":\"Choose bids for a practice round of the school auction game. Return only a flat JSON object with integer fields opening for the starting bid, increase for the amount added by the second player and closing for the final bid, all in tokens.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of build(xs). Generate feasible designs by forward calculation from the sources. Identify the free choices. Loop over their small integer ranges only. Compute dependent outputs from them in actual operation order. Use the state and scope at each exception. Enforce all local and total conditions including the requested final goal. Append each valid design as a list of integers in this exact field order [\"opening\",\"increase\",\"closing\"]. Return the list of designs, at most 32 different rows, or [] if none found. Do not guess a solution. No commentary."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 541,
+            "limit": false,
+            "output": 157,
+            "prompt": "01b7052c5928b0c6c33acc8f38f68929174227de5ea34615b93013206342c972",
+            "seed": 75,
+            "text": "    designs = []\n    # Free choices: opening bid (5 to 11 inclusive), increase by second player\n    for opening in range(5, 12):\n        # Second player's allowed increase depends on opening\n        if opening >= 11:\n            possible_increase = list(range(5, 9))  # 5 to 8 inclusive\n        else:\n            possible_increase = list(range(2, 7))  # 2 to 6 inclusive\n        \n        for inc in possible_increase:\n            closing = opening + inc\n            # Final bid must be between 16 and 18 inclusive\n            if 16 <= closing <= 18:\n                designs.append([opening, inc, closing])\n    return designs\n"
+          },
+          "seed": 75,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 69090866,
+          "inputs": "9e722eb0379df3b0deb59c94916f42ef1255718081dc6af1674b7f5faae74660",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "designs": []
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "opening": 5
+                }
+              },
+              {
+                "after": 9,
+                "locals": {
+                  "possible_increase": [
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "inc": 2
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "closing": 7
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "inc": 3
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "closing": 8
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "inc": 4
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "closing": 9
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "inc": 5
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "closing": 10
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "inc": 6
+                }
+              }
+            ],
+            "value": [
+              [
+                10,
+                6,
+                16
+              ],
+              [
+                11,
+                5,
+                16
+              ],
+              [
+                11,
+                6,
+                17
+              ],
+              [
+                11,
+                7,
+                18
+              ]
+            ]
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 69829466,
+          "inputs": "17c2d79237a2d9a8232be774b9248be5b89cb45f0ae565ed95d5aba8e239226c",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "values": []
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    10,
+                    6,
+                    16
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    false
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    11,
+                    5,
+                    16
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    false,
+                    false
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    11,
+                    6,
+                    17
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    false,
+                    false,
+                    false
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    11,
+                    7,
+                    18
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    false,
+                    false,
+                    false,
+                    false
+                  ]
+                }
+              }
+            ],
+            "value": [
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "6bc3b3dd3fb0291d984546ff162d2c120b9acd93963d23f66e841661e0758720"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 10,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 11,
+        "to": "DB"
+      }
+    ],
+    "input": 541,
+    "output": 157,
+    "product": "",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 75,
+    "wall_ns": 20084472205
+  },
+  "l2-b": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "1b9a2b9e568561b45dce3c66255bf8db104eb1c542da9f79a7271939bd2fb2c7"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "l2-b",
+          "inputs": "c91dc85d5fbc3d31ee93129289a592681970f7fd5e85a8203ce088ff32a41f5b"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 541,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 27755014353,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def build(xs):\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls build(xs) with xs=[]. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"opening\",\"increase\",\"closing\"],\"files\":{\"round.md\":\"The host announces a starting bid of 5 to 11 tokens inclusive. The first player adds 3 tokens to the bid. The second player raises it one last time, ending the round.\\n\",\"rules.md\":\"The second player normally adds 2 to 6 tokens inclusive. If the bid is already at least 11 tokens when that player takes over, the permitted increase is 5 to 8 tokens inclusive instead.\\n\",\"script.md\":\"For the scene to work, the closing bid needs to be between 16 and 18 tokens inclusive.\\n\"},\"kind\":\"design\",\"request\":\"Choose bids for a practice round of the school auction game. Return only a flat JSON object with integer fields opening for the starting bid, increase for the amount added by the second player and closing for the final bid, all in tokens.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of build(xs). Generate feasible designs by forward calculation from the sources. Identify the free choices. Loop over their small integer ranges only. Compute dependent outputs from them in actual operation order. Use the state and scope at each exception. Enforce all local and total conditions including the requested final goal. Append each valid design as a list of integers in this exact field order [\"opening\",\"increase\",\"closing\"]. Return the list of designs, at most 32 different rows, or [] if none found. Do not guess a solution. No commentary."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 541,
+            "limit": false,
+            "output": 360,
+            "prompt": "01b7052c5928b0c6c33acc8f38f68929174227de5ea34615b93013206342c972",
+            "seed": 87,
+            "text": "    designs = []\n    \n    # Free choices: opening bid (5 to 11 inclusive), increase by second player\n    for opening in range(5, 12):\n        # Second player's allowed increase depends on opening\n        if opening >= 11:\n            possible_increase = list(range(5, 9))  # 5 to 8 inclusive\n        else:\n            possible_increase = list(range(3, 7))  # 2 to 6 inclusive, but first player adds 3, so second adds 2-6; however, the first player adds 3, so we start from opening+3?\n            # Actually: \"The first player adds 3 tokens to the bid\" — so after first player, bid becomes opening + 3\n            # Then second player raises it. The rules say: if bid is at least 11 when second player takes over, then increase is 5-8; otherwise, 2-6.\n            # So when does second player take over? After first player adds 3 → new bid = opening + 3\n            # If opening + 3 >= 11 → opening >= 8\n            # So:\n            if opening + 3 >= 11:\n                possible_increase = list(range(5, 9))\n            else:\n                possible_increase = list(range(2, 7))  # 2 to 6 inclusive\n    \n        for inc in possible_increase:\n            closing = opening + 3 + inc\n            # Final condition: closing bid must be between 16 and 18 inclusive\n            if 16 <= closing <= 18:\n                designs.append([opening, inc, closing])\n    \n    return designs\n"
+          },
+          "seed": 87,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 69835819,
+          "inputs": "43019e5a4d971baa46e59141eae79486fd29e110f48be7f6312c0365a0662c56",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "designs": []
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "opening": 5
+                }
+              },
+              {
+                "after": 10,
+                "locals": {
+                  "possible_increase": [
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              },
+              {
+                "after": 19,
+                "locals": {
+                  "possible_increase": [
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "inc": 2
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "closing": 10
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "inc": 3
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "closing": 11
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "inc": 4
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "closing": 12
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "inc": 5
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "closing": 13
+                }
+              }
+            ],
+            "value": [
+              [
+                7,
+                6,
+                16
+              ],
+              [
+                8,
+                5,
+                16
+              ],
+              [
+                8,
+                6,
+                17
+              ],
+              [
+                8,
+                7,
+                18
+              ],
+              [
+                9,
+                5,
+                17
+              ],
+              [
+                9,
+                6,
+                18
+              ],
+              [
+                10,
+                5,
+                18
+              ]
+            ]
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 69353684,
+          "inputs": "d4bd6a9ce1cfe28d93df3bad103b626803ba6507714d4c34f89c66726cb50475",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "values": []
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    7,
+                    6,
+                    16
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    true
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    8,
+                    5,
+                    16
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    true,
+                    true
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    8,
+                    6,
+                    17
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    true,
+                    true,
+                    true
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    8,
+                    7,
+                    18
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    true,
+                    true,
+                    true,
+                    true
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    9,
+                    5,
+                    17
+                  ]
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "values": [
+                    true,
+                    true,
+                    true,
+                    true,
+                    true
+                  ]
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "point": [
+                    9,
+                    6,
+                    18
+                  ]
+                }
+              }
+            ],
+            "value": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 71297349,
+          "inputs": "6da2b551d4bbbcc958185a6bda5e5f3a0fd076467dc322e94234a286bd14e94e",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "closing": 16,
+                  "increase": 6,
+                  "opening": 7
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "bid_after_first": 10
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "closing_bid": 16
+                }
+              }
+            ],
+            "value": true
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "31b797c2ac095e0d675890106af495cc6a237c667cd556b8f7a5292a9113f43f"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 12,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 13,
+        "to": "DB"
+      }
+    ],
+    "input": 541,
+    "output": 360,
+    "product": "{\n  \"closing\": 16,\n  \"increase\": 6,\n  \"opening\": 7\n}\n",
+    "public": {
+      "checked": 3,
+      "errors": [],
+      "verdict": "Pass"
+    },
+    "seed": 87,
+    "wall_ns": 32682244297
+  }
+}
