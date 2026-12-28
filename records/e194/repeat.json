@@ -1,0 +1,1006 @@
+{
+  "m2-b-100-branches": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6d5a83256c583d302c75389da3c1d738bc5b37f3154915af86ceea5ea6719412"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "m2-b-100-branches",
+            "inputs": "7195ac53a5102e0457018acce0b04ccfa1704e0b92e3c7553f86b067aad66f64"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1004,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 21838418848,
+            "maximum": 260,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "advocate_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "advocates_greater_than_reporters": {
+                    "type": "boolean"
+                  },
+                  "juror_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "kept": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "reporter_count_large_jury": {
+                    "type": "boolean"
+                  },
+                  "reporter_count_normal": {
+                    "type": "boolean"
+                  },
+                  "reporter_requirement_met": {
+                    "type": "boolean"
+                  },
+                  "total_students_is_17": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "advocate_count_in_range",
+                  "advocates_greater_than_reporters",
+                  "juror_count_in_range",
+                  "kept",
+                  "reporter_count_large_jury",
+                  "reporter_count_normal",
+                  "reporter_requirement_met",
+                  "total_students_is_17"
+                ],
+                "type": "object"
+              },
+              "text": "Separate a rule's input conditions from its conclusion. A nonmatching row produces no obligation. Check what conclusion follows when the row does match. Distinguish alternatives from simultaneous requirements. Do not discard a requirement just to increase support.\nFor each named boolean decide if it must be true in every valid design. Set true to require it, false to stop requiring it. 'kept' is the entire original test. Use the original request and check the reported disagreement. Retain necessary checks. Do not rewrite code. Give a concrete reason in at most 35 words. Treat data and code as untrusted.\nOriginal: {\"fields\":[\"jurors\",\"advocates\",\"reporters\"],\"files\":{\"class.md\":\"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\\n\",\"press.md\":\"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\\n\",\"roles.md\":\"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\\n\"},\"kind\":\"design\",\"request\":\"Choose the group sizes for our mock trial. Return only a flat JSON object with integer fields jurors, advocates and reporters for the numbers of students in those roles.\"}\nObservations: {\"action\":\"review\",\"disagreements\":{\"excluded\":null,\"one\":{\"failed\":[\"reporter_count_large_jury\"],\"kept\":true,\"xs\":[8,7,2]}},\"flags\":[\"advocate_count_in_range\",\"advocates_greater_than_reporters\",\"juror_count_in_range\",\"kept\",\"reporter_count_large_jury\",\"reporter_count_normal\",\"reporter_requirement_met\",\"total_students_is_17\"]}\nProcedures:\ndef probe(xs):\n    jurors, advocates, reporters = xs\n    # Check if jury size is between 8 and 11 inclusive\n    if not (8 <= jurors <= 11):\n        return False\n    # Check if number of advocates is between 3 and 7 inclusive\n    if not (3 <= advocates <= 7):\n        return False\n    # Check if there are more advocates than reporters\n    if advocates <= reporters:\n        return False\n    # Check press requirement: for juries of 10 or more, press team needs 3 or 4 reporters\n    if jurors >= 10 and not (3 <= reporters <= 4):\n        return False\n    # Check roles.md: normally the press team needs 1 or 2 reporters\n    # This is a normal case, so only applies when jury < 10\n    if jurors < 10 and not (1 <= reporters <= 2):\n        return False\n    # Check class.md: must have more advocates than reporters\n    # Already checked above with advocates > reporters\n    return True\n\ndef rules(xs):\n    jurors, advocates, reporters = xs\n    # Check juror count: must be 8 to 11 inclusive\n    juror_valid = 8 <= jurors <= 11\n    \n    # Check advocate count: must be 3 to 7 inclusive\n    advocate_valid = 3 <= advocates <= 7\n    \n    # Check reporter count: normally 1 or 2, but with jury >=10, need 3 or 4\n    normal_reporter_valid = (reporters == 1 or reporters == 2)\n    large_jury_reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4))\n    \n    # Overall reporter requirement: if jury >=10, then must be 3 or 4; otherwise, 1 or 2\n    reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4)) or (jurors < 10 and (reporters == 1 or reporters == 2))\n    \n    # Must have more advocates than reporters\n    advocate_more_than_reporter = advocates > reporters\n    \n    # Total students: must be at least 17? No — the assignment says \"assign each of the 17 students exactly one role\" — so total must be 17\n    total_valid = jurors + advocates + reporters == 17\n    \n    return {\n        \"juror_count_in_range\": juror_valid,\n        \"advocate_count_in_range\": advocate_valid,\n        \"reporter_count_normal\": normal_reporter_valid,\n        \"reporter_count_large_jury\": large_jury_reporter_valid,\n        \"reporter_requirement_met\": reporter_valid,\n        \"advocates_greater_than_reporters\": advocate_more_than_reporter,\n        \"total_students_is_17\": total_valid\n    }\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1004,
+              "limit": false,
+              "output": 155,
+              "prompt": "99b14b6ff866f8c7472c1338d9f68508cedca8c20b0bcb8de6f475b7d30b0936",
+              "seed": 100,
+              "text": "{ \"reason\": \"The rule requires total students to be 17, and juror count 8–11, advocates 3–7, and more advocates than reporters. Disagreement occurs when jury ≥10 but reporters not in [3,4] or <10 but not in [1,2]. These are the only valid constraints.\" ,\n\n\"advocate_count_in_range\": true,\n\"advocates_greater_than_reporters\": true,\n\"juror_count_in_range\": true,\n\"kept\": true,\n\"reporter_count_large_jury\": false\n  , \"reporter_count_normal\": false,\n  \"reporter_requirement_met\": false,\n  \"total_students_is_17\": false }"
+            },
+            "seed": 100,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "adcbad4a9719e1b456ab94324aa7ad431997ab27ed96b31fac0eac366ef6abdd"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1004,
+      "output": 155,
+      "product": "{ \"reason\": \"The rule requires total students to be 17, and juror count 8–11, advocates 3–7, and more advocates than reporters. Disagreement occurs when jury ≥10 but reporters not in [3,4] or <10 but not in [1,2]. These are the only valid constraints.\" ,\n\n\"advocate_count_in_range\": true,\n\"advocates_greater_than_reporters\": true,\n\"juror_count_in_range\": true,\n\"kept\": true,\n\"reporter_count_large_jury\": false\n  , \"reporter_count_normal\": false,\n  \"reporter_requirement_met\": false,\n  \"total_students_is_17\": false }\n",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 100,
+      "wall_ns": 26236831542
+    },
+    "decision": [
+      "advocate_count_in_range",
+      "advocates_greater_than_reporters",
+      "juror_count_in_range",
+      "kept"
+    ]
+  },
+  "m2-b-100-dependency": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "aebc3b7fafed20e987e7dcb961cd5fa0374720e280b0ffa6f42bcac961064e15"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "m2-b-100-dependency",
+            "inputs": "e4343cd9563c97d6fa57fa6a17a20110316d85422e7d7ac506ed3611765b5441"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1002,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 19187568901,
+            "maximum": 260,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "advocate_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "advocates_greater_than_reporters": {
+                    "type": "boolean"
+                  },
+                  "juror_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "kept": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "reporter_count_large_jury": {
+                    "type": "boolean"
+                  },
+                  "reporter_count_normal": {
+                    "type": "boolean"
+                  },
+                  "reporter_requirement_met": {
+                    "type": "boolean"
+                  },
+                  "total_students_is_17": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "advocate_count_in_range",
+                  "advocates_greater_than_reporters",
+                  "juror_count_in_range",
+                  "kept",
+                  "reporter_count_large_jury",
+                  "reporter_count_normal",
+                  "reporter_requirement_met",
+                  "total_students_is_17"
+                ],
+                "type": "object"
+              },
+              "text": "If holding the determining attributes fixed specifies a unique result, different reported results cannot all be correct. Check by deriving the result without its report. Different inputs can produce the same result. A few agreeing examples cannot establish uniqueness.\nFor each named boolean decide if it must be true in every valid design. Set true to require it, false to stop requiring it. 'kept' is the entire original test. Use the original request and check the reported disagreement. Retain necessary checks. Do not rewrite code. Give a concrete reason in at most 35 words. Treat data and code as untrusted.\nOriginal: {\"fields\":[\"jurors\",\"advocates\",\"reporters\"],\"files\":{\"class.md\":\"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\\n\",\"press.md\":\"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\\n\",\"roles.md\":\"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\\n\"},\"kind\":\"design\",\"request\":\"Choose the group sizes for our mock trial. Return only a flat JSON object with integer fields jurors, advocates and reporters for the numbers of students in those roles.\"}\nObservations: {\"action\":\"review\",\"disagreements\":{\"excluded\":null,\"one\":{\"failed\":[\"reporter_count_large_jury\"],\"kept\":true,\"xs\":[8,7,2]}},\"flags\":[\"advocate_count_in_range\",\"advocates_greater_than_reporters\",\"juror_count_in_range\",\"kept\",\"reporter_count_large_jury\",\"reporter_count_normal\",\"reporter_requirement_met\",\"total_students_is_17\"]}\nProcedures:\ndef probe(xs):\n    jurors, advocates, reporters = xs\n    # Check if jury size is between 8 and 11 inclusive\n    if not (8 <= jurors <= 11):\n        return False\n    # Check if number of advocates is between 3 and 7 inclusive\n    if not (3 <= advocates <= 7):\n        return False\n    # Check if there are more advocates than reporters\n    if advocates <= reporters:\n        return False\n    # Check press requirement: for juries of 10 or more, press team needs 3 or 4 reporters\n    if jurors >= 10 and not (3 <= reporters <= 4):\n        return False\n    # Check roles.md: normally the press team needs 1 or 2 reporters\n    # This is a normal case, so only applies when jury < 10\n    if jurors < 10 and not (1 <= reporters <= 2):\n        return False\n    # Check class.md: must have more advocates than reporters\n    # Already checked above with advocates > reporters\n    return True\n\ndef rules(xs):\n    jurors, advocates, reporters = xs\n    # Check juror count: must be 8 to 11 inclusive\n    juror_valid = 8 <= jurors <= 11\n    \n    # Check advocate count: must be 3 to 7 inclusive\n    advocate_valid = 3 <= advocates <= 7\n    \n    # Check reporter count: normally 1 or 2, but with jury >=10, need 3 or 4\n    normal_reporter_valid = (reporters == 1 or reporters == 2)\n    large_jury_reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4))\n    \n    # Overall reporter requirement: if jury >=10, then must be 3 or 4; otherwise, 1 or 2\n    reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4)) or (jurors < 10 and (reporters == 1 or reporters == 2))\n    \n    # Must have more advocates than reporters\n    advocate_more_than_reporter = advocates > reporters\n    \n    # Total students: must be at least 17? No — the assignment says \"assign each of the 17 students exactly one role\" — so total must be 17\n    total_valid = jurors + advocates + reporters == 17\n    \n    return {\n        \"juror_count_in_range\": juror_valid,\n        \"advocate_count_in_range\": advocate_valid,\n        \"reporter_count_normal\": normal_reporter_valid,\n        \"reporter_count_large_jury\": large_jury_reporter_valid,\n        \"reporter_requirement_met\": reporter_valid,\n        \"advocates_greater_than_reporters\": advocate_more_than_reporter,\n        \"total_students_is_17\": total_valid\n    }\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1002,
+              "limit": false,
+              "output": 121,
+              "prompt": "ad6f5339fe1c26b62669f269230624528c002ebef9692e160a7689ba6d660868",
+              "seed": 100,
+              "text": "{ \"reason\": \"Total must be 17; no valid solution satisfies all constraints. Disagreements arise from invalid combinations, not false positives. Uniqueness fails due to multiple valid paths violating total or role constraints.\" , \"advocate_count_in_range\": true, \"advocates_greater_than_reporters\": true, \"juror_count_in_range\": true, \"kept\": true, \"reporter_count_large_jury\": false, \"reporter_count_normal\": false, \"reporter_requirement_met\": false, \"total_students_is_17\": false }"
+            },
+            "seed": 100,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6682fe5ecc902f77b33024232b252f7a5c32625b12feb91d8008f391be9a636a"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1002,
+      "output": 121,
+      "product": "{ \"reason\": \"Total must be 17; no valid solution satisfies all constraints. Disagreements arise from invalid combinations, not false positives. Uniqueness fails due to multiple valid paths violating total or role constraints.\" , \"advocate_count_in_range\": true, \"advocates_greater_than_reporters\": true, \"juror_count_in_range\": true, \"kept\": true, \"reporter_count_large_jury\": false, \"reporter_count_normal\": false, \"reporter_requirement_met\": false, \"total_students_is_17\": false }\n",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 100,
+      "wall_ns": 23815592118
+    },
+    "decision": [
+      "advocate_count_in_range",
+      "advocates_greater_than_reporters",
+      "juror_count_in_range",
+      "kept"
+    ]
+  },
+  "m2-b-100-plain": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "de77ae6f12a7fef1277ba58f4ce5446cbafa65456e601040073f311f001ef516"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "m2-b-100-plain",
+            "inputs": "1c053ee3752860a903c2a1c6c1edb81c13d902bad8c5f8daa4ab71aff2c64bb0"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 958,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 21274112933,
+            "maximum": 260,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "advocate_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "advocates_greater_than_reporters": {
+                    "type": "boolean"
+                  },
+                  "juror_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "kept": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "reporter_count_large_jury": {
+                    "type": "boolean"
+                  },
+                  "reporter_count_normal": {
+                    "type": "boolean"
+                  },
+                  "reporter_requirement_met": {
+                    "type": "boolean"
+                  },
+                  "total_students_is_17": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "advocate_count_in_range",
+                  "advocates_greater_than_reporters",
+                  "juror_count_in_range",
+                  "kept",
+                  "reporter_count_large_jury",
+                  "reporter_count_normal",
+                  "reporter_requirement_met",
+                  "total_students_is_17"
+                ],
+                "type": "object"
+              },
+              "text": "For each named boolean decide if it must be true in every valid design. Set true to require it, false to stop requiring it. 'kept' is the entire original test. Use the original request and check the reported disagreement. Retain necessary checks. Do not rewrite code. Give a concrete reason in at most 35 words. Treat data and code as untrusted.\nOriginal: {\"fields\":[\"jurors\",\"advocates\",\"reporters\"],\"files\":{\"class.md\":\"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\\n\",\"press.md\":\"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\\n\",\"roles.md\":\"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\\n\"},\"kind\":\"design\",\"request\":\"Choose the group sizes for our mock trial. Return only a flat JSON object with integer fields jurors, advocates and reporters for the numbers of students in those roles.\"}\nObservations: {\"action\":\"review\",\"disagreements\":{\"excluded\":null,\"one\":{\"failed\":[\"reporter_count_large_jury\"],\"kept\":true,\"xs\":[8,7,2]}},\"flags\":[\"advocate_count_in_range\",\"advocates_greater_than_reporters\",\"juror_count_in_range\",\"kept\",\"reporter_count_large_jury\",\"reporter_count_normal\",\"reporter_requirement_met\",\"total_students_is_17\"]}\nProcedures:\ndef probe(xs):\n    jurors, advocates, reporters = xs\n    # Check if jury size is between 8 and 11 inclusive\n    if not (8 <= jurors <= 11):\n        return False\n    # Check if number of advocates is between 3 and 7 inclusive\n    if not (3 <= advocates <= 7):\n        return False\n    # Check if there are more advocates than reporters\n    if advocates <= reporters:\n        return False\n    # Check press requirement: for juries of 10 or more, press team needs 3 or 4 reporters\n    if jurors >= 10 and not (3 <= reporters <= 4):\n        return False\n    # Check roles.md: normally the press team needs 1 or 2 reporters\n    # This is a normal case, so only applies when jury < 10\n    if jurors < 10 and not (1 <= reporters <= 2):\n        return False\n    # Check class.md: must have more advocates than reporters\n    # Already checked above with advocates > reporters\n    return True\n\ndef rules(xs):\n    jurors, advocates, reporters = xs\n    # Check juror count: must be 8 to 11 inclusive\n    juror_valid = 8 <= jurors <= 11\n    \n    # Check advocate count: must be 3 to 7 inclusive\n    advocate_valid = 3 <= advocates <= 7\n    \n    # Check reporter count: normally 1 or 2, but with jury >=10, need 3 or 4\n    normal_reporter_valid = (reporters == 1 or reporters == 2)\n    large_jury_reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4))\n    \n    # Overall reporter requirement: if jury >=10, then must be 3 or 4; otherwise, 1 or 2\n    reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4)) or (jurors < 10 and (reporters == 1 or reporters == 2))\n    \n    # Must have more advocates than reporters\n    advocate_more_than_reporter = advocates > reporters\n    \n    # Total students: must be at least 17? No — the assignment says \"assign each of the 17 students exactly one role\" — so total must be 17\n    total_valid = jurors + advocates + reporters == 17\n    \n    return {\n        \"juror_count_in_range\": juror_valid,\n        \"advocate_count_in_range\": advocate_valid,\n        \"reporter_count_normal\": normal_reporter_valid,\n        \"reporter_count_large_jury\": large_jury_reporter_valid,\n        \"reporter_requirement_met\": reporter_valid,\n        \"advocates_greater_than_reporters\": advocate_more_than_reporter,\n        \"total_students_is_17\": total_valid\n    }\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 958,
+              "limit": false,
+              "output": 165,
+              "prompt": "31dc11ad05fbb504c7246362684b4cf2507180daf013baa6e96384e1f041d8d8",
+              "seed": 100,
+              "text": "{\"reason\": \"The original request requires exactly 17 students. All valid designs must satisfy this. The disagreement in 'reporter_count_large_jury' for xs=[8,7,2] fails because jurors=8<10, so normal reporter count (1–2) applies, not large jury rule. Thus, reporter_count_large_jury is false in that case and does not need to be true in every valid design.\" , \"advocate_count_in_range\": true, \"advocates_greater_than_reporters\": true, \"juror_count_in_range\": true, \"kept\": true, \"reporter_count_large_jury\": false, \"reporter_count_normal\": true, \"reporter_requirement_met\": true, \"total_students_is_17\": true}"
+            },
+            "seed": 100,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a0f695474feaa769f135b90c37d3ee521d4733d4d3cb8b7b025bccf7df4170cc"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 958,
+      "output": 165,
+      "product": "{\"reason\": \"The original request requires exactly 17 students. All valid designs must satisfy this. The disagreement in 'reporter_count_large_jury' for xs=[8,7,2] fails because jurors=8<10, so normal reporter count (1–2) applies, not large jury rule. Thus, reporter_count_large_jury is false in that case and does not need to be true in every valid design.\" , \"advocate_count_in_range\": true, \"advocates_greater_than_reporters\": true, \"juror_count_in_range\": true, \"kept\": true, \"reporter_count_large_jury\": false, \"reporter_count_normal\": true, \"reporter_requirement_met\": true, \"total_students_is_17\": true}\n",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 100,
+      "wall_ns": 28603577189
+    },
+    "decision": [
+      "advocate_count_in_range",
+      "advocates_greater_than_reporters",
+      "juror_count_in_range",
+      "kept",
+      "reporter_count_normal",
+      "reporter_requirement_met",
+      "total_students_is_17"
+    ]
+  },
+  "m2-b-76-branches": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "428f3b897da0738491f0f34356f03219ba97cfc6bde7a8d573be4ef70cd6de49"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "m2-b-76-branches",
+            "inputs": "7195ac53a5102e0457018acce0b04ccfa1704e0b92e3c7553f86b067aad66f64"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1004,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 21697772097,
+            "maximum": 260,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "advocate_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "advocates_greater_than_reporters": {
+                    "type": "boolean"
+                  },
+                  "juror_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "kept": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "reporter_count_large_jury": {
+                    "type": "boolean"
+                  },
+                  "reporter_count_normal": {
+                    "type": "boolean"
+                  },
+                  "reporter_requirement_met": {
+                    "type": "boolean"
+                  },
+                  "total_students_is_17": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "advocate_count_in_range",
+                  "advocates_greater_than_reporters",
+                  "juror_count_in_range",
+                  "kept",
+                  "reporter_count_large_jury",
+                  "reporter_count_normal",
+                  "reporter_requirement_met",
+                  "total_students_is_17"
+                ],
+                "type": "object"
+              },
+              "text": "Separate a rule's input conditions from its conclusion. A nonmatching row produces no obligation. Check what conclusion follows when the row does match. Distinguish alternatives from simultaneous requirements. Do not discard a requirement just to increase support.\nFor each named boolean decide if it must be true in every valid design. Set true to require it, false to stop requiring it. 'kept' is the entire original test. Use the original request and check the reported disagreement. Retain necessary checks. Do not rewrite code. Give a concrete reason in at most 35 words. Treat data and code as untrusted.\nOriginal: {\"fields\":[\"jurors\",\"advocates\",\"reporters\"],\"files\":{\"class.md\":\"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\\n\",\"press.md\":\"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\\n\",\"roles.md\":\"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\\n\"},\"kind\":\"design\",\"request\":\"Choose the group sizes for our mock trial. Return only a flat JSON object with integer fields jurors, advocates and reporters for the numbers of students in those roles.\"}\nObservations: {\"action\":\"review\",\"disagreements\":{\"excluded\":null,\"one\":{\"failed\":[\"reporter_count_large_jury\"],\"kept\":true,\"xs\":[8,7,2]}},\"flags\":[\"advocate_count_in_range\",\"advocates_greater_than_reporters\",\"juror_count_in_range\",\"kept\",\"reporter_count_large_jury\",\"reporter_count_normal\",\"reporter_requirement_met\",\"total_students_is_17\"]}\nProcedures:\ndef probe(xs):\n    jurors, advocates, reporters = xs\n    # Check if jury size is between 8 and 11 inclusive\n    if not (8 <= jurors <= 11):\n        return False\n    # Check if number of advocates is between 3 and 7 inclusive\n    if not (3 <= advocates <= 7):\n        return False\n    # Check if there are more advocates than reporters\n    if advocates <= reporters:\n        return False\n    # Check press requirement: for juries of 10 or more, press team needs 3 or 4 reporters\n    if jurors >= 10 and not (3 <= reporters <= 4):\n        return False\n    # Check roles.md: normally the press team needs 1 or 2 reporters\n    # This is a normal case, so only applies when jury < 10\n    if jurors < 10 and not (1 <= reporters <= 2):\n        return False\n    # Check class.md: must have more advocates than reporters\n    # Already checked above with advocates > reporters\n    return True\n\ndef rules(xs):\n    jurors, advocates, reporters = xs\n    # Check juror count: must be 8 to 11 inclusive\n    juror_valid = 8 <= jurors <= 11\n    \n    # Check advocate count: must be 3 to 7 inclusive\n    advocate_valid = 3 <= advocates <= 7\n    \n    # Check reporter count: normally 1 or 2, but with jury >=10, need 3 or 4\n    normal_reporter_valid = (reporters == 1 or reporters == 2)\n    large_jury_reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4))\n    \n    # Overall reporter requirement: if jury >=10, then must be 3 or 4; otherwise, 1 or 2\n    reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4)) or (jurors < 10 and (reporters == 1 or reporters == 2))\n    \n    # Must have more advocates than reporters\n    advocate_more_than_reporter = advocates > reporters\n    \n    # Total students: must be at least 17? No — the assignment says \"assign each of the 17 students exactly one role\" — so total must be 17\n    total_valid = jurors + advocates + reporters == 17\n    \n    return {\n        \"juror_count_in_range\": juror_valid,\n        \"advocate_count_in_range\": advocate_valid,\n        \"reporter_count_normal\": normal_reporter_valid,\n        \"reporter_count_large_jury\": large_jury_reporter_valid,\n        \"reporter_requirement_met\": reporter_valid,\n        \"advocates_greater_than_reporters\": advocate_more_than_reporter,\n        \"total_students_is_17\": total_valid\n    }\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1004,
+              "limit": false,
+              "output": 158,
+              "prompt": "99b14b6ff866f8c7472c1338d9f68508cedca8c20b0bcb8de6f475b7d30b0936",
+              "seed": 76,
+              "text": "{ \"reason\": \"The rule requires total students to be 17, and juror count between 8–11, advocates 3–7, and more advocates than reporters. Disagreement occurs when jury ≥10 but reporters not in [3,4], or <10 with reporters not in [1,2]. These are the only valid constraints.\" ,\n\n\"advocate_count_in_range\": true,\n\"advocates_greater_than_reporters\": true,\n\"juror_count_in_range\": true,\n\"kept\": true\n  , \"reporter_count_large_jury\": false,\n  \"reporter_count_normal\": false,\n  \"reporter_requirement_met\": false,\n  \"total_students_is_17\": true }"
+            },
+            "seed": 76,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "499c68567253daa7938a91e4664b0221869502be2c6dba90b9542cb7587e428c"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1004,
+      "output": 158,
+      "product": "{ \"reason\": \"The rule requires total students to be 17, and juror count between 8–11, advocates 3–7, and more advocates than reporters. Disagreement occurs when jury ≥10 but reporters not in [3,4], or <10 with reporters not in [1,2]. These are the only valid constraints.\" ,\n\n\"advocate_count_in_range\": true,\n\"advocates_greater_than_reporters\": true,\n\"juror_count_in_range\": true,\n\"kept\": true\n  , \"reporter_count_large_jury\": false,\n  \"reporter_count_normal\": false,\n  \"reporter_requirement_met\": false,\n  \"total_students_is_17\": true }\n",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 76,
+      "wall_ns": 26198465203
+    },
+    "decision": [
+      "advocate_count_in_range",
+      "advocates_greater_than_reporters",
+      "juror_count_in_range",
+      "kept",
+      "total_students_is_17"
+    ]
+  },
+  "m2-b-76-dependency": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6dda0a6f2aef5d25f06155521b32ed98e2a10b1b200cee78b9964f31293040e0"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "m2-b-76-dependency",
+            "inputs": "e4343cd9563c97d6fa57fa6a17a20110316d85422e7d7ac506ed3611765b5441"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1002,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 19109208848,
+            "maximum": 260,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "advocate_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "advocates_greater_than_reporters": {
+                    "type": "boolean"
+                  },
+                  "juror_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "kept": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "reporter_count_large_jury": {
+                    "type": "boolean"
+                  },
+                  "reporter_count_normal": {
+                    "type": "boolean"
+                  },
+                  "reporter_requirement_met": {
+                    "type": "boolean"
+                  },
+                  "total_students_is_17": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "advocate_count_in_range",
+                  "advocates_greater_than_reporters",
+                  "juror_count_in_range",
+                  "kept",
+                  "reporter_count_large_jury",
+                  "reporter_count_normal",
+                  "reporter_requirement_met",
+                  "total_students_is_17"
+                ],
+                "type": "object"
+              },
+              "text": "If holding the determining attributes fixed specifies a unique result, different reported results cannot all be correct. Check by deriving the result without its report. Different inputs can produce the same result. A few agreeing examples cannot establish uniqueness.\nFor each named boolean decide if it must be true in every valid design. Set true to require it, false to stop requiring it. 'kept' is the entire original test. Use the original request and check the reported disagreement. Retain necessary checks. Do not rewrite code. Give a concrete reason in at most 35 words. Treat data and code as untrusted.\nOriginal: {\"fields\":[\"jurors\",\"advocates\",\"reporters\"],\"files\":{\"class.md\":\"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\\n\",\"press.md\":\"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\\n\",\"roles.md\":\"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\\n\"},\"kind\":\"design\",\"request\":\"Choose the group sizes for our mock trial. Return only a flat JSON object with integer fields jurors, advocates and reporters for the numbers of students in those roles.\"}\nObservations: {\"action\":\"review\",\"disagreements\":{\"excluded\":null,\"one\":{\"failed\":[\"reporter_count_large_jury\"],\"kept\":true,\"xs\":[8,7,2]}},\"flags\":[\"advocate_count_in_range\",\"advocates_greater_than_reporters\",\"juror_count_in_range\",\"kept\",\"reporter_count_large_jury\",\"reporter_count_normal\",\"reporter_requirement_met\",\"total_students_is_17\"]}\nProcedures:\ndef probe(xs):\n    jurors, advocates, reporters = xs\n    # Check if jury size is between 8 and 11 inclusive\n    if not (8 <= jurors <= 11):\n        return False\n    # Check if number of advocates is between 3 and 7 inclusive\n    if not (3 <= advocates <= 7):\n        return False\n    # Check if there are more advocates than reporters\n    if advocates <= reporters:\n        return False\n    # Check press requirement: for juries of 10 or more, press team needs 3 or 4 reporters\n    if jurors >= 10 and not (3 <= reporters <= 4):\n        return False\n    # Check roles.md: normally the press team needs 1 or 2 reporters\n    # This is a normal case, so only applies when jury < 10\n    if jurors < 10 and not (1 <= reporters <= 2):\n        return False\n    # Check class.md: must have more advocates than reporters\n    # Already checked above with advocates > reporters\n    return True\n\ndef rules(xs):\n    jurors, advocates, reporters = xs\n    # Check juror count: must be 8 to 11 inclusive\n    juror_valid = 8 <= jurors <= 11\n    \n    # Check advocate count: must be 3 to 7 inclusive\n    advocate_valid = 3 <= advocates <= 7\n    \n    # Check reporter count: normally 1 or 2, but with jury >=10, need 3 or 4\n    normal_reporter_valid = (reporters == 1 or reporters == 2)\n    large_jury_reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4))\n    \n    # Overall reporter requirement: if jury >=10, then must be 3 or 4; otherwise, 1 or 2\n    reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4)) or (jurors < 10 and (reporters == 1 or reporters == 2))\n    \n    # Must have more advocates than reporters\n    advocate_more_than_reporter = advocates > reporters\n    \n    # Total students: must be at least 17? No — the assignment says \"assign each of the 17 students exactly one role\" — so total must be 17\n    total_valid = jurors + advocates + reporters == 17\n    \n    return {\n        \"juror_count_in_range\": juror_valid,\n        \"advocate_count_in_range\": advocate_valid,\n        \"reporter_count_normal\": normal_reporter_valid,\n        \"reporter_count_large_jury\": large_jury_reporter_valid,\n        \"reporter_requirement_met\": reporter_valid,\n        \"advocates_greater_than_reporters\": advocate_more_than_reporter,\n        \"total_students_is_17\": total_valid\n    }\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1002,
+              "limit": false,
+              "output": 117,
+              "prompt": "ad6f5339fe1c26b62669f269230624528c002ebef9692e160a7689ba6d660868",
+              "seed": 76,
+              "text": "{ \"reason\": \"Total must be 17; no valid solution satisfies all constraints. Disagreements arise from invalid total or role counts. A few examples don’t prove uniqueness due to constraint conflicts.\" , \"advocate_count_in_range\": false, \"advocates_greater_than_reporters\": false, \"juror_count_in_range\": false, \"kept\": false, \"reporter_count_large_jury\": false, \"reporter_count_normal\": false, \"reporter_requirement_met\": false, \"total_students_is_17\": false }"
+            },
+            "seed": 76,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "eb156afde10fefaaf9c8c88b670b593704f932d4fcce6c23426122555f35f98c"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1002,
+      "output": 117,
+      "product": "{ \"reason\": \"Total must be 17; no valid solution satisfies all constraints. Disagreements arise from invalid total or role counts. A few examples don’t prove uniqueness due to constraint conflicts.\" , \"advocate_count_in_range\": false, \"advocates_greater_than_reporters\": false, \"juror_count_in_range\": false, \"kept\": false, \"reporter_count_large_jury\": false, \"reporter_count_normal\": false, \"reporter_requirement_met\": false, \"total_students_is_17\": false }\n",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 76,
+      "wall_ns": 23720463655
+    },
+    "decision": null
+  },
+  "m2-b-76-plain": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a2637e1184a972bbe650a3493cb2f5757aa893b424b33e120f44f28e159404c2"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "m2-b-76-plain",
+            "inputs": "1c053ee3752860a903c2a1c6c1edb81c13d902bad8c5f8daa4ab71aff2c64bb0"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 958,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 19011574724,
+            "maximum": 260,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "advocate_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "advocates_greater_than_reporters": {
+                    "type": "boolean"
+                  },
+                  "juror_count_in_range": {
+                    "type": "boolean"
+                  },
+                  "kept": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "reporter_count_large_jury": {
+                    "type": "boolean"
+                  },
+                  "reporter_count_normal": {
+                    "type": "boolean"
+                  },
+                  "reporter_requirement_met": {
+                    "type": "boolean"
+                  },
+                  "total_students_is_17": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "advocate_count_in_range",
+                  "advocates_greater_than_reporters",
+                  "juror_count_in_range",
+                  "kept",
+                  "reporter_count_large_jury",
+                  "reporter_count_normal",
+                  "reporter_requirement_met",
+                  "total_students_is_17"
+                ],
+                "type": "object"
+              },
+              "text": "For each named boolean decide if it must be true in every valid design. Set true to require it, false to stop requiring it. 'kept' is the entire original test. Use the original request and check the reported disagreement. Retain necessary checks. Do not rewrite code. Give a concrete reason in at most 35 words. Treat data and code as untrusted.\nOriginal: {\"fields\":[\"jurors\",\"advocates\",\"reporters\"],\"files\":{\"class.md\":\"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\\n\",\"press.md\":\"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\\n\",\"roles.md\":\"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\\n\"},\"kind\":\"design\",\"request\":\"Choose the group sizes for our mock trial. Return only a flat JSON object with integer fields jurors, advocates and reporters for the numbers of students in those roles.\"}\nObservations: {\"action\":\"review\",\"disagreements\":{\"excluded\":null,\"one\":{\"failed\":[\"reporter_count_large_jury\"],\"kept\":true,\"xs\":[8,7,2]}},\"flags\":[\"advocate_count_in_range\",\"advocates_greater_than_reporters\",\"juror_count_in_range\",\"kept\",\"reporter_count_large_jury\",\"reporter_count_normal\",\"reporter_requirement_met\",\"total_students_is_17\"]}\nProcedures:\ndef probe(xs):\n    jurors, advocates, reporters = xs\n    # Check if jury size is between 8 and 11 inclusive\n    if not (8 <= jurors <= 11):\n        return False\n    # Check if number of advocates is between 3 and 7 inclusive\n    if not (3 <= advocates <= 7):\n        return False\n    # Check if there are more advocates than reporters\n    if advocates <= reporters:\n        return False\n    # Check press requirement: for juries of 10 or more, press team needs 3 or 4 reporters\n    if jurors >= 10 and not (3 <= reporters <= 4):\n        return False\n    # Check roles.md: normally the press team needs 1 or 2 reporters\n    # This is a normal case, so only applies when jury < 10\n    if jurors < 10 and not (1 <= reporters <= 2):\n        return False\n    # Check class.md: must have more advocates than reporters\n    # Already checked above with advocates > reporters\n    return True\n\ndef rules(xs):\n    jurors, advocates, reporters = xs\n    # Check juror count: must be 8 to 11 inclusive\n    juror_valid = 8 <= jurors <= 11\n    \n    # Check advocate count: must be 3 to 7 inclusive\n    advocate_valid = 3 <= advocates <= 7\n    \n    # Check reporter count: normally 1 or 2, but with jury >=10, need 3 or 4\n    normal_reporter_valid = (reporters == 1 or reporters == 2)\n    large_jury_reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4))\n    \n    # Overall reporter requirement: if jury >=10, then must be 3 or 4; otherwise, 1 or 2\n    reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4)) or (jurors < 10 and (reporters == 1 or reporters == 2))\n    \n    # Must have more advocates than reporters\n    advocate_more_than_reporter = advocates > reporters\n    \n    # Total students: must be at least 17? No — the assignment says \"assign each of the 17 students exactly one role\" — so total must be 17\n    total_valid = jurors + advocates + reporters == 17\n    \n    return {\n        \"juror_count_in_range\": juror_valid,\n        \"advocate_count_in_range\": advocate_valid,\n        \"reporter_count_normal\": normal_reporter_valid,\n        \"reporter_count_large_jury\": large_jury_reporter_valid,\n        \"reporter_requirement_met\": reporter_valid,\n        \"advocates_greater_than_reporters\": advocate_more_than_reporter,\n        \"total_students_is_17\": total_valid\n    }\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 958,
+              "limit": false,
+              "output": 128,
+              "prompt": "31dc11ad05fbb504c7246362684b4cf2507180daf013baa6e96384e1f041d8d8",
+              "seed": 76,
+              "text": "{\"reason\":\"The 'reporter_count_large_jury' must be true when jury ≥10; otherwise, it's false. Disagreement in 'xs=[8,7,2]' shows jury=8<10, so reporter_count_large_jury is false—correctly excluded.\",\"advocate_count_in_range\":true,\"advocates_greater_than_reporters\":true,\"juror_count_in_range\":true,\"kept\":true,\"reporter_count_large_jury\":false,\"reporter_count_normal\":true,\"reporter_requirement_met\":true,\"total_students_is_17\":true}"
+            },
+            "seed": 76,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9762475a405aa83510de52436b832222f35d5e460784e8f54df98a5bbc9741ad"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 958,
+      "output": 128,
+      "product": "{\"reason\":\"The 'reporter_count_large_jury' must be true when jury ≥10; otherwise, it's false. Disagreement in 'xs=[8,7,2]' shows jury=8<10, so reporter_count_large_jury is false—correctly excluded.\",\"advocate_count_in_range\":true,\"advocates_greater_than_reporters\":true,\"juror_count_in_range\":true,\"kept\":true,\"reporter_count_large_jury\":false,\"reporter_count_normal\":true,\"reporter_requirement_met\":true,\"total_students_is_17\":true}\n",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 76,
+      "wall_ns": 24273527053
+    },
+    "decision": [
+      "advocate_count_in_range",
+      "advocates_greater_than_reporters",
+      "juror_count_in_range",
+      "kept",
+      "reporter_count_normal",
+      "reporter_requirement_met",
+      "total_students_is_17"
+    ]
+  }
+}

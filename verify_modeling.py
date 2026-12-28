@@ -28,6 +28,20 @@ def check(era, private=None):
             if private and execute("study_demand194.py",sessions,private)!=(
                     destination/"transfer.json").read_bytes():
                 raise ValueError("different retained conditions")
+            titles = destination/"titles.json"
+            if execute("cross_titles194.py","check",titles)!=titles.read_bytes():
+                raise ValueError("changed title study")
+            if private and execute("cross_titles194.py","assess",titles,private)!=(
+                    destination/"branches.json").read_bytes():
+                raise ValueError("different uniform reading")
+            if private and execute("study_limits194.py",private)!=(destination/"limits.json").read_bytes():
+                raise ValueError("different feasible actions")
+            repeat = destination/"repeat.json"
+            if execute("cross_repeat194.py","check",repeat)!=repeat.read_bytes():
+                raise ValueError("different seed replication")
+            if private and execute("cross_repeat194.py","assess",repeat,private)!=(
+                    destination/"repeat-check.json").read_bytes():
+                raise ValueError("different seed replication measurements")
             execute("inspect_cli194.py","check",destination/"equipment.json")
             for v in ("312","314"):
                 if not (destination/("python"+v+".txt")).read_text().rstrip().endswith("\nOK"):
