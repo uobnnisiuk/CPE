@@ -176,6 +176,7 @@ def study(private):
                 positive = [p for p,f in zip(points,observed,strict=True) if f]
                 info["initial"] = positive[0] if positive else None
                 info["last"] = positive[-1] if positive else None
+        pools = {}
         for arm,trace in traces.items():
             if not trace:
                 continue
@@ -194,6 +195,20 @@ def study(private):
             _,data,_ = receipts(ROOT,arm,key)
             original, = [n["value"]["report"] for n in ordered(Lineage(**data["trial_graph"]))
                          if n["kind"]=="forward-choice"]
+            points = original["rows"]
+            if points:
+                pool = pools.setdefault(version(points),dict(sources=[],checks={}))
+                pool["sources"].append(arm)
+                for code,(files,compact) in programs.items():
+                    if code not in pool["checks"]:
+                        obs = flags(files,compact,points)
+                        pool["checks"][code] = metrics(points,obs,accepted)
+                if original["flags"] is not None:
+                    require(pool["checks"][info["checker"]]==info["support"],
+                            "changed support on original proposals")
+                info["inside"] = {name:sum(all(x in a for x,a in zip(p,axes,strict=True))
+                                          for p in points)
+                                  for name,axes in spaces.items()}
             variants = {}
             for flip_grid in (False,True):
                 if flip_grid and (not measured or not measured["measured"]):
@@ -209,7 +224,7 @@ def study(private):
                                  valid=tuple(chosen) in accepted if chosen and accepted is not None else None)
             require(not variants["same-same"]["changed"],"original choice not reproduced")
             info["order"] = variants
-        report[key] = dict(arms=traces,exchange=matrix)
+        report[key] = dict(arms=traces,exchange=matrix,proposals=pools)
     return report
 
 
