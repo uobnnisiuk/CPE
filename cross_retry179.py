@@ -1,0 +1,84 @@
+"""Extra independent 4B draws after sealing E179. No candidate selection or shipping."""
+from pathlib import Path
+import sys
+
+from cpe.plant import decode, encode, read, require, save_new, version
+from cpe.studio.comparison import Comparison
+from cross_e108 import trial
+from exam_studio import evaluate
+from studio_evidence import snapshot
+from study_outcome import receipts
+
+ROOT = Path("records/e179")
+
+
+def starts():
+    station = Comparison("baseunit")
+    for mode in ("baseplaina","baseplainb"):
+        for key in ("g1","g2","g3"):
+            order,data,calls = receipts(ROOT,mode,key)
+            step = calls[0]
+            require(step["maximum"]==840 and step["node"]=="draft"
+                    and step["device"]==station.profile["id"]
+                    and step["response"]["prompt"]==version(station.prompt(step["message"])),
+                    "different direct production prefix")
+            yield key, order, step, data["first"]
+
+
+def compare(folder, saved=None):
+    rows = {}
+    for key,order,step,_ in starts():
+        for seed in range(step["seed"]+1,step["seed"]+5):
+            name = key+"-"+str(seed)
+            path = folder/name
+            old = (saved[name] if saved is not None else decode(read(path)) if path.exists() else None)
+            if saved is not None or path.exists():
+                require(type(old) is dict,"missing sample")
+            # The adapter name only fixes the installation. No library operation is run.
+            row = trial(encode(order),name,(step["message"],seed),old,arm="baseunit",
+                        record_unusable=True,maximum=step["maximum"])
+            if old is None:
+                save_new(path,encode(row))
+                print(name,row["output"],flush=True)
+            else:
+                require(encode(row)==encode(old),"changed run")
+            rows[name] = row
+    return rows
+
+
+def assess(rows,exam):
+    tests = snapshot(exam,decode(read(ROOT/"results.json"))["criteria"])
+    summary = {}
+    for key,order,step,first in starts():
+        accepted = decode(tests[key+".exam.json"])
+        def valid(text):
+            verdict = evaluate(order,text,accepted)["verdict"]
+            require(verdict in ("Pass","Fail"),"inconclusive")
+            return verdict=="Pass"
+
+        seed = step["seed"]
+        additional = [rows[key+"-"+str(i)] for i in range(seed+1,seed+5)]
+        products = [first]+[r["product"] for r in additional]
+        summary.setdefault(key,{})[str(seed)] = dict(
+            passed=[valid(t) for t in products],
+            distinct_texts=len(set(products)),
+            additional={k:sum(r[k] for r in additional) for k in ("input","output","wall_ns")})
+    return summary
+
+
+if __name__=="__main__":
+    cmd,target,*args = sys.argv[1:]
+    path = Path(target)
+    if cmd=="run":
+        path.mkdir(mode=0o700,parents=True,exist_ok=True)
+        save_new(path/"retry.json",encode(compare(path)))
+    else:
+        raw = read(path)
+        rows = compare(path.parent,decode(raw))
+        require(encode(rows)==raw,"changed samples")
+        if cmd=="check":
+            sys.stdout.buffer.write(raw)
+        elif cmd=="assess":
+            sys.stdout.buffer.write(encode(assess(rows,Path(args[0]))))
+        else:
+            raise ValueError(cmd)
