@@ -355,6 +355,9 @@ def check(era, private=None):
                 if era=="e183":
                     scripts["joint"] = ["study_joint183.py"]
                     scripts["sensitivity"] = ["study_sensitivity183.py"]
+                    scripts["reuse"] = ["study_reuse183.py"]
+                    if private:
+                        scripts["reuse-check"] = ["study_reuse183.py",*exams]
                 diagnostics = [("retry","cross_retry179.py",["--"+era])]
                 if era=="e182":
                     diagnostics.extend([("memory","cross_memory182.py",[]),
