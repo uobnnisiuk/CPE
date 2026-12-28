@@ -9,9 +9,10 @@ from ..plant import Halt, decode, encode, require, version
 from . import smt, smt_worker, derive, instruments as io, links, reinvest, revision
 
 MODES = ("atelier","synthesize","translate","effective","refine","groundcase","constructive","compactcase","progressive","reconstruct","shortcircuit","factor","sharedcase")
+ADOPT = " adopt installs the latest satisfying assignment directly."
 MENU = (" smt generates constraints from the order, solves them with Z3 and tests the current "
-        "design under the same constraints. adopt installs the latest satisfying assignment "
-        "directly. Neither action validates the translation of the original request.")
+        "design under the same constraints."+ADOPT+
+        " Neither action validates the translation of the original request.")
 
 
 def validate(order):

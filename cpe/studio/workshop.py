@@ -403,6 +403,9 @@ def run(cell, order, infer, dispatch, exercise):
                          "with prefix syntax examples, then checks and offers a design as in smt.")
             if offer:
                 choices.append("adopt")
+                # An existing offer remains usable even when a fresh solve no longer fits.
+                if getattr(cell,"style",None)=="visible" and "smt" not in choices:
+                    menu += designs.ADOPT
         if cell.mode in ("toolroom","derive"):
             from . import derive
             if reinvest.fits(cell,[320,derive.PROGRAM],1):
