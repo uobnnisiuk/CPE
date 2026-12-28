@@ -1,4 +1,4 @@
-"""Extra independent 4B draws after sealing E179. No candidate selection or shipping."""
+"""Extra independent 4B draws after sealing E179 or E182. No candidate selection or shipping."""
 from pathlib import Path
 import sys
 
@@ -10,12 +10,13 @@ from studio_evidence import snapshot
 from study_outcome import receipts
 
 ROOT = Path("records/e179")
+KEYS = ("g1","g2","g3")
 
 
 def starts():
     station = Comparison("baseunit")
     for mode in ("baseplaina","baseplainb"):
-        for key in ("g1","g2","g3"):
+        for key in KEYS:
             order,data,calls = receipts(ROOT,mode,key)
             step = calls[0]
             require(step["maximum"]==840 and step["node"]=="draft"
@@ -68,6 +69,10 @@ def assess(rows,exam):
 
 if __name__=="__main__":
     cmd,target,*args = sys.argv[1:]
+    if args[-1:] == ["--e182"]:
+        ROOT = Path("records/e182")
+        KEYS = ("j1","j2","j3","j4")
+        args.pop()
     path = Path(target)
     if cmd=="run":
         path.mkdir(mode=0o700,parents=True,exist_ok=True)
