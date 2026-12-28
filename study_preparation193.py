@@ -49,21 +49,22 @@ def binding(root,mode,key):
                 edits=edits,captured=data is not None)
 
 
-def report(root):
+def report(root, *, styles=STYLES, modes=MODES, keys=KEYS, pairs=PAIRS, bind=binding):
+    """Use a prespecified release layout. The defaults reproduce E193."""
     campaign = decode(read(root/"campaign.json"))
     results = decode(read(root/"results.json"))
     arms = results["arms"]
-    require(campaign["modes"]==MODES and arms.keys()==set(MODES)==results["archives"].keys(),
+    require(campaign["modes"]==modes and arms.keys()==set(modes)==results["archives"].keys(),
             "arm coverage")
-    sequence = schedule(MODES,KEYS)
-    orders = {key: dict(arms={}, pairs={}) for key in KEYS}
+    sequence = schedule(modes,keys)
+    orders = {key: dict(arms={}, pairs={}) for key in keys}
     signatures, inputs, shared = {}, {}, {}
-    for mode in MODES:
+    for mode in modes:
         path = root/(mode+".zip")
-        require(digest(read(path))==results["archives"][mode] and arms[mode].keys()==set(KEYS),
+        require(digest(read(path))==results["archives"][mode] and arms[mode].keys()==set(keys),
                 "archive or order coverage")
         with ZipFile(path) as archive:
-            for key in KEYS:
+            for key in keys:
                 row,sig,pin,kind,objective = measure(root, archive, campaign["cohort"],
                                                      mode,key,arms[mode][key])
                 require(kind=="library" and pin==inputs.setdefault(key,pin)
@@ -73,18 +74,18 @@ def report(root):
                 for field in ("installation","limits"):
                     require(shared.setdefault(field,objective[field])==objective[field],
                             "different equipment or budget")
-                row["binding"] = binding(root,mode,key)
+                row["binding"] = bind(root,mode,key)
                 orders[key]["arms"][mode] = row
                 signatures[key,mode] = sig
-    counts = {m:summarize([o["arms"][m] for o in orders.values()]) for m in MODES}
-    combined = {style:delivery(orders,style) for style in STYLES}
+    counts = {m:summarize([o["arms"][m] for o in orders.values()]) for m in modes}
+    combined = {style:delivery(orders,style) for style in styles}
     for style,group in combined.items():
         group["delivered_by_120s"] = sum(r["delivered"] and r["resources"]["wall_ns"]<=120*10**9
             for o in orders.values() for m,r in o["arms"].items() if m[4:-1]==style)
     comparisons = {}
     for suffix,seed in SEEDS.items():
         results_for_seed = comparisons[str(seed)] = {}
-        for left,right in PAIRS:
+        for left,right in pairs:
             a,b = ["base"+style+suffix for style in (left,right)]
             tag = left+"-"+right
             results_for_seed[tag] = paired(orders,signatures,counts,a,b)
