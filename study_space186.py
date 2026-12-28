@@ -161,6 +161,28 @@ def collect(arm,key,accepted,programs,spaces):
                             and obs["xs"]==[v["rows"]["current"][k] for k in fields]
                             and candidates.boolean(obs["result"])==v["checks"]["current"],
                             "draft measurement mismatch")
+        if kind=="same-check":
+            from cpe.studio import predict
+            draft = design.read_design(order,data["first"])
+            xs = [draft[k] for k in fields]
+            others = predict.alternatives(files,xs,lab_worker.run)
+            require(arm.startswith("basepredict") and row["trial"]["choice"]=="current"
+                    and v==dict(first=xs,others=others,checker=version(files)),"alternative drift")
+            info = row["alternative"] = dict(first=xs,others=others,valid=valid(xs))
+            if accepted is not None and others is not None:
+                info["others_valid"] = sum(map(valid,others))
+        if kind=="predicted":
+            p = graph.get(v["program"])
+            msg = predict.request(order,workshop.experiment_prompt)
+            call, = [c for c in calls if c["node"]=="predict"]
+            source = msg["start"]+call["response"]["text"]
+            require(others and p["kind"]=="predict" and msg==call["message"]
+                    and p["value"]==dict(order=version(order),message=version(msg),source=source),
+                    "prediction inputs")
+            update = predict.reconsider(fields,xs,others,files,source,lab_worker.run)
+            require(version(update)==version(v["report"]),"changed prediction")
+            info.update(report=update,selected_valid=valid(update["selected"]),
+                        reflected=update["selected"]==[final[k] for k in fields])
         if kind in ("domains","search-input"):
             axes = v["axes"] if kind=="domains" else v["grid"]
             usable = lab_worker.bounded(axes)
@@ -345,6 +367,6 @@ def study(private):
 
 if __name__=="__main__":
     argv = sys.argv[1:]
-    if argv and argv[-1] in ("--e187","--e189"):
+    if argv and argv[-1] in ("--e187","--e189","--e191"):
         ROOT = Path("records")/argv.pop()[2:]
     sys.stdout.buffer.write(encode(study(Path(argv[0]) if argv else None)))

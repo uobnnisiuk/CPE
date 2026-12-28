@@ -114,7 +114,7 @@ def reuse(cell,order,rows,files,origin,current,integrate,put,infer,dispatch,obse
             elif cell.style=="clauses" and method=="domains" and matched>1:
                 from . import clauses
                 xs,ref = clauses.narrow(cell,order,files,ref,grid,xs,put,infer,dispatch,prompt)
-            elif cell.style in ("fresh","clauses","contrast") and method=="domains" and matched!=1:
+            elif cell.style in ("fresh","clauses","contrast","predict") and method=="domains" and matched!=1:
                 xs,ref = forward.explore(cell,order,files,ref,grid if usable else None,
                                          xs,put,infer,observe,prompt)
         if xs is None or not reinvest.fits(cell,[],2):
@@ -175,7 +175,13 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
 
     choice, checks, ref = resolve(rows,offer[1] if offer else base["candidate"],False,
                           evidence.get("current_within_model") if evidence else None)
-    if cell.style in ("reuse","forward","fresh","clauses","contrast") and choice=="none":
+    if cell.style=="predict" and not offer and choice=="current":
+        from . import predict
+        first = [rows["current"][k] for k in order["fields"]]
+        changed = predict.review(cell,order,files,ref,first,integrate,current,put,infer,observe,prompt)
+        if changed:
+            return changed
+    if cell.style in ("reuse","forward","fresh","clauses","contrast","predict") and choice=="none":
         return reuse(cell,order,rows,files,ref,current,integrate,put,infer,dispatch,observe,prompt) or "no supported proposal"
     if not offer:
         return "source test: "+(choice or "unconfirmed")
