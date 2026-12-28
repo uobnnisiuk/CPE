@@ -108,7 +108,10 @@ def reuse(cell,order,rows,files,origin,current,integrate,put,infer,dispatch,obse
                     return "search unavailable"
                 xs = result["value"]["first"]
                 matched = result["value"]["matched"]
-            if cell.style=="fresh" and method=="domains" and matched!=1:
+            if cell.style=="clauses" and method=="domains" and matched>1:
+                from . import clauses
+                xs,ref = clauses.narrow(cell,order,files,ref,grid,xs,put,infer,dispatch,prompt)
+            elif cell.style in ("fresh","clauses") and method=="domains" and matched!=1:
                 xs,ref = forward.explore(cell,order,files,ref,grid if usable else None,
                                          xs,put,infer,observe,prompt)
         if xs is None or not reinvest.fits(cell,[],2):
@@ -169,7 +172,7 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
 
     choice, checks, ref = resolve(rows,offer[1] if offer else base["candidate"],False,
                           evidence.get("current_within_model") if evidence else None)
-    if cell.style in ("reuse","forward","fresh") and choice=="none":
+    if cell.style in ("reuse","forward","fresh","clauses") and choice=="none":
         return reuse(cell,order,rows,files,ref,current,integrate,put,infer,dispatch,observe,prompt) or "no supported proposal"
     if not offer:
         return "source test: "+(choice or "unconfirmed")
