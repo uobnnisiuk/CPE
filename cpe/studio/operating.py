@@ -15,7 +15,7 @@ WORK = {
 
 
 def condition(style, step, message):
-    if step not in WORK or style in ("plain", "free"):
+    if step not in WORK or style in ("plain", "free", "visible"):
         return message
     prefix = {"work": WORK[step], "trait": TRAIT, "phase": TRAIT if step=="roles" else EXECUTION}[style]
     return dict(message, text=prefix+"\n"+message["text"])

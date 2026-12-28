@@ -15,11 +15,11 @@ ARMS = {size + label: (size, method) for size in DEVICES
                               ("free", "atelier"), ("trans", "translate"))}
 OPERATING = {
     size+style+block: (size,style,seed)
-    for size,styles in (("base",("free","plain","work","trait","phase")),
+    for size,styles in (("base",("free","visible","plain","work","trait","phase")),
                         ("mid",("plain","phase")),("large",("plain",)))
     for style in styles for block,seed in (("a",71),("b",83))
 }
-ALL = dict(ARMS, **{key:(size,"atelier" if style=="free" else "translate")
+ALL = dict(ARMS, **{key:(size,"atelier" if style in ("free","visible") else "translate")
                     for key,(size,style,_) in OPERATING.items()})
 
 
