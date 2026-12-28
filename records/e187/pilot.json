@@ -1,0 +1,464 @@
+{
+  "m2-a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "ed82e7ea84b4e00756c50ffeb32beb8e38a9528d10da40fa0ce8c68e24921c25"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "m2-a",
+          "inputs": "c4678cfd8e5b8ead0a62cbdca6d2a3df68981849545ab9208f23a2e665b60859"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 528,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 19580583442,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def audit(xs):\n    jurors, advocates, reporters = xs\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls audit(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"jurors\",\"advocates\",\"reporters\"],\"files\":{\"class.md\":\"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\\n\",\"press.md\":\"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\\n\",\"roles.md\":\"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\\n\"},\"kind\":\"design\",\"request\":\"Choose the group sizes for our mock trial. Return only a flat JSON object with integer fields jurors, advocates and reporters for the numbers of students in those roles.\"}\nOther files (read-only here): {}\nExperiment: Complete the indented body of audit(xs). Input: one finished proposal in order [\"jurors\",\"advocates\",\"reporters\"]. Return a flat Python dict of bools with exactly these keys, one per source: {\"s0\":\"class.md\",\"s1\":\"press.md\",\"s2\":\"roles.md\"}. For EACH file, turn each sentence into an actual test of the proposal. An allocation or specified outcome can imply an exact equality even without an equation. Verify the whole result. Interpret exceptions using all sources; only enforce applicable rules. Combine all tests for a file with and. Use local variables. No search or prose."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 528,
+            "limit": false,
+            "output": 251,
+            "prompt": "b26f0403719a5594f264a8ff2e62f53d30f7e47639c425dee0cfba4cf24ca435",
+            "seed": 75,
+            "text": "    result = {\"s0\": True, \"s1\": True, \"s2\": True}\n    \n    # Check class.md: \"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\"\n    if jurors + advocates + reporters != 17:\n        result[\"s0\"] = False\n    if advocates <= reporters:\n        result[\"s0\"] = False\n    \n    # Check press.md: \"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\"\n    if jurors >= 10 and not (3 <= reporters <= 4):\n        result[\"s1\"] = False\n    \n    # Check roles.md: \"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\"\n    if not (8 <= jurors <= 11):\n        result[\"s2\"] = False\n    if not (3 <= advocates <= 7):\n        result[\"s2\"] = False\n    if not (1 <= reporters <= 2):\n        result[\"s2\"] = False\n    \n    return result\n"
+          },
+          "seed": 75,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "finite-product/1",
+          "elapsed_ns": 66627724,
+          "inputs": "b8d07baa2a36ab3c79a5d856b80e6e73a72950a5806e9b6acb59b1befa4ef220",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                8,
+                7,
+                2
+              ],
+              "hits": {
+                "kept": 34,
+                "s0": 11,
+                "s1": 60,
+                "s2": 40
+              },
+              "matched": 3,
+              "visited": 80
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "28af078955c05a9e80f5f355be16b3dbc49f613d744107612154970961f9d66b"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 8,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 9,
+        "to": "DB"
+      }
+    ],
+    "input": 528,
+    "output": 251,
+    "product": "{\n  \"advocates\": 7,\n  \"jurors\": 8,\n  \"reporters\": 2\n}\n",
+    "public": {
+      "checked": 3,
+      "errors": [],
+      "verdict": "Pass"
+    },
+    "seed": 75,
+    "wall_ns": 24876101716
+  },
+  "m2-b": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "432ebe99261a8a3c97ece23af4a4d4c6611f0e864ae7d56e99aef0adaf3c2a29"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "m2-b",
+          "inputs": "c4678cfd8e5b8ead0a62cbdca6d2a3df68981849545ab9208f23a2e665b60859"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 528,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 20176685596,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def audit(xs):\n    jurors, advocates, reporters = xs\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls audit(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"jurors\",\"advocates\",\"reporters\"],\"files\":{\"class.md\":\"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\\n\",\"press.md\":\"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\\n\",\"roles.md\":\"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\\n\"},\"kind\":\"design\",\"request\":\"Choose the group sizes for our mock trial. Return only a flat JSON object with integer fields jurors, advocates and reporters for the numbers of students in those roles.\"}\nOther files (read-only here): {}\nExperiment: Complete the indented body of audit(xs). Input: one finished proposal in order [\"jurors\",\"advocates\",\"reporters\"]. Return a flat Python dict of bools with exactly these keys, one per source: {\"s0\":\"class.md\",\"s1\":\"press.md\",\"s2\":\"roles.md\"}. For EACH file, turn each sentence into an actual test of the proposal. An allocation or specified outcome can imply an exact equality even without an equation. Verify the whole result. Interpret exceptions using all sources; only enforce applicable rules. Combine all tests for a file with and. Use local variables. No search or prose."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 528,
+            "limit": false,
+            "output": 251,
+            "prompt": "b26f0403719a5594f264a8ff2e62f53d30f7e47639c425dee0cfba4cf24ca435",
+            "seed": 87,
+            "text": "    result = {\"s0\": True, \"s1\": True, \"s2\": True}\n    \n    # Check class.md: \"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\"\n    if jurors + advocates + reporters != 17:\n        result[\"s0\"] = False\n    if advocates <= reporters:\n        result[\"s0\"] = False\n    \n    # Check press.md: \"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\"\n    if jurors >= 10 and not (3 <= reporters <= 4):\n        result[\"s1\"] = False\n    \n    # Check roles.md: \"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\"\n    if not (8 <= jurors <= 11):\n        result[\"s2\"] = False\n    if not (3 <= advocates <= 7):\n        result[\"s2\"] = False\n    if not (1 <= reporters <= 2):\n        result[\"s2\"] = False\n    \n    return result\n"
+          },
+          "seed": 87,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "finite-product/1",
+          "elapsed_ns": 69193941,
+          "inputs": "427f1464cd08fdfad23e2defb1b453dd9cbe6c40758ad01e614a45c82a86e947",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                8,
+                7,
+                2
+              ],
+              "hits": {
+                "kept": 34,
+                "s0": 11,
+                "s1": 60,
+                "s2": 40
+              },
+              "matched": 3,
+              "visited": 80
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "28af078955c05a9e80f5f355be16b3dbc49f613d744107612154970961f9d66b"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 8,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 9,
+        "to": "DB"
+      }
+    ],
+    "input": 528,
+    "output": 251,
+    "product": "{\n  \"advocates\": 7,\n  \"jurors\": 8,\n  \"reporters\": 2\n}\n",
+    "public": {
+      "checked": 3,
+      "errors": [],
+      "verdict": "Pass"
+    },
+    "seed": 87,
+    "wall_ns": 24648480104
+  },
+  "m4-a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "a69cf36527a8f9395298625cd0bd8eb37e183bd0be0c87f4ca26955eb0534105"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "m4-a",
+          "inputs": "cc1841b6b993897bafae59165389b22cbf441876e7fb03a61f561cfd48873f06"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 547,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 61930183894,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def audit(xs):\n    original, proof, final = xs\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls audit(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"original\",\"proof\",\"final\"],\"files\":{\"contents.md\":\"The published essay must start on page 7 or 8.\\n\",\"draft.md\":\"In the draft the essay can start on any page from 4 through 10. The first proof includes two new pages of illustrations inserted before the essay.\\n\",\"editing.md\":\"If the essay starts on page 9 or later in the first proof, shorten the foreword that precedes it by 3 pages for publication. Keep the illustrations in all cases. There are no other changes.\\n\"},\"kind\":\"design\",\"request\":\"Choose a layout for the start of the essay in our club anthology. Return only a flat JSON object with integer fields original for the start page in the draft, proof for the start page in the first proof, and final for the start page at publication.\"}\nOther files (read-only here): {}\nExperiment: Complete the indented body of audit(xs). Input: one finished proposal in order [\"original\",\"proof\",\"final\"]. Return a flat Python dict of bools with exactly these keys, one per source: {\"s0\":\"contents.md\",\"s1\":\"draft.md\",\"s2\":\"editing.md\"}. For EACH file, turn each sentence into an actual test of the proposal. An allocation or specified outcome can imply an exact equality even without an equation. Verify the whole result. Interpret exceptions using all sources; only enforce applicable rules. Combine all tests for a file with and. Use local variables. No search or prose."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 547,
+            "limit": true,
+            "output": 900,
+            "prompt": "0ff312f4444623ae712f7251a25f222ef4d2c18c253035559f6df863450b04c7",
+            "seed": 75,
+            "text": "    s0 = \"contents.md\"\n    s1 = \"draft.md\"\n    s2 = \"editing.md\"\n    \n    # Parse content from files\n    content = \"The published essay must start on page 7 or 8.\"\n    draft = \"In the draft the essay can start on any page from 4 through 10. The first proof includes two new pages of illustrations inserted before the essay.\"\n    editing = \"If the essay starts on page 9 or later in the first proof, shorten the foreword that precedes it by 3 pages for publication. Keep the illustrations in all cases. There are no other changes.\"\n    \n    # Extract key claims from each file\n    # contents.md: published essay starts on page 7 or 8\n    test_s0 = (final >= 7) and (final <= 8)\n    \n    # draft.md: draft allows start page from 4 to 10 inclusive\n    test_s1 = (original >= 4) and (original <= 10)\n    \n    # editing.md: if essay starts on page 9 or later in first proof, shorten foreword by 3 pages\n    # This implies: if proof >= 9, then the foreword is shortened; otherwise unchanged\n    # But the rule says \"shorten the foreword that precedes it by 3 pages\" only if start on page 9 or later\n    # So if proof >= 9, then final should be reduced by 3 from proof? \n    # However, the rule says \"shorten the foreword that precedes it\", not the essay start page.\n    # But the question is about the start page of the essay. The only change to the start page is due to illustrations.\n    \n    # From draft.md: first proof includes two new pages of illustrations inserted before the essay\n    # So the start page in the proof = original - 2 (because two pages are added before)\n    # Therefore, proof should equal original - 2\n    \n    test_s1a = proof == original - 2\n    \n    # editing.md: if essay starts on page 9 or later in first proof, then foreword shortened by 3 pages\n    # This affects the foreword, not the start page directly. But the final publication start page is determined by the rule:\n    # \"If the essay starts on page 9 or later in the first proof, shorten the foreword... for publication\"\n    # So if proof >= 9, then the final start page is reduced by 3 from the proof?\n    # But the rule says \"shorten the foreword\", not the essay. However, the foreword is before the essay.\n    # If we assume that shortening the foreword means the essay starts later (i.e., on a page after the reduction), \n    # but the problem says \"the start page at publication\" — so if foreword is shortened, the essay starts earlier?\n    # But the text says: \"shorten the foreword that precedes it by 3 pages\", so the essay starts 3 pages later?\n    # That would mean: final = proof + 3\n    # But that contradicts typical logic. Let’s reexamine.\n    \n    # Actually, if the foreword is shortened, it means the essay starts earlier — the foreword is shorter, so the essay starts sooner.\n    # So if the foreword is shortened by 3 pages, then the start of the essay moves forward by 3 pages.\n    # Therefore: final = proof - 3\n    # But only if proof >= 9\n    \n    # So:\n    if proof >= 9:\n        test_s2 = final == proof - 3\n    else:\n        test_s2 = final == proof\n    \n    # Now, combine all tests for each file\n    # s0: test from contents.md — must be true\n    # s1: test from draft.md — must be true (original in [4,10], and proof = original - 2)\n    # s2: test from editing.md — if proof >= 9, then final = proof - 3; else final = proof\n    \n    # Final result: return a flat dict of booleans for each source\n    return {\n        \"s0\": test_s0,\n       "
+          },
+          "seed": 75,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "finite-product/1",
+          "elapsed_ns": 63317818,
+          "inputs": "fac0cd8c6c86d9bb92c9d84ea679e387a4854bf22c5823db6127f2ee3211fc90",
+          "result": {
+            "error": "probe.py:67 SyntaxError",
+            "executions": 2,
+            "ok": false
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "07f4c3695be560e9c0eabdd46343a30f484ed903dec57106fbccaca61199fbe9"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 8,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 9,
+        "to": "DB"
+      }
+    ],
+    "input": 547,
+    "output": 900,
+    "product": "",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 75,
+    "wall_ns": 66527916601
+  }
+}
