@@ -375,8 +375,12 @@ def check(era, private=None):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e193":
             scripts = dict(capacity=["study_preparation193.py",destination],
+                           orphans=["study_orphans193.py",destination],
+                           earlier=["study_orphans193.py",destination.parent],
                            challenges=["challenge_revision.py",era])
             if private:
+                scripts["orphans-check"] = ["study_orphans193.py",destination,*exams]
+                scripts["earlier-check"] = ["study_orphans193.py",destination.parent,private]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 if execute("calibrate_library.py","examples/"+era,*exams)!=Path(tmp,"examples",era,"calibration.json").read_bytes():
                     raise ValueError("calibration drift")
