@@ -108,6 +108,35 @@ def collect(arm,key,accepted,programs,spaces):
             else:
                 step.update(error=result["error"])
             row["sweeps"].append(step)
+        if kind=="clauses":
+            from cpe.studio import clauses
+            from cross_clauses187 import compare
+            call, = [c for c in calls if c["node"]=="clauses"]
+            msg = clauses.request(order,workshop.experiment_prompt)
+            program = clauses.combine(order,v["audit"],files["probe.py"])
+            require(row["sweeps"][-1]["matched"]>1 and v["axes"]==version(grid)
+                    and v["checker"]==checker and v["combined"]==version(program)
+                    and v["message"]==version(msg) and call["message"]==msg
+                    and v["audit"]==msg["start"]+call["response"]["text"],"audit inputs")
+            row["audit"] = dict(checker=checker,grid=version(grid),program=version(node))
+            if prod(map(len,grid))<=BOUND:
+                row["audit"]["tests"] = compare(order,v["audit"],files,grid,accepted)
+        if kind=="intersection":
+            test = row["audit"]
+            result = v["result"]
+            common = result["value"]["first"] if result["ok"] else None
+            require(v["prior"]==first and v["selected"]==(common or first)
+                    and v["program"]==test["program"],"wrong reference")
+            selected = v["selected"]
+            test.update(ok=result["ok"],changed=selected!=first,
+                        prior_valid=valid(first),selected_valid=valid(selected))
+            if result["ok"]:
+                test["counts"] = result["value"]
+                if "tests" in test:
+                    require(test["tests"]["both"]["supported"]==result["value"]["matched"],
+                            "joint result drift")
+            else:
+                test.update(error=result["error"])
         if kind=="forward-choice":
             program = graph.get(v["program"])["value"]
             call, = [c for c in calls if c["node"]=="build-rows"]
@@ -229,4 +258,8 @@ def study(private):
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(study(Path(sys.argv[1]) if len(sys.argv)>1 else None)))
+    argv = sys.argv[1:]
+    if argv[-1:]==["--e187"]:
+        ROOT = Path("records/e187")
+        argv.pop()
+    sys.stdout.buffer.write(encode(study(Path(argv[0]) if argv else None)))
