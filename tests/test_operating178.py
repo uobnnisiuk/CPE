@@ -12,7 +12,7 @@ from cpe.studio.runtime import adapter, allocation, produce, verify
 class OperatingTests(unittest.TestCase):
     def test_conditions(self):
         msg = dict(text="data",format="text",start="(assert (")
-        self.assertEqual(len(OPERATING),36)
+        self.assertEqual(len(OPERATING),40)
         for arm, (_,style,seed) in OPERATING.items():
             self.assertIs(operating.condition(style,"draft",msg),msg)
             self.assertEqual(allocation(arm),allocation("basetrans"))

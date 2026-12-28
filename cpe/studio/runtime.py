@@ -39,7 +39,7 @@ LARGE = dict(EXTENDED, seconds=2100, calls=24, tokens=70000, output=16000,
 def allocation(mode):
     if mode in ARMS:
         plan = policy(mode)
-        return dict(allocation(plan), calls=3 if plan in ("retrywhole", "isolateunit") else 5,
+        return dict(allocation(plan), calls=3 if mode not in OPERATING and plan in ("retrywhole", "isolateunit") else 5,
                     seconds=5400, call_seconds=1200)
     if mode in ("renewlong","recombine","comparelong", "learnlong", "planonly", "observedpair","replan","rebasefacts","testinput"):
         return dict(LARGE, context=8192, calls=16, tools=48, tokens=132000, output=25600,

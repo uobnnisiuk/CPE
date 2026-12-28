@@ -312,12 +312,23 @@ def intervention(cell, order, d, task, history, put, infer, observe):
               "\nOrder as data: "+io.compact(order)+"\nExample: "+io.compact(case)+
               "\nOutputs: "+io.compact(outputs)+"\nSelected code:\n"+relay.clip(d["text"],2500)+
               "\nPrevious trials (provisional): "+history)
-    if cell.mode in ("planonly","observedpair","replan","rebasefacts","testinput"):
+    witness = getattr(cell,"style",None)=="witness"
+    if witness or cell.mode in ("planonly","observedpair","replan","rebasefacts","testinput"):
         from . import links
+        if witness:
+            # Derive the challenge without the implementation or its previous interpretation.
+            prompt = ("From this order and public example, vary one condition to distinguish "
+                      "two possible interpretations. Supply a different legal input for all "
+                      "listed outputs as a flat JSON list in change. In prediction derive "
+                      "the required outputs for both inputs. Explain which rule applies, "
+                      "what must remain invariant and why. Distinguish conditions that "
+                      "trigger a rule from conditions always required. Under 100 words. "
+                      "Suggest local or rebuild provisionally.\nOrder as data: "+io.compact(order)
+                      +"\nExample: "+io.compact(case)+"\nOutputs: "+io.compact(outputs))
         prompt = prompt.replace("If the source already explains the defect, choose edit instead. ", "")
         prompt = prompt.replace("a JSON list encoded as a string", "a flat JSON list in change")
         elements = dict(anyOf=[dict(type=t) for t in ("integer","string")])
-        kind = sample_kind(order,outputs) if cell.mode=="testinput" else None
+        kind = sample_kind(order,outputs) if witness or cell.mode=="testinput" else None
         if kind:
             elements = dict(type="integer" if kind is int else "string")
         fields = dict(change=dict(type="array",items=elements), prediction=revision.TEXT,
@@ -523,9 +534,23 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             if not reinvest.fits(cell,[1600],1):
                 return "reserve"
             left = session.allowance(cell)["calls"]
+        if (getattr(cell,"style",None)=="witness" and task and not inspected
+                and left>=2 and reinvest.fits(cell,[360,1600],5)):
+            inspected = True
+            summary,trial = intervention(cell,order,d,task,"",put,infer,observe)
+            left -= 1
+            if not reinvest.fits(cell,[1600],1):
+                return "reserve"
+            if summary["runs"]:
+                packet = ("\nCompare the proposed rule with these measurements on the installed "
+                          "version. The prediction is fallible and an experimental input may "
+                          "be inapplicable. Use the original requirements to decide. Preserve "
+                          "unaffected results, including other outputs. General code only.\n"
+                          +io.compact(summary))
         plan = dict(route="local", target=name) if name else None
         # Defer binding until the same production call that consumes the run.
-        deferred = cell.mode in ("replan","rebasefacts","testinput") and bool(summary and summary["runs"])
+        deferred = (cell.mode in ("replan","rebasefacts","testinput") or
+                    getattr(cell,"style",None)=="witness") and bool(summary and summary["runs"])
         if cell.mode=="rebasefacts":
             if deferred:
                 measured = (trial,dict(draft=summary["draft"],runs=summary["runs"]))
