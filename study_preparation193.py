@@ -4,7 +4,7 @@ import sys
 from zipfile import ZipFile
 
 from bench_playbook import schedule
-from cpe.plant import decode, digest, encode, read, require
+from cpe.plant import decode, digest, encode, read, require, version
 from cpe.studio import experience, workshop
 from study_candidates182 import delivery
 from study_capacity176 import compare, measure
@@ -23,17 +23,30 @@ def binding(root,mode,key):
     order, data, calls = receipts(root,mode,key)
     card = experience.prepared(order) if mode[4:-1] in ("guide","prep") else None
     initial = experience.advise(card,dict(format="python",text=workshop.brief(order).replace("<|","< |")))
+    edits = []
     if data:
-        nodes = ordered(Lineage(**data["trial_graph"]))
+        graph = Lineage(**data["trial_graph"])
+        graph.check()
+        nodes = list(ordered(graph))
         attached = [n["value"] for n in nodes if n["kind"]=="preparation"]
         require(attached==([card] if card else []),"preparation not bound")
+        if mode[4:-1] in ("unit","prep"):
+            # Scope addresses the original request, G2 the actual prefixed message.
+            scopes = [n["value"] for n in nodes if n["kind"]=="scope"]
+            retries = [c for c in calls if c["node"]=="retry" and c["state"]=="ok"]
+            for scope,call in zip(scopes,retries,strict=True):
+                msg = call["message"]
+                raw = dict(msg, text=msg["text"].removeprefix(card["advice"]+"\n")) if card else msg
+                require(version(raw)==scope["message"] and msg==experience.advise(card,raw)
+                        and version(call["response"]["text"])==scope["response"],"unbound repair")
+                edits.append(dict(target=scope["unit"], original=scope["message"], sent=version(msg)))
     for c in calls:
         if c["node"]=="draft" or mode[4:-1] in ("alone","guide"):
             require(c["message"]==initial,"direct draft drift")
         require(c["message"]["text"].startswith(experience.SCAN["advice"]+"\n")==bool(card),
                 "method outside assigned condition")
     return dict(card=card["revision"] if card else None, messages=len(calls),
-                captured=data is not None)
+                edits=edits,captured=data is not None)
 
 
 def report(root):
@@ -75,6 +88,9 @@ def report(root):
             a,b = ["base"+style+suffix for style in (left,right)]
             tag = left+"-"+right
             results_for_seed[tag] = paired(orders,signatures,counts,a,b)
+            equal = [k for k in orders if signatures[k,a]["product"] is not None
+                     and signatures[k,a]["product"]==signatures[k,b]["product"]]
+            results_for_seed[tag]["same_product"] = equal
             for key,order in orders.items():
                 order["pairs"].setdefault(str(seed),{})[tag] = compare([signatures[key,a],signatures[key,b]])
     overall = summarize([r for o in orders.values() for r in o["arms"].values()])
