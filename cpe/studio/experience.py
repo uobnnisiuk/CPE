@@ -86,3 +86,32 @@ def action(response):
     require(type(response) is dict and response.keys() == {"action"} and
             response["action"] in ("KEEP", "PATCH", "RETHINK"), "invalid route")
     return response
+
+
+# Reviewed research advice only. See docs/e192-protocol.md for sources and limits.
+# Keep separate from automatic IMP signals for the earlier reading experiments.
+SCAN = {
+    "method": "guarded-scan/1",
+    "origin": ["https://www.w3.org/TR/2015/REC-scxml-20150901/#transition",
+               "https://docs.python.org/3.12/library/itertools.html#itertools.accumulate"],
+    "scope": "library/dag/1",
+    "advice": ("Method for a sequence with state, if applicable. Identify one event "
+               "and the boundary of the whole run. Initialize state once per run. "
+               "For each event, test guards on the specified state, apply the selected "
+               "transition once and carry the result forward. A group can contain several "
+               "events. A group boundary alone need not reset state. Derive summaries "
+               "from the same history. When calling another function, pass the history "
+               "it needs. Use only the rules and interfaces in the request.")
+}
+SCAN_REVIEW = "52caf0bcbef3c046c3e318d3ac850add8b21c059f59e90ffbc5240b92c52ce29"
+
+
+def prepared(order):
+    from ..plant import version
+    require(SCAN_REVIEW and version(SCAN) == SCAN_REVIEW, "unapproved preparation")
+    require(order["kind"] == "library" and order.get("linkage") == "dag/1", "method scope")
+    return dict(SCAN, origin=list(SCAN["origin"]), revision=SCAN_REVIEW)
+
+
+def advise(card, message):
+    return dict(message, text=card["advice"]+"\n"+message["text"]) if card else message
