@@ -95,6 +95,25 @@ class CandidateTests(unittest.TestCase):
             self.assertEqual(row,dict(x=2))
             self.assertEqual(len(data["attempts"]),1)
 
+    def test_joint_ties(self):
+        yes, no = dict(feasible=True), dict(feasible=False)
+        both = dict(current=yes,model=no,alternative=yes)
+        for state in ("sat","unknown",None):
+            self.assertEqual(candidates.joint_choice(both,state),"current")
+        self.assertEqual(candidates.joint_choice(both,"unsat"),"alternative")
+        self.assertEqual(candidates.joint_choice(dict(both,alternative=None),"unsat"),"current")
+        self.assertEqual(candidates.joint_choice(dict(both,model=yes),"unsat"),"model")
+        messages = []
+        for arm in ("baseprobea","basejointa"):
+            row,calls,data = self.run_case(self.start+[self.two,"    return True"],arm)
+            messages.append(calls)
+            chosen = row["x"]
+            if arm=="baseprobea":
+                self.assertEqual(chosen,0)
+            else:
+                self.assertIn(chosen,(1,2))
+        self.assertEqual(*messages)
+
     def test_solver_only_distinction(self):
         extra = ' = x 2)) (declare-const y Bool) (assert (or y (not y)))'
         row,_,data = self.run_case(self.start+[extra])

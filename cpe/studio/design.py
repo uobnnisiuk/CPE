@@ -157,7 +157,7 @@ def formulate(cell,order,current,put,infer,dispatch,*,mapping=None):
 def build(cell,order,current,integrate,put,infer,dispatch,*,mapping=None,observe=None,prompt=None):
     evidence,offer,previous = formulate(cell,order,current,put,infer,dispatch,mapping=mapping)
     if offer:
-        if getattr(cell,"style",None) in ("probe","scope"):
+        if getattr(cell,"style",None) in ("probe","scope","joint"):
             from . import candidates
             stop = candidates.compare(cell,order,current,integrate,put,infer,dispatch,
                                       observe,prompt,evidence,offer)

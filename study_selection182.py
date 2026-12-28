@@ -10,7 +10,7 @@ from study_outcome import receipts
 from study_workshop import Lineage, ordered
 
 
-def track(order,material,calls,exam):
+def track(order,material,calls,exam,joint=False):
     if not material:
         return None
 
@@ -26,6 +26,7 @@ def track(order,material,calls,exam):
     for node in ordered(graph):
         kind, value = node["kind"],node["value"]
         if kind=="formulation":
+            within = None
             result = value["result"]
             if result["status"]=="sat":
                 rows = candidates.choices(order,material["first"],result)
@@ -46,6 +47,8 @@ def track(order,material,calls,exam):
                     distinct=len({version(r) for r in proposals.values()}),
                     valid={k:valid(r) for k,r in proposals.items()},
                     final_matches=[k for k,r in proposals.items() if r==final]))
+        if kind=="binding":
+            within = value["result"]["status"]
         if kind=="use-test":
             step, = [c for c in calls if c["node"]==kind]
             msg = candidates.compact(order,workshop.experiment_prompt)
@@ -67,7 +70,7 @@ def track(order,material,calls,exam):
                             and obs["entry"]=="probe" and obs["files"]=={"probe.py":version(source["probe.py"])},
                             "observation detached from program or proposal")
                     checks[k] = candidates.boolean(obs["result"])
-            choice = candidates.decide(checks)
+            choice = candidates.joint_choice(checks,within) if joint else candidates.decide(checks)
             require(choice==value["choice"] and checks==value["checks"],"decision drift")
             chosen = rows.get(choice)
             offers[-1]["comparison"] = dict(retry=value["retry"],choice=choice,
@@ -86,7 +89,7 @@ def report(root,private):
     output = {}
     for arm,items in grades["arms"].items():
         for key,grade in items.items():
-            row = track(*receipts(root,arm,key),decode(tests[key+".exam.json"]))
+            row = track(*receipts(root,arm,key),decode(tests[key+".exam.json"]),arm[4:-1]=="joint")
             if row is not None:
                 for name,metric in [("first","initial"),("current","final")]:
                     require(row[metric]==grade["grades"][name]["passed"],"grade drift")

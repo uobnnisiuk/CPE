@@ -39,6 +39,16 @@ def decide(checks):
     return next((k for k,row in checks.items() if all(row.values())), "none")
 
 
+def joint_choice(checks, within):
+    """Break a tie only when the current design contradicts the formulation."""
+    choice = decide(checks)
+    if choice=="current" and within=="unsat":
+        for label in ("model","alternative"):
+            if checks.get(label)=={"feasible":True}:
+                return label
+    return choice
+
+
 def compact(order, prompt, trait=False):
     from .finite import unpack
     # Keep the existing name binding but collect the trace inside the entry point.
@@ -82,7 +92,7 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
                   response=version(response),files=files),base["candidate"])
     observations = {}
 
-    def resolve(options, origin, retry):
+    def resolve(options, origin, retry, within):
         checks, refs = {}, {}
         for label,row in options.items():
             xs = [row[k] for k in order["fields"]]
@@ -95,7 +105,7 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
                     checks[label] = None
                     continue
             checks[label],refs[label] = observations[key]
-        choice = decide(checks)
+        choice = joint_choice(checks,within) if cell.style=="joint" else decide(checks)
         ref = put("comparison",dict(program=program,base=base["candidate"],rows=options,
                   samples=refs,checks=checks,choice=choice,retry=retry),
                   origin,program,base["candidate"],*refs.values())
@@ -103,7 +113,7 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
             design.adopt((encode(options[choice]).decode(),ref),current,integrate,put)
         return choice, checks
 
-    choice, checks = resolve(rows,offer[1],False)
+    choice, checks = resolve(rows,offer[1],False,evidence.get("current_within_model"))
     if choice is None:
         # No affirmative measurement. Avoid overriding a measured contradiction.
         if not checks.get("model") or checks["model"]["feasible"]:
@@ -117,5 +127,6 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
         fresh,new = design.experiment(cell,order,current,task,io.compact(list(rows.values())),
                                       infer,dispatch,put)
         if new:
-            choice,_ = resolve(choices(order,base["text"],fresh["result"]),new[1],True)
+            choice,_ = resolve(choices(order,base["text"],fresh["result"]),new[1],True,
+                               fresh.get("current_within_model"))
     return "source test: "+(choice or "unconfirmed")

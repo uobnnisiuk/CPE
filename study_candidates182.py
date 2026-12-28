@@ -21,7 +21,6 @@ from study_outcome import receipts
 
 
 STYLES = ("plain", "visible", "probe", "scope")
-MODES = ["base"+s+"a" for s in STYLES]+["base"+s+"b" for s in reversed(STYLES)]
 COHORTS = {"e182":["j1","j2","j3","j4"], "e183":["k1","k2"]}
 GENERATION_PAIR = ("plain", "probe")
 
@@ -67,14 +66,16 @@ def delivery(orders, style):
 
 def report(root):
     keys = COHORTS[root.name]
+    styles = STYLES+(("joint",) if root.name=="e183" else ())
+    modes = ["base"+s+"a" for s in styles]+["base"+s+"b" for s in reversed(styles)]
     campaign = decode(read(root/"campaign.json"))
     grades = decode(read(root/"results.json"))
-    require(campaign["modes"] == MODES and grades["arms"].keys() == set(MODES)
+    require(campaign["modes"] == modes and grades["arms"].keys() == set(modes)
             == grades["archives"].keys(), "cohort")
-    sequence = schedule(MODES, keys)
+    sequence = schedule(modes, keys)
     signatures, inputs, shared, windows = {}, {}, {}, {}
     orders = {key:dict(arms={}, pairs={}) for key in keys}
-    for mode in MODES:
+    for mode in modes:
         path = root/(mode+".zip")
         require(digest(read(path)) == grades["archives"][mode]
                 and grades["arms"][mode].keys() == set(keys), "coverage")
@@ -93,15 +94,15 @@ def report(root):
                 if mode[4:-1] in GENERATION_PAIR:
                     events = archive.read(key+"/runs/job/events.jsonl").splitlines()
                     windows[key, mode] = generation(map(decode, events))
-    counts = {m:summarize([o["arms"][m] for o in orders.values()]) for m in MODES}
-    combined = {style:delivery(orders, style) for style in STYLES}
+    counts = {m:summarize([o["arms"][m] for o in orders.values()]) for m in modes}
+    combined = {style:delivery(orders, style) for style in styles}
     overall = summarize([row for o in orders.values() for row in o["arms"].values()])
     comparisons = {str(seed): [paired(orders, signatures, counts, "base"+a+s, "base"+b+s)
-                               for a, b in combinations(STYLES, 2)] for s, seed in SEEDS.items()}
+                               for a, b in combinations(styles, 2)] for s, seed in SEEDS.items()}
     pairs = []
     for key, order in orders.items():
         for s, seed in SEEDS.items():
-            first = compare([signatures[key, "base"+style+s] for style in STYLES])
+            first = compare([signatures[key, "base"+style+s] for style in styles])
             a, b = ("base"+style+s for style in GENERATION_PAIR)
             through_sat = match(windows[key, a], windows[key, b])
             initial = contrast(order["arms"][a]["trace"], order["arms"][b]["trace"])
