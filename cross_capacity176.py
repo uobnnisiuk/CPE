@@ -65,7 +65,7 @@ def prompts(order, base):
         yield stage, dict(msg, start=HEAD, text=(text + task).replace("<|", "< |"))
 
 
-def compare(folder, saved=None):
+def compare(folder, saved=None, *, arm=None):
     order, base = baseline()
 
     def assemble(reply):
@@ -74,10 +74,12 @@ def compare(folder, saved=None):
 
     stages = {}
     for stage, msg in prompts(order, base):
+        if arm and stage not in ("0", "4"):
+            continue
         stages[stage] = {}
-        for seed in SEEDS:
+        for seed in (SEEDS[:1] if arm else SEEDS):
             key = str(seed)
-            tag = f"t1-{stage}-{seed}"
+            tag = (arm+"-" if arm else "") + f"t1-{stage}-{seed}"
             path = folder/tag
             old = None
             if saved is not None:
@@ -87,7 +89,7 @@ def compare(folder, saved=None):
                 old = decode(read(path))
                 require(type(old) is dict, "missing checkpoint")
             row = trial(encode(order), tag, (msg, seed), old, maximum=MAXIMUM,
-                        assemble=assemble, record_unusable=True)
+                        assemble=assemble, record_unusable=True, arm=arm)
             if old is None:
                 save_new(path, encode(row))
                 print(tag, row["output"], flush=True)
@@ -106,10 +108,10 @@ def compare(folder, saved=None):
     return dict(order=ORDER, product=PRODUCT, before=base["trace"]["passed"], stages=stages)
 
 
-def check(path):
+def check(path, *, arm=None):
     raw = read(path)
     saved = decode(raw)
-    require(type(saved) is dict and raw == encode(compare(path.parent, saved)), "support replay")
+    require(type(saved) is dict and raw == encode(compare(path.parent, saved, arm=arm)), "support replay")
     return saved
 
 
@@ -121,10 +123,10 @@ def run(folder):
     check(path)
 
 
-def assess(path, exam):
+def assess(path, exam, *, arm=None):
     from studio_evidence import snapshot
     from study_movement153 import outcomes
-    saved = check(path)
+    saved = check(path, arm=arm)
     order, base = baseline()
     name = "t1.exam.json"
     pin = decode(read(SOURCE/"criteria.json"))[name]
