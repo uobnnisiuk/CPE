@@ -151,3 +151,48 @@ def local(order,draft,name,plan,observed):
         "may hide the effect of the first. Explain the first difference in 35 words or less, "
         "then provide exact replacements. Preserve unrelated behavior. No hardcoding.",
         reason=None,lineA=options,codeA=None,lineB=options,codeB=None)
+
+
+def explore(order,base,entry,current,put,integrate,infer,observe):
+    """One small experiment. All interventions start from the same immutable product."""
+    from .relay import clip
+    name,example = entry
+    plan = experiment(infer("predict","L1",focused(order,base,name),320),name,base,example)
+    def measure(d):
+        return observe({"product.py":d["text"]},name,plan["input"],private=True)
+    initial,reading = measure(base)
+    prompt = local(order,base,name,plan,initial)
+    answer = infer("intervene","L1",prompt,490)
+    idea = links.read_reply(answer,prompt["schema"]["properties"])
+    root = put("hypothesis",dict(unit=name,plan=plan,proposal=idea,
+               base=base["candidate"],measured=reading),base["candidate"],reading)
+    arms = {}
+    rows = {}
+    prior = set(base["trace"]["passed"])
+    for key,text in variants(order,base,answer):
+        if any(int(idea["line"+k]) not in labels(base,name) for k in key):
+            continue
+        item = integrate(text,"factorial",parent=root)
+        result,ref = measure(item)
+        valid = initial["ok"] and result["ok"]
+        arms[key] = dict(number=item["number"],reading=ref,
+                         gained=sorted(set(item["trace"]["passed"])-prior),
+                         lost=sorted(prior-set(item["trace"]["passed"])),
+                         outputChanged=result.get("value")!=initial.get("value") if valid else None,
+                         sampleChanged=result.get("trace")!=initial.get("trace") if valid else None)
+        rows[key] = dict(public=item["trace"]["passed"],run=result)
+        if current()["screen"]["verdict"]=="Pass":
+            break
+    active = current()
+    details = dict(base=base["number"],active=active["number"],unit=name,
+                   hypothesis=root,arms=arms)
+    ref = put("interventions",details,root,active["candidate"],*(v["reading"] for v in arms.values()))
+    # An untouched output is not evidence against either statement. Allow one
+    # reconstruction to use the run, then drop the conjecture on the next retry.
+    packet = ("\nMeasured on earlier "+name+" only. Check the proposed diagnosis against "
+              "the requirements. Preserve useful behavior, reject unsupported claims. "
+              "A and B replace individual lines, AB both. Samples are incomplete. "
+              "Public matches need not generalize. Return only the requested code.\n"+
+              clip(io.compact(dict(plan=plan,changes=idea,base=base["units"][name],
+                                   measured=initial,variants=rows,active=active["units"].get(name))),3100))
+    return packet,ref

@@ -476,6 +476,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
     previous = current()["text"]
     investigated = set()
     previous_trial = None
+    inspected,returning = False,None
     if cell.mode=="omittrial":
         from .interventions import omit
         omit(cell, order, current(), current(), left, put, integrate)
@@ -492,12 +493,31 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
         task = frontier(order, d) if cell.mode not in ("retrywhole","omittrial","renewlong","recombine","comparelong") else None
+        if (cell.mode=="tracepair" and task and not inspected and left>=3
+                and len(d["text"])+len(io.compact(order))<=6700
+                and reinvest.fits(cell,[320,490]+[1600]*(left-2),7+left-2)):
+            from . import contrast as comparison
+            entry = comparison.target(order,d)
+            if entry:
+                inspected = True
+                returning = comparison.explore(order,d,entry,current,put,integrate,infer,observe)
+                returning = (*returning,entry[0])
+                left -= 2
+                continue
         name = task[0] if task and stalled<2 else ""
         choice = apply_pair(pair,d) if pair and not stalled else None
         provider = None
         if choice:
             name,provider = choice
         packet,trial,summary = "",None,None
+        if returning:
+            packet,trial,observed_unit = returning
+            returning = None
+            if any(v["name"]==observed_unit and v["result"]!="passed"
+                   for v in d["trace"]["conditions"]):
+                name = observed_unit
+            else:
+                packet,trial = "",None
         if cell.mode in ("learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
             name,packet,trial,summary = learn(cell,order,d,task,stalled,last,memory,put,infer,observe)
             if not reinvest.fits(cell,[1600],1):
