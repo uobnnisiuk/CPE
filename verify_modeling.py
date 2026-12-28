@@ -414,7 +414,11 @@ def check(era, private=None):
         if era=="e196":
             scripts = dict(capacity=["study_fit196.py",destination],
                            challenges=["challenge_revision.py",era])
+            omit = destination/"omitted.json"
+            if execute("cross_omit196.py","check",omit)!=omit.read_bytes():
+                raise ValueError("changed measurement ablation")
             if private:
+                scripts["omit-check"] = ["cross_omit196.py","assess",omit,*exams]
                 scripts["terminal"] = ["study_terminal196.py",destination.parent,private]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 if execute("calibrate_library.py","examples/"+era,*exams)!=Path(tmp,"examples",era,"calibration.json").read_bytes():
