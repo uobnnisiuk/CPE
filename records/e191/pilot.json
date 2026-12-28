@@ -1,0 +1,578 @@
+{
+  "m1": {
+    "first": [
+      4,
+      17,
+      6
+    ],
+    "others": []
+  },
+  "m3": {
+    "first": [
+      3,
+      4,
+      1
+    ],
+    "others": [
+      [
+        3,
+        4,
+        0
+      ],
+      [
+        3,
+        4,
+        2
+      ]
+    ],
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "19765ce99b37938eaf2efe01115c3d19a75d677cf8e85be589f94f0d863580bb"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "m3",
+            "inputs": "f5be6a57addca616e135a69ad15ab85aa87c7371ed969598b2f28fbd1209e8f8"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 507,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 31952217042,
+            "maximum": 720,
+            "message": {
+              "format": "python",
+              "start": "def predict(xs):\n    flight, stealth, craft = xs\n",
+              "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls predict(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"flight\",\"stealth\",\"craft\"],\"files\":{\"costs.md\":\"Each rank of flight costs 2 points, each rank of stealth costs 1 point and each rank of craft costs 3 points.\\n\",\"guild.md\":\"Scouts with at least 4 ranks of flight get a single discount of 2 points on their whole training bill. The spending target applies after the discount.\\n\",\"scout.md\":\"A scout spends exactly 18 training points. Flight and stealth must add up to exactly 7 ranks. Each skill has 1 to 6 ranks inclusive.\\n\"},\"kind\":\"design\",\"request\":\"Create a scout for our tabletop campaign. Return only a flat JSON object with integer fields flight, stealth and craft for the ranks of the three skills.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of predict(xs). The proposed integers in field order [\"flight\",\"stealth\",\"craft\"] may include reported outcomes. From the documents determine which fields have a unique required value given the others. For each such field compute its required integer independently from the other fields. Never use the field itself in its calculation. Return a flat Python dict with those exact field names and computed integers. Omit free choices. If none can be derived return {}. No comments or search."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 507,
+              "limit": false,
+              "output": 424,
+              "prompt": "d6e90a6e9f81f1cd70ee38ee1f35331f3d05db1d1ce1f79045b7136b6b602616",
+              "seed": 86,
+              "text": "    # From scout.md: Flight + Stealth = 7\n    # So if we know one, the other is determined: flight + stealth == 7\n    # Also, each skill has 1 to 6 ranks inclusive.\n    # Total training points: exactly 18\n    # Costs: flight costs 2 per rank, stealth 1 per rank, craft 3 per rank\n    # So: 2*flight + 1*stealth + 3*craft == 18\n    # And flight + stealth == 7 => stealth = 7 - flight\n    # Substitute: 2*flight + (7 - flight) + 3*craft == 18\n    # => flight + 7 + 3*craft == 18\n    # => flight + 3*craft == 11\n    # Also, flight and stealth must be between 1 and 6 inclusive.\n    \n    # Check if any value is uniquely determined from constraints:\n    # We have: flight + 3*craft = 11\n    # flight in [1,6], craft in [1,6]\n    \n    # Try all valid craft values (1 to 6):\n    for craft_val in range(1, 7):\n        if (11 - 3 * craft_val) >= 1 and (11 - 3 * craft_val) <= 6:\n            flight_val = 11 - 3 * craft_val\n            stealth_val = 7 - flight_val\n            # Check bounds: all in [1,6]\n            if 1 <= flight_val <= 6 and 1 <= stealth_val <= 6:\n                # Check total cost: 2*flight + 1*stealth + 3*craft == 18\n                if 2*flight_val + stealth_val + 3*craft_val == 18:\n                    return {\"flight\": flight_val, \"stealth\": stealth_val, \"craft\": craft_val}\n    return {}\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 2
+          },
+          "event": "measure",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 6,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 2,
+            "device": "workbench/1",
+            "elapsed_ns": 69403681,
+            "inputs": "411deb7c6e8ef4565f3d6156e368bfb675059b91c691d2a135e6c6cba689abff",
+            "result": {
+              "executions": 2,
+              "ok": true,
+              "trace": [
+                {
+                  "after": 2,
+                  "locals": {
+                    "craft": 1,
+                    "flight": 3,
+                    "stealth": 4
+                  }
+                },
+                {
+                  "after": 20,
+                  "locals": {
+                    "craft_val": 1
+                  }
+                },
+                {
+                  "after": 20,
+                  "locals": {
+                    "craft_val": 2
+                  }
+                },
+                {
+                  "after": 22,
+                  "locals": {
+                    "flight_val": 5
+                  }
+                },
+                {
+                  "after": 23,
+                  "locals": {
+                    "stealth_val": 2
+                  }
+                }
+              ],
+              "value": {
+                "craft": 2,
+                "flight": 5,
+                "stealth": 2
+              }
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 7,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "448293001c0ad996c6dbc7d3211adbfa495b3333f4dd379f7eac9c3770862427"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 8,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 9,
+          "to": "DB"
+        }
+      ],
+      "input": 507,
+      "output": 424,
+      "product": "{\n  \"prediction\": {\n    \"craft\": 2,\n    \"flight\": 5,\n    \"stealth\": 2\n  },\n  \"selected\": [\n    3,\n    4,\n    1\n  ]\n}\n",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 38615281417
+    }
+  },
+  "m4": {
+    "first": [
+      5,
+      7,
+      7
+    ],
+    "others": [
+      [
+        5,
+        7,
+        6
+      ],
+      [
+        5,
+        7,
+        8
+      ]
+    ],
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "4ff829ffef3d54e328c65553faac2ae4ab44c81ef49791bf6f52fe74284175b2"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "m4",
+            "inputs": "fe2187ac0034650ee2854b8d7c116d75eba225de7883f0c924141a7cc77a172b"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 520,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 51594933181,
+            "maximum": 720,
+            "message": {
+              "format": "python",
+              "start": "def predict(xs):\n    original, proof, final = xs\n",
+              "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls predict(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"original\",\"proof\",\"final\"],\"files\":{\"contents.md\":\"The published essay must start on page 7 or 8.\\n\",\"draft.md\":\"In the draft the essay can start on any page from 4 through 10. The first proof includes two new pages of illustrations inserted before the essay.\\n\",\"editing.md\":\"If the essay starts on page 9 or later in the first proof, shorten the foreword that precedes it by 3 pages for publication. Keep the illustrations in all cases. There are no other changes.\\n\"},\"kind\":\"design\",\"request\":\"Choose a layout for the start of the essay in our club anthology. Return only a flat JSON object with integer fields original for the start page in the draft, proof for the start page in the first proof, and final for the start page at publication.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of predict(xs). The proposed integers in field order [\"original\",\"proof\",\"final\"] may include reported outcomes. From the documents determine which fields have a unique required value given the others. For each such field compute its required integer independently from the other fields. Never use the field itself in its calculation. Return a flat Python dict with those exact field names and computed integers. Omit free choices. If none can be derived return {}. No comments or search."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 520,
+              "limit": true,
+              "output": 720,
+              "prompt": "43a1d9a63e64b2745487ce6bffd33bf5b945efb1aff094c8881aeb6be054d470",
+              "seed": 86,
+              "text": "    # The draft says: \"In the draft the essay can start on any page from 4 through 10\"\n    # The first proof adds two new pages of illustrations before the essay, so the essay starts later in the proof\n    # Specifically, if the essay starts at page p in the draft, then in the first proof it starts at page p + 2 (since two pages are inserted before)\n    # But the draft says the essay can start from 4 to 10, so original ∈ [4,10]\n    # The proof starts at original + 2, because of the two new pages inserted before the essay\n    # The editing.md says: \"If the essay starts on page 9 or later in the first proof, shorten the foreword by 3 pages\"\n    # This implies that if proof ≥ 9, then final = proof - 3\n    # Otherwise, final = proof (no change)\n    # But note: the proof start page is original + 2\n    # So if original + 2 >= 9 → original >= 7, then final = (original + 2) - 3 = original - 1\n    # Else, final = original + 2\n    # However, we are to compute only the fields that have a unique required value given the others.\n    # We must determine which fields are uniquely determined by the others.\n    \n    # Let's check: can we derive original from proof and final?\n    # Can we derive proof from original and final?\n    # Can we derive final from original and proof?\n    \n    # From draft.md: original ∈ [4,10]\n    # From editing.md: if proof ≥ 9 → final = proof - 3; else final = proof\n    # So final = proof - 3 if proof >= 9, else proof\n    \n    # But we are to compute only fields that have a unique required value given the others.\n    # We must find which field is uniquely determined by the others.\n    \n    # Case: can we determine original from proof and final?\n    # Proof = original + 2 → original = proof - 2\n    # So if proof is known, then original is known.\n    # But only if proof is in [3,12] (since original ∈ [4,10] → proof ∈ [5,12])\n    # However, the draft says original ∈ [4,10], so proof = original + 2 ∈ [6,12]\n    \n    # But the editing rule: if proof >= 9 → final = proof - 3\n    # So if we know proof and final:\n    #   if proof >= 9 → final should be proof - 3\n    #   else → final = proof\n    # So if proof >= 9 and final != proof - 3, then contradiction.\n    # But the problem says: \"determine which fields have a unique required value given the others\"\n    \n    # We are to compute only those that are uniquely determined.\n    # Let's see:\n    #   original is determined by proof: original = proof - 2\n    #   final is determined by proof: if proof >= 9 → final = proof - 3, else final = proof\n    \n    # But the problem says: \"From the documents determine which fields have a unique required value given the others\"\n    # So if we know two of them, can we"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 2
+          },
+          "event": "measure",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 6,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 2,
+            "device": "workbench/1",
+            "elapsed_ns": 66383039,
+            "inputs": "871e2aee2ce866ff60cbabe47346ab567572848e5c9c147de9e113b306c8eedf",
+            "result": {
+              "executions": 2,
+              "ok": true,
+              "trace": [
+                {
+                  "after": 2,
+                  "locals": {
+                    "final": 7,
+                    "original": 5,
+                    "proof": 7
+                  }
+                }
+              ],
+              "value": null
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 7,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0b4e9011e6a039ea4a29dfefd9f0f635ed4f5d65acaa0c4093e0439a7b706abb"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 8,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 9,
+          "to": "DB"
+        }
+      ],
+      "input": 520,
+      "output": 720,
+      "product": "{\n  \"prediction\": null,\n  \"selected\": [\n    5,\n    7,\n    7\n  ]\n}\n",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 56422689807
+    }
+  },
+  "p3": {
+    "first": [
+      5,
+      3,
+      2
+    ],
+    "others": [
+      [
+        4,
+        3,
+        2
+      ],
+      [
+        6,
+        3,
+        2
+      ],
+      [
+        5,
+        2,
+        2
+      ],
+      [
+        5,
+        4,
+        2
+      ],
+      [
+        5,
+        3,
+        3
+      ]
+    ],
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a527a55f430cf3647724e96265f4ea0aea51804e4af8aa22588ab4d2e9f2cc84"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "p3",
+            "inputs": "8282bb756610201a40e103c5045019ea7bf4e50fdefb06b3d73235d2efe90ee1"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 512,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 34997524766,
+            "maximum": 720,
+            "message": {
+              "format": "python",
+              "start": "def predict(xs):\n    start, earned, left = xs\n",
+              "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls predict(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"start\",\"earned\",\"left\"],\"files\":{\"director.md\":\"Our visitor must take home either 2 or 3 loose tokens.\\n\",\"exchange.md\":\"We trade every 5 tokens for a badge. Make as many trades as possible. Anyone who gets at least 2 badges receives 1 bonus token once at the exit, after trading is over.\\n\",\"game.md\":\"Choose a starting purse of 2 through 9 tokens and a game prize of 2 through 8 tokens. Take all the tokens together to the exchange.\\n\"},\"kind\":\"design\",\"request\":\"Plan one visit to our token exchange for a festival demonstration. Return only a flat JSON object with integer fields start for the tokens carried in, earned for the tokens won at the game and left for the loose tokens taken home.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of predict(xs). The proposed integers in field order [\"start\",\"earned\",\"left\"] may include reported outcomes. From the documents determine which fields have a unique required value given the others. For each such field compute its required integer independently from the other fields. Never use the field itself in its calculation. Return a flat Python dict with those exact field names and computed integers. Omit free choices. If none can be derived return {}. No comments or search."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 512,
+              "limit": false,
+              "output": 475,
+              "prompt": "fe1076ccc8eb5b42d18c99514f4fdc4cffe0ff74858197f8286324a2b8f3da1b",
+              "seed": 86,
+              "text": "    # From \"game.md\": Choose a starting purse of 2 through 9 tokens\n    # From \"exchange.md\": Trade every 5 tokens for a badge; anyone with at least 2 badges gets 1 bonus token\n    # From \"director.md\": Visitor takes home either 2 or 3 loose tokens\n    \n    # Loose tokens taken home: must be 2 or 3 (from director.md)\n    # So left must be 2 or 3\n    # But we are to compute only if uniquely determined by others\n    \n    # If start and earned are given, can we determine left?\n    # Left is only constrained by director.md: must be 2 or 3\n    # However, no other document ties left to start or earned directly\n    \n    # Can we determine earned from start?\n    # \"exchange.md\": trade every 5 tokens for a badge; bonus token for at least 2 badges\n    # But earned is from game, not from trading — game prize is 2 through 8 tokens\n    # So earned must be in [2,8] if game is played\n    \n    # However, no document ties earned to start or left\n    # So earned is not uniquely determined by start and left\n    \n    # Can we determine start?\n    # \"game.md\": starting purse of 2 through 9 tokens — so start ∈ [2,9]\n    # No other constraint — not uniquely determined\n    \n    # Only unique constraint: left must be 2 or 3\n    # But is it uniquely determined? Only if another field fixes it\n    \n    # If start and earned are given, can we determine left?\n    # No — left is independently constrained to 2 or 3\n    \n    # Therefore, only field with unique required value is left, but only if others fix it\n    # Since no other field constrains it, and it's binary (2 or 3), unless more info, not unique\n    \n    # But the problem says: \"which fields have a unique required value given the others\"\n    # So if given start and earned, can we determine left?\n    # Only if left is forced by rules — but no such rule ties it to start or earned\n    \n    # Thus, no field is uniquely determined by the others\n    \n    return {}\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 2
+          },
+          "event": "measure",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 6,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 2,
+            "device": "workbench/1",
+            "elapsed_ns": 68352795,
+            "inputs": "1ce31771c76089867dfa714db436744858cd7bd33948652f3c7add8e5d0c7a10",
+            "result": {
+              "executions": 2,
+              "ok": true,
+              "trace": [
+                {
+                  "after": 2,
+                  "locals": {
+                    "earned": 3,
+                    "left": 2,
+                    "start": 5
+                  }
+                }
+              ],
+              "value": {}
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 7,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "b2e0afec81a748614d5a728244967831bcbc951f8125754099a84c879a7653b6"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 8,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 9,
+          "to": "DB"
+        }
+      ],
+      "input": 512,
+      "output": 475,
+      "product": "{\n  \"prediction\": {},\n  \"selected\": [\n    5,\n    3,\n    2\n  ]\n}\n",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 39765542262
+    }
+  }
+}

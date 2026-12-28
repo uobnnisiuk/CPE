@@ -395,6 +395,7 @@ def check(era, private=None):
                     if private:
                         scripts["space-check"] = ["study_space186.py",*exams,"--e191"]
                         scripts["pilot-check"] = ["cross_predict191.py","assess",pilot,private]
+                        scripts["endpoints"] = ["study_claim191.py",private]
                 if era=="e189":
                     scripts["space"] = ["study_space186.py","--e189"]
                     if private:
