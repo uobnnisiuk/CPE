@@ -146,9 +146,15 @@ def formulate(cell,order,current,put,infer,dispatch,*,mapping=None):
     return evidence,None,previous
 
 
-def build(cell,order,current,integrate,put,infer,dispatch,*,mapping=None):
+def build(cell,order,current,integrate,put,infer,dispatch,*,mapping=None,observe=None,prompt=None):
     evidence,offer,previous = formulate(cell,order,current,put,infer,dispatch,mapping=mapping)
     if offer:
+        if getattr(cell,"style",None) in ("probe","scope"):
+            from . import candidates
+            stop = candidates.compare(cell,order,current,integrate,put,infer,dispatch,
+                                      observe,prompt,evidence,offer)
+            if stop:
+                return stop,""
         if evidence.get("current_within_model")=="sat":
             return "consistent within model",""
         adopt(offer,current,integrate,put)
@@ -193,11 +199,12 @@ def effective(order,infer,put):
     return active
 
 
-def translate(cell,order,current,integrate,put,infer,dispatch):
+def translate(cell,order,current,integrate,put,infer,dispatch,*,observe=None,prompt=None):
     notes = (effective(order,infer,put) if cell.mode=="effective" else
              interpret(order,infer,put,style=getattr(cell,"style",None)))
     if not notes:
         return None,""
     if notes["route"]=="given" and read_design(order,current()["text"]):
         return "direct assignment proposed",""
-    return build(cell,order,current,integrate,put,infer,dispatch,mapping=notes)
+    return build(cell,order,current,integrate,put,infer,dispatch,mapping=notes,
+                 observe=observe,prompt=prompt)

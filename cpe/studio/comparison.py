@@ -15,7 +15,7 @@ ARMS = {size + label: (size, method) for size in DEVICES
                               ("free", "atelier"), ("trans", "translate"))}
 OPERATING = {
     size+style+block: (size,style,seed)
-    for size,styles in (("base",("free","visible","plain","work","trait","phase")),
+    for size,styles in (("base",("free","visible","plain","work","trait","phase","probe","scope")),
                         ("mid",("plain","phase")),("large",("plain",)))
     for style in styles for block,seed in (("a",71),("b",83))
 }

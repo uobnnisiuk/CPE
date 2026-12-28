@@ -1,0 +1,97 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from cpe.plant import decode, encode, read, version
+from cpe.studio import candidates, operating
+from cpe.studio.comparison import Comparison
+from cpe.studio.runtime import adapter, produce, verify
+
+
+class CandidateTests(unittest.TestCase):
+    def test_choices(self):
+        order = dict(fields=["x","y"])
+        result = dict(status="sat",model={"x":1,"y":2},alternative={"x":3,"y":True})
+        self.assertEqual(candidates.choices(order,'{"x":1}',result),{"model":result["model"]})
+        self.assertEqual(candidates.choices(order,'{"x":0,"y":1}',dict(status="unknown")),
+                         {"current":{"x":0,"y":1}})
+        for invalid in (0,1,"False",None,{},[True]):
+            self.assertIsNone(candidates.boolean(dict(ok=True,value=invalid)))
+        self.assertIsNone(candidates.boolean(dict(ok=False,value=True)))
+
+    def test_decision(self):
+        yes, no = dict(compliant=True), dict(compliant=False)
+        for first,other,label in [(yes,no,"model"),(no,yes,"alternative"),
+                                  (yes,yes,"model"),(no,no,"none"),(no,None,None),
+                                  (None,yes,None),(dict(failure=True),yes,None)]:
+            self.assertEqual(candidates.decide(dict(current=no,model=first,alternative=other)),label)
+        self.assertEqual(candidates.decide(dict(current=yes,model=yes,alternative=yes)),"current")
+        self.assertIsNone(candidates.decide({}))
+
+    def run_case(self,answers,mode="baseprobea"):
+        order = dict(kind="design",request="Send an integer consistent with the note.",
+                     fields=["x"],files={"note.md":"Choose the only even number from 1 to 3."})
+        device = adapter(mode)
+        messages = []
+        def generate(message, limit, seed, timeout):
+            messages.append(message)
+            return dict(text=answers[len(messages)-1],input=100,output=15,
+                        prompt=version(device.prompt(message)),limit=False,seed=seed)
+        with TemporaryDirectory() as tmp, patch.object(Comparison,"__enter__",return_value=device), \
+                patch.object(Comparison,"__exit__",return_value=False), \
+                patch.object(device,"count",return_value=100), \
+                patch.object(device,"generate",side_effect=generate):
+            root = Path(tmp)/"cell"
+            raw = encode(order)
+            stats = produce(root,raw,mode)
+            self.assertEqual(stats["calls"],len(answers))
+            self.assertEqual(stats["status"],"Review")
+            self.assertEqual(stats,verify(root,raw,mode))
+            data = decode(read(root/"runs/job/g3.json"))["material"]
+            return decode(data["current"].encode()),messages,data
+
+    start = ['{"x":0}', '{"route":"solve","meaning":"NOTE_MARKER","relations":"positive"}']
+    two = 'or (= x 1) (= x 2)))'
+    checker = '    return x == 2'
+
+    def test_install_and_keep(self):
+        for mode in ("baseprobea","basescopeb"):
+            for start in ('{"x":0}','{"x":2}'):
+                row,m,data = self.run_case([start,self.start[1],self.two,self.checker],mode)
+                self.assertEqual(row,dict(x=2))
+                self.assertEqual(len(data["attempts"]),1 if start=='{"x":2}' else 2)
+                self.assertEqual(m[1]["text"].startswith(operating.SCOPE["roles"]),mode=="basescopeb")
+                self.assertNotIn("NOTE_MARKER",m[3]["text"])
+                self.assertNotIn(self.two,m[3]["text"])
+                self.assertNotIn(start,m[3]["text"])
+                self.assertEqual(sum(r["kind"]=="measurement" for r in data["trial_graph"]["nodes"].values()),
+                                 2 if start=='{"x":2}' else 3)
+
+    def test_rebuild_and_retest(self):
+        for result,expected in [(2,2),(3,0)]:
+            row,m,data = self.run_case(self.start+['or (= x 1) (= x 3)))',self.checker,
+                                                   '(= x '+str(result)+'))'])
+            self.assertEqual(row,dict(x=expected))
+            self.assertNotIn("NOTE_MARKER",m[4]["text"])
+            self.assertNotIn("assert (or",m[4]["text"])
+            self.assertIn("fallible",m[4]["text"])
+            self.assertEqual(sum(r["kind"]=="comparison" for r in data["trial_graph"]["nodes"].values()),2)
+
+    def test_skip_unique_or_given(self):
+        for tail in [[self.start[1],'= x 2))'],
+                     ['{"route":"given","meaning":"literal","relations":"given"}']]:
+            row,_,data = self.run_case(['{"x":2}']+tail)
+            self.assertEqual(row,dict(x=2))
+            self.assertEqual(len(data["attempts"]),1)
+
+    def test_budget_and_failed_contract(self):
+        row,_,data = self.run_case(self.start+['= x','< 1 0))',self.two])
+        self.assertEqual(len(data["attempts"]),2)
+        self.assertTrue(any(n["kind"]=="comparison-skipped" for n in data["trial_graph"]["nodes"].values()))
+        original,_,_ = self.run_case(self.start+[self.two],"baseplaina")
+        for bad in ("    return 1","    return x/0"):
+            row,_,data = self.run_case(self.start+[self.two,bad])
+            self.assertEqual(row,original)
+            self.assertTrue(any(n["kind"]=="comparison" and n["value"]["choice"] is None
+                                for n in data["trial_graph"]["nodes"].values()))

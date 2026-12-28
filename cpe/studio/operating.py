@@ -14,8 +14,18 @@ WORK = {
 }
 
 
+SCOPE = {
+    "roles": ("For any conditional rule derive what it affects, when it triggers, how often, "
+              "and whether it adds to or replaces a normal term. Preserve unaffected terms."),
+    "constraints": ("Recheck scope against the sources. For each conditional effect encode both "
+                    "branches, using the state at the trigger. Keep all unaffected relationships."),
+}
+
+
 def condition(style, step, message):
-    if step not in WORK or style in ("plain", "free", "visible"):
+    if step not in WORK or style in ("plain", "free", "visible", "probe"):
         return message
+    if style=="scope":
+        return dict(message,text=SCOPE[step]+"\n"+message["text"]) if step in SCOPE else message
     prefix = {"work": WORK[step], "trait": TRAIT, "phase": TRAIT if step=="roles" else EXECUTION}[style]
     return dict(message, text=prefix+"\n"+message["text"])

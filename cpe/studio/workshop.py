@@ -319,7 +319,8 @@ def run(cell, order, infer, dispatch, exercise):
         if outcome:
             end = outcome
     elif cell.mode in ("translate","effective"):
-        outcome,focus = designs.translate(cell,order,current,integrate,put,infer,dispatch)
+        outcome,focus = designs.translate(cell,order,current,integrate,put,infer,dispatch,
+                                         observe=observe,prompt=experiment_prompt)
         if outcome:
             end = outcome
     elif cell.mode=="synthesize":

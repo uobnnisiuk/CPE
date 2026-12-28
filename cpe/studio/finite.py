@@ -123,6 +123,11 @@ def adapter(fields):
     # Names already passed design.validate. Never interpolate source text or values.
     head = ('def probe(xs):\n    return {"feasible": accepts(xs)}\n\n'
             'def accepts(xs):\n')
+    return head+unpack(fields)
+
+
+def unpack(fields):
+    head = ""
     if all(k.isidentifier() and not keyword.iskeyword(k) and
            k not in ("probe","accepts","xs") for k in fields):
         head += "    "+", ".join(fields)+("," if len(fields)==1 else "")+" = xs\n"
