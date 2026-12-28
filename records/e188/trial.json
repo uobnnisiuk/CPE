@@ -1,0 +1,2403 @@
+{
+  "m2-a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "ed82e7ea84b4e00756c50ffeb32beb8e38a9528d10da40fa0ce8c68e24921c25"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "m2-a",
+          "inputs": "b2fbc917687bc4a2ba26d6bf51f470192149867839797c85debf50f5a7665859"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 520,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 23187120585,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def rules(xs):\n    jurors, advocates, reporters = xs\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls rules(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"jurors\",\"advocates\",\"reporters\"],\"files\":{\"class.md\":\"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\\n\",\"press.md\":\"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\\n\",\"roles.md\":\"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\\n\"},\"kind\":\"design\",\"request\":\"Choose the group sizes for our mock trial. Return only a flat JSON object with integer fields jurors, advocates and reporters for the numbers of students in those roles.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of rules(xs). From the original documents invent separate properties that a proposed design must satisfy. For each property imagine changing the proposal so just that property fails. Return a flat dict of short property names to Python booleans, same keys on every call. Input integers in order [\"jurors\",\"advocates\",\"reporters\"]. Derive what actually happens. Check reported results and required outcomes separately. Encode exact whole-design obligations even when stated in words. A replacement overrides the normal rule only where applicable. Consider every source. No search, examples, comments or early rejection."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 520,
+            "limit": false,
+            "output": 298,
+            "prompt": "83f5326f0007ed883c8845b219bc49d53492834ce724767b676eb08bc7a27d0f",
+            "seed": 75,
+            "text": "    # Check juror count: must be 8 to 11 inclusive\n    juror_in_range = 8 <= jurors <= 11\n    \n    # Check advocates: must be 3 to 7 inclusive\n    advocate_in_range = 3 <= advocates <= 7\n    \n    # Check reporters: normally 1 or 2, but press.md says for jury >=10, need 3 or 4\n    normal_reporters = (reporters == 1) or (reporters == 2)\n    press_condition = jurors >= 10\n    press_reporter_requirement = (reporters == 3) or (reporters == 4)\n    press_reporter_valid = (press_condition and press_reporter_requirement) or (not press_condition and normal_reporters)\n    \n    # Must have more advocates than reporters\n    more_advocates_than_reporters = advocates > reporters\n    \n    # From class.md: exactly one role per student, so total students = jurors + advocates + reporters\n    # No mention of total, but must satisfy all constraints\n    \n    # Final property checks:\n    result = {\n        \"juror_count_in_range\": juror_in_range,\n        \"advocate_count_in_range\": advocate_in_range,\n        \"reporter_count_normal_or_press\": press_reporter_valid,\n        \"advocates_greater_than_reporters\": more_advocates_than_reporters\n    }\n    return result\n"
+          },
+          "seed": 75,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "finite-product/1",
+          "elapsed_ns": 67229487,
+          "inputs": "9ab74dc81ad007fa5d0ea04b1b1cea3d2c94e989ed58e8703ba2779f075e4ab4",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                8,
+                3,
+                1
+              ],
+              "hits": {
+                "advocate_count_in_range": 80,
+                "advocates_greater_than_reporters": 68,
+                "juror_count_in_range": 80,
+                "kept": 34,
+                "reporter_count_normal_or_press": 40
+              },
+              "matched": 34,
+              "visited": 80
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 69869288,
+          "inputs": "e586ecbef342084d14bed95970424c2d8b48bd12740650828cfcef83e0b23199",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "items": {
+                    "advocate_count_in_range": true,
+                    "advocates_greater_than_reporters": true,
+                    "juror_count_in_range": true,
+                    "reporter_count_normal_or_press": true
+                  }
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "prior": true
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "items": {
+                    "advocate_count_in_range": true,
+                    "advocates_greater_than_reporters": true,
+                    "juror_count_in_range": true,
+                    "kept": true,
+                    "reporter_count_normal_or_press": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "advocate_count_in_range": true,
+              "advocates_greater_than_reporters": true,
+              "juror_count_in_range": true,
+              "kept": true,
+              "reporter_count_normal_or_press": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "finite-product/1",
+          "elapsed_ns": 65374247,
+          "inputs": "53ff936af79f083df49ad075a67792a527186d54b0ba864529392074ee211d2d",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": null,
+              "hits": {
+                "difference": 0
+              },
+              "matched": 0,
+              "visited": 80
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "finite-product/1",
+          "elapsed_ns": 71318971,
+          "inputs": "b9277c55906e718c21efad9acefa556aac79d0173f24af9cb98cb59c3e15eac7",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": null,
+              "hits": {
+                "difference": 0
+              },
+              "matched": 0,
+              "visited": 80
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "c65076e6c5e7e2ec3e27927622eac2df0676f4f2ed21a3065170e42ac916ad03"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 14,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 15,
+        "to": "DB"
+      }
+    ],
+    "input": 520,
+    "output": 298,
+    "product": "{\n  \"lane\": \"axes\",\n  \"report\": {\n    \"baseline\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        8,\n        3,\n        1\n      ]\n    },\n    \"checker\": \"37a7a7fb7bef8f1e6e7bffa6532e883cd0fcf76b9aae02b05645f285b5db5272\",\n    \"domain\": \"7f5e97aa7e454168e9f1868791395616af8e223ea3445d4481488d64c8ebccf3\",\n    \"first\": [\n      8,\n      3,\n      1\n    ],\n    \"joint\": {\n      \"first\": [\n        8,\n        3,\n        1\n      ],\n      \"hits\": {\n        \"advocate_count_in_range\": 80,\n        \"advocates_greater_than_reporters\": 68,\n        \"juror_count_in_range\": 80,\n        \"kept\": 34,\n        \"reporter_count_normal_or_press\": 40\n      },\n      \"matched\": 34,\n      \"visited\": 80\n    },\n    \"pairs\": {\n      \"excluded\": null,\n      \"one\": null\n    },\n    \"prior\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        8,\n        3,\n        1\n      ]\n    },\n    \"reference\": [\n      8,\n      3,\n      1\n    ],\n    \"rules\": \"a99e30c8343b663ea7cd8b482fb256cbe3165519e4395b65f4d5716ef9f4adeb\",\n    \"selected\": [\n      8,\n      3,\n      1\n    ]\n  }\n}\n",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 75,
+    "wall_ns": 30871393652
+  },
+  "m2-b": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "432ebe99261a8a3c97ece23af4a4d4c6611f0e864ae7d56e99aef0adaf3c2a29"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "m2-b",
+          "inputs": "b2fbc917687bc4a2ba26d6bf51f470192149867839797c85debf50f5a7665859"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 520,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 28778184877,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def rules(xs):\n    jurors, advocates, reporters = xs\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls rules(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"jurors\",\"advocates\",\"reporters\"],\"files\":{\"class.md\":\"Assign each of the 17 students exactly one role. There must be more advocates than reporters.\\n\",\"press.md\":\"For juries of 10 or more, the press team needs 3 or 4 reporters instead. All ranges include both endpoints.\\n\",\"roles.md\":\"The jury can have 8 to 11 students. Allow 3 to 7 advocates. Normally the press team needs 1 or 2 reporters.\\n\"},\"kind\":\"design\",\"request\":\"Choose the group sizes for our mock trial. Return only a flat JSON object with integer fields jurors, advocates and reporters for the numbers of students in those roles.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of rules(xs). From the original documents invent separate properties that a proposed design must satisfy. For each property imagine changing the proposal so just that property fails. Return a flat dict of short property names to Python booleans, same keys on every call. Input integers in order [\"jurors\",\"advocates\",\"reporters\"]. Derive what actually happens. Check reported results and required outcomes separately. Encode exact whole-design obligations even when stated in words. A replacement overrides the normal rule only where applicable. Consider every source. No search, examples, comments or early rejection."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 520,
+            "limit": false,
+            "output": 377,
+            "prompt": "83f5326f0007ed883c8845b219bc49d53492834ce724767b676eb08bc7a27d0f",
+            "seed": 87,
+            "text": "    # Check juror count: must be 8 to 11 inclusive\n    juror_valid = 8 <= jurors <= 11\n    \n    # Check advocate count: must be 3 to 7 inclusive\n    advocate_valid = 3 <= advocates <= 7\n    \n    # Check reporter count: normally 1 or 2, but with jury >=10, need 3 or 4\n    normal_reporter_valid = (reporters == 1 or reporters == 2)\n    large_jury_reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4))\n    \n    # Overall reporter requirement: if jury >=10, then must be 3 or 4; otherwise, 1 or 2\n    reporter_valid = (jurors >= 10 and (reporters == 3 or reporters == 4)) or (jurors < 10 and (reporters == 1 or reporters == 2))\n    \n    # Must have more advocates than reporters\n    advocate_more_than_reporter = advocates > reporters\n    \n    # Total students: must be at least 17? No — the assignment says \"assign each of the 17 students exactly one role\" — so total must be 17\n    total_valid = jurors + advocates + reporters == 17\n    \n    return {\n        \"juror_count_in_range\": juror_valid,\n        \"advocate_count_in_range\": advocate_valid,\n        \"reporter_count_normal\": normal_reporter_valid,\n        \"reporter_count_large_jury\": large_jury_reporter_valid,\n        \"reporter_requirement_met\": reporter_valid,\n        \"advocates_greater_than_reporters\": advocate_more_than_reporter,\n        \"total_students_is_17\": total_valid\n    }\n"
+          },
+          "seed": 87,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "finite-product/1",
+          "elapsed_ns": 69360757,
+          "inputs": "4a86eb9dfaba0cb48c20bae2804b7d12471675b65e84cd9fb7782642aba6d46d",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": null,
+              "hits": {
+                "advocate_count_in_range": 80,
+                "advocates_greater_than_reporters": 68,
+                "juror_count_in_range": 80,
+                "kept": 34,
+                "reporter_count_large_jury": 20,
+                "reporter_count_normal": 40,
+                "reporter_requirement_met": 40,
+                "total_students_is_17": 14
+              },
+              "matched": 0,
+              "visited": 80
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 70745736,
+          "inputs": "d5426c8dfb6bacc655c56c794809e3329afc9056402360676d56336f216256e4",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 5,
+                "locals": {
+                  "prior": true
+                }
+              }
+            ],
+            "value": {
+              "advocate_count_in_range": true,
+              "advocates_greater_than_reporters": true,
+              "juror_count_in_range": true,
+              "kept": true,
+              "reporter_count_large_jury": false,
+              "reporter_count_normal": true,
+              "reporter_requirement_met": true,
+              "total_students_is_17": false
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "finite-product/1",
+          "elapsed_ns": 72260375,
+          "inputs": "708df638357ab37a4208798c99772b048756936db6a8e57f938efbf831a6bbdd",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                8,
+                7,
+                2
+              ],
+              "hits": {
+                "difference": 4
+              },
+              "matched": 4,
+              "visited": 80
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "workbench/1",
+          "elapsed_ns": 69817864,
+          "inputs": "20a38b2d8c97df5b008fb7ab01a9131a829b40fc4cc320c6242eb39054bdac7e",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 5,
+                "locals": {
+                  "prior": true
+                }
+              }
+            ],
+            "value": {
+              "advocate_count_in_range": true,
+              "advocates_greater_than_reporters": true,
+              "juror_count_in_range": true,
+              "kept": true,
+              "reporter_count_large_jury": false,
+              "reporter_count_normal": true,
+              "reporter_requirement_met": true,
+              "total_students_is_17": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 6
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 14,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 6,
+          "device": "finite-product/1",
+          "elapsed_ns": 66370703,
+          "inputs": "1124dbe0a455cf3e8af03d21a2c47f34e93b9d29d03f3748193ec3ae414c38ca",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": null,
+              "hits": {
+                "difference": 0
+              },
+              "matched": 0,
+              "visited": 80
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 15,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "fdbc83b789cdee14b9fd3553465b73bfbe7eb6909c1fbbcf02629461766b0140"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 16,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 17,
+        "to": "DB"
+      }
+    ],
+    "input": 520,
+    "output": 377,
+    "product": "{\n  \"lane\": \"axes\",\n  \"report\": {\n    \"baseline\": {\n      \"failed\": [\n        \"reporter_count_large_jury\",\n        \"total_students_is_17\"\n      ],\n      \"kept\": true,\n      \"xs\": [\n        8,\n        3,\n        1\n      ]\n    },\n    \"checker\": \"dce29be378218737be8cb2cb18d9df0dfc39ad0905251fc888bbe1b85f930680\",\n    \"domain\": \"7f5e97aa7e454168e9f1868791395616af8e223ea3445d4481488d64c8ebccf3\",\n    \"first\": [\n      8,\n      3,\n      1\n    ],\n    \"joint\": {\n      \"first\": null,\n      \"hits\": {\n        \"advocate_count_in_range\": 80,\n        \"advocates_greater_than_reporters\": 68,\n        \"juror_count_in_range\": 80,\n        \"kept\": 34,\n        \"reporter_count_large_jury\": 20,\n        \"reporter_count_normal\": 40,\n        \"reporter_requirement_met\": 40,\n        \"total_students_is_17\": 14\n      },\n      \"matched\": 0,\n      \"visited\": 80\n    },\n    \"pairs\": {\n      \"excluded\": null,\n      \"one\": {\n        \"failed\": [\n          \"reporter_count_large_jury\"\n        ],\n        \"kept\": true,\n        \"xs\": [\n          8,\n          7,\n          2\n        ]\n      }\n    },\n    \"prior\": {\n      \"failed\": [\n        \"reporter_count_large_jury\",\n        \"total_students_is_17\"\n      ],\n      \"kept\": true,\n      \"xs\": [\n        8,\n        3,\n        1\n      ]\n    },\n    \"reference\": [\n      8,\n      3,\n      1\n    ],\n    \"rules\": \"2bf9bfbd50fb653561e0396f5259238f1f52c08a7fb4354f3624d2fc0f4c9bcc\",\n    \"selected\": [\n      8,\n      3,\n      1\n    ]\n  }\n}\n",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 87,
+    "wall_ns": 33854177174
+  },
+  "m3-a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "13b1ac0e5e441a252a2efc22206ee5b1429e4a7f53b04efe8ceaf9e0d58ca33f"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "m3-a",
+          "inputs": "9cff15685cbd51fc59368a01e0b9eebd4aa5bee230ef4c2cd9432c88a1f3447a"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 526,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 30257999652,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def rules(xs):\n    flight, stealth, craft = xs\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls rules(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"flight\",\"stealth\",\"craft\"],\"files\":{\"costs.md\":\"Each rank of flight costs 2 points, each rank of stealth costs 1 point and each rank of craft costs 3 points.\\n\",\"guild.md\":\"Scouts with at least 4 ranks of flight get a single discount of 2 points on their whole training bill. The spending target applies after the discount.\\n\",\"scout.md\":\"A scout spends exactly 18 training points. Flight and stealth must add up to exactly 7 ranks. Each skill has 1 to 6 ranks inclusive.\\n\"},\"kind\":\"design\",\"request\":\"Create a scout for our tabletop campaign. Return only a flat JSON object with integer fields flight, stealth and craft for the ranks of the three skills.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of rules(xs). From the original documents invent separate properties that a proposed design must satisfy. For each property imagine changing the proposal so just that property fails. Return a flat dict of short property names to Python booleans, same keys on every call. Input integers in order [\"flight\",\"stealth\",\"craft\"]. Derive what actually happens. Check reported results and required outcomes separately. Encode exact whole-design obligations even when stated in words. A replacement overrides the normal rule only where applicable. Consider every source. No search, examples, comments or early rejection."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 526,
+            "limit": false,
+            "output": 401,
+            "prompt": "3e61aa7dc8eb6245236fa689f7e698f4a979a8e742e863f6a1f6c23d6f470a1b",
+            "seed": 75,
+            "text": "    # Check flight cost: each rank costs 2 points\n    flight_cost = flight * 2\n    # Check stealth cost: each rank costs 1 point\n    stealth_cost = stealth * 1\n    # Check craft cost: each rank costs 3 points\n    craft_cost = craft * 3\n    # Total training cost before discount\n    total_cost_before_discount = flight_cost + stealth_cost + craft_cost\n    \n    # Apply scout rule: flight + stealth must be exactly 7\n    flight_stealth_sum = flight + stealth\n    \n    # Scout spends exactly 18 training points\n    total_spent = flight_cost + stealth_cost + craft_cost\n    \n    # Discount condition: scouts with at least 4 ranks of flight get 2-point discount\n    discount_applies = flight >= 4\n    discount_amount = 2 if discount_applies else 0\n    total_cost_after_discount = total_cost_before_discount - discount_amount\n    \n    # Check if total spent is exactly 18 (after discount, because spending target applies after discount)\n    actual_spent = total_cost_after_discount\n    \n    # Required: flight + stealth == 7\n    property_flight_stealth_sum = flight_stealth_sum == 7\n    \n    # Required: total spent (after discount) == 18\n    property_total_spent = actual_spent == 18\n    \n    # Required: each skill has 1 to 6 ranks inclusive\n    property_valid_ranks = (\n        1 <= flight <= 6 and\n        1 <= stealth <= 6 and\n        1 <= craft <= 6\n    )\n    \n    # Return a flat dict of property names to booleans\n    return {\n        \"flight_plus_stealth_is_7\": property_flight_stealth_sum,\n        \"total_spent_is_18\": property_total_spent,\n        \"all_ranks_in_range\": property_valid_ranks\n    }\n"
+          },
+          "seed": 75,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "finite-product/1",
+          "elapsed_ns": 85663424,
+          "inputs": "e8618a7382dcb00343df2e83f8c413e72acb62415412ce63de2413169f9964b6",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                2,
+                5,
+                3
+              ],
+              "hits": {
+                "all_ranks_in_range": 216,
+                "flight_plus_stealth_is_7": 147,
+                "kept": 1,
+                "total_spent_is_18": 24
+              },
+              "matched": 1,
+              "visited": 3087
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 75260994,
+          "inputs": "561bc6fe2afbf22a971b3bcfbc4c3249761641ae83e1cc2dbc622b33e3adfafb",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "items": {
+                    "all_ranks_in_range": true,
+                    "flight_plus_stealth_is_7": true,
+                    "total_spent_is_18": true
+                  }
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "prior": true
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "items": {
+                    "all_ranks_in_range": true,
+                    "flight_plus_stealth_is_7": true,
+                    "kept": true,
+                    "total_spent_is_18": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "all_ranks_in_range": true,
+              "flight_plus_stealth_is_7": true,
+              "kept": true,
+              "total_spent_is_18": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "finite-product/1",
+          "elapsed_ns": 85390899,
+          "inputs": "ef6b8237c8f1068e17c1dd0e19a74d9fcaac8a7c0fecf39c7f94c32eb974bc88",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": null,
+              "hits": {
+                "difference": 0
+              },
+              "matched": 0,
+              "visited": 3087
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "finite-product/1",
+          "elapsed_ns": 87783214,
+          "inputs": "e993186602c9712ebb32c5878a6d61269e86f32f1a057c9310d0fdb2c5af2872",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                4,
+                3,
+                3
+              ],
+              "hits": {
+                "difference": 1
+              },
+              "matched": 1,
+              "visited": 3087
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 6
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 14,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 6,
+          "device": "workbench/1",
+          "elapsed_ns": 66349207,
+          "inputs": "d9b2c70caaae516a18fdcd8d267918232586814d70ec79f11915421c67448c25",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "items": {
+                    "all_ranks_in_range": true,
+                    "flight_plus_stealth_is_7": true,
+                    "total_spent_is_18": true
+                  }
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "prior": false
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "items": {
+                    "all_ranks_in_range": true,
+                    "flight_plus_stealth_is_7": true,
+                    "kept": false,
+                    "total_spent_is_18": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "all_ranks_in_range": true,
+              "flight_plus_stealth_is_7": true,
+              "kept": false,
+              "total_spent_is_18": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 15,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "563ab69297baf242f49c88ee5b6172ba66cc805b3e015fc0d21bbe9808ee66ad"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 16,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 17,
+        "to": "DB"
+      }
+    ],
+    "input": 526,
+    "output": 401,
+    "product": "{\n  \"lane\": \"axes\",\n  \"report\": {\n    \"baseline\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        2,\n        5,\n        3\n      ]\n    },\n    \"checker\": \"b6511a18e3b83b214f489f30710e1da2bcf85d1ae5f5adc7d7dee8e30b147c08\",\n    \"domain\": \"86d45a70c1e82bb871f6e21d3897b66aaae9b7e8a54cdc742a47e7774a0f8fa6\",\n    \"first\": [\n      2,\n      5,\n      3\n    ],\n    \"joint\": {\n      \"first\": [\n        2,\n        5,\n        3\n      ],\n      \"hits\": {\n        \"all_ranks_in_range\": 216,\n        \"flight_plus_stealth_is_7\": 147,\n        \"kept\": 1,\n        \"total_spent_is_18\": 24\n      },\n      \"matched\": 1,\n      \"visited\": 3087\n    },\n    \"pairs\": {\n      \"excluded\": {\n        \"failed\": [],\n        \"kept\": false,\n        \"xs\": [\n          4,\n          3,\n          3\n        ]\n      },\n      \"one\": null\n    },\n    \"prior\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        2,\n        5,\n        3\n      ]\n    },\n    \"reference\": [\n      2,\n      5,\n      3\n    ],\n    \"rules\": \"fcfc1a28389d81156cef9834743a252bba7fd4b48a4ad877cfd2f6faca76002f\",\n    \"selected\": [\n      2,\n      5,\n      3\n    ]\n  }\n}\n",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 75,
+    "wall_ns": 35457173327
+  },
+  "m4-a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "a69cf36527a8f9395298625cd0bd8eb37e183bd0be0c87f4ca26955eb0534105"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "m4-a",
+          "inputs": "56132d4da67e924adcde860199362a090b386115452623f79de6c21093e1b42b"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 539,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 34843271250,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def rules(xs):\n    original, proof, final = xs\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls rules(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"original\",\"proof\",\"final\"],\"files\":{\"contents.md\":\"The published essay must start on page 7 or 8.\\n\",\"draft.md\":\"In the draft the essay can start on any page from 4 through 10. The first proof includes two new pages of illustrations inserted before the essay.\\n\",\"editing.md\":\"If the essay starts on page 9 or later in the first proof, shorten the foreword that precedes it by 3 pages for publication. Keep the illustrations in all cases. There are no other changes.\\n\"},\"kind\":\"design\",\"request\":\"Choose a layout for the start of the essay in our club anthology. Return only a flat JSON object with integer fields original for the start page in the draft, proof for the start page in the first proof, and final for the start page at publication.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of rules(xs). From the original documents invent separate properties that a proposed design must satisfy. For each property imagine changing the proposal so just that property fails. Return a flat dict of short property names to Python booleans, same keys on every call. Input integers in order [\"original\",\"proof\",\"final\"]. Derive what actually happens. Check reported results and required outcomes separately. Encode exact whole-design obligations even when stated in words. A replacement overrides the normal rule only where applicable. Consider every source. No search, examples, comments or early rejection."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 539,
+            "limit": false,
+            "output": 456,
+            "prompt": "d82594712a1f688b0c2b4b077b1798586efad2c33eadede236f46d1196dc659f",
+            "seed": 75,
+            "text": "    # Extract constraints from the problem statement and derive required properties\n    \n    # Property: original must be between 4 and 10 inclusive (draft constraints)\n    prop_original_in_range = 4 <= original <= 10\n    \n    # Property: proof start page is original + 2 pages (due to two new pages inserted before essay)\n    # The draft says \"the first proof includes two new pages of illustrations inserted before the essay\"\n    # So, the essay starts at original + 2 in the proof\n    proof_from_original = original + 2\n    prop_proof_correct = proof == proof_from_original\n    \n    # Property: if the essay starts on page 9 or later in the first proof, then foreword is shortened by 3 pages\n    # But the final publication must reflect that change only if the proof start is >= 9\n    # The final start page is determined by whether the foreword was shortened\n    # However, the problem states: \"If the essay starts on page 9 or later in the first proof, shorten the foreword\"\n    # So, if proof >= 9, then the final start page should be original + 2 - 3 = original - 1\n    # But only if the foreword is shortened — and that only happens when proof >= 9\n    \n    # Check if the final page is derived correctly from the rule:\n    # If proof >= 9, then final = original - 1 (because foreword shortened by 3 pages)\n    # Otherwise, final = proof (since no change)\n    \n    # Compute expected final based on rules\n    if proof >= 9:\n        expected_final = original - 1\n    else:\n        expected_final = proof\n    \n    prop_final_correct = final == expected_final\n    \n    # Property: illustrations are kept in all cases — so no change to the start page due to illustrations\n    # This is already handled by the proof and original logic — no independent property needed\n    \n    # Return a flat dict of property names to booleans\n    return {\n        \"original_in_range\": prop_original_in_range,\n        \"proof_correct\": prop_proof_correct,\n        \"final_correct\": prop_final_correct\n    }\n"
+          },
+          "seed": 75,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "finite-product/1",
+          "elapsed_ns": 73071206,
+          "inputs": "8ddc0ece42c69e23b0618ee85653f1bf17e95fc30ea8bbb66a0285c9d70a2eb4",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                4,
+                6,
+                6
+              ],
+              "hits": {
+                "final_correct": 48,
+                "kept": 3,
+                "original_in_range": 336,
+                "proof_correct": 42
+              },
+              "matched": 3,
+              "visited": 336
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 71104109,
+          "inputs": "cf6d72ccb2228861762a26238c5ab553b9e27e086d3a63b5df923e1920db07b9",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "items": {
+                    "final_correct": true,
+                    "original_in_range": true,
+                    "proof_correct": true
+                  }
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "prior": true
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "items": {
+                    "final_correct": true,
+                    "kept": true,
+                    "original_in_range": true,
+                    "proof_correct": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "final_correct": true,
+              "kept": true,
+              "original_in_range": true,
+              "proof_correct": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "finite-product/1",
+          "elapsed_ns": 76523151,
+          "inputs": "a3915dd9bac2dc13bc200f2c03e69e41e4ad26919c12008213a2a2132598bee9",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": null,
+              "hits": {
+                "difference": 0
+              },
+              "matched": 0,
+              "visited": 336
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "finite-product/1",
+          "elapsed_ns": 76966239,
+          "inputs": "cada78a1e1b1d9f86c99c976ae80cb3877d2cf0504e5072a4a230e278dd57f9f",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                7,
+                9,
+                6
+              ],
+              "hits": {
+                "difference": 4
+              },
+              "matched": 4,
+              "visited": 336
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 6
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 14,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 6,
+          "device": "workbench/1",
+          "elapsed_ns": 70038072,
+          "inputs": "5de4712bf24ec242e2f6e6718efd87eb6c4da90e7df5851f7bf2804ecf9e70ee",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "items": {
+                    "final_correct": true,
+                    "original_in_range": true,
+                    "proof_correct": true
+                  }
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "prior": false
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "items": {
+                    "final_correct": true,
+                    "kept": false,
+                    "original_in_range": true,
+                    "proof_correct": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "final_correct": true,
+              "kept": false,
+              "original_in_range": true,
+              "proof_correct": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 15,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "caac35a8ecbba5a09cdea3bcfe104c8f47b564088d6d650deeca9923d066852b"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 16,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 17,
+        "to": "DB"
+      }
+    ],
+    "input": 539,
+    "output": 456,
+    "product": "{\n  \"lane\": \"axes\",\n  \"report\": {\n    \"baseline\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        4,\n        6,\n        6\n      ]\n    },\n    \"checker\": \"719cb485a16e8d9d2bdee10309381a973838e89dcc519050a35ccb4775045ad5\",\n    \"domain\": \"d937b664f9b705c488abc86134bd7e45626c512fadf8b770a61b130912b58d54\",\n    \"first\": [\n      4,\n      6,\n      6\n    ],\n    \"joint\": {\n      \"first\": [\n        4,\n        6,\n        6\n      ],\n      \"hits\": {\n        \"final_correct\": 48,\n        \"kept\": 3,\n        \"original_in_range\": 336,\n        \"proof_correct\": 42\n      },\n      \"matched\": 3,\n      \"visited\": 336\n    },\n    \"pairs\": {\n      \"excluded\": {\n        \"failed\": [],\n        \"kept\": false,\n        \"xs\": [\n          7,\n          9,\n          6\n        ]\n      },\n      \"one\": null\n    },\n    \"prior\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        4,\n        6,\n        6\n      ]\n    },\n    \"reference\": [\n      4,\n      6,\n      6\n    ],\n    \"rules\": \"8bcd6bfd4ef73d13760753cadaa5e92622f79d0d4d50fc50af5561042d8620e8\",\n    \"selected\": [\n      4,\n      6,\n      6\n    ]\n  }\n}\n",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 75,
+    "wall_ns": 40007631481
+  },
+  "n1-a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "10da832be0196d244c3e470d1585279c7ee36f73d55ab2595c9e79cadc0f2a9d"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "n1-a",
+          "inputs": "039e2a46cc8549a9ae0f960f8e4db943de430c4f1687daca9cd2011e0ef18652"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 546,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 25623025445,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def rules(xs):\n    berry, custard, almond = xs\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls rules(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"berry\",\"custard\",\"almond\"],\"files\":{\"bakery.md\":\"We sell whole boxes only. Berry boxes contain 4 pastries each, custard boxes contain 6 each and almond boxes contain 5 each. You can order 1 to 7 boxes of each flavor, inclusive.\\n\",\"fridge.md\":\"All berry and custard boxes must fit in the fridge at the same time. It holds at most 7 boxes. Almond boxes go on a shelf.\\n\",\"reception.md\":\"We need exactly 44 pastries in total. Order all three flavors. We want more boxes of berry than boxes of custard.\\n\"},\"kind\":\"design\",\"request\":\"Choose one pastry order for our school reception. Return only a flat JSON object with integer fields berry, custard and almond for the number of boxes of each flavor.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of rules(xs). From the original documents invent separate properties that a proposed design must satisfy. For each property imagine changing the proposal so just that property fails. Return a flat dict of short property names to Python booleans, same keys on every call. Input integers in order [\"berry\",\"custard\",\"almond\"]. Derive what actually happens. Check reported results and required outcomes separately. Encode exact whole-design obligations even when stated in words. A replacement overrides the normal rule only where applicable. Consider every source. No search, examples, comments or early rejection."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 546,
+            "limit": false,
+            "output": 315,
+            "prompt": "49f02277382893948dd66829ee859adce4e4083c5f13976b3c1f745814d3c80d",
+            "seed": 75,
+            "text": "    # Total pastries must be exactly 44\n    total_pastries = berry * 4 + custard * 6 + almond * 5\n    satisfies_pastries = total_pastries == 44\n    \n    # Must order all three flavors\n    has_all_flavors = berry > 0 and custard > 0 and almond > 0\n    \n    # More boxes of berry than custard\n    more_berry_than_custard = berry > custard\n    \n    # Fridge constraint: berry + custard <= 7 (only berry and custard in fridge)\n    fridge_capacity = berry + custard <= 7\n    \n    # Almond boxes go on a shelf — no restriction on number, so no constraint here\n    # But must be between 1 and 7 inclusive per document\n    valid_almond_range = 1 <= almond <= 7\n    \n    # All quantities must be in range [1,7]\n    valid_berry_range = 1 <= berry <= 7\n    valid_custard_range = 1 <= custard <= 7\n    \n    return {\n        \"total_pastries_correct\": satisfies_pastries,\n        \"all_flavors_ordered\": has_all_flavors,\n        \"more_berry_than_custard\": more_berry_than_custard,\n        \"fridge_capacity_respected\": fridge_capacity,\n        \"berry_in_range\": valid_berry_range,\n        \"custard_in_range\": valid_custard_range,\n        \"almond_in_range\": valid_almond_range\n    }\n"
+          },
+          "seed": 75,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "finite-product/1",
+          "elapsed_ns": 72861188,
+          "inputs": "f63ac75e42528a299af7fe7c004ee2b3dc0ef3e59e2353159dc5bf11f19d67e0",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                2,
+                1,
+                6
+              ],
+              "hits": {
+                "all_flavors_ordered": 196,
+                "almond_in_range": 196,
+                "berry_in_range": 196,
+                "custard_in_range": 196,
+                "fridge_capacity_respected": 84,
+                "kept": 2,
+                "more_berry_than_custard": 84,
+                "total_pastries_correct": 4
+              },
+              "matched": 2,
+              "visited": 196
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 68615906,
+          "inputs": "f6ed85b81b41cf725dba83b2bee641870007ff634e286174f08b8b52d67f0da0",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 5,
+                "locals": {
+                  "prior": true
+                }
+              }
+            ],
+            "value": {
+              "all_flavors_ordered": true,
+              "almond_in_range": true,
+              "berry_in_range": true,
+              "custard_in_range": true,
+              "fridge_capacity_respected": true,
+              "kept": true,
+              "more_berry_than_custard": true,
+              "total_pastries_correct": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "finite-product/1",
+          "elapsed_ns": 74418955,
+          "inputs": "1d3c2f16498be6e0b09e9a97c83125244d881b3dfa8addb4909d436298319675",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": null,
+              "hits": {
+                "difference": 0
+              },
+              "matched": 0,
+              "visited": 196
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "finite-product/1",
+          "elapsed_ns": 74553866,
+          "inputs": "80779473d57c8f28c7fcb631eaf574bdc30c00bef2f6351993735a34ceb67e2f",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": null,
+              "hits": {
+                "difference": 0
+              },
+              "matched": 0,
+              "visited": 196
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "f82af3dfd0b2bf60ddd453c75f9b8b6093245109b1d4cb545b2df67d8e2df966"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 14,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 15,
+        "to": "DB"
+      }
+    ],
+    "input": 546,
+    "output": 315,
+    "product": "{\n  \"lane\": \"axes\",\n  \"report\": {\n    \"baseline\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        2,\n        1,\n        6\n      ]\n    },\n    \"checker\": \"ada7da44e0bf22f40ce5086d404482ad9321d1c6eb31e9def3903a89048275e7\",\n    \"domain\": \"d91b5f89ada24905e32129bb82751be8fa0bf3d101589a92eecb17a768796521\",\n    \"first\": [\n      2,\n      1,\n      6\n    ],\n    \"joint\": {\n      \"first\": [\n        2,\n        1,\n        6\n      ],\n      \"hits\": {\n        \"all_flavors_ordered\": 196,\n        \"almond_in_range\": 196,\n        \"berry_in_range\": 196,\n        \"custard_in_range\": 196,\n        \"fridge_capacity_respected\": 84,\n        \"kept\": 2,\n        \"more_berry_than_custard\": 84,\n        \"total_pastries_correct\": 4\n      },\n      \"matched\": 2,\n      \"visited\": 196\n    },\n    \"pairs\": {\n      \"excluded\": null,\n      \"one\": null\n    },\n    \"prior\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        2,\n        1,\n        6\n      ]\n    },\n    \"reference\": [\n      2,\n      1,\n      6\n    ],\n    \"rules\": \"f576bc64776b39e24e860e620a13d2531a711cb8f870840f5b82ce1a9a53decd\",\n    \"selected\": [\n      2,\n      1,\n      6\n    ]\n  }\n}\n",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 75,
+    "wall_ns": 30562151031
+  },
+  "n1-b": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "98fa9ec1af921d5331dab70b9a30dfa5c00d113ac846b0ea733d9528e3a4bdbb"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "n1-b",
+          "inputs": "039e2a46cc8549a9ae0f960f8e4db943de430c4f1687daca9cd2011e0ef18652"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 546,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 23631012110,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def rules(xs):\n    berry, custard, almond = xs\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls rules(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"berry\",\"custard\",\"almond\"],\"files\":{\"bakery.md\":\"We sell whole boxes only. Berry boxes contain 4 pastries each, custard boxes contain 6 each and almond boxes contain 5 each. You can order 1 to 7 boxes of each flavor, inclusive.\\n\",\"fridge.md\":\"All berry and custard boxes must fit in the fridge at the same time. It holds at most 7 boxes. Almond boxes go on a shelf.\\n\",\"reception.md\":\"We need exactly 44 pastries in total. Order all three flavors. We want more boxes of berry than boxes of custard.\\n\"},\"kind\":\"design\",\"request\":\"Choose one pastry order for our school reception. Return only a flat JSON object with integer fields berry, custard and almond for the number of boxes of each flavor.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of rules(xs). From the original documents invent separate properties that a proposed design must satisfy. For each property imagine changing the proposal so just that property fails. Return a flat dict of short property names to Python booleans, same keys on every call. Input integers in order [\"berry\",\"custard\",\"almond\"]. Derive what actually happens. Check reported results and required outcomes separately. Encode exact whole-design obligations even when stated in words. A replacement overrides the normal rule only where applicable. Consider every source. No search, examples, comments or early rejection."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 546,
+            "limit": false,
+            "output": 291,
+            "prompt": "49f02277382893948dd66829ee859adce4e4083c5f13976b3c1f745814d3c80d",
+            "seed": 87,
+            "text": "    total_pastries = berry * 4 + custard * 6 + almond * 5\n    fridge_boxes = berry + custard  # only berry and custard in fridge\n    min_berry = custard + 1  # more boxes of berry than custard\n    \n    # Property: total pastries must be exactly 44\n    exact_pastries = total_pastries == 44\n    \n    # Property: fridge capacity (7 max) - only berry and custard in fridge\n    fridge_capacity = fridge_boxes <= 7\n    \n    # Property: more boxes of berry than custard\n    more_berry_than_custard = berry > custard\n    \n    # Property: order within valid range (1 to 7 boxes per flavor)\n    valid_range = all(1 <= x <= 7 for x in xs)\n    \n    # Property: almond boxes go on shelf — no constraint on shelf capacity, so no failure condition\n    # (no explicit limit or interaction, so no failure if not on shelf — assumed valid)\n    almond_on_shelf = True  # no restriction violated\n    \n    return {\n        \"exact_pastries\": exact_pastries,\n        \"fridge_capacity\": fridge_capacity,\n        \"more_berry_than_custard\": more_berry_than_custard,\n        \"valid_range\": valid_range,\n        \"almond_on_shelf\": almond_on_shelf\n    }\n"
+          },
+          "seed": 87,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "finite-product/1",
+          "elapsed_ns": 72553777,
+          "inputs": "2b35bd50f33cff700de28aa646146d9ac09e8b16df4cc210308354442ffe5f58",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                4,
+                3,
+                2
+              ],
+              "hits": {
+                "almond_on_shelf": 147,
+                "exact_pastries": 3,
+                "fridge_capacity": 63,
+                "kept": 1,
+                "more_berry_than_custard": 63,
+                "valid_range": 147
+              },
+              "matched": 1,
+              "visited": 147
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 71972608,
+          "inputs": "91f06fd16fa612c1387d3268d3fcdb627b912d23cb113c5da6a55e11d2d52798",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "items": {
+                    "almond_on_shelf": true,
+                    "exact_pastries": true,
+                    "fridge_capacity": true,
+                    "more_berry_than_custard": true,
+                    "valid_range": true
+                  }
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "prior": true
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "items": {
+                    "almond_on_shelf": true,
+                    "exact_pastries": true,
+                    "fridge_capacity": true,
+                    "kept": true,
+                    "more_berry_than_custard": true,
+                    "valid_range": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "almond_on_shelf": true,
+              "exact_pastries": true,
+              "fridge_capacity": true,
+              "kept": true,
+              "more_berry_than_custard": true,
+              "valid_range": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "finite-product/1",
+          "elapsed_ns": 71519940,
+          "inputs": "f449d6f9612d79ffab430402daf029b6fe500395342a57661e8a09c9d7fa3503",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": null,
+              "hits": {
+                "difference": 0
+              },
+              "matched": 0,
+              "visited": 147
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "finite-product/1",
+          "elapsed_ns": 66410346,
+          "inputs": "524d118dfb1c9662f36749b4fc39dd0fb55f79f5a3c23656e5ed7847d6fbfd77",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": null,
+              "hits": {
+                "difference": 0
+              },
+              "matched": 0,
+              "visited": 147
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "1be43ce35d10cf38814e566fe75e6fac9154d351bc8e162ccfe8b7a9b8035c76"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 14,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 15,
+        "to": "DB"
+      }
+    ],
+    "input": 546,
+    "output": 291,
+    "product": "{\n  \"lane\": \"axes\",\n  \"report\": {\n    \"baseline\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        4,\n        3,\n        2\n      ]\n    },\n    \"checker\": \"e6f3d99df3d200bd4dd4902db37d825c6811f10202ae0cbd8bb1312f5ad5df74\",\n    \"domain\": \"777fdbc7381556caaf2e38d9b955b81a28c2e3408d45f61d382c4e071ad0a8b4\",\n    \"first\": [\n      4,\n      3,\n      2\n    ],\n    \"joint\": {\n      \"first\": [\n        4,\n        3,\n        2\n      ],\n      \"hits\": {\n        \"almond_on_shelf\": 147,\n        \"exact_pastries\": 3,\n        \"fridge_capacity\": 63,\n        \"kept\": 1,\n        \"more_berry_than_custard\": 63,\n        \"valid_range\": 147\n      },\n      \"matched\": 1,\n      \"visited\": 147\n    },\n    \"pairs\": {\n      \"excluded\": null,\n      \"one\": null\n    },\n    \"prior\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        4,\n        3,\n        2\n      ]\n    },\n    \"reference\": [\n      4,\n      3,\n      2\n    ],\n    \"rules\": \"3d606ed49ca73da9d3840f9f518e18ccfc9bb1791780dbea52464d6e46754208\",\n    \"selected\": [\n      4,\n      3,\n      2\n    ]\n  }\n}\n",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 87,
+    "wall_ns": 28536434510
+  },
+  "n2-b": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "e54bf5a5877563c9263e70310012c8e52825547e9d1106d3f53e434faf4d0704"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "n2-b",
+          "inputs": "676e9b2303ca5a304d0fe06e07144e325e3ae810b89cb919f956b0991660d161"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 553,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 35025720134,
+          "maximum": 900,
+          "message": {
+            "format": "python",
+            "start": "def rules(xs):\n    start, steps, finish = xs\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls rules(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"start\",\"steps\",\"finish\"],\"files\":{\"display.md\":\"Start on any perch from 4 through 9. Set the winding to an integer from 2 through 7. The bird must stop on perch 1 or 2.\\n\",\"motor.md\":\"First the bird takes as many steps as the winding setting. If it then stands on an even-numbered perch, it takes 2 extra steps. The extra movement can occur only once. Then the bird stops.\\n\",\"track.md\":\"The bird moves around a ring of perches numbered 1 through 12. Each step goes to the next number, with 1 following 12.\\n\"},\"kind\":\"design\",\"request\":\"Set up a demonstration of the clockwork bird at our toy museum. Return only a flat JSON object with integer fields start for the initial perch, steps for the winding setting and finish for the final perch.\"}\nOther files (read-only here): {}\nExperiment: Complete only the indented body of rules(xs). From the original documents invent separate properties that a proposed design must satisfy. For each property imagine changing the proposal so just that property fails. Return a flat dict of short property names to Python booleans, same keys on every call. Input integers in order [\"start\",\"steps\",\"finish\"]. Derive what actually happens. Check reported results and required outcomes separately. Encode exact whole-design obligations even when stated in words. A replacement overrides the normal rule only where applicable. Consider every source. No search, examples, comments or early rejection."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 553,
+            "limit": false,
+            "output": 471,
+            "prompt": "4a6c5a9df5c4c05cb0c454e08f0ec12e81becee63d4b1748a01960db25dd16f9",
+            "seed": 87,
+            "text": "    # Validate based on the provided documents\n\n    # From \"display.md\": Start on any perch from 4 through 9\n    valid_start = 4 <= start <= 9\n\n    # From \"motor.md\": First, bird takes as many steps as winding setting (steps)\n    # Then, if on even-numbered perch, takes 2 extra steps (only once)\n    # The bird stops after this movement\n    # Movement is on a ring of perches 1-12, with 1 following 12\n\n    # Compute actual finish perch:\n    # Initial position: start\n    # After 'steps' steps: (start - 1 + steps) % 12 + 1\n    # Then, if current perch is even, add 2 more steps (only once)\n    initial_pos = start\n    after_steps = (initial_pos - 1 + steps) % 12 + 1\n    extra_steps_taken = 0\n    if after_steps % 2 == 0:\n        # Take 2 extra steps\n        after_extra = (after_steps - 1 + 2) % 12 + 1\n        extra_steps_taken = 2\n    else:\n        after_extra = after_steps\n\n    actual_finish = after_extra\n\n    # From \"track.md\": Each step goes to the next number, with 1 following 12\n    # So movement is modulo 12, as above\n\n    # Required outcome: bird must stop on perch 1 or 2\n    required_finish = actual_finish in [1, 2]\n\n    # Check if proposed finish matches actual finish\n    finish_correct = actual_finish == finish\n\n    # Properties:\n    # - start in valid range\n    # - finish must be 1 or 2\n    # - the movement logic is correctly applied (no extra steps if on odd perch)\n    # - the final position is computed correctly\n\n    return {\n        \"valid_start\": valid_start,\n        \"finish_on_1_or_2\": required_finish,\n        \"finish_matches_computed\": finish_correct,\n        \"extra_steps_applied_only_on_even\": extra_steps_taken == 2 if after_steps % 2 == 0 else False\n    }\n"
+          },
+          "seed": 87,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "finite-product/1",
+          "elapsed_ns": 67237459,
+          "inputs": "e9b99d15a74cc09070141eb8726f3bdf4d1d43f78d6d37de3da9f97c2a9d56b7",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                5,
+                7,
+                2
+              ],
+              "hits": {
+                "extra_steps_applied_only_on_even": 100,
+                "finish_matches_computed": 17,
+                "finish_on_1_or_2": 52,
+                "kept": 11,
+                "valid_start": 168
+              },
+              "matched": 5,
+              "visited": 196
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 70850805,
+          "inputs": "621e4fcc08ff2d14132aa475a4ba00360ac4f5549aae0482fdded22bf11552ca",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "items": {
+                    "extra_steps_applied_only_on_even": true,
+                    "finish_matches_computed": true,
+                    "finish_on_1_or_2": true,
+                    "valid_start": true
+                  }
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "prior": true
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "items": {
+                    "extra_steps_applied_only_on_even": true,
+                    "finish_matches_computed": true,
+                    "finish_on_1_or_2": true,
+                    "kept": true,
+                    "valid_start": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "extra_steps_applied_only_on_even": true,
+              "finish_matches_computed": true,
+              "finish_on_1_or_2": true,
+              "kept": true,
+              "valid_start": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "finite-product/1",
+          "elapsed_ns": 71944848,
+          "inputs": "e65c8d8f9b75bb58a69481fe6c42cf33b8afd4bc670ac993c1dcf22f6cd752b6",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                6,
+                7,
+                1
+              ],
+              "hits": {
+                "difference": 4
+              },
+              "matched": 4,
+              "visited": 196
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "workbench/1",
+          "elapsed_ns": 68696023,
+          "inputs": "1c47230b53dea6becf409377bd42228ba1502369f3aaaaccb63e4e1e6cd24666",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "items": {
+                    "extra_steps_applied_only_on_even": false,
+                    "finish_matches_computed": true,
+                    "finish_on_1_or_2": true,
+                    "valid_start": true
+                  }
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "prior": true
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "items": {
+                    "extra_steps_applied_only_on_even": false,
+                    "finish_matches_computed": true,
+                    "finish_on_1_or_2": true,
+                    "kept": true,
+                    "valid_start": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "extra_steps_applied_only_on_even": false,
+              "finish_matches_computed": true,
+              "finish_on_1_or_2": true,
+              "kept": true,
+              "valid_start": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 6
+        },
+        "event": "enumerate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 14,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 6,
+          "device": "finite-product/1",
+          "elapsed_ns": 68835005,
+          "inputs": "478cf3a2cce6dc046bf0e81ae4418864ce86f63acffc610a1fdda75474c23978",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "value": {
+              "first": [
+                4,
+                8,
+                2
+              ],
+              "hits": {
+                "difference": 1
+              },
+              "matched": 1,
+              "visited": 196
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 15,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 7
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 16,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 7,
+          "device": "workbench/1",
+          "elapsed_ns": 70523439,
+          "inputs": "b6b93b0d0bf8c6e6b350466f3b415d83cde55bd3f9e6818df9d237138366772b",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "items": {
+                    "extra_steps_applied_only_on_even": true,
+                    "finish_matches_computed": true,
+                    "finish_on_1_or_2": true,
+                    "valid_start": true
+                  }
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "prior": false
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "items": {
+                    "extra_steps_applied_only_on_even": true,
+                    "finish_matches_computed": true,
+                    "finish_on_1_or_2": true,
+                    "kept": false,
+                    "valid_start": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "extra_steps_applied_only_on_even": true,
+              "finish_matches_computed": true,
+              "finish_on_1_or_2": true,
+              "kept": false,
+              "valid_start": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 17,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "118882e6ba93a03bde0ecc7c92d091aaf362a3a0c1ddb461cb27210f5fa93f4c"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 18,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 19,
+        "to": "DB"
+      }
+    ],
+    "input": 553,
+    "output": 471,
+    "product": "{\n  \"lane\": \"neighborhood\",\n  \"report\": {\n    \"baseline\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        5,\n        7,\n        2\n      ]\n    },\n    \"checker\": \"5290e0e930b862acc855283f41087d12c497abc9302f49b34bba9c117aaf12cd\",\n    \"domain\": \"d2a379d017db4784996d8af89fa488b2bd2758e4d532709211bfbd0445112c64\",\n    \"first\": [\n      5,\n      7,\n      2\n    ],\n    \"joint\": {\n      \"first\": [\n        5,\n        7,\n        2\n      ],\n      \"hits\": {\n        \"extra_steps_applied_only_on_even\": 100,\n        \"finish_matches_computed\": 17,\n        \"finish_on_1_or_2\": 52,\n        \"kept\": 11,\n        \"valid_start\": 168\n      },\n      \"matched\": 5,\n      \"visited\": 196\n    },\n    \"pairs\": {\n      \"excluded\": {\n        \"failed\": [],\n        \"kept\": false,\n        \"xs\": [\n          4,\n          8,\n          2\n        ]\n      },\n      \"one\": {\n        \"failed\": [\n          \"extra_steps_applied_only_on_even\"\n        ],\n        \"kept\": true,\n        \"xs\": [\n          6,\n          7,\n          1\n        ]\n      }\n    },\n    \"prior\": {\n      \"failed\": [],\n      \"kept\": true,\n      \"xs\": [\n        5,\n        7,\n        2\n      ]\n    },\n    \"reference\": [\n      5,\n      7,\n      2\n    ],\n    \"rules\": \"82906f5599ebb6076d371825df0898c4b3dae9259c7fae4fa8545a7d2abfdf66\",\n    \"selected\": [\n      5,\n      7,\n      2\n    ]\n  }\n}\n",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 87,
+    "wall_ns": 39955720302
+  }
+}

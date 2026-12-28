@@ -22,6 +22,8 @@ def check(era, private=None):
         controls = [private/era] if private else []
         exams = [private/era/"exam"] if private else []
         if era=="e188":
+            if private and execute("study_composition188.py",private)!=(destination/"composition.json").read_bytes():
+                raise ValueError("different post-seal composition")
             trial = destination/"trial.json"
             if execute("cross_contract188.py","check",trial)!=trial.read_bytes():
                 raise ValueError("different contract challenges")
