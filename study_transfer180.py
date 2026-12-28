@@ -4,8 +4,9 @@ import sys
 from zipfile import ZipFile
 
 from bench_playbook import schedule
-from cpe.plant import decode, digest, encode, read, require, version
+from cpe.plant import decode, digest, encode, read, require
 from cpe.studio.design import ADOPT
+from cpe.studio.workshop import action_request
 from study_capacity176 import compare, measure
 from study_capacity179 import SEEDS, summarize
 from study_formula179 import trace
@@ -22,10 +23,11 @@ def fork(old,new):
     def signature(step):
         return {k:v for k,v in step.items() if k!="elapsed_ns"}
     def decision(step):
-        try:
-            return decode(step["response"]["text"].encode())["action"]
-        except (KeyError, ValueError):
-            return None
+        msg = step["message"]
+        response = step.get("response",{}).get("text","")
+        parsed = action_request(lambda *args:response,msg["text"],
+                                msg["schema"]["properties"],step["maximum"])
+        return parsed and parsed["action"]
 
     for i,(a,b) in enumerate(zip(old,new),1):
         if signature(a)==signature(b):
@@ -33,7 +35,9 @@ def fork(old,new):
         am, bm = a["message"],b["message"]
         if (offered(a) and offered(b) and a["seed"]==b["seed"] and a["maximum"]==b["maximum"]
                 and bm==dict(am,text=am["text"]+ADOPT) and ADOPT not in am["text"]):
-            return dict(same_prefix=True,call=i,added_tokens=b["response"]["input"]-a["response"]["input"],
+            delta = (b["response"]["input"]-a["response"]["input"]
+                     if all("response" in step for step in (a,b)) else None)
+            return dict(same_prefix=True,call=i,added_tokens=delta,
                         original=decision(a),visible=decision(b))
         return dict(same_prefix=False,call=i)
     return dict(same_prefix=len(old)==len(new),call=None)

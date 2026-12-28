@@ -52,7 +52,7 @@ def coverage(fields, accepted, evidence, *, extended=False):
 
 
 def study(era, private):
-    require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151","e152","e157","e159","e177","e179"),"cohort")
+    require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151","e152","e157","e159","e177","e179","e180"),"cohort")
     base = Path("records")/era
     grades = decode(read(base/"results.json"))
     pins = decode(read(Path("examples")/era/"criteria.json"))
@@ -72,7 +72,7 @@ def study(era, private):
                     graph.check()
                     for node in ordered(graph):
                         if node["kind"]=="formulation":
-                            trace.append(coverage(order["fields"],accepted,node["value"],extended=era=="e179"))
+                            trace.append(coverage(order["fields"],accepted,node["value"],extended=era in ("e179","e180")))
                 output.setdefault(key,{})[mode] = trace
     return output
 

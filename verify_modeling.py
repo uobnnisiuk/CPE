@@ -7,7 +7,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e178","e179"):
+    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e178","e179","e180"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)
@@ -43,7 +43,7 @@ def check(era, private=None):
             print("Verified diagnostic sessions and pilot runs. No releases.",flush=True)
             return
         print(execute("studio_evidence.py","check","examples/"+era,destination,*exams).decode().strip())
-        if era not in ("e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e179"):
+        if era not in ("e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e179","e180"):
             print(execute("cross_modeling.py","check",era,*controls).decode().strip())
         scripts = {"comparison":["study_freedom.py",destination],
                    "curve":["study_redesign.py",destination],
@@ -290,7 +290,7 @@ def check(era, private=None):
             scripts["binding"] = ["study_binding134.py"]
         if private and era=="e134":
             scripts["calibration"] = ["panel134.py","check",*controls]
-        if private and era not in ("e133","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e155","e157","e158","e159","e160","e162","e163","e165","e166","e168","e169","e170","e172","e174","e176","e177","e179"):
+        if private and era not in ("e133","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e155","e157","e158","e159","e160","e162","e163","e165","e166","e168","e169","e170","e172","e174","e176","e177","e179","e180"):
             scripts["axes"] = ["study_axes.py",destination,*controls]
         if era=="e122":
             scripts["series"] = ["study_modeling.py","e121","e122"]
@@ -328,15 +328,19 @@ def check(era, private=None):
                                             private/"e174"/"exam"]
                 if execute("calibrate_library.py","examples/"+era,*exams)!=Path(tmp,"examples",era,"calibration.json").read_bytes():
                     raise ValueError("calibration drift")
-        if era=="e179":
-            scripts = dict(capacity=["study_capacity179.py",destination],
-                           challenges=["challenge_revision.py",era],
-                           formula=["study_formula179.py",destination])
-            for kind in ("menu","history","retry"):
-                args = ["cross_"+kind+"179.py","check",destination/(kind+".json")]
-                scripts[kind] = args
-                if private:
-                    scripts[kind+"-check"] = [args[0],"assess",args[2],*exams]
+        if era in ("e179","e180"):
+            if era=="e180":
+                scripts = dict(capacity=["study_transfer180.py",destination],
+                               challenges=["challenge_revision.py",era])
+            else:
+                scripts = dict(capacity=["study_capacity179.py",destination],
+                               challenges=["challenge_revision.py",era],
+                               formula=["study_formula179.py",destination])
+                for kind in ("menu","history","retry"):
+                    args = ["cross_"+kind+"179.py","check",destination/(kind+".json")]
+                    scripts[kind] = args
+                    if private:
+                        scripts[kind+"-check"] = [args[0],"assess",args[2],*exams]
             if private:
                 from hashlib import sha256
                 import json
@@ -345,8 +349,9 @@ def check(era, private=None):
                 if sha256(checker.read_bytes()).hexdigest()!=proof["sha256"]["verify_design.py"]:
                     raise ValueError("changed independent design calibration")
                 execute(checker)
-                scripts["positive"] = ["study_positive179.py",private/era]
-                scripts["contract"] = ["study_contract179.py",*exams]
+                if era=="e179":
+                    scripts["positive"] = ["study_positive179.py",private/era]
+                    scripts["contract"] = ["study_contract179.py",*exams]
                 scripts["fidelity"] = ["study_fidelity.py",era,*exams]
         if era=="e177":
             scripts = dict(capacity=["study_capacity176.py",destination],
