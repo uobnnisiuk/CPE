@@ -1,9 +1,11 @@
 """Post-seal comparisons. No substitutions. Reuse public candidate judgments only."""
 from pathlib import Path
 import sys
+from zipfile import ZipFile
 
 from cpe.plant import decode, encode, read, require, version
 from cpe.studio import candidates
+from study_candidates182 import generation, match
 from study_outcome import receipts
 from study_workshop import Lineage, ordered
 
@@ -42,6 +44,11 @@ def decisions(root, arm, key, record):
     return turns
 
 
+def prefix(root, arm, key):
+    with ZipFile(root/(arm+".zip")) as archive:
+        return generation(map(decode,archive.read(key+"/runs/job/events.jsonl").splitlines()))
+
+
 def report():
     old, new = {}, {}
     for era in ("e182","e183"):
@@ -57,7 +64,11 @@ def report():
                     old[name] = {s:inspect(s) for s in ("probe","scope")}
                 else:
                     a,b = inspect("probe"),inspect("joint")
-                    new[name] = dict(probe=a,joint=b,same_observation=(a==b if a and b else None))
+                    pair = match(prefix(root,"baseprobe"+seed,key),prefix(root,"basejoint"+seed,key))
+                    pair["joint_sat"] = pair["probe_sat"]
+                    pair["probe_sat"] = pair.pop("plain_sat")
+                    new[name] = dict(probe=a,joint=b,same_observation=(a==b if a and b else None),
+                                     generation=pair)
     return dict(counterfactual=old,replication=new)
 
 

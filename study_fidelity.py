@@ -4,7 +4,7 @@ import sys
 from zipfile import ZipFile
 
 from cpe.plant import decode, digest, encode, read, require, version
-from cpe.studio import refine, smt
+from cpe.studio import design, refine, smt
 from cpe.studio.lineage import Lineage
 from study_workshop import ordered
 
@@ -51,6 +51,12 @@ def coverage(fields, accepted, evidence, *, extended=False):
     return report
 
 
+def witness(order, accepted, assignment):
+    """Test only the public fields, independently of whole-formula coverage."""
+    product = design.projection(order,assignment)
+    return product in accepted if product is not None else None
+
+
 def study(era, private):
     require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151","e152","e157","e159","e177","e179","e180","e182","e183"),"cohort")
     base = Path("records")/era
@@ -75,7 +81,12 @@ def study(era, private):
                             evidence = node["value"]
                             entry = coverage(order["fields"],accepted,evidence,
                                              extended=era in ("e179","e180","e182","e183"))
-                            if era in ("e180","e182","e183"):
+                            if era=="e183":
+                                result = evidence["result"]
+                                if result["status"]=="sat":
+                                    entry["first_witness_valid"] = witness(order,accepted,result["model"])
+                                entry["alternative_valid"] = witness(order,accepted,result.get("alternative"))
+                            elif era in ("e180","e182"):
                                 alternative = evidence["result"].get("alternative")
                                 entry["alternative_valid"] = (alternative in accepted
                                                               if alternative is not None else None)
