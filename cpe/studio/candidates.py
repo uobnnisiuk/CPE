@@ -37,3 +37,23 @@ def decide(checks):
     if not first or any(not row or row.keys()!=first.keys() for row in checks.values()):
         return None
     return next((k for k,row in checks.items() if all(row.values())), "none")
+
+
+def compact(order, prompt, trait=False):
+    from .finite import adapter
+    # Keep the existing name binding but collect the trace inside the entry point.
+    head = ground.HEADER + adapter(order["fields"]).split("def accepts(xs):\n",1)[1]
+    task = ("Complete only the indented body of probe(xs). xs is one proposed list of "
+            "integers for "+io.compact(order["fields"])+" in that order. Return a single "
+            "Python bool: True exactly if the original requirements are satisfied, else "
+            "False. Reproduce actual outcomes step by step. Apply exceptions at the stated "
+            "time and scope. Compare calculated results against the proposal. Check every "
+            "bound and relation. No search, comments or reports.")
+    text = prompt(order,"probe",[],{},task).replace("with xs=[]","with xs in field order",1)
+    return dict(format="python",start=head,
+                text=((operating.EXECUTION+"\n" if trait else "")+text).replace("<|","< |"))
+
+
+def boolean(result):
+    value = result.get("value")
+    return {"feasible":value} if result["ok"] and type(value) is bool else None
