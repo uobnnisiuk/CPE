@@ -332,6 +332,11 @@ def check(era, private=None):
             scripts = dict(capacity=["study_capacity179.py",destination],
                            challenges=["challenge_revision.py",era],
                            formula=["study_formula179.py",destination])
+            for kind in ("menu","history","retry"):
+                args = ["cross_"+kind+"179.py","check",destination/(kind+".json")]
+                scripts[kind] = args
+                if private:
+                    scripts[kind+"-check"] = [args[0],"assess",args[2],*exams]
             if private:
                 from hashlib import sha256
                 import json
@@ -341,6 +346,7 @@ def check(era, private=None):
                     raise ValueError("changed independent design calibration")
                 execute(checker)
                 scripts["positive"] = ["study_positive179.py",private/era]
+                scripts["contract"] = ["study_contract179.py",*exams]
                 scripts["fidelity"] = ["study_fidelity.py",era,*exams]
         if era=="e177":
             scripts = dict(capacity=["study_capacity176.py",destination],
