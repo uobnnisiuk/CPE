@@ -27,6 +27,8 @@ def check(era, private=None):
             if execute("cross_handoff197.py","check",equipment,destination/"choices.json")!=(
                     destination/"handoff.json").read_bytes():
                 raise ValueError("different defaults or readback")
+            if execute("study_default197.py",equipment)!=(destination/"resolution.json").read_bytes():
+                raise ValueError("changed evidence for the unit handoff")
             for v in ("312","314"):
                 if not (destination/("python"+v+".txt")).read_text().rstrip().endswith("\nOK"):
                     raise ValueError("missing regression")
