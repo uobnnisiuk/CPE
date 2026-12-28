@@ -22,6 +22,11 @@ def run(source: str, engine="default") -> dict:
     """
     if engine not in ("default", "simple"):
         return dict(status="invalid", executions=0, reason="solver mode")
+    return _invoke(source, engine)
+
+
+def _invoke(source, engine):
+    """Shared isolated launch. Internal strategy names are fixed by the caller."""
     try:
         if (type(source) is not str or len(source) > MAX_BYTES or not source.strip()
                 or "<|" in source or "\x00" in source):

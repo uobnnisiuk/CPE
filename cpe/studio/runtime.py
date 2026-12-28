@@ -11,7 +11,7 @@ from ..generative.equipment import LIMITS, Meter
 from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
-from .comparison import ARMS, Comparison, policy
+from .comparison import ALL as ARMS, OPERATING, Comparison, policy
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
 LABS = ("openlab", "retrywhole","omittrial", "isolateunit","tracepair","comparetrial", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly")
@@ -77,7 +77,9 @@ class Studio(Meter):
     tool = Cell.tool
 
     def __init__(self, guard, model, mode):
-        super().__init__(guard, model, 71, "e5")
+        settings = OPERATING.get(mode)
+        super().__init__(guard, model, settings[2] if settings else 71, "e5")
+        self.style = settings[1] if settings else None
         self.arm = mode
         self.inference_limits = allocation(mode)
         self.mode = mode = policy(mode)
@@ -126,6 +128,9 @@ class Studio(Meter):
         if mode in ("toolroom","derive","atelier","synthesize","translate","effective","refine","groundcase","constructive","compactcase","progressive","reconstruct","shortcircuit","factor","sharedcase"):
             from . import smt
             self.bank.items[smt.DEVICE.identity] = smt.DEVICE
+            if settings:
+                from .operating import RESERVE
+                self.bank.items[RESERVE.identity] = RESERVE
         if mode in ("translate","effective","constructive","compactcase","progressive","reconstruct","shortcircuit","factor","sharedcase"):
             from . import finite
             self.bank.items[finite.DEVICE.identity] = finite.DEVICE

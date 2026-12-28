@@ -1,4 +1,10 @@
 """Research-only instruction contrasts. No order content, answers or tool permissions."""
+from ..resources import Device, Need
+from . import alternate178
+
+RESERVE = Device("z3-warm-simple/1", Need("solve", "smt", "smtlib/1", "recovery/1", "production"),
+                 frozenset({"L1"}), alternate178.run)
+
 TRAIT = "You are imaginative, independent-minded, meticulous, emotionally steady and intellectually curious."
 EXECUTION = "You are methodical, independent-minded, meticulous, emotionally steady and highly disciplined."
 WORK = {

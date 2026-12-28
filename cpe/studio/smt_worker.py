@@ -206,6 +206,12 @@ if __name__ == "__main__":
 
     lib = library(sys.argv[1:]==["simple"])
     context = initialize(lib)
+    if sys.argv[1:]==["warm-simple"]:
+        # E178. Run only the fixed startup equality with the default solver.
+        # Reuse its context and work limit. No order has been read yet.
+        lib.Z3_mk_simple_solver.argtypes = lib.Z3_mk_solver.argtypes
+        lib.Z3_mk_simple_solver.restype = lib.Z3_mk_solver.restype
+        lib.Z3_mk_solver = lib.Z3_mk_simple_solver
     raw = sys.stdin.buffer.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
         raise SystemExit(1)

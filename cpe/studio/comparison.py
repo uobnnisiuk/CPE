@@ -13,15 +13,23 @@ DEVICES = {
 ARMS = {size + label: (size, method) for size in DEVICES
         for label, method in (("whole", "retrywhole"), ("unit", "isolateunit"),
                               ("free", "atelier"), ("trans", "translate"))}
+OPERATING = {
+    size+style+block: (size,style,seed)
+    for size,styles in (("base",("free","plain","work","trait","phase")),
+                        ("mid",("plain","phase")),("large",("plain",)))
+    for style in styles for block,seed in (("a",71),("b",83))
+}
+ALL = dict(ARMS, **{key:(size,"atelier" if style=="free" else "translate")
+                    for key,(size,style,_) in OPERATING.items()})
 
 
 def policy(mode):
-    return ARMS[mode][1] if mode in ARMS else mode
+    return ALL[mode][1] if mode in ALL else mode
 
 
 class Comparison(Local):
     def __init__(self, mode):
-        self.size, _ = ARMS[mode]
+        self.size, _ = ALL[mode]
         self._installation = DEVICES[self.size]
 
     @property
