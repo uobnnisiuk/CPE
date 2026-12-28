@@ -8,8 +8,8 @@ from bench_playbook import cohort, schedule, cpu
 PROTOCOL = "studio-bench/1"
 
 
-def run(source, root, modes):
-    from cpe.studio.runtime import produce, verify
+def run(source, root, modes, *, resume=False):
+    from cpe.studio.runtime import produce, verify, ARMS
 
     pin, orders = cohort(source, modes)
     from cpe.plant import decode
@@ -19,16 +19,33 @@ def run(source, root, modes):
     for raw in orders.values():
         require(len(raw)<=32000,"installation")
         instruments.validate(decode(raw))
-    root.mkdir(mode=0o700, parents=True)
+    if resume:
+        require(root.is_dir() and not root.is_symlink() and not (root/"campaign.json").exists(),
+                "can only resume an open campaign")
+    else:
+        root.mkdir(mode=0o700, parents=True)
     for mode in modes:
-        (root/mode).mkdir(mode=0o700)
+        if resume:
+            require((root/mode).is_dir() and not (root/mode).is_symlink(), "missing arm")
+        else:
+            (root/mode).mkdir(mode=0o700)
     for (mode, key), index in sequence.items():
         room = root/mode/key
         begin, ticks = monotonic_ns(), cpu()
         raw = read(source/(key+".json"))
         require(orders[key] == raw, "order drift")
+        checkpoint = root/mode/(key+".json")
+        if resume and checkpoint.exists():
+            ticket = decode(read(checkpoint))
+            require((ticket["sequence"], ticket["mode"], ticket["key"], ticket["cohort"],
+                     ticket["attachment"], ticket["manifest"]) ==
+                    (index, mode, key, pin, digest(raw), digest(read(room/"runs/job/manifest.json"))),
+                    "checkpoint drift")
+            verify(room, raw, mode)
+            continue
+        require(not room.exists() and not room.is_symlink(), "preserve interrupted job")
         times = []
-        stats = produce(room, raw, mode, times=times) if mode in ("openlab","retrywhole","omittrial","isolateunit","tracepair","comparetrial","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput","construct","toolroom","derive","atelier","synthesize","translate","effective","refine","groundcase","constructive","compactcase","progressive","reconstruct","shortcircuit","factor","sharedcase","pivot","relay","fullview","steer","graft","bound","reinvest","varylab","catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly","whole","fork","crosscheck","anticipate","parallelview","roam","rederive","grounded","measure","module","common","retire","reframe","relink","roomier","foothold","sustain","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder") else produce(room, raw, mode)
+        stats = produce(room, raw, mode, times=times) if mode in ARMS or mode in ("openlab","retrywhole","omittrial","isolateunit","tracepair","comparetrial","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput","construct","toolroom","derive","atelier","synthesize","translate","effective","refine","groundcase","constructive","compactcase","progressive","reconstruct","shortcircuit","factor","sharedcase","pivot","relay","fullview","steer","graft","bound","reinvest","varylab","catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly","whole","fork","crosscheck","anticipate","parallelview","roam","rederive","grounded","measure","module","common","retire","reframe","relink","roomier","foothold","sustain","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder") else produce(room, raw, mode)
         start = monotonic_ns()
         require(encode(verify(room, raw, mode)) == encode(stats), "live verification mismatch")
         end = monotonic_ns()
@@ -46,4 +63,6 @@ def run(source, root, modes):
 if __name__ == "__main__":
     source = Path(sys.argv[1])
     from cpe.plant import decode
-    run(source, Path(sys.argv[2]), decode(read(source/"manifest.json"))["modes"])
+    require(sys.argv[3:] in ([], ["--resume"]), "unknown option")
+    run(source, Path(sys.argv[2]), decode(read(source/"manifest.json"))["modes"],
+        resume=bool(sys.argv[3:]))

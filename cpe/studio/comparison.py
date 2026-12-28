@@ -1,0 +1,38 @@
+"""Fixed research arms. Orders cannot select a model or change a prompt template."""
+from ..generative.llama import Installation, Local, STATIONS
+
+DEVICES = {
+    "base": STATIONS["q40-8k"],
+    "mid": Installation("E176_8", "qwen3-8b-q4_k_m",
+                        "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+                        context=8192),
+    "large": Installation("E176_14", "qwen3-14b-q4_k_m",
+                          "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0",
+                          context=8192),
+}
+ARMS = {size + label: (size, method) for size in DEVICES
+        for label, method in (("whole", "retrywhole"), ("unit", "isolateunit"),
+                              ("free", "atelier"), ("trans", "translate"))}
+
+
+def policy(mode):
+    return ARMS[mode][1] if mode in ARMS else mode
+
+
+class Comparison(Local):
+    def __init__(self, mode):
+        self.size, _ = ARMS[mode]
+        self._installation = DEVICES[self.size]
+
+    @property
+    def profile(self):
+        return dict(super().profile, threads=8,
+                    template="chatml" if self.size == "base" else "qwen3-thinking-disabled")
+
+    def prompt(self, message):
+        text = super().prompt(message)
+        if self.size == "base":
+            return text
+        # Qwen3 enable_thinking=False, before the existing completion prefix.
+        marker = "<|im_start|>assistant\n"
+        return text.replace(marker, marker + "<think>\n\n</think>\n\n", 1)

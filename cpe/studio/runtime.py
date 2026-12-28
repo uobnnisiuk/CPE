@@ -11,6 +11,7 @@ from ..generative.equipment import LIMITS, Meter
 from ..generative.llama import Local
 from ..generative.witness import Transcript
 from ..playbook.runtime import Inputs, Cell, stable
+from .comparison import ARMS, Comparison, policy
 from . import assembly, instruments, lab, methods, work, desk, tables, field, impasse, library
 
 LABS = ("openlab", "retrywhole","omittrial", "isolateunit","tracepair","comparetrial", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly")
@@ -21,7 +22,11 @@ def installation(mode):
     return "q40-8k" if mode in (*LABS, *EXPANDED, *library.LINKED) else "q40"
 
 
-MODES = (*LABS, *EXPANDED, *library.MODES,"agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder", *assembly.MODES, *desk.MODES)
+def adapter(mode):
+    return Comparison(mode) if mode in ARMS else Local(installation(mode))
+
+
+MODES = (*ARMS, *LABS, *EXPANDED, *library.MODES,"agent", "contrast", "guided", "inquiry", "reconcile", "room", "wide", "supervised", "recast", "informed", "adaptive", "prospective", "rebuild", "bridge", "prior", "redirect","mirror","splice","loom","pickup","refit","compose","make","rehearse","capture","resample","accumulate","isolate","discover","occlude","longtrial","exhibit","spacious","pieces","weave","recover","frontier","amend","outline","relate","deduce","recount","align","ladder", *assembly.MODES, *desk.MODES)
 BUDGET = dict(LIMITS, seconds=150)
 EXTENDED = dict(LIMITS, seconds=1200, calls=12, tokens=36000, output=8000, per_call=960,
                 call_seconds=160, planning_calls=4)
@@ -32,6 +37,10 @@ LARGE = dict(EXTENDED, seconds=2100, calls=24, tokens=70000, output=16000,
 
 
 def allocation(mode):
+    if mode in ARMS:
+        plan = policy(mode)
+        return dict(allocation(plan), calls=3 if plan in ("retrywhole", "isolateunit") else 5,
+                    seconds=5400, call_seconds=1200)
     if mode in ("renewlong","recombine","comparelong", "learnlong", "planonly", "observedpair","replan","rebasefacts","testinput"):
         return dict(LARGE, context=8192, calls=16, tools=48, tokens=132000, output=25600,
                     seconds=4000, per_call=1600, call_seconds=240)
@@ -69,8 +78,9 @@ class Studio(Meter):
 
     def __init__(self, guard, model, mode):
         super().__init__(guard, model, 71, "e5")
-        self.mode = mode
+        self.arm = mode
         self.inference_limits = allocation(mode)
+        self.mode = mode = policy(mode)
         self.call_timeout = self.inference_limits.get("call_seconds", 40)
         self.plan_ceiling = self.inference_limits.get("planning_calls", 2)
         self.bank.items = {
@@ -162,7 +172,7 @@ def execute(cell, order, replay=None):
     require(cell.mode!="isolate" or order["kind"]==instruments.CODE, "maintenance only")
     db, guard = cell.log, cell.guard
     objective = db.put("L4", "objective", dict(limits=cell.inference_limits, seed=cell.seed, installation=cell.model.profile,
-                                                mode=cell.mode, permission="prepare for independent review"))
+                                                mode=cell.arm, permission="prepare for independent review"))
     contract = db.put("L3", "g1", dict(parent=objective, inputs=guard.pins.hashes, order=order,
                                         target=order["kind"], gate="technical and independent review"))
     steps, material, reason = [], None, ""
@@ -205,7 +215,8 @@ def replay_at(path, pins, order, mode):
     events = [decode(line) for line in read(path/"events.jsonl").splitlines()]
     with TemporaryDirectory() as tmp:
         db = Ledger(Plant(Path(tmp)), "job")
-        trace = Transcript(Local(installation(mode)).profile, events)
+        equipment = adapter(mode)
+        trace = Transcript(equipment.profile, events, adapter=equipment)
         stats = execute(Studio(Guard(db, pins), trace, mode), order, events)
         db.seal()
         rebuilt = audit(db.path)
@@ -234,7 +245,7 @@ def produce(root: Path, raw: bytes, mode: str, *, times=None):
         require(not target.exists() and not target.is_symlink(), "duplicate run")
         guard = Guard(db, pins)
         guard.deadline = start+allocation(mode)["seconds"]
-        with Local(installation(mode)) as model:
+        with adapter(mode) as model:
             guard.check()
             cell = Studio(guard, model, mode)
             cell.times = times

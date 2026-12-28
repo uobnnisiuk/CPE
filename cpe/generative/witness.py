@@ -11,7 +11,8 @@ from .llama import Local
 
 class Transcript:
     """Read-only order-bound L3 responses, including any transport fault."""
-    def __init__(self, profile, events):
+    def __init__(self, profile, events, *, adapter=None):
+        self.adapter = adapter or Local()
         self.profile = profile
         self.rows = [e["details"] for e in events if e["event"] == "Inference"]
 
@@ -36,7 +37,7 @@ class Transcript:
         if row["state"] == "fault":
             self.fault()
         response = row["response"]
-        require(response["seed"] == seed and response["prompt"] == version(Local().prompt(message)),
+        require(response["seed"] == seed and response["prompt"] == version(self.adapter.prompt(message)),
                 "response binding")
         return response
 

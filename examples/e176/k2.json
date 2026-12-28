@@ -1,0 +1,147 @@
+{
+  "api": [
+    {
+      "name": "meteor_pairs",
+      "purpose": "Return a list in A filing order. For each A report give the report number of its B partner, or 0 if unpaired. Return [] if there are no A reports.",
+      "tests": [
+        {
+          "args": [
+            [
+              "A 8 W",
+              "B 9 W",
+              "A 10 R",
+              "B 10 W",
+              "B 13 R"
+            ]
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              "B 14 W",
+              "B 12 W",
+              "A 12 W",
+              "A 10 W",
+              "B 9 W"
+            ]
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              "A 6 R",
+              "A 4 R",
+              "B 6 R",
+              "B 8 R",
+              "B 7 W",
+              "A 6 W",
+              "A 6 W"
+            ]
+          ],
+          "expected": [
+            3,
+            0,
+            5,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              "B 22 R",
+              "A 20 R",
+              "B 21 R",
+              "A 28 W",
+              "B 26 W",
+              "A 22 R"
+            ]
+          ],
+          "expected": [
+            3,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unused_reports",
+      "purpose": "Return the report numbers of all unpaired B reports in increasing order. Return [] if none remain.",
+      "tests": [
+        {
+          "args": [
+            [
+              "A 8 W",
+              "B 9 W",
+              "A 10 R",
+              "B 10 W",
+              "B 13 R"
+            ]
+          ],
+          "expected": [
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              "B 14 W",
+              "B 12 W",
+              "A 12 W",
+              "A 10 W",
+              "B 9 W"
+            ]
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "A 6 R",
+              "A 4 R",
+              "B 6 R",
+              "B 8 R",
+              "B 7 W",
+              "A 6 W",
+              "A 6 W"
+            ]
+          ],
+          "expected": [
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              "B 22 R",
+              "A 20 R",
+              "B 21 R",
+              "A 28 W",
+              "B 26 W",
+              "A 22 R"
+            ]
+          ],
+          "expected": [
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "observing.md": "Station A's clock is accurate. Station B's clock reads one second ahead. Times are relative to the start of the watch and can be negative after correction. Take the A reports in filing order. Each gets the closest unused B report of the same colour within two seconds inclusive, using corrected times. Consider all B reports, even those filed later. Break ties by earlier time, then lower report number. Leave a report unpaired if there is no match. Pairs are final."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our astronomy club needs to pair meteor sightings from stations A and B. The list xs holds 0 to 20 reports in filing order, numbered from 1 across both stations together. Each string has three fields separated by single spaces. These are station (A or B), clock reading in whole seconds (0 to 99) and colour (W or R). Reports can be out of time order. Identical entries are separate reports."
+}

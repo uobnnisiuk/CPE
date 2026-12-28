@@ -127,6 +127,8 @@ def label(key, raw, product, pins):
 
 
 def candidates(data, mode=None):
+    from cpe.studio.comparison import policy
+    mode = policy(mode)
     """The grading side may examine earlier proposals but only current can ship."""
     if not data:
         return {}

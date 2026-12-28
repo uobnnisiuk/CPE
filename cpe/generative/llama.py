@@ -95,11 +95,11 @@ class Local:
             self.proc = subprocess.Popen(
                 [server, "-m", model, "--offline", "--host", "127.0.0.1", "--port", str(self.port),
                  "--api-key-file", secret, "--no-webui", "-np", "1", "-c", str(self._installation.context),
-                 "-t", "4", "-tb", "4", "-ngl", "0", "--threads-http", "1", "--cache-ram", "0",
+                 "-t", str(self.profile["threads"]), "-tb", str(self.profile["threads"]), "-ngl", "0", "--threads-http", "1", "--cache-ram", "0",
                  "-a", self._installation.equipment], cwd=tmp, env={"LD_LIBRARY_PATH": str(server.parent)},
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
-                for _ in range(300):
+                for _ in range(900 if self.profile["threads"] == 8 else 300):
                     require(self.proc.poll() is None, "local model unavailable")
                     try:
                         if self.http("/health", None, 1).get("status") == "ok":
