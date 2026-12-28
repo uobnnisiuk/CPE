@@ -69,9 +69,9 @@ def boolean(result):
     return {"feasible":value} if result["ok"] and type(value) is bool else None
 
 
-def reuse(cell,order,rows,files,origin,current,integrate,put,infer,dispatch,observe):
+def reuse(cell,order,rows,files,origin,current,integrate,put,infer,dispatch,observe,prompt):
     """Keep a negative witness as evidence about a point, not the whole domain."""
-    from . import finite, lab_worker, reinvest
+    from . import finite, forward, lab_worker, reinvest
 
     fields = order["fields"]
     source = files["probe.py"]
@@ -81,30 +81,37 @@ def reuse(cell,order,rows,files,origin,current,integrate,put,infer,dispatch,obse
     wrapper = finite.adapter(fields)+source.removeprefix(head)
     if not lab_worker.valid({"probe.py":wrapper},"probe",[]):
         return None
-    for method in ("offers","domains"):
+    for method in ("offers","forward" if cell.style=="forward" else "domains"):
         if not reinvest.fits(cell,[],3):
             break
-        if method=="offers":
-            grid = [sorted({row[k] for row in rows.values()}) for k in fields]
-            if sum(len(axis)>1 for axis in grid)<2:
-                continue
+        if method=="forward":
+            xs,ref = forward.explore(cell,order,files,origin,None,None,put,infer,observe,prompt)
         else:
-            if not reinvest.fits(cell,[520],3):
-                break
-            domains = finite.domains_for(order,infer)
-            grid = [domains[k] for k in fields] if domains else []
-        usable = lab_worker.bounded(grid)
-        anchor = put("search-input",dict(method=method,grid=grid,usable=usable,
-                    source=version(source),wrapper=version(wrapper)),origin)
-        if not usable or not reinvest.fits(cell,[],3):
-            continue
-        result = dispatch("enumerate","L1",lambda:cell.tool("L1",finite.DEVICE.spec,wrapper,grid),
-                          [version(wrapper),version(grid)])
-        ref = put("reuse-result",dict(domain=anchor,result=result),anchor)
-        if not result["ok"]:
-            return "search unavailable"
-        xs = result["value"]["first"]
-        if xs is None:
+            if method=="offers":
+                grid = [sorted({row[k] for row in rows.values()}) for k in fields]
+                if sum(len(axis)>1 for axis in grid)<2:
+                    continue
+            else:
+                if not reinvest.fits(cell,[520],3):
+                    break
+                domains = finite.domains_for(order,infer)
+                grid = [domains[k] for k in fields] if domains else []
+            usable = lab_worker.bounded(grid)
+            anchor = put("search-input",dict(method=method,grid=grid,usable=usable,
+                        source=version(source),wrapper=version(wrapper)),origin)
+            xs,ref,matched = None,anchor,0
+            if usable and reinvest.fits(cell,[],3):
+                result = dispatch("enumerate","L1",lambda:cell.tool("L1",finite.DEVICE.spec,wrapper,grid),
+                                  [version(wrapper),version(grid)])
+                ref = put("reuse-result",dict(domain=anchor,result=result),anchor)
+                if not result["ok"]:
+                    return "search unavailable"
+                xs = result["value"]["first"]
+                matched = result["value"]["matched"]
+            if cell.style=="fresh" and method=="domains" and matched!=1:
+                xs,ref = forward.explore(cell,order,files,ref,grid if usable else None,
+                                         xs,put,infer,observe,prompt)
+        if xs is None or not reinvest.fits(cell,[],2):
             continue
         repeat,obs = observe(files,"probe",xs,private=True)
         row = dict(zip(fields,xs,strict=True))
@@ -117,7 +124,7 @@ def reuse(cell,order,rows,files,origin,current,integrate,put,infer,dispatch,obse
 
 
 def compare(cell, order, current, integrate, put, infer, dispatch, observe, prompt, evidence, offer):
-    """Try a source-only check when the solver actually offers a different alternative.
+    """Check distinct proposals, or the draft alone when starting a finite search.
 
     None delegates to the unmodified translation path. A completed negative test
     is different from a failed instrument. Only the workshop can install a draft.
@@ -125,7 +132,7 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
     from . import derive, lab_worker, reinvest
 
     base = current()
-    rows = choices(order,base["text"],evidence["result"])
+    rows = choices(order,base["text"],evidence["result"] if evidence else {})
     if offer and ("alternative" not in rows or rows.get("model")==rows["alternative"]):
         return None
     if not reinvest.fits(cell,[reinvest.EXPERIMENT],len(rows)+1):
@@ -161,9 +168,9 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
         return choice, checks, ref
 
     choice, checks, ref = resolve(rows,offer[1] if offer else base["candidate"],False,
-                          evidence.get("current_within_model"))
-    if cell.style=="reuse" and choice=="none":
-        return reuse(cell,order,rows,files,ref,current,integrate,put,infer,dispatch,observe) or "no supported proposal"
+                          evidence.get("current_within_model") if evidence else None)
+    if cell.style in ("reuse","forward","fresh") and choice=="none":
+        return reuse(cell,order,rows,files,ref,current,integrate,put,infer,dispatch,observe,prompt) or "no supported proposal"
     if not offer:
         return "source test: "+(choice or "unconfirmed")
     if choice is None:

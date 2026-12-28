@@ -1,4 +1,4 @@
-"""Post-seal 4B comparisons, using only the public E182–184 receipts.
+"""Post-seal 4B comparisons, using only the public E182–184 and E186 receipts.
 
 Rows group by order and starting seed. The generation comparison ends at the
 first SAT, before binding, candidate testing or selection. Missing SATs never
@@ -21,7 +21,8 @@ from study_outcome import receipts
 
 
 STYLES = ("plain", "visible", "probe", "scope")
-COHORTS = {"e182":["j1","j2","j3","j4"], "e183":["k1","k2"], "e184":["l1","l2"]}
+COHORTS = {"e182":["j1","j2","j3","j4"], "e183":["k1","k2"], "e184":["l1","l2"],
+           "e186":["m1","m2","m3","m4"]}
 GENERATION_PAIR = ("plain", "probe")
 
 
@@ -49,12 +50,53 @@ def generation(events, *, first_query=False):
     return None
 
 
-def match(a, b):
+def match(a, b, styles=GENERATION_PAIR):
+    present = {style+"_sat": row is not None for style,row in zip(styles,(a,b),strict=True)}
     if a is None or b is None:
-        return dict(plain_sat=a is not None, probe_sat=b is not None, same_prefix=None)
-    return dict(plain_sat=True, probe_sat=True, same_prefix=a == b,
+        return dict(**present, same_prefix=None)
+    return dict(**present, same_prefix=a == b,
                 calls=[len(a["calls"]), len(b["calls"])],
                 **{"same_"+k:a[k] == b[k] for k in a})
+
+
+def checker_history(events):
+    """Split at the first returned use-test. This says nothing about its validity."""
+    prefix, after, source = [], [], None
+    for event in events:
+        kind, data = event["event"], event["details"]
+        if kind == "Execute":
+            step = data["step"]
+            name = step["action"]
+            record = version([name, step["role"], step["inputs"]])
+        elif kind in ("Inference", "Tool"):
+            name = data["node"] if kind == "Inference" else data["device"]
+            if kind == "Tool" and name == "independent/1":
+                break
+            record = version({k:v for k,v in data.items() if k != "elapsed_ns"})
+        else:
+            continue
+        (prefix if source is None else after).append((kind, name, record))
+        if (source is None and kind == "Inference" and name == "use-test"
+                and data["state"] == "ok"):
+            source = version(data["message"]["start"] + data["response"]["text"])
+    return (prefix, source, after) if source is not None else None
+
+
+def checker_match(a, b):
+    result = dict(reuse=a is not None, forward=b is not None, same_prefix=None)
+    if a is None or b is None:
+        return result
+    left, right = a[2], b[2]
+    n = next((i for i, (x, y) in enumerate(zip(left,right)) if x != y),
+             min(len(left),len(right)))
+    result.update(same_prefix=a[0] == b[0], same_source=a[1] == b[1],
+                  same_after=left == right, common_events_after=n)
+    if left != right:
+        # An identical operation name can still mean different inputs or results.
+        result["first_difference_after"] = {
+            style:list(rows[n][:2]) if n < len(rows) else None
+            for style,rows in (("reuse",left),("forward",right))}
+    return result
 
 
 def delivery(orders, style):
@@ -73,6 +115,9 @@ def report(root):
     if root.name=="e184":
         styles = ("plain","scope","reuse")
         pair_styles = ("scope","reuse")
+    if root.name=="e186":
+        styles = ("reuse","compact","forward","fresh")
+        pair_styles = ("reuse","forward")
     modes = ["base"+s+"a" for s in styles]+["base"+s+"b" for s in reversed(styles)]
     campaign = decode(read(root/"campaign.json"))
     grades = decode(read(root/"results.json"))
@@ -80,6 +125,7 @@ def report(root):
             == grades["archives"].keys(), "cohort")
     sequence = schedule(modes, keys)
     signatures, inputs, shared, windows, queries = {}, {}, {}, {}, {}
+    checks = {}
     orders = {key:dict(arms={}, pairs={}) for key in keys}
     for mode in modes:
         path = root/(mode+".zip")
@@ -100,8 +146,10 @@ def report(root):
                 if mode[4:-1] in pair_styles:
                     events = archive.read(key+"/runs/job/events.jsonl").splitlines()
                     windows[key, mode] = generation(map(decode, events))
-                    if root.name=="e184":
+                    if root.name in ("e184","e186"):
                         queries[key,mode] = generation(map(decode,events),first_query=True)
+                    if root.name=="e186":
+                        checks[key,mode] = checker_history(map(decode,events))
     counts = {m:summarize([o["arms"][m] for o in orders.values()]) for m in modes}
     combined = {style:delivery(orders, style) for style in styles}
     overall = summarize([row for o in orders.values() for row in o["arms"].values()])
@@ -112,14 +160,14 @@ def report(root):
         for s, seed in SEEDS.items():
             first = compare([signatures[key, "base"+style+s] for style in styles])
             a, b = ("base"+style+s for style in pair_styles)
-            through_sat = match(windows[key, a], windows[key, b])
-            if root.name=="e184":
-                through_sat["scope_sat"] = through_sat.pop("plain_sat")
-                through_sat["reuse_sat"] = through_sat.pop("probe_sat")
+            through_sat = match(windows[key, a], windows[key, b], pair_styles)
+            if root.name in ("e184","e186"):
                 x,y = queries[key,a],queries[key,b]
                 through_sat["same_first_query"] = x==y if x and y else None
             initial = contrast(order["arms"][a]["trace"], order["arms"][b]["trace"])
             pair = dict(first=first, initial=initial, generation=through_sat)
+            if root.name=="e186":
+                pair["checker"] = checker_match(checks[key,a], checks[key,b])
             order["pairs"][str(seed)] = pair
             pairs.append(pair)
     matches = dict(n=len(pairs), generation_pair=list(pair_styles),
@@ -127,6 +175,15 @@ def report(root):
                    both_sat=sum(p["generation"]["same_prefix"] is not None for p in pairs),
                    same_prefix=sum(p["generation"]["same_prefix"] is True for p in pairs),
                    same_offers=sum(p["generation"].get("same_offers") is True for p in pairs))
+    if root.name=="e186":
+        both = [p["checker"] for p in pairs if p["checker"]["same_prefix"] is not None]
+        matches.update(same_first_query=sum(p["generation"]["same_first_query"] is True
+                                            for p in pairs),
+                       both_checker=len(both),
+                       same_checker_source=sum(c["same_source"] for c in both),
+                       same_checker_prefix=sum(c["same_prefix"] for c in both),
+                       changed_after_same_prefix=sum(c["same_prefix"] and not c["same_after"]
+                                                     for c in both))
     return dict(orders=orders, totals=counts, combined=combined, overall=overall,
                 paired=comparisons, matches=matches, **shared)
 

@@ -23,9 +23,9 @@ SCOPE = {
 
 
 def condition(style, step, message):
-    if step not in WORK or style in ("plain", "free", "visible", "probe", "joint"):
+    if step not in WORK or style in ("plain", "free", "visible", "probe", "joint", "compact"):
         return message
-    if style in ("scope","reuse"):
+    if style in ("scope","reuse","fresh","forward"):
         return dict(message,text=SCOPE[step]+"\n"+message["text"]) if step in SCOPE else message
     prefix = {"work": WORK[step], "trait": TRAIT, "phase": TRAIT if step=="roles" else EXECUTION}[style]
     return dict(message, text=prefix+"\n"+message["text"])
