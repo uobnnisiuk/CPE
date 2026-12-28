@@ -1,0 +1,139 @@
+{
+  "api": [
+    {
+      "name": "queue_sizes",
+      "purpose": "Return a list of integers giving the number still waiting immediately after each departure, in order.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              8,
+              5,
+              2
+            ]
+          ],
+          "expected": [
+            0,
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              12,
+              2,
+              0,
+              9
+            ]
+          ],
+          "expected": [
+            6,
+            0,
+            0,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              8,
+              10,
+              4,
+              8
+            ]
+          ],
+          "expected": [
+            2,
+            6,
+            3,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              12,
+              12,
+              11,
+              0
+            ]
+          ],
+          "expected": [
+            6,
+            9,
+            13,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "extra_sailings",
+      "purpose": "Return the departure numbers when a second boat sails, in order. Include only scheduled departures in xs. Return [] if none.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              8,
+              5,
+              2
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              12,
+              2,
+              0,
+              9
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              8,
+              10,
+              4,
+              8
+            ]
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              12,
+              12,
+              11,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "dispatch.md": "If at least five passengers were still waiting just after the previous departure, send a second boat alongside this one. It adds three seats even when the smaller boat is in service.",
+    "fleet.md": "Departures are numbered from 1. The regular boat seats six. Every third departure uses a four-seat boat instead."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our harbour shuttle needs a queue report for one morning. Both functions take xs, a list of 0 to 20 scheduled departures in order. Each entry is the number of new passengers arriving before that departure, an integer from 0 to 12. The queue starts empty. Everyone who can board does so. The rest wait for the next departure."
+}
