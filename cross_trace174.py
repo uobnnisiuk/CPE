@@ -8,7 +8,7 @@ from cross_e108 import trial
 from study_outcome import receipts
 
 
-def replay(root, saved=None):
+def replay(root, saved=None, typed=False):
     base = Path("records/e170")
     require(digest(read(base/"renewlong.zip"))==decode(read(base/"results.json"))["archives"]["renewlong"],
             "unknown archive")
@@ -28,7 +28,8 @@ def replay(root, saved=None):
         sessions[tag] = item
         call, = [e["details"] for e in item["events"] if e["event"]=="Inference"]
         return call["response"]["text"]
-    question = ask("select",contrast.question(order,draft,name),71,320)
+    choose = contrast.focused if typed else contrast.question
+    question = ask("select",choose(order,draft,name),71,320)
     plan = contrast.experiment(question,name,draft,examples[0])
     def measure(text):
         return lab_worker.run({"product.py":text},name,plan["input"])
@@ -49,9 +50,11 @@ def replay(root, saved=None):
 if __name__=="__main__":
     cmd,raw = sys.argv[1:]
     path = Path(raw)
-    if cmd=="generate":
+    if cmd=="typed":
+        save_new(path/"focused.json",encode(replay(path,typed=True)))
+    elif cmd=="generate":
         save_new(path/"pilot.json",encode(replay(path)))
     else:
         data = decode(read(path))
-        require(cmd=="check" and data==replay(path.parent,data),"pilot drift")
+        require(cmd=="check" and data==replay(path.parent,data,path.name=="focused.json"),"pilot drift")
         sys.stdout.buffer.write(encode(data))

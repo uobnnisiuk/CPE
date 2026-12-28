@@ -34,6 +34,8 @@ def experiment(reply, name, draft, example):
         xs = decode(data["xs"].encode()) if data and type(data["xs"]) is str else None
     except (Halt,ValueError,RecursionError):
         xs = None
+    if data and type(data["xs"]) is list:
+        xs = data["xs"]
     ok = lab_worker.valid({"product.py":draft["text"]},name,xs)
     return dict(input=xs if ok else example["args"][0],fallback=not ok,hypothesis=data)
 
@@ -86,3 +88,23 @@ def variants(order, draft, answer):
             except Halt as exc:
                 if str(exc)!="unusable draft":
                     raise
+
+
+def focused(order, draft, name):
+    """Use the E166 input device. State the target separately from its siblings."""
+    from .construct import sample_kind
+    kind = sample_kind(order,[name])
+    elements = dict(anyOf=[dict(type=t) for t in ("integer","string")])
+    if kind:
+        elements = dict(type="integer" if kind is int else "string")
+    target = next(a for a in order["api"] if a["name"]==name)
+    msg = message("Plan a small run of ONLY "+name+". The code is suspect. From the "
+            "original instructions alone, work out a required intermediate value for a "
+            "tiny legal input. Choose an input that exposes a possible wrong operation "
+            "early. Supply xs as a list, watch as the local variable(s) and moment, expected "
+            "as the calculation and value for this input. Keep each field under 30 words."
+            "\nOriginal data: "+io.compact(dict(request=order["request"],files=order["files"],
+            interface=target))+"\nCurrent function:\n"+draft["units"][name],
+            xs=None,watch=None,expected=None)
+    msg["schema"]["properties"]["xs"] = dict(type="array",items=elements,maxItems=8)
+    return msg
