@@ -1,0 +1,217 @@
+"""Post-seal ablation. Only public proposals or axes enter the isolated worker."""
+from itertools import product
+from math import prod
+from pathlib import Path
+import sys
+
+from cpe.plant import decode, encode, read, require, version
+from cpe.studio import candidates, design, finite, forward, ground, lab_worker, workshop
+from studio_evidence import snapshot
+from study_outcome import receipts
+from study_workshop import Lineage, ordered
+
+ROOT = Path("records/e186")
+BOUND = 4096
+
+
+def flags(files, compact, points):
+    """Fail closed on interface errors; do not score an unavailable run as a rejection."""
+    results = []
+    for i in range(0,len(points),60):
+        chunk = points[i:i+60]
+        program = forward.sample(files,chunk)
+        if compact:
+            program["compare_rows.py"] = program["compare_rows.py"].replace(
+                "append(probe(point))", 'append(probe(point)["feasible"])')
+        obs = lab_worker.run(program,"compare_rows",[],trace=False)
+        part = forward.verdicts(obs,chunk)
+        if part is None:
+            return None
+        results.extend(part)
+    return results
+
+
+def metrics(rows,observed,accepted):
+    positives = [p for p,f in zip(rows,observed or []) if f]
+    result = dict(size=len(rows),measured=observed is not None,
+                  supported=len(positives) if observed is not None else None)
+    if accepted is not None:
+        present = set(map(tuple,rows)) & accepted
+        result.update(valid=len(present),outside=len(accepted-present))
+        if observed is not None:
+            matched = set(map(tuple,positives))
+            result.update(false_positive=len(matched-accepted),false_negative=len(present-matched),
+                          first=tuple(positives[0]) in accepted if positives else None,
+                          reverse=tuple(positives[-1]) in accepted if positives else None)
+    return result
+
+
+def collect(arm,key,accepted,programs,spaces):
+    order,data,calls = receipts(ROOT,arm,key)
+    if not data:
+        return None
+    graph = Lineage(**data["trial_graph"])
+    graph.check()
+    fields = order["fields"]
+    final = design.read_design(order,data["current"])
+    def valid(point):
+        return tuple(point) in accepted if accepted is not None and point is not None else None
+
+    row = dict(stop=data["stop"],checks=[],grids=[],sweeps=[],adoption=None)
+    grid = first = selected = checker = None
+    for node in ordered(graph):
+        kind,v = node["kind"],node["value"]
+        if kind in ("use-test","predicate"):
+            compact = kind=="predicate"
+            files = {"probe.py":v["source"]} if compact else v["files"]
+            checker = version(files)
+            programs[checker] = files,compact
+            row["checks"].append(checker)
+        if kind in ("comparison","draft-check"):
+            require(version(graph.get(v["program"])["value"]["files"])==checker,
+                    "wrong comparison program")
+            row["trial"] = dict(type=kind,choice=v["choice"])
+            if kind=="draft-check":
+                require(v["rows"]=={"current":design.read_design(order,data["first"])}
+                        and candidates.decide(v["checks"])==v["choice"],"draft mismatch")
+                ref = v["samples"].get("current")
+                if ref:
+                    obs = graph.get(ref)["value"]
+                    require(obs["files"]=={"probe.py":version(files["probe.py"])}
+                            and obs["xs"]==[v["rows"]["current"][k] for k in fields]
+                            and candidates.boolean(obs["result"])==v["checks"]["current"],
+                            "draft measurement mismatch")
+        if kind in ("domains","search-input"):
+            axes = v["axes"] if kind=="domains" else v["grid"]
+            usable = lab_worker.bounded(axes)
+            if kind=="search-input":
+                head = ground.HEADER+finite.unpack(fields)
+                source = files["probe.py"]
+                wrapper = finite.adapter(fields)+source.removeprefix(head)
+                require(row["trial"]["choice"]=="none" and source.startswith(head)
+                        and version(source)==v["source"] and version(wrapper)==v["wrapper"]
+                        and usable==v["usable"],"detached reuse")
+            grid = axes if usable else None
+            row["grids"].append(dict(method=v.get("method","compact"),
+                                     grid=version(axes),usable=usable))
+            if usable:
+                spaces[version(axes)] = axes
+            first = selected = None
+        if kind in ("sweep","reuse-result"):
+            require(grid and checker and version(grid)==row["grids"][-1]["grid"],"missing axes")
+            result = v["result"]
+            step = dict(checker=checker,grid=version(grid),ok=result["ok"])
+            if result["ok"]:
+                counts = result["value"]
+                first = selected = counts["first"]
+                step.update(visited=counts["visited"],matched=counts["matched"],first=first)
+            else:
+                step.update(error=result["error"])
+            row["sweeps"].append(step)
+        if kind=="forward-choice":
+            program = graph.get(v["program"])["value"]
+            call, = [c for c in calls if c["node"]=="build-rows"]
+            msg = forward.request(order,workshop.experiment_prompt)
+            report = v["report"]
+            require(checker==report["checker"] and call["message"]==msg
+                    and program["order"]==version(order) and program["message"]==version(msg)
+                    and program["source"]==msg["start"]+call["response"]["text"]
+                    and report["producer"]==version(program["source"]),"proposal inputs")
+            require(row["trial"]["choice"]=="none","unjustified generation")
+            if arm.startswith("baseforward"):
+                grid = first = None
+            decision = forward.decide(report,grid,first)
+            require(decision==v["decision"],"choice drift")
+            selected = decision["selected"]
+            points = report["rows"]
+            info = dict(**decision,checker=checker,program=report["producer"],
+                        grid=version(grid) if grid else None,selected_valid=valid(selected))
+            if points is not None:
+                info.update(support=metrics(points,report["flags"],accepted),
+                            raw_first=valid(points[0]) if points else None,
+                            raw_reverse=valid(points[-1]) if points else None)
+            row["generation"] = info
+        if kind=="rechecked":
+            obs = graph.get(v["measurement"])["value"]
+            require(obs["xs"]==selected==[v["row"][k] for k in fields]
+                    and obs["files"]=={"probe.py":version(files["probe.py"])}
+                    and candidates.boolean(obs["result"])=={"feasible":True},"recheck mismatch")
+            row["adoption"] = dict(reflected=v["row"]==final,valid=valid(selected))
+        if kind=="installation":
+            row["installed"] = dict(active=v["proposal"]==v["active"],changed=v["changed"])
+    return row
+
+
+def study(private):
+    results = decode(read(ROOT/"results.json"))
+    tests = snapshot(private,results["criteria"]) if private else None
+    arms = results["arms"]
+    report = {}
+    for key in next(iter(arms.values())):
+        fields = receipts(ROOT,next(iter(arms)),key)[0]["fields"]
+        accepted = None
+        if tests:
+            accepted = {tuple(r[k] for k in fields) for r in decode(tests[key+".exam.json"])}
+        programs,spaces = {},{}
+        traces = {a:collect(a,key,accepted,programs,spaces) for a in arms}
+        matrix = {}
+        for name,axes in spaces.items():
+            size = prod(map(len,axes))
+            measurements = {}
+            meta = dict(size=size,checks=measurements)
+            matrix[name] = meta
+            if accepted is not None:
+                meta["inside"] = sum(all(x in axis for x,axis in zip(row,axes,strict=True))
+                                     for row in accepted)
+                meta["outside"] = len(accepted)-meta["inside"]
+            if size>BOUND:
+                continue
+            points = list(map(list,product(*axes)))
+            for code,(files,compact) in programs.items():
+                observed = flags(files,compact,points)
+                info = metrics(points,observed,accepted)
+                measurements[code] = info
+                if observed is None:
+                    continue
+                positive = [p for p,f in zip(points,observed,strict=True) if f]
+                info["initial"] = positive[0] if positive else None
+                info["last"] = positive[-1] if positive else None
+        for arm,trace in traces.items():
+            if not trace:
+                continue
+            for step in trace["sweeps"]:
+                m = matrix[step["grid"]]["checks"].get(step["checker"])
+                if step["ok"] and m and m["measured"]:
+                    require(step["first"]==m["initial"] and step["matched"]==m["supported"]
+                            and step["visited"]==m["size"],"aggregate drift")
+            info = trace.get("generation")
+            if not info:
+                continue
+            # Reverse the two observed sequences independently, without a new search.
+            # Reverse grid = reverse each axis of its lexicographic product.
+            grid = spaces.get(info["grid"])
+            measured = matrix[info["grid"]]["checks"].get(info["checker"]) if grid else None
+            _,data,_ = receipts(ROOT,arm,key)
+            original, = [n["value"]["report"] for n in ordered(Lineage(**data["trial_graph"]))
+                         if n["kind"]=="forward-choice"]
+            variants = {}
+            for flip_grid in (False,True):
+                if flip_grid and (not measured or not measured["measured"]):
+                    continue
+                start = measured["last"] if flip_grid else info["first"]
+                for flip_rows in (False,True):
+                    offer = {k:v[::-1] if flip_rows and v else v for k,v in original.items()
+                             if k in ("rows","flags")}
+                    chosen = forward.decide(offer,grid,start)["selected"]
+                    variants[("reverse" if flip_grid else "same")+"-"+
+                             ("reverse" if flip_rows else "same")] = dict(
+                                 changed=chosen!=info["selected"],selected=chosen is not None,
+                                 valid=tuple(chosen) in accepted if chosen and accepted is not None else None)
+            require(not variants["same-same"]["changed"],"original choice not reproduced")
+            info["order"] = variants
+        report[key] = dict(arms=traces,exchange=matrix)
+    return report
+
+
+if __name__=="__main__":
+    sys.stdout.buffer.write(encode(study(Path(sys.argv[1]) if len(sys.argv)>1 else None)))

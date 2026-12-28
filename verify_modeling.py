@@ -365,6 +365,10 @@ def check(era, private=None):
                                challenges=["challenge_revision.py",era])
                 if private:
                     scripts["selection"] = ["study_selection182.py",destination,*exams]
+                if era=="e186":
+                    scripts["space"] = ["study_space186.py"]
+                    if private:
+                        scripts["space-check"] = ["study_space186.py",*exams]
                 if era=="e184":
                     scripts["reuse"] = ["study_reuse184.py"]
                     scripts["exchange"] = ["study_exchange184.py"]

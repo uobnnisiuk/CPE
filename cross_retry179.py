@@ -15,7 +15,8 @@ KEYS = ("g1","g2","g3")
 
 def starts():
     station = Comparison("baseunit")
-    for mode in ("baseplaina","baseplainb"):
+    prefix = "basereuse" if ROOT.name=="e186" else "baseplain"
+    for mode in (prefix+"a",prefix+"b"):
         for key in KEYS:
             order,data,calls = receipts(ROOT,mode,key)
             step = calls[0]
