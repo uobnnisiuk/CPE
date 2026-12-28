@@ -58,7 +58,7 @@ def witness(order, accepted, assignment):
 
 
 def study(era, private):
-    require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151","e152","e157","e159","e177","e179","e180","e182","e183","e184"),"cohort")
+    require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151","e152","e157","e159","e177","e179","e180","e182","e183","e184","e186"),"cohort")
     base = Path("records")/era
     grades = decode(read(base/"results.json"))
     pins = decode(read(Path("examples")/era/"criteria.json"))
@@ -80,8 +80,8 @@ def study(era, private):
                         if node["kind"]=="formulation":
                             evidence = node["value"]
                             entry = coverage(order["fields"],accepted,evidence,
-                                             extended=era in ("e179","e180","e182","e183","e184"))
-                            if era in ("e183","e184"):
+                                             extended=era in ("e179","e180","e182","e183","e184","e186"))
+                            if era in ("e183","e184","e186"):
                                 result = evidence["result"]
                                 if result["status"]=="sat":
                                     entry["first_witness_valid"] = witness(order,accepted,result["model"])
