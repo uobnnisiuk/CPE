@@ -39,9 +39,9 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(candidates.decide(dict(current=yes,model=yes,alternative=yes)),"current")
         self.assertIsNone(candidates.decide({}))
 
-    def run_case(self,answers,mode="baseprobea"):
+    def run_case(self,answers,mode="baseprobea",fields=None):
         order = dict(kind="design",request="Send an integer consistent with the note.",
-                     fields=["x"],files={"note.md":"Choose the only even number from 1 to 3."})
+                     fields=fields or ["x"],files={"note.md":"Choose the only even number from 1 to 3."})
         device = adapter(mode)
         messages = []
         def generate(message, limit, seed, timeout):
@@ -138,3 +138,32 @@ class CandidateTests(unittest.TestCase):
             self.assertEqual(row,original)
             self.assertTrue(any(n["kind"]=="comparison" and n["value"]["choice"] is None
                                 for n in data["trial_graph"]["nodes"].values()))
+
+    def test_reuse_without_solve(self):
+        for broken in ("= x","< 1 0))"):
+            ans = self.start+[broken,self.checker,'{"x":[1,2,3]}']
+            row,m,d = self.run_case(ans,"basereusea")
+            self.assertEqual(row,dict(x=2))
+            self.assertEqual(d["stop"],"constructed from domains")
+            self.assertNotIn("NOTE_MARKER",m[3]["text"]+m[4]["text"])
+            self.assertNotIn(self.checker,m[4]["text"])
+
+    def test_reuse_skip_unsupported_or_supported_current(self):
+        for answer in ("    return True","    return 1","    return 1/0"):
+            row,m,d = self.run_case(self.start+["= x",answer],"basereusea")
+            self.assertEqual(row,dict(x=0))
+            self.assertEqual(len(m),4)
+        for axes in ('{"x":[]}','{"x":[1,3]}'):
+            row,m,d = self.run_case(self.start+["= x",self.checker,axes],"basereusea")
+            self.assertEqual(row,dict(x=0))
+
+    def test_reuse_recombination(self):
+        answers = ['{"x":0,"y":0}',self.start[1],self.two+' (assert (= y 1))',
+                   '    return x == 2 and y == 0']
+        row,m,d = self.run_case(answers,"basereuseb",["x","y"])
+        self.assertEqual(row,dict(x=2,y=0))
+        self.assertEqual(d["stop"],"constructed from offers")
+        self.assertEqual(len(m),4)
+        answers[-1] = '    return x == 3 and y == 1'
+        row,m,d = self.run_case(answers+['{"x":[1,2,3],"y":[1]}'],"basereusea",["x","y"])
+        self.assertEqual(row,dict(x=3,y=1))

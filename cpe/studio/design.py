@@ -146,6 +146,11 @@ def formulate(cell,order,current,put,infer,dispatch,*,mapping=None):
         if offer and (evidence.get("current_within_model") in ("sat","unsat")
                       or not read_design(order,current()["text"])):
             return evidence,offer,previous
+        if (getattr(cell,"style",None)=="reuse" and turn==0
+                and evidence["result"]["status"] in ("invalid","unsat")
+                and read_design(order,current()["text"])
+                and reinvest.fits(cell,[reinvest.EXPERIMENT,520],4)):
+            break
         previous = "Inconclusive attempt: "+io.compact(evidence)
         if getattr(cell,"style",None) and any(status in ("unavailable","unknown")
                 for status in (evidence["result"]["status"], evidence.get("current_within_model"))):
@@ -156,8 +161,14 @@ def formulate(cell,order,current,put,infer,dispatch,*,mapping=None):
 
 def build(cell,order,current,integrate,put,infer,dispatch,*,mapping=None,observe=None,prompt=None):
     evidence,offer,previous = formulate(cell,order,current,put,infer,dispatch,mapping=mapping)
+    if (getattr(cell,"style",None)=="reuse" and evidence and not offer
+            and evidence["result"]["status"] in ("invalid","unsat") and not previous):
+        from . import candidates
+        stop = candidates.compare(cell,order,current,integrate,put,infer,dispatch,
+                                  observe,prompt,evidence,None)
+        return stop,""
     if offer:
-        if getattr(cell,"style",None) in ("probe","scope","joint"):
+        if getattr(cell,"style",None) in ("probe","scope","joint","reuse"):
             from . import candidates
             stop = candidates.compare(cell,order,current,integrate,put,infer,dispatch,
                                       observe,prompt,evidence,offer)

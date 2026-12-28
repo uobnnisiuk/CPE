@@ -69,6 +69,53 @@ def boolean(result):
     return {"feasible":value} if result["ok"] and type(value) is bool else None
 
 
+def reuse(cell,order,rows,files,origin,current,integrate,put,infer,dispatch,observe):
+    """Keep a negative witness as evidence about a point, not the whole domain."""
+    from . import finite, lab_worker, reinvest
+
+    fields = order["fields"]
+    source = files["probe.py"]
+    head = ground.HEADER+finite.unpack(fields)
+    if not source.startswith(head):
+        return None
+    wrapper = finite.adapter(fields)+source.removeprefix(head)
+    if not lab_worker.valid({"probe.py":wrapper},"probe",[]):
+        return None
+    for method in ("offers","domains"):
+        if not reinvest.fits(cell,[],3):
+            break
+        if method=="offers":
+            grid = [sorted({row[k] for row in rows.values()}) for k in fields]
+            if sum(len(axis)>1 for axis in grid)<2:
+                continue
+        else:
+            if not reinvest.fits(cell,[520],3):
+                break
+            domains = finite.domains_for(order,infer)
+            grid = [domains[k] for k in fields] if domains else []
+        usable = lab_worker.bounded(grid)
+        anchor = put("search-input",dict(method=method,grid=grid,usable=usable,
+                    source=version(source),wrapper=version(wrapper)),origin)
+        if not usable or not reinvest.fits(cell,[],3):
+            continue
+        result = dispatch("enumerate","L1",lambda:cell.tool("L1",finite.DEVICE.spec,wrapper,grid),
+                          [version(wrapper),version(grid)])
+        ref = put("reuse-result",dict(domain=anchor,result=result),anchor)
+        if not result["ok"]:
+            return "search unavailable"
+        xs = result["value"]["first"]
+        if xs is None:
+            continue
+        repeat,obs = observe(files,"probe",xs,private=True)
+        row = dict(zip(fields,xs,strict=True))
+        if boolean(repeat)!={"feasible":True} or row in rows.values():
+            return "inconsistent measurement"
+        link = put("rechecked",dict(origin=origin,row=row,measurement=obs),ref,obs)
+        design.adopt((encode(row).decode(),link),current,integrate,put,"enumerated")
+        return "constructed from "+method
+    return None
+
+
 def compare(cell, order, current, integrate, put, infer, dispatch, observe, prompt, evidence, offer):
     """Try a source-only check when the solver actually offers a different alternative.
 
@@ -79,10 +126,10 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
 
     base = current()
     rows = choices(order,base["text"],evidence["result"])
-    if "alternative" not in rows or rows.get("model")==rows["alternative"]:
+    if offer and ("alternative" not in rows or rows.get("model")==rows["alternative"]):
         return None
     if not reinvest.fits(cell,[reinvest.EXPERIMENT],len(rows)+1):
-        put("comparison-skipped",dict(reason="reserve"),offer[1])
+        put("comparison-skipped",dict(reason="reserve"),offer[1] if offer else base["candidate"])
         return None
 
     msg = compact(order,prompt)
@@ -106,14 +153,19 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
                     continue
             checks[label],refs[label] = observations[key]
         choice = joint_choice(checks,within) if cell.style=="joint" else decide(checks)
-        ref = put("comparison",dict(program=program,base=base["candidate"],rows=options,
+        ref = put("comparison" if offer else "draft-check",dict(program=program,base=base["candidate"],rows=options,
                   samples=refs,checks=checks,choice=choice,retry=retry),
                   origin,program,base["candidate"],*refs.values())
         if choice in ("model","alternative"):
             design.adopt((encode(options[choice]).decode(),ref),current,integrate,put)
-        return choice, checks
+        return choice, checks, ref
 
-    choice, checks = resolve(rows,offer[1],False,evidence.get("current_within_model"))
+    choice, checks, ref = resolve(rows,offer[1] if offer else base["candidate"],False,
+                          evidence.get("current_within_model"))
+    if cell.style=="reuse" and choice=="none":
+        return reuse(cell,order,rows,files,ref,current,integrate,put,infer,dispatch,observe) or "no supported proposal"
+    if not offer:
+        return "source test: "+(choice or "unconfirmed")
     if choice is None:
         # No affirmative measurement. Avoid overriding a measured contradiction.
         if not checks.get("model") or checks["model"]["feasible"]:
@@ -127,6 +179,6 @@ def compare(cell, order, current, integrate, put, infer, dispatch, observe, prom
         fresh,new = design.experiment(cell,order,current,task,io.compact(list(rows.values())),
                                       infer,dispatch,put)
         if new:
-            choice,_ = resolve(choices(order,base["text"],fresh["result"]),new[1],True,
+            choice,_,_ = resolve(choices(order,base["text"],fresh["result"]),new[1],True,
                                fresh.get("current_within_model"))
     return "source test: "+(choice or "unconfirmed")

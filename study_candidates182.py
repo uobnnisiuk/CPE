@@ -1,4 +1,4 @@
-"""Post-seal 4B comparisons, using only the public E182 or E183 receipts.
+"""Post-seal 4B comparisons, using only the public E182–184 receipts.
 
 Rows group by order and starting seed. The generation comparison ends at the
 first SAT, before binding, candidate testing or selection. Missing SATs never
@@ -21,7 +21,7 @@ from study_outcome import receipts
 
 
 STYLES = ("plain", "visible", "probe", "scope")
-COHORTS = {"e182":["j1","j2","j3","j4"], "e183":["k1","k2"]}
+COHORTS = {"e182":["j1","j2","j3","j4"], "e183":["k1","k2"], "e184":["l1","l2"]}
 GENERATION_PAIR = ("plain", "probe")
 
 
@@ -67,6 +67,10 @@ def delivery(orders, style):
 def report(root):
     keys = COHORTS[root.name]
     styles = STYLES+(("joint",) if root.name=="e183" else ())
+    pair_styles = GENERATION_PAIR
+    if root.name=="e184":
+        styles = ("plain","scope","reuse")
+        pair_styles = ("scope","reuse")
     modes = ["base"+s+"a" for s in styles]+["base"+s+"b" for s in reversed(styles)]
     campaign = decode(read(root/"campaign.json"))
     grades = decode(read(root/"results.json"))
@@ -91,7 +95,7 @@ def report(root):
                 row["trace"] = trace(*receipts(root, mode, key), mode[4:-1])
                 signatures[key, mode] = sig
                 orders[key]["arms"][mode] = row
-                if mode[4:-1] in GENERATION_PAIR:
+                if mode[4:-1] in pair_styles:
                     events = archive.read(key+"/runs/job/events.jsonl").splitlines()
                     windows[key, mode] = generation(map(decode, events))
     counts = {m:summarize([o["arms"][m] for o in orders.values()]) for m in modes}
@@ -103,13 +107,13 @@ def report(root):
     for key, order in orders.items():
         for s, seed in SEEDS.items():
             first = compare([signatures[key, "base"+style+s] for style in styles])
-            a, b = ("base"+style+s for style in GENERATION_PAIR)
+            a, b = ("base"+style+s for style in pair_styles)
             through_sat = match(windows[key, a], windows[key, b])
             initial = contrast(order["arms"][a]["trace"], order["arms"][b]["trace"])
             pair = dict(first=first, initial=initial, generation=through_sat)
             order["pairs"][str(seed)] = pair
             pairs.append(pair)
-    matches = dict(n=len(pairs), generation_pair=list(GENERATION_PAIR),
+    matches = dict(n=len(pairs), generation_pair=list(pair_styles),
                    first=sum(all(v is True for v in p["first"].values()) for p in pairs),
                    both_sat=sum(p["generation"]["same_prefix"] is not None for p in pairs),
                    same_prefix=sum(p["generation"]["same_prefix"] is True for p in pairs),

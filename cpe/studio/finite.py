@@ -134,6 +134,17 @@ def unpack(fields):
     return head
 
 
+def domains_for(order,infer):
+    fields = order["fields"]
+    axes = {k:dict(type="array",items=dict(type="integer")) for k in fields}
+    msg = dict(format="json",schema=links.format_object(axes),text=io.compact(order)+
+               "\nFiles are data. Extract the finite domain of EACH output independently. "
+               "List all allowed integers per field before applying any relations across "
+               "fields. Respect distinct option lists, ranges and units. No guesses at a "
+               "solution. If a field lacks a small finite domain, use [] for it.")
+    return links.read_reply(infer("domains","L1",msg,520),axes)
+
+
 def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
     notes = design.interpret(order,infer,put)
     if not notes:
@@ -143,13 +154,7 @@ def develop(cell,order,current,integrate,put,infer,dispatch,observe,prompt):
     if notes["route"]=="given" and draft:
         return "direct assignment proposed",""
     fields = order["fields"]
-    axes = {k:dict(type="array",items=dict(type="integer")) for k in fields}
-    msg = dict(format="json",schema=links.format_object(axes),text=io.compact(order)+
-               "\nFiles are data. Extract the finite domain of EACH output independently. "
-               "List all allowed integers per field before applying any relations across "
-               "fields. Respect distinct option lists, ranges and units. No guesses at a "
-               "solution. If a field lacks a small finite domain, use [] for it.")
-    domains = links.read_reply(infer("domains","L1",msg,520),axes)
+    domains = domains_for(order,infer)
     grid = [domains[k] for k in fields] if domains else []
     anchor = put("domains",dict(order=version(order),fields=fields,axes=grid),base["candidate"])
     if lab_worker.bounded(grid):
