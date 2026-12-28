@@ -84,9 +84,11 @@ def check(era, private=None):
             scripts["observations"] = ["study_observation174.py","check",destination/"observations.json"]
             scripts["interaction"] = ["study_interaction174.py"]
             scripts["transfer"] = ["study_transfer174.py"]
+            scripts["continuation"] = ["cross_continue174.py","check",destination/"continuation.json"]
             scripts["sibling"] = ["cross_sibling174.py","check",destination/"sibling.json"]
             if private:
                 scripts["transfer-check"] = ["study_transfer174.py",*exams]
+                scripts["continuation-check"] = ["cross_continue174.py","assess",destination/"continuation.json",*exams]
                 scripts["sibling-check"] = ["cross_sibling174.py","assess",destination/"sibling.json",*exams]
             for stem in ("pilot","focused","leaf"):
                 scripts[stem] = ["cross_trace174.py","check",destination/(stem+".json")]
