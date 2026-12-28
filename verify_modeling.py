@@ -7,7 +7,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177"):
+    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e178"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)
@@ -21,6 +21,27 @@ def check(era, private=None):
         destination = Path(tmp)/"records"/era
         controls = [private/era] if private else []
         exams = [private/era/"exam"] if private else []
+        if era=="e178":
+            scripts = dict(pilot=["cross_instruction178.py","check",destination/"pilot.json"],
+                           implementation=["study_instruction178.py",destination/"pilot.json"],
+                           installed=["study_solver178.py"],
+                           plot=["cross_representation178.py","check",destination/"plot"])
+            if private:
+                scripts["independent"] = ["study_instruction178.py",destination/"pilot.json",
+                                          private/"e174"/"exam"]
+            if os.environ.get("E178_Z3"):
+                scripts["5.5.0"] = ["study_solver178.py","--wheel",
+                                    Path(os.environ["E178_Z3"]).resolve(strict=True)]
+            else:
+                print("Optional alternate library omitted (E178_Z3 unset).",flush=True)
+            for name, args in scripts.items():
+                if execute(*args)!=(destination/(name+".json")).read_bytes():
+                    raise ValueError("changed "+name)
+            for v in ("312","314"):
+                if not (destination/("python"+v+".txt")).read_text().rstrip().endswith("\nOK"):
+                    raise ValueError("missing regression")
+            print("Verified diagnostic sessions and pilot runs. No releases.",flush=True)
+            return
         print(execute("studio_evidence.py","check","examples/"+era,destination,*exams).decode().strip())
         if era not in ("e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177"):
             print(execute("cross_modeling.py","check",era,*controls).decode().strip())

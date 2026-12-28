@@ -12,8 +12,12 @@ from study_movement153 import outcomes
 
 
 def study(path, *, arm=None):
-    order, base = baseline()
     diagnostic = check(path, arm=arm)
+    return scope(diagnostic)
+
+
+def scope(diagnostic):
+    order, base = baseline()
     # Only the named output is examined. Keep the entire module for the sandbox.
     require(order["api"][0]["name"] == TARGET, "changed output order")
     pairs = list(product(range(0,101,5), repeat=2))
