@@ -108,6 +108,22 @@ def delivery(orders, style):
                 one_seed_only=sorted(either-both))
 
 
+def through_grid(events):
+    """All interactions up to and including the first bounded enumeration."""
+    from cpe.studio import finite
+    actions = []
+    for event in events:
+        kind, data = event["event"], event["details"]
+        if kind=="Execute":
+            step = data["step"]
+            actions.append(version([kind,step["action"],step["role"],step["inputs"]]))
+        if kind in ("Inference","Tool"):
+            actions.append(version([kind,{k:v for k,v in data.items() if k!="elapsed_ns"}]))
+            if kind=="Tool" and data["device"]==finite.DEVICE.identity:
+                return version(actions)
+    return None
+
+
 def report(root):
     keys = COHORTS[root.name]
     styles = STYLES+(("joint",) if root.name=="e183" else ())
@@ -131,7 +147,7 @@ def report(root):
             == grades["archives"].keys(), "cohort")
     sequence = schedule(modes, keys)
     signatures, inputs, shared, windows, queries = {}, {}, {}, {}, {}
-    checks = {}
+    checks, grids = {}, {}
     orders = {key:dict(arms={}, pairs={}) for key in keys}
     for mode in modes:
         path = root/(mode+".zip")
@@ -149,6 +165,9 @@ def report(root):
                 row["trace"] = trace(*receipts(root, mode, key), mode[4:-1])
                 signatures[key, mode] = sig
                 orders[key]["arms"][mode] = row
+                if root.name=="e189":
+                    events = archive.read(key+"/runs/job/events.jsonl").splitlines()
+                    grids[key,mode] = through_grid(map(decode,events))
                 if mode[4:-1] in pair_styles:
                     events = archive.read(key+"/runs/job/events.jsonl").splitlines()
                     windows[key, mode] = generation(map(decode, events))
@@ -174,6 +193,10 @@ def report(root):
             pair = dict(first=first, initial=initial, generation=through_sat)
             if root.name in ("e186","e187","e189"):
                 pair["checker"] = checker_match(checks[key,a], checks[key,b], pair_styles)
+            if root.name=="e189":
+                ids = {style:grids[key,"base"+style+s] for style in styles}
+                pair["first_grid"] = dict(inputs=ids,same=len(set(ids.values()))==1
+                                          if all(ids.values()) else None)
             order["pairs"][str(seed)] = pair
             pairs.append(pair)
     matches = dict(n=len(pairs), generation_pair=list(pair_styles),
