@@ -71,6 +71,10 @@ def trace(root,arm,key,accepted):
                     and version(wrapper)==v["wrapper"] and lab_worker.bounded(grid)==v["usable"],
                     "different checker or range")
             step = dict(method=v["method"],usable=v["usable"])
+            if accepted is not None and v["usable"]:
+                inside = [all(row[k] in axis for k,axis in zip(fields,grid,strict=True))
+                          for row in accepted]
+                step.update(any_valid_inside=any(inside),any_valid_outside=not all(inside))
             report["searches"].append(step)
         if kind=="reuse-result":
             result = v["result"]
@@ -81,6 +85,8 @@ def trace(root,arm,key,accepted):
                     and obs["files"]=={"probe.py":version(source)}
                     and candidates.boolean(obs["result"])=={"feasible":True},"unconfirmed assignment")
             report["adoption"] = dict(route=step["method"],reflected=v["row"]==final)
+        if kind=="installation" and report["adoption"]:
+            report["adoption"].update(active=v["proposal"]==v["active"],changed=v["changed"])
     report["initial_status"] = first
     return report
 
