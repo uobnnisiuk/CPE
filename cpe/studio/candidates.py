@@ -23,7 +23,7 @@ def choices(order, text, result):
     options = {"current":design.read_design(order,text)}
     if result.get("status")=="sat":
         for name in ("model","alternative"):
-            options[name] = design.read_design(order,encode(result.get(name)).decode())
+            options[name] = design.projection(order,result.get(name))
     return {k:v for k,v in options.items() if v}
 
 

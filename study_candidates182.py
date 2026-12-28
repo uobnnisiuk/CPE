@@ -1,4 +1,4 @@
-"""Post-seal 4B comparisons, using only the public E182 receipts.
+"""Post-seal 4B comparisons, using only the public E182 or E183 receipts.
 
 Rows group by order and starting seed. The generation comparison ends at the
 first SAT, before binding, candidate testing or selection. Missing SATs never
@@ -22,7 +22,7 @@ from study_outcome import receipts
 
 STYLES = ("plain", "visible", "probe", "scope")
 MODES = ["base"+s+"a" for s in STYLES]+["base"+s+"b" for s in reversed(STYLES)]
-KEYS = ["j1", "j2", "j3", "j4"]
+COHORTS = {"e182":["j1","j2","j3","j4"], "e183":["k1","k2"]}
 GENERATION_PAIR = ("plain", "probe")
 
 
@@ -66,19 +66,20 @@ def delivery(orders, style):
 
 
 def report(root):
+    keys = COHORTS[root.name]
     campaign = decode(read(root/"campaign.json"))
     grades = decode(read(root/"results.json"))
     require(campaign["modes"] == MODES and grades["arms"].keys() == set(MODES)
             == grades["archives"].keys(), "cohort")
-    sequence = schedule(MODES, KEYS)
+    sequence = schedule(MODES, keys)
     signatures, inputs, shared, windows = {}, {}, {}, {}
-    orders = {key:dict(arms={}, pairs={}) for key in KEYS}
+    orders = {key:dict(arms={}, pairs={}) for key in keys}
     for mode in MODES:
         path = root/(mode+".zip")
         require(digest(read(path)) == grades["archives"][mode]
-                and grades["arms"][mode].keys() == set(KEYS), "coverage")
+                and grades["arms"][mode].keys() == set(keys), "coverage")
         with ZipFile(path) as archive:
-            for key in KEYS:
+            for key in keys:
                 row, sig, pin, kind, objective = measure(root, archive, campaign["cohort"],
                                                          mode, key, grades["arms"][mode][key])
                 require(pin == inputs.setdefault(key, pin) and kind == "design"

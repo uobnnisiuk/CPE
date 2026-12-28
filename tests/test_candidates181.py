@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from cpe.plant import decode, encode, read, version
-from cpe.studio import candidates, operating
+from cpe.studio import candidates, design, operating
 from cpe.studio.comparison import Comparison
 from cpe.studio.runtime import adapter, produce, verify
 
@@ -19,6 +19,16 @@ class CandidateTests(unittest.TestCase):
         for invalid in (0,1,"False",None,{},[True]):
             self.assertIsNone(candidates.boolean(dict(ok=True,value=invalid)))
         self.assertIsNone(candidates.boolean(dict(ok=False,value=True)))
+
+    def test_solver_projection_only(self):
+        order = dict(fields=["x","z"])
+        a = dict(x=2,z=1,extra=0)
+        b = dict(x=3,z=1,extra=1)
+        result = dict(status="sat",model=a,alternative=b)
+        self.assertEqual(candidates.choices(order,encode(a).decode(),result),
+                         {"model":dict(x=2,z=1),"alternative":dict(x=3,z=1)})
+        for invalid in (dict(x=3,extra=1),None,dict(x=1,z=True),dict(x=1,z=10**31)):
+            self.assertIsNone(design.projection(order,invalid))
 
     def test_decision(self):
         yes, no = dict(compliant=True), dict(compliant=False)
@@ -84,6 +94,20 @@ class CandidateTests(unittest.TestCase):
             row,_,data = self.run_case(['{"x":2}']+tail)
             self.assertEqual(row,dict(x=2))
             self.assertEqual(len(data["attempts"]),1)
+
+    def test_solver_only_distinction(self):
+        extra = ' = x 2)) (declare-const y Bool) (assert (or y (not y)))'
+        row,_,data = self.run_case(self.start+[extra])
+        self.assertEqual(row,dict(x=2))
+        self.assertFalse(any(n["kind"]=="comparison" for n in data["trial_graph"]["nodes"].values()))
+
+    def test_solver_auxiliary_offer(self):
+        extra = self.two+' (declare-const y Int) (assert (= x y))'
+        row,_,data = self.run_case(self.start+[extra,self.checker])
+        self.assertEqual(row,dict(x=2))
+        entry, = [n["value"] for n in data["trial_graph"]["nodes"].values() if n["kind"]=="comparison"]
+        self.assertEqual(set(entry["rows"]),{"current","model","alternative"})
+        self.assertTrue(all(set(v)=={"x"} for v in entry["rows"].values()))
 
     def test_budget_and_failed_contract(self):
         row,_,data = self.run_case(self.start+['= x','< 1 0))',self.two])
