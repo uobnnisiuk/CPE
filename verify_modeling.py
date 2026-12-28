@@ -30,6 +30,10 @@ def check(era, private=None):
                     expected = destination/(filename+"-check.json")
                     if execute("cross_candidates181.py","assess",path,private,*flags)!=expected.read_bytes():
                         raise ValueError("different candidate assessment")
+            domain = "domain-check" if private else "domain"
+            if execute("study_domain181.py",destination/"compact.json",*([private] if private else []))!=(
+                    destination/(domain+".json")).read_bytes():
+                raise ValueError("different bounded use tests")
             for v in ("312","314"):
                 if not (destination/("python"+v+".txt")).read_text().rstrip().endswith("\nOK"):
                     raise ValueError("missing regression")
