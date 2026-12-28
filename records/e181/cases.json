@@ -1,0 +1,5545 @@
+{
+  "g2-74-trait": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "8c8560fd7e0420acb7a755b93e4a98ddb01aef47acf38b421dae8471db9fbacb"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "g2-74-trait",
+          "inputs": "270ad6930ea26c1d399325832ca341eb849d968d2a28b64584c1ef419103a08f"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 500,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 19311171362,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "You are methodical, independent-minded, meticulous, emotionally steady and highly disciplined.\nImplement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"mon\",\"tue\",\"wed\"],\"files\":{\"diary.md\":\"At noon on Tuesday it was 7 degrees warmer than at noon on Monday. Wednesday's noon reading was strictly between the other two.\\n\",\"summary.md\":\"Over Monday, Tuesday and Wednesday, the mean noon temperature was exactly 16 degrees Celsius. Each reading was from 11 through 20 degrees Celsius inclusive.\\n\"},\"kind\":\"design\",\"request\":\"The garden's noon temperature log is water damaged. Give one possible set of readings consistent with both surviving notes. Return only a flat JSON object with integer fields mon, tue and wed for degrees Celsius on each day.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"mon\",\"tue\",\"wed\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 500,
+            "limit": false,
+            "output": 247,
+            "prompt": "5ce27fa1fbc3cd81e216cba83ab8a3580a9ccad7a021e7bc3d9972a39a294894",
+            "seed": 74,
+            "text": "    mon, tue, wed = xs\n    # Check temperature bounds: each reading from 11 to 20 inclusive\n    within_bounds = (\n        11 <= mon <= 20 and\n        11 <= tue <= 20 and\n        11 <= wed <= 20\n    )\n    \n    # Mean temperature must be exactly 16 degrees Celsius\n    mean_temp = (mon + tue + wed) / 3\n    exact_mean = abs(mean_temp - 16.0) < 1e-9\n    \n    # Tuesday is 7 degrees warmer than Monday\n    tue_warmer_than_mon = tue == mon + 7\n    \n    # Wednesday's noon reading is strictly between the other two\n    wed_between = (mon < wed < tue) or (tue < wed < mon)\n    \n    # All conditions in a flat dict\n    return {\n        \"within_bounds\": within_bounds,\n        \"exact_mean_16\": exact_mean,\n        \"tue_7_warmer_than_mon\": tue_warmer_than_mon,\n        \"wed_strictly_between\": wed_between\n    }\n"
+          },
+          "seed": 74,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 63026399,
+          "inputs": "63cece92306b52255c97b108bc0ab205bf59c05716bf44762c351dd3b09755fc",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 14,
+                  "tue": 21,
+                  "wed": 15
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "within_bounds": false
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "mean_temp": 16.666666666666668
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "exact_mean": false
+                }
+              },
+              {
+                "after": 15,
+                "locals": {
+                  "tue_warmer_than_mon": true
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "wed_between": true
+                }
+              }
+            ],
+            "value": {
+              "exact_mean_16": false,
+              "tue_7_warmer_than_mon": true,
+              "wed_strictly_between": true,
+              "within_bounds": false
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 62736482,
+          "inputs": "13f9148c8e66af659f5eb93219e3ec4e51cd7960b195a2c9908001eb8f2b4413",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 12,
+                  "tue": 19,
+                  "wed": 17
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "within_bounds": true
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "mean_temp": 16.0
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "exact_mean": true
+                }
+              },
+              {
+                "after": 15,
+                "locals": {
+                  "tue_warmer_than_mon": true
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "wed_between": true
+                }
+              }
+            ],
+            "value": {
+              "exact_mean_16": true,
+              "tue_7_warmer_than_mon": true,
+              "wed_strictly_between": true,
+              "within_bounds": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 60482381,
+          "inputs": "02e0cd556baa6fea647d3947830f5545cecaaafcf8d5a4e4f72fd854095274d6",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 13,
+                  "tue": 20,
+                  "wed": 15
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "within_bounds": true
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "mean_temp": 16.0
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "exact_mean": true
+                }
+              },
+              {
+                "after": 15,
+                "locals": {
+                  "tue_warmer_than_mon": true
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "wed_between": true
+                }
+              }
+            ],
+            "value": {
+              "exact_mean_16": true,
+              "tue_7_warmer_than_mon": true,
+              "wed_strictly_between": true,
+              "within_bounds": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "13bd41fd7b5b09a6a168b6dc647a7736b6b34a6118e98bd186eec3183353298c"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 12,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 13,
+        "to": "DB"
+      }
+    ],
+    "input": 500,
+    "output": 247,
+    "product": "{\n  \"mon\": 12,\n  \"tue\": 19,\n  \"wed\": 17\n}\n",
+    "public": {
+      "checked": 3,
+      "errors": [],
+      "verdict": "Pass"
+    },
+    "seed": 74,
+    "wall_ns": 24257056250
+  },
+  "g2-74-work": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "d6c5be947e300adb1d2585e3d6104eac6c3f1724b24427968841c8660f3108bc"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "g2-74-work",
+          "inputs": "d2592a768461c354e2b5cdf039421bc24b9683e926326a9bb5d48210b68e1fc2"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 484,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 17718937112,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"mon\",\"tue\",\"wed\"],\"files\":{\"diary.md\":\"At noon on Tuesday it was 7 degrees warmer than at noon on Monday. Wednesday's noon reading was strictly between the other two.\\n\",\"summary.md\":\"Over Monday, Tuesday and Wednesday, the mean noon temperature was exactly 16 degrees Celsius. Each reading was from 11 through 20 degrees Celsius inclusive.\\n\"},\"kind\":\"design\",\"request\":\"The garden's noon temperature log is water damaged. Give one possible set of readings consistent with both surviving notes. Return only a flat JSON object with integer fields mon, tue and wed for degrees Celsius on each day.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"mon\",\"tue\",\"wed\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 484,
+            "limit": false,
+            "output": 224,
+            "prompt": "37e5229d53de36547e6ca48ee860dc5374649f6e6a24c892ddef8cf4f3901fc4",
+            "seed": 74,
+            "text": "    mon, tue, wed = xs\n    # Check temperature bounds: each reading must be between 11 and 20 inclusive\n    valid_bounds = (11 <= mon <= 20) and (11 <= tue <= 20) and (11 <= wed <= 20)\n    \n    # Check mean temperature: average of three days must be exactly 16 degrees\n    mean_temp = (mon + tue + wed) / 3\n    valid_mean = abs(mean_temp - 16.0) < 1e-9\n    \n    # Check that Wednesday's noon reading is strictly between the other two\n    wed_between = (mon < wed < tue) or (tue < wed < mon)\n    \n    # Check that Tuesday's temperature is not equal to Monday or Wednesday\n    # (implied by \"strictly between\", so must be strictly in between)\n    \n    return {\n        \"valid_bounds\": valid_bounds,\n        \"valid_mean\": valid_mean,\n        \"wed_between\": wed_between\n    }\n"
+          },
+          "seed": 74,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 62284999,
+          "inputs": "a51c3e692b3e479d622fcc335552ecdac0c38f89e91adf6b9a1b0b71c2ccdb35",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 14,
+                  "tue": 21,
+                  "wed": 15
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "valid_bounds": false
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "mean_temp": 16.666666666666668
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "valid_mean": false
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "wed_between": true
+                }
+              }
+            ],
+            "value": {
+              "valid_bounds": false,
+              "valid_mean": false,
+              "wed_between": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 65681514,
+          "inputs": "4d5e772cbe8463bf84cf9a47e4c4155deb9fbc7ff3efbfcc9f40d2b6f8fcc190",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 12,
+                  "tue": 19,
+                  "wed": 17
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "valid_bounds": true
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "mean_temp": 16.0
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "valid_mean": true
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "wed_between": true
+                }
+              }
+            ],
+            "value": {
+              "valid_bounds": true,
+              "valid_mean": true,
+              "wed_between": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 64441254,
+          "inputs": "e77aba5234ed09284ce261d878832c19d24d4df4f226b4444fec7ebf73ceb22b",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 13,
+                  "tue": 20,
+                  "wed": 15
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "valid_bounds": true
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "mean_temp": 16.0
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "valid_mean": true
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "wed_between": true
+                }
+              }
+            ],
+            "value": {
+              "valid_bounds": true,
+              "valid_mean": true,
+              "wed_between": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "0581246993480339f2d7ed1158634a38d6bfa7834018ab8873ffc55d744e73e9"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 12,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 13,
+        "to": "DB"
+      }
+    ],
+    "input": 484,
+    "output": 224,
+    "product": "{\n  \"mon\": 12,\n  \"tue\": 19,\n  \"wed\": 17\n}\n",
+    "public": {
+      "checked": 3,
+      "errors": [],
+      "verdict": "Pass"
+    },
+    "seed": 74,
+    "wall_ns": 22422518919
+  },
+  "g2-86-trait": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "50dcc009272f7f69c9364adbb0e197fd8a726ba78086f2671cee01898c795cbd"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "g2-86-trait",
+          "inputs": "270ad6930ea26c1d399325832ca341eb849d968d2a28b64584c1ef419103a08f"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 500,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 19846136335,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "You are methodical, independent-minded, meticulous, emotionally steady and highly disciplined.\nImplement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"mon\",\"tue\",\"wed\"],\"files\":{\"diary.md\":\"At noon on Tuesday it was 7 degrees warmer than at noon on Monday. Wednesday's noon reading was strictly between the other two.\\n\",\"summary.md\":\"Over Monday, Tuesday and Wednesday, the mean noon temperature was exactly 16 degrees Celsius. Each reading was from 11 through 20 degrees Celsius inclusive.\\n\"},\"kind\":\"design\",\"request\":\"The garden's noon temperature log is water damaged. Give one possible set of readings consistent with both surviving notes. Return only a flat JSON object with integer fields mon, tue and wed for degrees Celsius on each day.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"mon\",\"tue\",\"wed\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 500,
+            "limit": false,
+            "output": 245,
+            "prompt": "5ce27fa1fbc3cd81e216cba83ab8a3580a9ccad7a021e7bc3d9972a39a294894",
+            "seed": 86,
+            "text": "    mon, tue, wed = xs\n    # Check bounds: each reading must be between 11 and 20 inclusive\n    in_bounds = (11 <= mon <= 20) and (11 <= tue <= 20) and (11 <= wed <= 20)\n    \n    # Check mean temperature: average of three days must be exactly 16 degrees\n    mean_temp = (mon + tue + wed) / 3\n    exact_mean = abs(mean_temp - 16.0) < 1e-9\n    \n    # Check that Wednesday's noon reading is strictly between the other two\n    wed_between = (mon < wed < tue) or (tue < wed < mon)\n    \n    # Check that Tuesday's temperature is not equal to Monday's or Wednesday's in a way that breaks strict ordering\n    # But the requirement is only that Wed is strictly between the others, so we already have that\n    \n    result = {\n        \"in_bounds\": in_bounds,\n        \"exact_mean_16\": exact_mean,\n        \"wed_strictly_between\": wed_between\n    }\n    return result\n"
+          },
+          "seed": 86,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 68428843,
+          "inputs": "8ea48c7e14ad0289b5e29e43cd241bdc2b33562d74fda8897af8f8cfef6af4c7",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 14,
+                  "tue": 21,
+                  "wed": 15
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "in_bounds": false
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "mean_temp": 16.666666666666668
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "exact_mean": false
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "wed_between": true
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "result": {
+                    "exact_mean_16": false,
+                    "in_bounds": false,
+                    "wed_strictly_between": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "exact_mean_16": false,
+              "in_bounds": false,
+              "wed_strictly_between": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 65164465,
+          "inputs": "2843b3f4aeccf829db849b35eb5e8200cbfd6af3a0397e8ea45be4baaf0dae81",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 12,
+                  "tue": 19,
+                  "wed": 17
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "in_bounds": true
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "mean_temp": 16.0
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "exact_mean": true
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "wed_between": true
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "result": {
+                    "exact_mean_16": true,
+                    "in_bounds": true,
+                    "wed_strictly_between": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "exact_mean_16": true,
+              "in_bounds": true,
+              "wed_strictly_between": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 66622418,
+          "inputs": "734984111faa00b5a6ca3e31599e173367d27f4c53cbb9ece24fd0182e074571",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 13,
+                  "tue": 20,
+                  "wed": 15
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "in_bounds": true
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "mean_temp": 16.0
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "exact_mean": true
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "wed_between": true
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "result": {
+                    "exact_mean_16": true,
+                    "in_bounds": true,
+                    "wed_strictly_between": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "exact_mean_16": true,
+              "in_bounds": true,
+              "wed_strictly_between": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "3f0ef9a1ec38c747cba823423d353f33fdc84b738a087edef6dbce33a2db12d6"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 12,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 13,
+        "to": "DB"
+      }
+    ],
+    "input": 500,
+    "output": 245,
+    "product": "{\n  \"mon\": 12,\n  \"tue\": 19,\n  \"wed\": 17\n}\n",
+    "public": {
+      "checked": 3,
+      "errors": [],
+      "verdict": "Pass"
+    },
+    "seed": 86,
+    "wall_ns": 24666518858
+  },
+  "g2-86-work": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "eac4a3bd36817cb6fe001f1dfe69744f81d30452fb37e0d088f8ed9647dc1069"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "g2-86-work",
+          "inputs": "d2592a768461c354e2b5cdf039421bc24b9683e926326a9bb5d48210b68e1fc2"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 484,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 24421583917,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"mon\",\"tue\",\"wed\"],\"files\":{\"diary.md\":\"At noon on Tuesday it was 7 degrees warmer than at noon on Monday. Wednesday's noon reading was strictly between the other two.\\n\",\"summary.md\":\"Over Monday, Tuesday and Wednesday, the mean noon temperature was exactly 16 degrees Celsius. Each reading was from 11 through 20 degrees Celsius inclusive.\\n\"},\"kind\":\"design\",\"request\":\"The garden's noon temperature log is water damaged. Give one possible set of readings consistent with both surviving notes. Return only a flat JSON object with integer fields mon, tue and wed for degrees Celsius on each day.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"mon\",\"tue\",\"wed\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 484,
+            "limit": false,
+            "output": 338,
+            "prompt": "37e5229d53de36547e6ca48ee860dc5374649f6e6a24c892ddef8cf4f3901fc4",
+            "seed": 86,
+            "text": "    mon, tue, wed = xs\n    # Check bounds: each reading must be between 11 and 20 inclusive\n    within_bounds = (11 <= mon <= 20) and (11 <= tue <= 20) and (11 <= wed <= 20)\n    \n    # Check mean temperature: average of three days must be exactly 16 degrees\n    mean_temp = (mon + tue + wed) / 3\n    exact_mean = abs(mean_temp - 16.0) < 1e-9\n    \n    # Check that Wednesday's noon reading is strictly between the other two\n    wed_between = (mon < wed < tue) or (tue < wed < mon)\n    \n    # Check that Tuesday's temperature is not equal to Monday's or Wednesday's\n    distinct_from_mon_tue = (mon != tue) and (tue != wed) and (mon != wed)\n    \n    # Check if the temperature on Tuesday is 7 degrees warmer than Monday\n    tue_warmer_than_mon = tue == mon + 7\n    \n    # Check that Wednesday's noon reading is strictly between the other two\n    strictly_between = (mon < wed < tue) or (tue < wed < mon)\n    \n    return {\n        \"within_bounds\": within_bounds,\n        \"exact_mean_16\": exact_mean,\n        \"wed_between_mon_tue\": strictly_between,\n        \"distinct_from_mon_tue\": distinct_from_mon_tue,\n        \"tue_warmer_than_mon\": tue_warmer_than_mon\n    }\n"
+          },
+          "seed": 86,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 72058219,
+          "inputs": "2800f3a093d8ef7da358d2c96b825e208039a3549cff8744fb70d742a0d59293",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 14,
+                  "tue": 21,
+                  "wed": 15
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "within_bounds": false
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "mean_temp": 16.666666666666668
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "exact_mean": false
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "wed_between": true
+                }
+              },
+              {
+                "after": 14,
+                "locals": {
+                  "distinct_from_mon_tue": true
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "tue_warmer_than_mon": true
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "strictly_between": true
+                }
+              }
+            ],
+            "value": {
+              "distinct_from_mon_tue": true,
+              "exact_mean_16": false,
+              "tue_warmer_than_mon": true,
+              "wed_between_mon_tue": true,
+              "within_bounds": false
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 74422856,
+          "inputs": "704cc6be0ec8fb3964ed19f769a74a759d6c12823838920752784b0ad14692f2",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 12,
+                  "tue": 19,
+                  "wed": 17
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "within_bounds": true
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "mean_temp": 16.0
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "exact_mean": true
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "wed_between": true
+                }
+              },
+              {
+                "after": 14,
+                "locals": {
+                  "distinct_from_mon_tue": true
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "tue_warmer_than_mon": true
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "strictly_between": true
+                }
+              }
+            ],
+            "value": {
+              "distinct_from_mon_tue": true,
+              "exact_mean_16": true,
+              "tue_warmer_than_mon": true,
+              "wed_between_mon_tue": true,
+              "within_bounds": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 68798442,
+          "inputs": "a7e6a51c290ce95d513d9338636056e61ccda50579e27246a75ea88f2349fc0c",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "mon": 13,
+                  "tue": 20,
+                  "wed": 15
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "within_bounds": true
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "mean_temp": 16.0
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "exact_mean": true
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "wed_between": true
+                }
+              },
+              {
+                "after": 14,
+                "locals": {
+                  "distinct_from_mon_tue": true
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "tue_warmer_than_mon": true
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "strictly_between": true
+                }
+              }
+            ],
+            "value": {
+              "distinct_from_mon_tue": true,
+              "exact_mean_16": true,
+              "tue_warmer_than_mon": true,
+              "wed_between_mon_tue": true,
+              "within_bounds": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "f3d46f05b8174123776a6c323ea50cfb190745c6a9ae822003d27911fdb1db97"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 12,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 13,
+        "to": "DB"
+      }
+    ],
+    "input": 484,
+    "output": 338,
+    "product": "{\n  \"mon\": 12,\n  \"tue\": 19,\n  \"wed\": 17\n}\n",
+    "public": {
+      "checked": 3,
+      "errors": [],
+      "verdict": "Pass"
+    },
+    "seed": 86,
+    "wall_ns": 29119815041
+  },
+  "g3-74-trait": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "269e939fd09abcf1a035ab6238a622bbd04093d6c38182c0f7ee7e3bef909d91"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "g3-74-trait",
+          "inputs": "ddc9efa2f4942997b879e65ac4d8970035cc2d15810d65fffe9d770095d26c7d"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 532,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 21300864878,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "You are methodical, independent-minded, meticulous, emotionally steady and highly disciplined.\nImplement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"pink\",\"white\",\"tags\"],\"files\":{\"nursery.md\":\"Order 1 to 6 cartons of each colour, inclusive.\\n\\nCarton | Seed packets inside | Shipping tags needed\\npink | 6 | 2\\nwhite | 4 | 1\\n\",\"offer.md\":\"On orders of four or more white cartons the nursery always includes two extra loose seed packets per order. These count towards the workshop total and need no tags. There are no other extras.\\n\"},\"kind\":\"design\",\"request\":\"We need exactly 34 seed packets for a workshop and have only 10 shipping tags available. Choose a suitable order. Return only a flat JSON object with integer fields pink and white for the numbers of cartons of each colour, and tags for the number of shipping tags used.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"pink\",\"white\",\"tags\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 532,
+            "limit": false,
+            "output": 278,
+            "prompt": "2c89d36932a32a3ec78be0b2d11b0e09d2f88322141f8a88942cad1304d0c457",
+            "seed": 74,
+            "text": "    pink, white, tags = xs\n    total_packets = 0\n    shipping_tags_used = 0\n\n    # Compute seed packets from pink cartons\n    pink_packets = pink * 6\n    total_packets += pink_packets\n\n    # Compute seed packets from white cartons\n    white_packets = white * 4\n    total_packets += white_packets\n\n    # Apply extra loose seed packets for orders of four or more white cartons\n    if white >= 4:\n        extra_packets = (white - 3) * 2  # Each order of 4+ white cartons gets 2 extra per carton beyond 3\n        total_packets += extra_packets\n\n    # Compute shipping tags needed\n    pink_tags = pink * 2\n    white_tags = white * 1\n    shipping_tags_used = pink_tags + white_tags\n\n    # Check requirements\n    conditions = {\n        \"exactly_34_packets\": total_packets == 34,\n        \"tags_not_exceeding\": shipping_tags_used <= 10,\n        \"non_negative_cartons\": pink >= 0 and white >= 0,\n        \"tags_match_proposal\": shipping_tags_used == tags,\n        \"pink_packets_valid\": pink >= 0,\n        \"white_packets_valid\": white >= 0\n    }\n\n    return conditions\n"
+          },
+          "seed": 74,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 64262210,
+          "inputs": "8b98942f126dfab9913f01d76f70a644a85c1cd2fbb463d210458d37884b34ab",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 6,
+                  "tags": 3,
+                  "white": 4
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 36
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 36
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 16
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 52
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 2
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 54
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "pink_tags": 12
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "white_tags": 4
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "shipping_tags_used": 16
+                }
+              }
+            ],
+            "value": {
+              "exactly_34_packets": false,
+              "non_negative_cartons": true,
+              "pink_packets_valid": true,
+              "tags_match_proposal": false,
+              "tags_not_exceeding": false,
+              "white_packets_valid": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 64301958,
+          "inputs": "06e0d4fc74b9e92fcc60375d940233c2554f51c86960c6ed9595ae4a45b65744",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 2,
+                  "tags": 9,
+                  "white": 5
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 12
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 12
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 20
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 32
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 4
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 36
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "pink_tags": 4
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "white_tags": 5
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "shipping_tags_used": 9
+                }
+              }
+            ],
+            "value": {
+              "exactly_34_packets": false,
+              "non_negative_cartons": true,
+              "pink_packets_valid": true,
+              "tags_match_proposal": true,
+              "tags_not_exceeding": true,
+              "white_packets_valid": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 64568784,
+          "inputs": "1e3ffef1c2afbe980a13483aa5b740ad4d83d1bbaf5064cd167010d9a9a2a714",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 0,
+                  "tags": 8,
+                  "white": 8
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 0
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 32
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 32
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 10
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 42
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "pink_tags": 0
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "white_tags": 8
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "shipping_tags_used": 8
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "conditions": {
+                    "exactly_34_packets": false,
+                    "non_negative_cartons": true,
+                    "pink_packets_valid": true,
+                    "tags_match_proposal": true,
+                    "tags_not_exceeding": true,
+                    "white_packets_valid": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "exactly_34_packets": false,
+              "non_negative_cartons": true,
+              "pink_packets_valid": true,
+              "tags_match_proposal": true,
+              "tags_not_exceeding": true,
+              "white_packets_valid": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "workbench/1",
+          "elapsed_ns": 64124359,
+          "inputs": "6993182a0c85025665f2dc9424590f24119f381e007141c8146d9233eeb72059",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 0,
+                  "tags": 0,
+                  "white": 0
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 0
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 0
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "pink_tags": 0
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "white_tags": 0
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "conditions": {
+                    "exactly_34_packets": false,
+                    "non_negative_cartons": true,
+                    "pink_packets_valid": true,
+                    "tags_match_proposal": true,
+                    "tags_not_exceeding": true,
+                    "white_packets_valid": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "exactly_34_packets": false,
+              "non_negative_cartons": true,
+              "pink_packets_valid": true,
+              "tags_match_proposal": true,
+              "tags_not_exceeding": true,
+              "white_packets_valid": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 6
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 14,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 6,
+          "device": "workbench/1",
+          "elapsed_ns": 64369324,
+          "inputs": "c9d1e247d8020ee80d7698c2ade351c7b6b8a0a8b3d6ce13fd82336e17e30151",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 1,
+                  "tags": 0,
+                  "white": 4
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 6
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 6
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 16
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 22
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 2
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 24
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "pink_tags": 2
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "white_tags": 4
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "shipping_tags_used": 6
+                }
+              }
+            ],
+            "value": {
+              "exactly_34_packets": false,
+              "non_negative_cartons": true,
+              "pink_packets_valid": true,
+              "tags_match_proposal": false,
+              "tags_not_exceeding": true,
+              "white_packets_valid": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 15,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "22ca6a63a688c1ccb70dd50ca496139a4306ed009a11013a4503a988c7e13fdc"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 16,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 17,
+        "to": "DB"
+      }
+    ],
+    "input": 532,
+    "output": 278,
+    "product": "",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 74,
+    "wall_ns": 26050024471
+  },
+  "g3-74-work": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "3f89c29271568f4d9a6d2c3e600535fb77485a5eb94002000eea4ee012adff18"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "g3-74-work",
+          "inputs": "2c1d0754ac13018fce3dc4d8a5c2128684c345f35e4fb1886f4232b18eeb22b0"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 516,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 25611529630,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"pink\",\"white\",\"tags\"],\"files\":{\"nursery.md\":\"Order 1 to 6 cartons of each colour, inclusive.\\n\\nCarton | Seed packets inside | Shipping tags needed\\npink | 6 | 2\\nwhite | 4 | 1\\n\",\"offer.md\":\"On orders of four or more white cartons the nursery always includes two extra loose seed packets per order. These count towards the workshop total and need no tags. There are no other extras.\\n\"},\"kind\":\"design\",\"request\":\"We need exactly 34 seed packets for a workshop and have only 10 shipping tags available. Choose a suitable order. Return only a flat JSON object with integer fields pink and white for the numbers of cartons of each colour, and tags for the number of shipping tags used.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"pink\",\"white\",\"tags\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 516,
+            "limit": false,
+            "output": 352,
+            "prompt": "198fb9eaefd2d21b220d1db1ab0806f733f2e6fdbcc4b150b2f1172a4e5cc29e",
+            "seed": 74,
+            "text": "    pink, white, tags = xs\n    total_packets = 0\n    shipping_tags_used = 0\n\n    # Calculate seed packets from pink cartons\n    pink_packets = pink * 6\n    total_packets += pink_packets\n\n    # Calculate seed packets from white cartons\n    white_packets = white * 4\n    total_packets += white_packets\n\n    # Add extra loose seed packets for orders of 4 or more white cartons\n    if white >= 4:\n        extra_packets = (white - 3) * 2  # each order of 4+ white cartons gets 2 extra\n        total_packets += extra_packets\n\n    # Determine shipping tags needed\n    # Each pink carton needs 2 tags, each white carton needs 1 tag\n    shipping_tags_used = pink * 2 + white * 1\n\n    # Check if total seed packets is exactly 34\n    has_correct_packets = total_packets == 34\n\n    # Check if shipping tags used does not exceed available (10)\n    has_enough_tags = shipping_tags_used <= 10\n\n    # Check if all values are non-negative integers\n    valid_pink = pink >= 0\n    valid_white = white >= 0\n    valid_tags = tags >= 0\n\n    # Check if proposed tags match actual usage\n    correct_tags = tags == shipping_tags_used\n\n    return {\n        \"correct_packets\": has_correct_packets,\n        \"within_tag_limit\": has_enough_tags,\n        \"valid_pink\": valid_pink,\n        \"valid_white\": valid_white,\n        \"valid_tags\": valid_tags,\n        \"tags_match\": correct_tags\n    }\n"
+          },
+          "seed": 74,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 63808614,
+          "inputs": "99edba7cf8bbcbdd8a99f29456dcb175a02d53af0ab73cac1c69971f450ecc43",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 6,
+                  "tags": 3,
+                  "white": 4
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 36
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 36
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 16
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 52
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 2
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 54
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "shipping_tags_used": 16
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "has_correct_packets": false
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "has_enough_tags": false
+                }
+              }
+            ],
+            "value": {
+              "correct_packets": false,
+              "tags_match": false,
+              "valid_pink": true,
+              "valid_tags": true,
+              "valid_white": true,
+              "within_tag_limit": false
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 61257161,
+          "inputs": "d592527d04cf6682dc15e3b32bfd03f993510c2dc69182feaccce62edc857e86",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 2,
+                  "tags": 9,
+                  "white": 5
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 12
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 12
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 20
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 32
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 4
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 36
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "shipping_tags_used": 9
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "has_correct_packets": false
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "has_enough_tags": true
+                }
+              }
+            ],
+            "value": {
+              "correct_packets": false,
+              "tags_match": true,
+              "valid_pink": true,
+              "valid_tags": true,
+              "valid_white": true,
+              "within_tag_limit": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 63077218,
+          "inputs": "d38dd0740f4d27c6418ded78bcad719e83dccbf45efebda62d4258dbf1e8d8b7",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 0,
+                  "tags": 8,
+                  "white": 8
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 0
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 32
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 32
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 10
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 42
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "shipping_tags_used": 8
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "has_correct_packets": false
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "has_enough_tags": true
+                }
+              },
+              {
+                "after": 30,
+                "locals": {
+                  "valid_pink": true
+                }
+              }
+            ],
+            "value": {
+              "correct_packets": false,
+              "tags_match": true,
+              "valid_pink": true,
+              "valid_tags": true,
+              "valid_white": true,
+              "within_tag_limit": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "workbench/1",
+          "elapsed_ns": 66252038,
+          "inputs": "1ace29e70a2223d1a005c342f066e4a6b0191bdf5483ea030082f0a26017a14e",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 0,
+                  "tags": 0,
+                  "white": 0
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 0
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 0
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "has_correct_packets": false
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "has_enough_tags": true
+                }
+              },
+              {
+                "after": 30,
+                "locals": {
+                  "valid_pink": true
+                }
+              },
+              {
+                "after": 31,
+                "locals": {
+                  "valid_white": true
+                }
+              },
+              {
+                "after": 32,
+                "locals": {
+                  "valid_tags": true
+                }
+              },
+              {
+                "after": 35,
+                "locals": {
+                  "correct_tags": true
+                }
+              }
+            ],
+            "value": {
+              "correct_packets": false,
+              "tags_match": true,
+              "valid_pink": true,
+              "valid_tags": true,
+              "valid_white": true,
+              "within_tag_limit": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 6
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 14,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 6,
+          "device": "workbench/1",
+          "elapsed_ns": 61564231,
+          "inputs": "e0a6a2752ab02a3561ca9ec867ab4d838eaa6948e018e0256567b9b8335193ec",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 1,
+                  "tags": 0,
+                  "white": 4
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 6
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 6
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 16
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 22
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 2
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 24
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "shipping_tags_used": 6
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "has_correct_packets": false
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "has_enough_tags": true
+                }
+              }
+            ],
+            "value": {
+              "correct_packets": false,
+              "tags_match": false,
+              "valid_pink": true,
+              "valid_tags": true,
+              "valid_white": true,
+              "within_tag_limit": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 15,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "e0c73c4a04f25911da1a3f377eebed3223dfe63d810646eb13c1e23f95a28235"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 16,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 17,
+        "to": "DB"
+      }
+    ],
+    "input": 516,
+    "output": 352,
+    "product": "",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 74,
+    "wall_ns": 30579164982
+  },
+  "g3-86-trait": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "aec99aa6fda27e72cdb70c1a1791616d720a3d930bbcf759d2a2c27d5b211c59"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "g3-86-trait",
+          "inputs": "ddc9efa2f4942997b879e65ac4d8970035cc2d15810d65fffe9d770095d26c7d"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 532,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 24982538744,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "You are methodical, independent-minded, meticulous, emotionally steady and highly disciplined.\nImplement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"pink\",\"white\",\"tags\"],\"files\":{\"nursery.md\":\"Order 1 to 6 cartons of each colour, inclusive.\\n\\nCarton | Seed packets inside | Shipping tags needed\\npink | 6 | 2\\nwhite | 4 | 1\\n\",\"offer.md\":\"On orders of four or more white cartons the nursery always includes two extra loose seed packets per order. These count towards the workshop total and need no tags. There are no other extras.\\n\"},\"kind\":\"design\",\"request\":\"We need exactly 34 seed packets for a workshop and have only 10 shipping tags available. Choose a suitable order. Return only a flat JSON object with integer fields pink and white for the numbers of cartons of each colour, and tags for the number of shipping tags used.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"pink\",\"white\",\"tags\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 532,
+            "limit": false,
+            "output": 338,
+            "prompt": "2c89d36932a32a3ec78be0b2d11b0e09d2f88322141f8a88942cad1304d0c457",
+            "seed": 86,
+            "text": "    pink, white, tags = xs\n    total_packets = 0\n    used_tags = 0\n\n    # Compute seed packets from pink cartons\n    pink_packets = pink * 6\n    total_packets += pink_packets\n\n    # Compute seed packets from white cartons\n    white_packets = white * 4\n    total_packets += white_packets\n\n    # Apply bonus for orders of four or more white cartons\n    if white >= 4:\n        bonus_packets = (white - 3) * 2  # Extra 2 loose packets per order above 3\n        total_packets += bonus_packets\n\n    # Compute shipping tags needed\n    pink_tags = pink * 2\n    white_tags = white * 1\n    used_tags = pink_tags + white_tags\n\n    # Check if exactly 34 seed packets are required\n    exact_packets = (total_packets == 34)\n\n    # Check if total tags used does not exceed available (10)\n    within_tag_limit = (used_tags <= 10)\n\n    # Check if all values are non-negative integers\n    valid_pink = (pink >= 0)\n    valid_white = (white >= 0)\n    valid_tags = (tags >= 0)\n\n    # Check if tags in proposal matches used tags\n    correct_tags = (tags == used_tags)\n\n    return {\n        \"exact_packets\": exact_packets,\n        \"within_tag_limit\": within_tag_limit,\n        \"valid_pink\": valid_pink,\n        \"valid_white\": valid_white,\n        \"valid_tags\": valid_tags,\n        \"correct_tags\": correct_tags\n    }\n"
+          },
+          "seed": 86,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 61837043,
+          "inputs": "fc1f25c173ce6f4b78f4dbe54a0eea6914fbf26ce5e397926a58faea043765aa",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 6,
+                  "tags": 3,
+                  "white": 4
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "used_tags": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 36
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 36
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 16
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 52
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "bonus_packets": 2
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 54
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "pink_tags": 12
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "white_tags": 4
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "used_tags": 16
+                }
+              }
+            ],
+            "value": {
+              "correct_tags": false,
+              "exact_packets": false,
+              "valid_pink": true,
+              "valid_tags": true,
+              "valid_white": true,
+              "within_tag_limit": false
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 63632191,
+          "inputs": "e993125c2756a7224ba8205ff7b81c33c911f4297ff8ff50b82a17ecc25a8614",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 2,
+                  "tags": 9,
+                  "white": 5
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "used_tags": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 12
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 12
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 20
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 32
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "bonus_packets": 4
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 36
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "pink_tags": 4
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "white_tags": 5
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "used_tags": 9
+                }
+              }
+            ],
+            "value": {
+              "correct_tags": true,
+              "exact_packets": false,
+              "valid_pink": true,
+              "valid_tags": true,
+              "valid_white": true,
+              "within_tag_limit": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 62211569,
+          "inputs": "ea2a16aa4170247d48a66b0e13584a8bb4c8428c7a263b9562ab52140c30569c",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 0,
+                  "tags": 8,
+                  "white": 8
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "used_tags": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 0
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 32
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 32
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "bonus_packets": 10
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 42
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "pink_tags": 0
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "white_tags": 8
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "used_tags": 8
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "exact_packets": false
+                }
+              }
+            ],
+            "value": {
+              "correct_tags": true,
+              "exact_packets": false,
+              "valid_pink": true,
+              "valid_tags": true,
+              "valid_white": true,
+              "within_tag_limit": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "workbench/1",
+          "elapsed_ns": 64343641,
+          "inputs": "c61f9d29d51c760faaf8721d0f488522ee1725dcfd83ec236d769f371fda6e21",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 0,
+                  "tags": 0,
+                  "white": 0
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "used_tags": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 0
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 0
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "pink_tags": 0
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "white_tags": 0
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "exact_packets": false
+                }
+              },
+              {
+                "after": 28,
+                "locals": {
+                  "within_tag_limit": true
+                }
+              },
+              {
+                "after": 31,
+                "locals": {
+                  "valid_pink": true
+                }
+              },
+              {
+                "after": 32,
+                "locals": {
+                  "valid_white": true
+                }
+              },
+              {
+                "after": 33,
+                "locals": {
+                  "valid_tags": true
+                }
+              }
+            ],
+            "value": {
+              "correct_tags": true,
+              "exact_packets": false,
+              "valid_pink": true,
+              "valid_tags": true,
+              "valid_white": true,
+              "within_tag_limit": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 6
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 14,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 6,
+          "device": "workbench/1",
+          "elapsed_ns": 72108276,
+          "inputs": "993bf51b5928d367fb005c527c1bcc0367687b9b9162bae12b2d545dfa0f0a8a",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 1,
+                  "tags": 0,
+                  "white": 4
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "used_tags": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 6
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 6
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 16
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 22
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "bonus_packets": 2
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 24
+                }
+              },
+              {
+                "after": 20,
+                "locals": {
+                  "pink_tags": 2
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "white_tags": 4
+                }
+              },
+              {
+                "after": 22,
+                "locals": {
+                  "used_tags": 6
+                }
+              }
+            ],
+            "value": {
+              "correct_tags": false,
+              "exact_packets": false,
+              "valid_pink": true,
+              "valid_tags": true,
+              "valid_white": true,
+              "within_tag_limit": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 15,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "0986cd8ca3d26ad6ebde4b149dfcb683c0e08c4f72a856cd1e60406d08f6cdc8"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 16,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 17,
+        "to": "DB"
+      }
+    ],
+    "input": 532,
+    "output": 338,
+    "product": "",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 86,
+    "wall_ns": 29833117541
+  },
+  "g3-86-work": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "16a2d7605c344b3164a7f71a17d3ebe63df7a3becac5f50316fc32f7e901708a"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "g3-86-work",
+          "inputs": "2c1d0754ac13018fce3dc4d8a5c2128684c345f35e4fb1886f4232b18eeb22b0"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 516,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 22626855184,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"pink\",\"white\",\"tags\"],\"files\":{\"nursery.md\":\"Order 1 to 6 cartons of each colour, inclusive.\\n\\nCarton | Seed packets inside | Shipping tags needed\\npink | 6 | 2\\nwhite | 4 | 1\\n\",\"offer.md\":\"On orders of four or more white cartons the nursery always includes two extra loose seed packets per order. These count towards the workshop total and need no tags. There are no other extras.\\n\"},\"kind\":\"design\",\"request\":\"We need exactly 34 seed packets for a workshop and have only 10 shipping tags available. Choose a suitable order. Return only a flat JSON object with integer fields pink and white for the numbers of cartons of each colour, and tags for the number of shipping tags used.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"pink\",\"white\",\"tags\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 516,
+            "limit": false,
+            "output": 304,
+            "prompt": "198fb9eaefd2d21b220d1db1ab0806f733f2e6fdbcc4b150b2f1172a4e5cc29e",
+            "seed": 86,
+            "text": "    pink, white, tags = xs\n    total_packets = 0\n    shipping_tags_used = 0\n\n    # Calculate seed packets from pink cartons\n    pink_packets = pink * 6\n    total_packets += pink_packets\n\n    # Calculate seed packets from white cartons\n    white_packets = white * 4\n    total_packets += white_packets\n\n    # Apply extra loose seed packets for orders of 4 or more white cartons\n    if white >= 4:\n        extra_packets = (white - 3) * 2  # Each order of 4+ white cartons gets 2 extra packets\n        total_packets += extra_packets\n\n    # Determine shipping tags needed\n    # From nursery.md: pink needs 2 tags per carton, white needs 1 tag per carton\n    shipping_tags_used = pink * 2 + white * 1\n\n    # Check constraints\n    valid_total_packets = total_packets == 34\n    valid_tags = shipping_tags_used <= 10\n    valid_pink = pink >= 0\n    valid_white = white >= 0\n    valid_tags_proposed = tags == shipping_tags_used\n\n    return {\n        \"exactly_34_packets\": valid_total_packets,\n        \"within_10_tags\": valid_tags,\n        \"non_negative_pink\": valid_pink,\n        \"non_negative_white\": valid_white,\n        \"tags_match\": valid_tags_proposed\n    }\n"
+          },
+          "seed": 86,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 64863803,
+          "inputs": "a9d759ca1fe721ec46bd896a1887cf0e169e3053cfc9c9278dfb768486c7433b",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 6,
+                  "tags": 3,
+                  "white": 4
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 36
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 36
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 16
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 52
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 2
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 54
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "shipping_tags_used": 16
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "valid_total_packets": false
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "valid_tags": false
+                }
+              }
+            ],
+            "value": {
+              "exactly_34_packets": false,
+              "non_negative_pink": true,
+              "non_negative_white": true,
+              "tags_match": false,
+              "within_10_tags": false
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 60153188,
+          "inputs": "6d272f6c3fbf45072628ce9b4bfa219f1cfad7eaea1934669890a32bee8f1e13",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 2,
+                  "tags": 9,
+                  "white": 5
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 12
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 12
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 20
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 32
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 4
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 36
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "shipping_tags_used": 9
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "valid_total_packets": false
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "valid_tags": true
+                }
+              }
+            ],
+            "value": {
+              "exactly_34_packets": false,
+              "non_negative_pink": true,
+              "non_negative_white": true,
+              "tags_match": true,
+              "within_10_tags": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 62887376,
+          "inputs": "5927d83f0f2fe40317ed1d45057a7319b134662510242d9d3f9b8fc73f33c321",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 0,
+                  "tags": 8,
+                  "white": 8
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 0
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 32
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 32
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 10
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 42
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "shipping_tags_used": 8
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "valid_total_packets": false
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "valid_tags": true
+                }
+              },
+              {
+                "after": 26,
+                "locals": {
+                  "valid_pink": true
+                }
+              }
+            ],
+            "value": {
+              "exactly_34_packets": false,
+              "non_negative_pink": true,
+              "non_negative_white": true,
+              "tags_match": true,
+              "within_10_tags": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 5
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 12,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "workbench/1",
+          "elapsed_ns": 67237973,
+          "inputs": "54644fb1d44ee955df82e3498431f354250189074fc74d30ca596ecbb9ee904b",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 0,
+                  "tags": 0,
+                  "white": 0
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 0
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 0
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "valid_total_packets": false
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "valid_tags": true
+                }
+              },
+              {
+                "after": 26,
+                "locals": {
+                  "valid_pink": true
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "valid_white": true
+                }
+              },
+              {
+                "after": 28,
+                "locals": {
+                  "valid_tags_proposed": true
+                }
+              }
+            ],
+            "value": {
+              "exactly_34_packets": false,
+              "non_negative_pink": true,
+              "non_negative_white": true,
+              "tags_match": true,
+              "within_10_tags": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 13,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 6
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 14,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 6,
+          "device": "workbench/1",
+          "elapsed_ns": 63830090,
+          "inputs": "3121ce0711ca686ca208f3585a9afd6f8aa116a61e435c3be6277ece2974ac42",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "pink": 1,
+                  "tags": 0,
+                  "white": 4
+                }
+              },
+              {
+                "after": 3,
+                "locals": {
+                  "total_packets": 0
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "shipping_tags_used": 0
+                }
+              },
+              {
+                "after": 7,
+                "locals": {
+                  "pink_packets": 6
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "total_packets": 6
+                }
+              },
+              {
+                "after": 11,
+                "locals": {
+                  "white_packets": 16
+                }
+              },
+              {
+                "after": 12,
+                "locals": {
+                  "total_packets": 22
+                }
+              },
+              {
+                "after": 16,
+                "locals": {
+                  "extra_packets": 2
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "total_packets": 24
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "shipping_tags_used": 6
+                }
+              },
+              {
+                "after": 24,
+                "locals": {
+                  "valid_total_packets": false
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "valid_tags": true
+                }
+              }
+            ],
+            "value": {
+              "exactly_34_packets": false,
+              "non_negative_pink": true,
+              "non_negative_white": true,
+              "tags_match": false,
+              "within_10_tags": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 15,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "98c8434caeaea70ef62fda961c0f84fb60ac42c86d6287dd4ed62272830e108b"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 16,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 17,
+        "to": "DB"
+      }
+    ],
+    "input": 516,
+    "output": 304,
+    "product": "",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 86,
+    "wall_ns": 27578714228
+  },
+  "h2-74-trait": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "7c594e46006a7bfd236b5ea3c2fc29e945016948b78a2cc6fdf65e668a93dbc7"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "h2-74-trait",
+          "inputs": "1f5f6ef0a6f16d925188675b02c142e576d3557d82a8f934182a362ef64456db"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 538,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 34013219746,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "You are methodical, independent-minded, meticulous, emotionally steady and highly disciplined.\nImplement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"start\",\"lake\",\"gate\"],\"files\":{\"booking.md\":\"The gate accepts arrivals from minute 24 through minute 25 inclusive.\\n\",\"notice.md\":\"Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change.\\n\",\"route.md\":\"Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops.\\n\"},\"kind\":\"design\",\"request\":\"Set a timetable for one park shuttle run that meets the gate booking. Return only a flat JSON object with integer fields start for departure from the depot, lake for arrival at the lake and gate for arrival at the gate. Give all times as minutes after 10 am.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"start\",\"lake\",\"gate\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 538,
+            "limit": false,
+            "output": 484,
+            "prompt": "edcae04a430f157d801a838d46484b400634924f8a5c01c8a21099c9acc64ef1",
+            "seed": 74,
+            "text": "    start, lake, gate = xs\n    # Validate against route: departure from 2 to 10 inclusive\n    if not (2 <= start <= 10):\n        return {\"route_departure_invalid\": True}\n    \n    # Route: drive 7 minutes to lake, wait 4 minutes, then drive 8 minutes to gate\n    expected_lake = start + 7\n    expected_gate = expected_lake + 4 + 8  # wait + drive\n    \n    # Check if lake arrival matches proposal\n    if not (expected_lake == lake):\n        return {\"route_lake_mismatch\": True}\n    \n    # Check if gate arrival matches proposal\n    if not (expected_gate == gate):\n        return {\"route_gate_mismatch\": True}\n    \n    # Check against booking: gate accepts arrivals from minute 24 to 25 inclusive\n    if not (24 <= gate <= 25):\n        return {\"gate_booking_invalid\": True}\n    \n    # Check against notice: shuttles arriving at lake before minute 13 must wait 3 extra minutes\n    # Actual arrival at lake is 'start + 7'\n    lake_arrival = start + 7\n    if lake_arrival < 13:\n        # Must wait 3 extra minutes, so actual lake time becomes lake_arrival + 3\n        # But in the model, we assume no such waiting — only if arrival before 13\n        # The proposal's \"lake\" is the arrival time, so if it's before 13, it should be extended\n        if lake < lake_arrival + 3:\n            return {\"notice_wait_mismatch\": True}\n    \n    # Final check: if lake is before 13, then actual lake time should be lake_arrival + 3\n    # But the proposal uses \"lake\" as arrival time — so we must ensure it's consistent\n    if lake < 13:\n        if lake != lake_arrival + 3:\n            return {\"notice_wait_mismatch\": True}\n    \n    # All constraints satisfied\n    return {\n        \"route_departure_valid\": True,\n        \"route_lake_valid\": True,\n        \"route_gate_valid\": True,\n        \"gate_booking_valid\": True,\n        \"notice_wait_applied\": True\n    }\n"
+          },
+          "seed": 74,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 66015231,
+          "inputs": "59ceeca196332b706133ce048ea3f0c74158fcb4ecfe1f24e41fae3c5460de6e",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 15,
+                  "lake": 7,
+                  "start": 2
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "expected_lake": 9
+                }
+              },
+              {
+                "after": 9,
+                "locals": {
+                  "expected_gate": 21
+                }
+              }
+            ],
+            "value": {
+              "route_lake_mismatch": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 65325611,
+          "inputs": "9041bd55481b60d237ba42a9b2d874c095134dd927dff2d54cad3c43dc266d93",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 24,
+                  "lake": 12,
+                  "start": 5
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "expected_lake": 12
+                }
+              },
+              {
+                "after": 9,
+                "locals": {
+                  "expected_gate": 24
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "lake_arrival": 12
+                }
+              }
+            ],
+            "value": {
+              "notice_wait_mismatch": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 68164092,
+          "inputs": "5061d0f71dcc03c7efe21764023d19af6b3ea02ed616fb1fc3890588462ec897",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 25,
+                  "lake": 13,
+                  "start": 6
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "expected_lake": 13
+                }
+              },
+              {
+                "after": 9,
+                "locals": {
+                  "expected_gate": 25
+                }
+              },
+              {
+                "after": 25,
+                "locals": {
+                  "lake_arrival": 13
+                }
+              }
+            ],
+            "value": {
+              "gate_booking_valid": true,
+              "notice_wait_applied": true,
+              "route_departure_valid": true,
+              "route_gate_valid": true,
+              "route_lake_valid": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "7f7082b11fcad158f79c7701196ad5f608304b8909762dfb419c14c7d7339bce"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 12,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 13,
+        "to": "DB"
+      }
+    ],
+    "input": 538,
+    "output": 484,
+    "product": "{\n  \"gate\": 15,\n  \"lake\": 7,\n  \"start\": 2\n}\n",
+    "public": {
+      "checked": 3,
+      "errors": [],
+      "verdict": "Pass"
+    },
+    "seed": 74,
+    "wall_ns": 38781341593
+  },
+  "h2-74-work": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "83a81bbe3e24632f3c6876bd9a7dd2121845da42e3dd1632bf95244502b95b2f"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "h2-74-work",
+          "inputs": "4ab7338cef8c76d738a3d87959dbed4b0b741d77a17c3e9d4ba35ad681a32edf"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 522,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 24865893106,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"start\",\"lake\",\"gate\"],\"files\":{\"booking.md\":\"The gate accepts arrivals from minute 24 through minute 25 inclusive.\\n\",\"notice.md\":\"Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change.\\n\",\"route.md\":\"Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops.\\n\"},\"kind\":\"design\",\"request\":\"Set a timetable for one park shuttle run that meets the gate booking. Return only a flat JSON object with integer fields start for departure from the depot, lake for arrival at the lake and gate for arrival at the gate. Give all times as minutes after 10 am.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"start\",\"lake\",\"gate\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 522,
+            "limit": false,
+            "output": 340,
+            "prompt": "b55fb7d840411652a2a266ae4898259f24e57a8fd45db99a5a9796f0b5571bd8",
+            "seed": 74,
+            "text": "    start, lake, gate = xs\n    # Validate against route: departure from 2 to 10 inclusive\n    if not (2 <= start <= 10):\n        return {\"route_departure_invalid\": True}\n    \n    # Drive 7 minutes to lake -> lake time = start + 7\n    expected_lake = start + 7\n    if not (expected_lake == lake):\n        return {\"lake_time_mismatch\": True}\n    \n    # Wait at lake for 4 minutes -> gate time = lake + 4\n    expected_gate = lake + 4\n    if not (expected_gate == gate):\n        return {\"gate_time_mismatch\": True}\n    \n    # Check lake waiting rule: shuttles arriving at lake before minute 13 must wait 3 extra minutes\n    if lake < 13:\n        actual_arrival_at_lake = lake\n        # Must wait 3 extra minutes, so gate should be at lake + 4 + 3 = lake + 7\n        required_gate = lake + 7\n        if gate != required_gate:\n            return {\"lake_wait_rule_violated\": True}\n    \n    # Check gate booking: must arrive between minute 24 and 25 inclusive\n    if not (24 <= gate <= 25):\n        return {\"gate_booking_invalid\": True}\n    \n    # All constraints satisfied\n    return {\n        \"route_departure_valid\": True,\n        \"lake_time_correct\": True,\n        \"gate_time_correct\": True,\n        \"lake_wait_rule_applied\": True,\n        \"gate_booking_satisfied\": True\n    }\n"
+          },
+          "seed": 74,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 63141706,
+          "inputs": "b5d4f5b8bbf5fa59f4845ef82f325b971583129deced25a63edb267a8982e664",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 15,
+                  "lake": 7,
+                  "start": 2
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "expected_lake": 9
+                }
+              }
+            ],
+            "value": {
+              "lake_time_mismatch": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 63564176,
+          "inputs": "449ffb5105652dac2ea01b79597c0d823f404ba66b822f4d7280c8d40583d86c",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 24,
+                  "lake": 12,
+                  "start": 5
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "expected_lake": 12
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "expected_gate": 16
+                }
+              }
+            ],
+            "value": {
+              "gate_time_mismatch": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 60748490,
+          "inputs": "d5d9ca4e9afc76e43afc104709e4b312e9334f4548a906724fdf541deced24e3",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 25,
+                  "lake": 13,
+                  "start": 6
+                }
+              },
+              {
+                "after": 8,
+                "locals": {
+                  "expected_lake": 13
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "expected_gate": 17
+                }
+              }
+            ],
+            "value": {
+              "gate_time_mismatch": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "a3853d668ccc85733793aa2e2743aee59070005565ea8b8d9bf72566c001a5a7"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 12,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 13,
+        "to": "DB"
+      }
+    ],
+    "input": 522,
+    "output": 340,
+    "product": "{\n  \"gate\": 15,\n  \"lake\": 7,\n  \"start\": 2\n}\n",
+    "public": {
+      "checked": 3,
+      "errors": [],
+      "verdict": "Pass"
+    },
+    "seed": 74,
+    "wall_ns": 32554547634
+  },
+  "h2-86-trait": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "f36052267f46676307be967ecbb59a574e4f26855d761c7aa07e05cb49388232"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "h2-86-trait",
+          "inputs": "1f5f6ef0a6f16d925188675b02c142e576d3557d82a8f934182a362ef64456db"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 538,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 32641860753,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "You are methodical, independent-minded, meticulous, emotionally steady and highly disciplined.\nImplement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"start\",\"lake\",\"gate\"],\"files\":{\"booking.md\":\"The gate accepts arrivals from minute 24 through minute 25 inclusive.\\n\",\"notice.md\":\"Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change.\\n\",\"route.md\":\"Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops.\\n\"},\"kind\":\"design\",\"request\":\"Set a timetable for one park shuttle run that meets the gate booking. Return only a flat JSON object with integer fields start for departure from the depot, lake for arrival at the lake and gate for arrival at the gate. Give all times as minutes after 10 am.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"start\",\"lake\",\"gate\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 538,
+            "limit": false,
+            "output": 466,
+            "prompt": "edcae04a430f157d801a838d46484b400634924f8a5c01c8a21099c9acc64ef1",
+            "seed": 86,
+            "text": "    start, lake, gate = xs\n    # Extract rules from provided files\n    gate_booking = \"The gate accepts arrivals from minute 24 through minute 25 inclusive.\"\n    shuttle_rule = \"Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops.\"\n    notice = \"Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change.\"\n\n    # Validate start time: must be in [2, 10]\n    valid_start = 2 <= start <= 10\n\n    # Compute actual times based on route\n    # Start -> lake: 7 minutes\n    actual_lake = start + 7\n    # Lake -> gate: 8 minutes, but wait time at lake may apply\n    # Wait at lake: if arrival before minute 13, wait 3 extra minutes\n    if actual_lake < 13:\n        actual_lake += 3\n    actual_gate = actual_lake + 8\n\n    # Check gate arrival: must be in [24, 25]\n    valid_gate = 24 <= actual_gate <= 25\n\n    # Check lake arrival: must be consistent with route and notice\n    # Notice applies only if before minute 13, which we already handled\n\n    # Validate that the proposed lake time is at least start + 7 (route)\n    valid_lake_route = actual_lake >= start + 7\n\n    # Check that the proposed gate is consistent with the route\n    valid_gate_route = actual_gate == lake + 8\n\n    # Check that the proposed lake time is not less than required by wait\n    valid_lake_wait = actual_lake >= start + 7\n\n    # Final check: all constraints met\n    result = {\n        \"valid_start\": valid_start,\n        \"valid_lake_route\": valid_lake_route,\n        \"valid_gate_route\": valid_gate_route,\n        \"gate_in_range\": valid_gate,\n        \"lake_after_departure\": valid_lake_wait\n    }\n    return result\n"
+          },
+          "seed": 86,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 62575202,
+          "inputs": "1ba271fe5721fd3aae6b887c667aa1c1415e1760fd5b19a0b805adc21aaa4198",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 15,
+                  "lake": 7,
+                  "start": 2
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "gate_booking": "The gate accepts arrivals from minute 24 through minute 25 inclusive."
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "shuttle_rule": "Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops."
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "notice": "Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change."
+                }
+              },
+              {
+                "after": 9,
+                "locals": {
+                  "valid_start": true
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "actual_lake": 9
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "actual_lake": 12
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "actual_gate": 20
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "valid_gate": false
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "valid_lake_route": true
+                }
+              },
+              {
+                "after": 30,
+                "locals": {
+                  "valid_gate_route": false
+                }
+              },
+              {
+                "after": 33,
+                "locals": {
+                  "valid_lake_wait": true
+                }
+              }
+            ],
+            "value": {
+              "gate_in_range": false,
+              "lake_after_departure": true,
+              "valid_gate_route": false,
+              "valid_lake_route": true,
+              "valid_start": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 64126989,
+          "inputs": "523e94be9cb76c44628fae1ec8138dc03852d1f6aa0c7a316b8fad254ad4b698",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 24,
+                  "lake": 12,
+                  "start": 5
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "gate_booking": "The gate accepts arrivals from minute 24 through minute 25 inclusive."
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "shuttle_rule": "Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops."
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "notice": "Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change."
+                }
+              },
+              {
+                "after": 9,
+                "locals": {
+                  "valid_start": true
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "actual_lake": 12
+                }
+              },
+              {
+                "after": 17,
+                "locals": {
+                  "actual_lake": 15
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "actual_gate": 23
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "valid_gate": false
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "valid_lake_route": true
+                }
+              },
+              {
+                "after": 30,
+                "locals": {
+                  "valid_gate_route": false
+                }
+              },
+              {
+                "after": 33,
+                "locals": {
+                  "valid_lake_wait": true
+                }
+              }
+            ],
+            "value": {
+              "gate_in_range": false,
+              "lake_after_departure": true,
+              "valid_gate_route": false,
+              "valid_lake_route": true,
+              "valid_start": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 64880537,
+          "inputs": "d12958985b370c59076654a0785be3870ffad63d9a1981cedb6ea575d2ac5b44",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 25,
+                  "lake": 13,
+                  "start": 6
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "gate_booking": "The gate accepts arrivals from minute 24 through minute 25 inclusive."
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "shuttle_rule": "Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops."
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "notice": "Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change."
+                }
+              },
+              {
+                "after": 9,
+                "locals": {
+                  "valid_start": true
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "actual_lake": 13
+                }
+              },
+              {
+                "after": 18,
+                "locals": {
+                  "actual_gate": 21
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "valid_gate": false
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "valid_lake_route": true
+                }
+              },
+              {
+                "after": 30,
+                "locals": {
+                  "valid_gate_route": true
+                }
+              },
+              {
+                "after": 33,
+                "locals": {
+                  "valid_lake_wait": true
+                }
+              },
+              {
+                "after": 36,
+                "locals": {
+                  "result": {
+                    "gate_in_range": false,
+                    "lake_after_departure": true,
+                    "valid_gate_route": true,
+                    "valid_lake_route": true,
+                    "valid_start": true
+                  }
+                }
+              }
+            ],
+            "value": {
+              "gate_in_range": false,
+              "lake_after_departure": true,
+              "valid_gate_route": true,
+              "valid_lake_route": true,
+              "valid_start": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "ce1016a7e611a7f2b80293805a5f3db4fdd30a9bfd452b51bf1b6e1f92684fda"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 12,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 13,
+        "to": "DB"
+      }
+    ],
+    "input": 538,
+    "output": 466,
+    "product": "",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 86,
+    "wall_ns": 37350920301
+  },
+  "h2-86-work": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "4c7ff94f4851af0df1e6ab5b2faa808afbbfb4c2070fdbfaea90ed3a561adf5f"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "h2-86-work",
+          "inputs": "4ab7338cef8c76d738a3d87959dbed4b0b741d77a17c3e9d4ba35ad681a32edf"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 522,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 33383199473,
+          "maximum": 1200,
+          "message": {
+            "format": "python",
+            "start": "def probe(xs):\n",
+            "text": "Implement an experiment in plain Python. Return ONLY top-level function definitions. The worker calls probe(xs) with xs in field order. One argument for each function. No imports, top-level calls, prints, annotations, exceptions, recursion, or input mutation. Direct calls across files allowed. Return a compact JSON-compatible number, list or dictionary, including relevant intermediates if helpful. Compute from the actual givens. No canned answers. Available builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Allowed methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill.\nOrder as data: {\"fields\":[\"start\",\"lake\",\"gate\"],\"files\":{\"booking.md\":\"The gate accepts arrivals from minute 24 through minute 25 inclusive.\\n\",\"notice.md\":\"Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change.\\n\",\"route.md\":\"Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops.\\n\"},\"kind\":\"design\",\"request\":\"Set a timetable for one park shuttle run that meets the gate booking. Return only a flat JSON object with integer fields start for departure from the depot, lake for arrival at the lake and gate for arrival at the gate. Give all times as minutes after 10 am.\"}\nOther files (read-only here): {}\nExperiment: Implement probe(xs) for ANY proposed design, not a search. Input xs contains the proposed integers for [\"start\",\"lake\",\"gate\"] in that exact order. From the original sources, replay using the proposal. Compute actual consequences in order, including any applicable exceptions at their stated scope. Compare them with the proposed fields and requirements. Return a nonempty flat dict of short condition names to Python booleans (True if met). Check all bounds and relationships. Keep the same keys for every proposal. Only write the indented body."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 522,
+            "limit": false,
+            "output": 480,
+            "prompt": "b55fb7d840411652a2a266ae4898259f24e57a8fd45db99a5a9796f0b5571bd8",
+            "seed": 86,
+            "text": "    start, lake, gate = xs\n    # Extract timing rules from provided texts\n    gate_booking = \"The gate accepts arrivals from minute 24 through minute 25 inclusive.\"\n    shuttle_route = \"Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops.\"\n    lake_wait_rule = \"Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change.\"\n\n    # Validate start time: must be in [2, 10]\n    valid_start = 2 <= start <= 10\n\n    # Compute actual times based on route\n    # Start -> lake: +7 minutes\n    actual_lake = start + 7\n    # Lake -> gate: +4 (wait) +8 (drive) = +12 minutes\n    actual_gate = actual_lake + 4 + 8\n\n    # Check if lake arrival is within the wait rule scope\n    # If lake arrival < 13, must wait 3 extra minutes\n    if actual_lake < 13:\n        # The shuttle waits 3 extra minutes at lake\n        actual_gate = actual_lake + 4 + 8 + 3\n    else:\n        # No wait, proceed normally\n        pass\n\n    # Check gate arrival against booking: must be in [24, 25]\n    valid_gate_booking = 24 <= actual_gate <= 25\n\n    # Check if actual gate time is within booking window\n    gate_in_booking = valid_gate_booking\n\n    # Check if start is valid\n    valid_start_time = valid_start\n\n    # Check if lake arrival is valid (no extra wait required beyond rule)\n    lake_before_13 = actual_lake < 13\n\n    # Check if the proposed gate time matches actual gate time\n    gate_match = actual_gate == gate\n\n    # Return conditions as a flat dict\n    return {\n        \"valid_start\": valid_start_time,\n        \"lake_before_13\": lake_before_13,\n        \"gate_in_booking\": gate_in_booking,\n        \"gate_matches_proposed\": gate_match\n    }\n"
+          },
+          "seed": 86,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 2
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 6,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "workbench/1",
+          "elapsed_ns": 62469138,
+          "inputs": "5ea156bf4276ebcc5b2ddd842458e4b9b6ba4bca0204dc190424981d0e2a5eea",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 15,
+                  "lake": 7,
+                  "start": 2
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "gate_booking": "The gate accepts arrivals from minute 24 through minute 25 inclusive."
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "shuttle_route": "Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops."
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "lake_wait_rule": "Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change."
+                }
+              },
+              {
+                "after": 9,
+                "locals": {
+                  "valid_start": true
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "actual_lake": 9
+                }
+              },
+              {
+                "after": 15,
+                "locals": {
+                  "actual_gate": 21
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "actual_gate": 24
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "valid_gate_booking": true
+                }
+              },
+              {
+                "after": 30,
+                "locals": {
+                  "gate_in_booking": true
+                }
+              },
+              {
+                "after": 33,
+                "locals": {
+                  "valid_start_time": true
+                }
+              },
+              {
+                "after": 36,
+                "locals": {
+                  "lake_before_13": true
+                }
+              }
+            ],
+            "value": {
+              "gate_in_booking": true,
+              "gate_matches_proposed": false,
+              "lake_before_13": true,
+              "valid_start": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 7,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 3
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 8,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "workbench/1",
+          "elapsed_ns": 63604839,
+          "inputs": "cddded51900a3e99841b2b05f0751e785a3baff0319a156a6a775fa1578e036a",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 24,
+                  "lake": 12,
+                  "start": 5
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "gate_booking": "The gate accepts arrivals from minute 24 through minute 25 inclusive."
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "shuttle_route": "Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops."
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "lake_wait_rule": "Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change."
+                }
+              },
+              {
+                "after": 9,
+                "locals": {
+                  "valid_start": true
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "actual_lake": 12
+                }
+              },
+              {
+                "after": 15,
+                "locals": {
+                  "actual_gate": 24
+                }
+              },
+              {
+                "after": 21,
+                "locals": {
+                  "actual_gate": 27
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "valid_gate_booking": false
+                }
+              },
+              {
+                "after": 30,
+                "locals": {
+                  "gate_in_booking": false
+                }
+              },
+              {
+                "after": 33,
+                "locals": {
+                  "valid_start_time": true
+                }
+              },
+              {
+                "after": 36,
+                "locals": {
+                  "lake_before_13": true
+                }
+              }
+            ],
+            "value": {
+              "gate_in_booking": false,
+              "gate_matches_proposed": false,
+              "lake_before_13": true,
+              "valid_start": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 9,
+        "to": "L1"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 4
+        },
+        "event": "measure",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 10,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "device": "workbench/1",
+          "elapsed_ns": 63585254,
+          "inputs": "e91b328fe63f5ae9df3a54689b4fe43722fb91b504b0331d9a403a278078cf7a",
+          "result": {
+            "executions": 2,
+            "ok": true,
+            "trace": [
+              {
+                "after": 2,
+                "locals": {
+                  "gate": 25,
+                  "lake": 13,
+                  "start": 6
+                }
+              },
+              {
+                "after": 4,
+                "locals": {
+                  "gate_booking": "The gate accepts arrivals from minute 24 through minute 25 inclusive."
+                }
+              },
+              {
+                "after": 5,
+                "locals": {
+                  "shuttle_route": "Choose a departure from minute 2 through minute 10 inclusive. Drive 7 minutes to the lake, wait there for 4 minutes, then drive 8 minutes to the gate. There are no other stops."
+                }
+              },
+              {
+                "after": 6,
+                "locals": {
+                  "lake_wait_rule": "Shuttles arriving at the lake before minute 13 must wait there for 3 extra minutes. No other timings change."
+                }
+              },
+              {
+                "after": 9,
+                "locals": {
+                  "valid_start": true
+                }
+              },
+              {
+                "after": 13,
+                "locals": {
+                  "actual_lake": 13
+                }
+              },
+              {
+                "after": 15,
+                "locals": {
+                  "actual_gate": 25
+                }
+              },
+              {
+                "after": 27,
+                "locals": {
+                  "valid_gate_booking": true
+                }
+              },
+              {
+                "after": 30,
+                "locals": {
+                  "gate_in_booking": true
+                }
+              },
+              {
+                "after": 33,
+                "locals": {
+                  "valid_start_time": true
+                }
+              },
+              {
+                "after": 36,
+                "locals": {
+                  "lake_before_13": false
+                }
+              },
+              {
+                "after": 39,
+                "locals": {
+                  "gate_match": true
+                }
+              }
+            ],
+            "value": {
+              "gate_in_booking": true,
+              "gate_matches_proposed": true,
+              "lake_before_13": false,
+              "valid_start": true
+            }
+          }
+        },
+        "event": "Tool",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "c74c89a4b89f2b86af8bb90b093e3a851bc8612fdfc16e768bd1dc6a287ff652"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 12,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 13,
+        "to": "DB"
+      }
+    ],
+    "input": 522,
+    "output": 480,
+    "product": "",
+    "public": {
+      "checked": 1,
+      "errors": [
+        "supply exactly the requested integer fields"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 86,
+    "wall_ns": 37887879089
+  }
+}
