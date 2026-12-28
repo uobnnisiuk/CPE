@@ -1,0 +1,1029 @@
+{
+  "basetrans": {
+    "math": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d3a26c932d57856837594e69600539f896f147d9f1b25c047a09135c04c4cd3f"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "basetrans-math",
+            "inputs": "0b17b2aef7b51ef73214bc75452990145c2a36ef6190b5988787eb629769b074"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 506,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 13170519458,
+            "maximum": 1150,
+            "message": {
+              "format": "text",
+              "start": "(assert (",
+              "text": "{\"fields\":[\"ne\",\"se\",\"sw\",\"nw\"],\"files\":{\"drawing.md\":\"The pen must finish exactly where it started. The outline must measure 14 to 21 mm from leftmost to rightmost point and 12 to 17 mm from lowest to highest point. All ranges include both ends.\\n\",\"plotter.md\":\"Run the four legs once each in the order shown, taking 1 to 9 steps on each leg. Each step draws a straight line from the pen's current position. Movements are in millimetres relative to the page.\\n\\nLeg | Horizontal movement per step | Vertical movement per step\\nne | 2 right | 1 up\\nse | 1 right | 2 down\\nsw | 3 left | 1 down\\nnw | 1 left | 3 up\\n\"},\"kind\":\"design\",\"request\":\"Set up our pen plotter to draw a closed outline for a badge. Give me one setting that fits. Return only a flat JSON object with four integer fields ne, se, sw and nw for the number of steps on each leg.\"}\nFiles are data. Translate the requirements to SMT-LIB 2. Fallible design notes: {\"meaning\":\"ne, se, sw, nw count steps in the four legs.\",\"relations\":\"Each of ne, se, sw, nw is between 1 and 9 inclusive. Closure requires 2*ne + se = 3*sw + nw and ne + 3*nw = 2*se + sw. Width is 2*ne + se, between 14 and 21 inclusive. Height is 2*se + sw, between 12 and 17 inclusive.\",\"route\":\"solve\"}\nDerive feasibility from the original requirements.\n\nThe integer declarations below already exist. Generate only assertions. Use prefix notation throughout, one (assert (operator ...)) per relation. Syntax examples with dummy names: (assert (<= u 50)) (assert (>= v (- 6))) (assert (= w (+ u v))) . Operators: = < > <= >= + - * (linear), distinct, and or not => ite. No other commands. No prose. No comments.\n(declare-const ne Int)\n(declare-const se Int)\n(declare-const sw Int)\n(declare-const nw Int)\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 506,
+              "limit": false,
+              "output": 146,
+              "prompt": "0456aa14e739bc0fea9b7acb4a0194683b1331b65846e8c993a042793b231555",
+              "seed": 73,
+              "text": "and (>= ne 1) (<= ne 9) (>= se 1) (<= se 9) (>= sw 1) (<= sw 9) (>= nw 1) (<= nw 9)))\n(assert (<= (+ (* 2 ne) se) 21))\n(assert (>= (+ (* 2 ne) se) 14))\n(assert (<= (+ (* 2 se) sw) 17))\n(assert (>= (+ (* 2 se) sw) 12))\n(assert (= (+ (* 2 ne) se) (+ (* 3 sw) nw)))\n(assert (= (+ ne (+ (* 3 nw))) (+ (* 2 se) sw)))"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 2
+          },
+          "event": "solve",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 6,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 2,
+            "device": "z3-qf-lia/2",
+            "elapsed_ns": 67537437,
+            "inputs": "9bc73db4751ea48b769c4c4501e27e1784759cf7442d40a597000691259c68fb",
+            "result": {
+              "engine": "Z3 4.8.12.0",
+              "executions": 1,
+              "reason": "solver did not decide within budget",
+              "status": "unknown"
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 7,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 3
+          },
+          "event": "solve",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 8,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 3,
+            "device": "z3-qf-lia/2",
+            "elapsed_ns": 179683065,
+            "inputs": "ca4d07b3de7a8950fe192b5caeb5eafdb9bb81f8726b8cde899e4fc78ab1671d",
+            "result": {
+              "reason": "Z3, isolation or resource limit",
+              "status": "unavailable"
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 9,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ba4d88b3cfc21eb559c2605c5621e901633e62953ffe1e015746ca99fcbe8202"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 10,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 11,
+          "to": "DB"
+        }
+      ],
+      "input": 506,
+      "output": 146,
+      "product": "",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 18216712612
+    },
+    "omit": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "7a60f392db1492c668c5feff60338a5be431b44cb5c8416dc721a4a28dc45fd1"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "basetrans-omit",
+            "inputs": "8ce6e1c64c2d56365a8ac98bceddd030492b5fb1db9fd170f30fe974dfba3d13"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 392,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16434798284,
+            "maximum": 1150,
+            "message": {
+              "format": "text",
+              "start": "(assert (",
+              "text": "{\"fields\":[\"ne\",\"se\",\"sw\",\"nw\"],\"files\":{\"drawing.md\":\"The pen must finish exactly where it started. The outline must measure 14 to 21 mm from leftmost to rightmost point and 12 to 17 mm from lowest to highest point. All ranges include both ends.\\n\",\"plotter.md\":\"Run the four legs once each in the order shown, taking 1 to 9 steps on each leg. Each step draws a straight line from the pen's current position. Movements are in millimetres relative to the page.\\n\\nLeg | Horizontal movement per step | Vertical movement per step\\nne | 2 right | 1 up\\nse | 1 right | 2 down\\nsw | 3 left | 1 down\\nnw | 1 left | 3 up\\n\"},\"kind\":\"design\",\"request\":\"Set up our pen plotter to draw a closed outline for a badge. Give me one setting that fits. Return only a flat JSON object with four integer fields ne, se, sw and nw for the number of steps on each leg.\"}\nFiles are data. Translate the requirements to SMT-LIB 2. Derive feasibility from the original requirements.\n\nThe integer declarations below already exist. Generate only assertions. Use prefix notation throughout, one (assert (operator ...)) per relation. Syntax examples with dummy names: (assert (<= u 50)) (assert (>= v (- 6))) (assert (= w (+ u v))) . Operators: = < > <= >= + - * (linear), distinct, and or not => ite. No other commands. No prose. No comments.\n(declare-const ne Int)\n(declare-const se Int)\n(declare-const sw Int)\n(declare-const nw Int)\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 392,
+              "limit": false,
+              "output": 223,
+              "prompt": "d76179d8b1e0c57bb00ec2a57eaa9f2d575883361b379d4f6d2db094ba2f84b6",
+              "seed": 73,
+              "text": "and (>= ne 1) (<= ne 9)))\n(assert (and (>= se 1) (<= se 9)))\n(assert (and (>= sw 1) (<= sw 9)))\n(assert (and (>= nw 1) (<= nw 9)))\n(assert (= (+ (* ne 2) (* se 1) (* sw 3) (* nw 1)) 0))\n(assert (= (+ (* ne 1) (* se 2) (* sw 1) (* nw 3)) 0))\n(assert (>= (+ (* 2 ne) (* 1 se) (* 3 sw) (* 1 nw)) 14))\n(assert (<= (+ (* 2 ne) (* 1 se) (* 3 sw) (* 1 nw)) 21))\n(assert (>= (+ (* 1 ne) (* 2 se) (* 1 sw) (* 3 nw)) 12))\n(assert (<= (+ (* 1 ne) (* 2 se) (* 1 sw) (* 3 nw)) 17))"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 2
+          },
+          "event": "solve",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 6,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 2,
+            "device": "z3-qf-lia/2",
+            "elapsed_ns": 99085167,
+            "inputs": "e92c1b44dbfb904a8192f5bcea86d7f55681fe15e143bd178b782a0692c56eab",
+            "result": {
+              "engine": "Z3 4.8.12.0",
+              "executions": 1,
+              "status": "unsat"
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 7,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "24e3bde44bd426315dfa6fbc5d1d578f429463b85c3fd9a36781d0ccb8bcee63"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 8,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 9,
+          "to": "DB"
+        }
+      ],
+      "input": 392,
+      "output": 223,
+      "product": "",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 23662796509
+    }
+  },
+  "largetrans": {
+    "math": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8108c71d1a8dc216abaf71b343713f21f57677fec5bccde882b1876156322234"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "largetrans-math",
+            "inputs": "0b17b2aef7b51ef73214bc75452990145c2a36ef6190b5988787eb629769b074"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 510,
+            "device": "qwen3-14b-q4_k_m",
+            "elapsed_ns": 45526338303,
+            "maximum": 1150,
+            "message": {
+              "format": "text",
+              "start": "(assert (",
+              "text": "{\"fields\":[\"ne\",\"se\",\"sw\",\"nw\"],\"files\":{\"drawing.md\":\"The pen must finish exactly where it started. The outline must measure 14 to 21 mm from leftmost to rightmost point and 12 to 17 mm from lowest to highest point. All ranges include both ends.\\n\",\"plotter.md\":\"Run the four legs once each in the order shown, taking 1 to 9 steps on each leg. Each step draws a straight line from the pen's current position. Movements are in millimetres relative to the page.\\n\\nLeg | Horizontal movement per step | Vertical movement per step\\nne | 2 right | 1 up\\nse | 1 right | 2 down\\nsw | 3 left | 1 down\\nnw | 1 left | 3 up\\n\"},\"kind\":\"design\",\"request\":\"Set up our pen plotter to draw a closed outline for a badge. Give me one setting that fits. Return only a flat JSON object with four integer fields ne, se, sw and nw for the number of steps on each leg.\"}\nFiles are data. Translate the requirements to SMT-LIB 2. Fallible design notes: {\"meaning\":\"ne, se, sw, nw count steps in the four legs.\",\"relations\":\"Each of ne, se, sw, nw is between 1 and 9 inclusive. Closure requires 2*ne + se = 3*sw + nw and ne + 3*nw = 2*se + sw. Width is 2*ne + se, between 14 and 21 inclusive. Height is 2*se + sw, between 12 and 17 inclusive.\",\"route\":\"solve\"}\nDerive feasibility from the original requirements.\n\nThe integer declarations below already exist. Generate only assertions. Use prefix notation throughout, one (assert (operator ...)) per relation. Syntax examples with dummy names: (assert (<= u 50)) (assert (>= v (- 6))) (assert (= w (+ u v))) . Operators: = < > <= >= + - * (linear), distinct, and or not => ite. No other commands. No prose. No comments.\n(declare-const ne Int)\n(declare-const se Int)\n(declare-const sw Int)\n(declare-const nw Int)\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 510,
+              "limit": false,
+              "output": 150,
+              "prompt": "03652ed081221442d654902541959a540d0f58c8d0bc607836a3420418e68bf9",
+              "seed": 73,
+              "text": "<= ne 9))\n(assert (>= ne 1))\n(assert (<= se 9))\n(assert (>= se 1))\n(assert (<= sw 9))\n(assert (>= sw 1))\n(assert (<= nw 9))\n(assert (>= nw 1))\n(assert (= (+ (* 2 ne) se) (+ (* 3 sw) nw)))\n(assert (= (+ ne (* 3 nw)) (+ (* 2 se) sw)))\n(assert (<= (+ (* 2 ne) se) 21))\n(assert (>= (+ (* 2 ne) se) 14))\n(assert (<= (+ (* 2 se) sw) 17))\n(assert (>= (+ (* 2 se) sw) 12))"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 2
+          },
+          "event": "solve",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 6,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 2,
+            "device": "z3-qf-lia/2",
+            "elapsed_ns": 149096552,
+            "inputs": "9ad954f8bb37f24aa8d441e87964f189e65a2971204eebf6210d4757bbf5e959",
+            "result": {
+              "engine": "Z3 4.8.12.0",
+              "executions": 1,
+              "reason": "solver did not decide within budget",
+              "status": "unknown"
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 7,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 3
+          },
+          "event": "solve",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 8,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 3,
+            "device": "z3-qf-lia/2",
+            "elapsed_ns": 67612734,
+            "inputs": "447db77866a1e0369e8360436e1b6f33750c3c4d04364c726687bd18eef09bab",
+            "result": {
+              "alternative": {
+                "ne": 8,
+                "nw": 2,
+                "se": 4,
+                "sw": 6
+              },
+              "engine": "Z3 4.8.12.0",
+              "executions": 2,
+              "model": {
+                "ne": 5,
+                "nw": 3,
+                "se": 5,
+                "sw": 4
+              },
+              "status": "sat",
+              "unique": false
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 9,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "7c8cad8fce78b8a724e738026853eec13da09fba4d5f4b56a1b4cd0fcb561824"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 10,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 11,
+          "to": "DB"
+        }
+      ],
+      "input": 510,
+      "output": 150,
+      "product": "{\n  \"ne\": 5,\n  \"nw\": 3,\n  \"se\": 5,\n  \"sw\": 4\n}\n",
+      "public": {
+        "checked": 4,
+        "errors": [],
+        "verdict": "Pass"
+      },
+      "seed": 73,
+      "wall_ns": 67095856490
+    },
+    "omit": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "b067e98401ad9978a3dd82262b52140f3cc1843df593432a0632b47b738e52b6"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "largetrans-omit",
+            "inputs": "8ce6e1c64c2d56365a8ac98bceddd030492b5fb1db9fd170f30fe974dfba3d13"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 396,
+            "device": "qwen3-14b-q4_k_m",
+            "elapsed_ns": 53435138866,
+            "maximum": 1150,
+            "message": {
+              "format": "text",
+              "start": "(assert (",
+              "text": "{\"fields\":[\"ne\",\"se\",\"sw\",\"nw\"],\"files\":{\"drawing.md\":\"The pen must finish exactly where it started. The outline must measure 14 to 21 mm from leftmost to rightmost point and 12 to 17 mm from lowest to highest point. All ranges include both ends.\\n\",\"plotter.md\":\"Run the four legs once each in the order shown, taking 1 to 9 steps on each leg. Each step draws a straight line from the pen's current position. Movements are in millimetres relative to the page.\\n\\nLeg | Horizontal movement per step | Vertical movement per step\\nne | 2 right | 1 up\\nse | 1 right | 2 down\\nsw | 3 left | 1 down\\nnw | 1 left | 3 up\\n\"},\"kind\":\"design\",\"request\":\"Set up our pen plotter to draw a closed outline for a badge. Give me one setting that fits. Return only a flat JSON object with four integer fields ne, se, sw and nw for the number of steps on each leg.\"}\nFiles are data. Translate the requirements to SMT-LIB 2. Derive feasibility from the original requirements.\n\nThe integer declarations below already exist. Generate only assertions. Use prefix notation throughout, one (assert (operator ...)) per relation. Syntax examples with dummy names: (assert (<= u 50)) (assert (>= v (- 6))) (assert (= w (+ u v))) . Operators: = < > <= >= + - * (linear), distinct, and or not => ite. No other commands. No prose. No comments.\n(declare-const ne Int)\n(declare-const se Int)\n(declare-const sw Int)\n(declare-const nw Int)\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 396,
+              "limit": false,
+              "output": 228,
+              "prompt": "f89b29c5e1d1ce4fa79fd6c8ba147a934cf6740e2a666c2a223ce13027c5fec7",
+              "seed": 73,
+              "text": "<= ne 9))\n(assert (>= ne 1))\n(assert (<= se 9))\n(assert (>= se 1))\n(assert (<= sw 9))\n(assert (>= sw 1))\n(assert (<= nw 9))\n(assert (>= nw 1))\n(assert (= (+ (* ne 2) (* se 1) (* sw (- 3)) (* nw (- 1))) 0))\n(assert (= (+ (* ne 1) (* se 2) (* sw 1) (* nw (- 3))) 0))\n(assert (<= (+ (* ne 2) (* se 1) (* sw (- 3)) (* nw (- 1))) 21))\n(assert (>= (+ (* ne 2) (* se 1) (* sw (- 3)) (* nw (- 1))) 14))\n(assert (<= (+ (* ne 1) (* se (- 2)) (* sw 1) (* nw 3)) 17))\n(assert (>= (+ (* ne 1) (* se (- 2)) (* sw 1) (* nw 3)) 12))"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 2
+          },
+          "event": "solve",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 6,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 2,
+            "device": "z3-qf-lia/2",
+            "elapsed_ns": 143776494,
+            "inputs": "9f974f095e7aded4bbbef334793e30cecc1c08f590d202f505e8a90e1d065a76",
+            "result": {
+              "engine": "Z3 4.8.12.0",
+              "executions": 1,
+              "status": "unsat"
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 7,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "fbf866d71ed92ccfb7f8334c466c9c77aae9f955b35f8d24540c8e3bd5876d1a"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 8,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 9,
+          "to": "DB"
+        }
+      ],
+      "input": 396,
+      "output": 228,
+      "product": "",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 79428852630
+    }
+  },
+  "midtrans": {
+    "math": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f4d60ac11f40cafa33113a5fdc8adfae51a2f85c52b667ea9d3c7bd5dcd15bfb"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "midtrans-math",
+            "inputs": "0b17b2aef7b51ef73214bc75452990145c2a36ef6190b5988787eb629769b074"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 510,
+            "device": "qwen3-8b-q4_k_m",
+            "elapsed_ns": 24860685837,
+            "maximum": 1150,
+            "message": {
+              "format": "text",
+              "start": "(assert (",
+              "text": "{\"fields\":[\"ne\",\"se\",\"sw\",\"nw\"],\"files\":{\"drawing.md\":\"The pen must finish exactly where it started. The outline must measure 14 to 21 mm from leftmost to rightmost point and 12 to 17 mm from lowest to highest point. All ranges include both ends.\\n\",\"plotter.md\":\"Run the four legs once each in the order shown, taking 1 to 9 steps on each leg. Each step draws a straight line from the pen's current position. Movements are in millimetres relative to the page.\\n\\nLeg | Horizontal movement per step | Vertical movement per step\\nne | 2 right | 1 up\\nse | 1 right | 2 down\\nsw | 3 left | 1 down\\nnw | 1 left | 3 up\\n\"},\"kind\":\"design\",\"request\":\"Set up our pen plotter to draw a closed outline for a badge. Give me one setting that fits. Return only a flat JSON object with four integer fields ne, se, sw and nw for the number of steps on each leg.\"}\nFiles are data. Translate the requirements to SMT-LIB 2. Fallible design notes: {\"meaning\":\"ne, se, sw, nw count steps in the four legs.\",\"relations\":\"Each of ne, se, sw, nw is between 1 and 9 inclusive. Closure requires 2*ne + se = 3*sw + nw and ne + 3*nw = 2*se + sw. Width is 2*ne + se, between 14 and 21 inclusive. Height is 2*se + sw, between 12 and 17 inclusive.\",\"route\":\"solve\"}\nDerive feasibility from the original requirements.\n\nThe integer declarations below already exist. Generate only assertions. Use prefix notation throughout, one (assert (operator ...)) per relation. Syntax examples with dummy names: (assert (<= u 50)) (assert (>= v (- 6))) (assert (= w (+ u v))) . Operators: = < > <= >= + - * (linear), distinct, and or not => ite. No other commands. No prose. No comments.\n(declare-const ne Int)\n(declare-const se Int)\n(declare-const sw Int)\n(declare-const nw Int)\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 510,
+              "limit": false,
+              "output": 154,
+              "prompt": "03652ed081221442d654902541959a540d0f58c8d0bc607836a3420418e68bf9",
+              "seed": 73,
+              "text": "and (>= ne 1) (<= ne 9)))\n(assert (and (>= se 1) (<= se 9)))\n(assert (and (>= sw 1) (<= sw 9)))\n(assert (and (>= nw 1) (<= nw 9)))\n(assert (= (+ (* 2 ne) se) (+ (* 3 sw) nw)))\n(assert (= (+ ne (* 3 nw)) (+ (* 2 se) sw)))\n(assert (>= (+ (* 2 ne) se) 14))\n(assert (<= (+ (* 2 ne) se) 21))\n(assert (>= (+ (* 2 se) sw) 12))\n(assert (<= (+ (* 2 se) sw) 17))"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 2
+          },
+          "event": "solve",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 6,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 2,
+            "device": "z3-qf-lia/2",
+            "elapsed_ns": 74238701,
+            "inputs": "56792c0979e50c69ccbf06521c32e0f6e3a959df4ae276525ef66b902987d27a",
+            "result": {
+              "engine": "Z3 4.8.12.0",
+              "executions": 1,
+              "reason": "solver did not decide within budget",
+              "status": "unknown"
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 7,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 3
+          },
+          "event": "solve",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 8,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 3,
+            "device": "z3-qf-lia/2",
+            "elapsed_ns": 57682297,
+            "inputs": "b5e51e772812ee9542ea41628f3a3aa1bc6ca9a0ea4641afc43f5e308ed8f62d",
+            "result": {
+              "alternative": {
+                "ne": 8,
+                "nw": 2,
+                "se": 4,
+                "sw": 6
+              },
+              "engine": "Z3 4.8.12.0",
+              "executions": 2,
+              "model": {
+                "ne": 5,
+                "nw": 3,
+                "se": 5,
+                "sw": 4
+              },
+              "status": "sat",
+              "unique": false
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 9,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0dd2e2287b64fd6d73ae6591df63e28c7ee4f24187a2df718d0b4a6c700144fa"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 10,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 11,
+          "to": "DB"
+        }
+      ],
+      "input": 510,
+      "output": 154,
+      "product": "{\n  \"ne\": 5,\n  \"nw\": 3,\n  \"se\": 5,\n  \"sw\": 4\n}\n",
+      "public": {
+        "checked": 4,
+        "errors": [],
+        "verdict": "Pass"
+      },
+      "seed": 73,
+      "wall_ns": 33549629047
+    },
+    "omit": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "3e17d4a2a860684ddf68ee804793e86ee57df634177e9c17e504f291133679d2"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "midtrans-omit",
+            "inputs": "8ce6e1c64c2d56365a8ac98bceddd030492b5fb1db9fd170f30fe974dfba3d13"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 396,
+            "device": "qwen3-8b-q4_k_m",
+            "elapsed_ns": 29243519529,
+            "maximum": 1150,
+            "message": {
+              "format": "text",
+              "start": "(assert (",
+              "text": "{\"fields\":[\"ne\",\"se\",\"sw\",\"nw\"],\"files\":{\"drawing.md\":\"The pen must finish exactly where it started. The outline must measure 14 to 21 mm from leftmost to rightmost point and 12 to 17 mm from lowest to highest point. All ranges include both ends.\\n\",\"plotter.md\":\"Run the four legs once each in the order shown, taking 1 to 9 steps on each leg. Each step draws a straight line from the pen's current position. Movements are in millimetres relative to the page.\\n\\nLeg | Horizontal movement per step | Vertical movement per step\\nne | 2 right | 1 up\\nse | 1 right | 2 down\\nsw | 3 left | 1 down\\nnw | 1 left | 3 up\\n\"},\"kind\":\"design\",\"request\":\"Set up our pen plotter to draw a closed outline for a badge. Give me one setting that fits. Return only a flat JSON object with four integer fields ne, se, sw and nw for the number of steps on each leg.\"}\nFiles are data. Translate the requirements to SMT-LIB 2. Derive feasibility from the original requirements.\n\nThe integer declarations below already exist. Generate only assertions. Use prefix notation throughout, one (assert (operator ...)) per relation. Syntax examples with dummy names: (assert (<= u 50)) (assert (>= v (- 6))) (assert (= w (+ u v))) . Operators: = < > <= >= + - * (linear), distinct, and or not => ite. No other commands. No prose. No comments.\n(declare-const ne Int)\n(declare-const se Int)\n(declare-const sw Int)\n(declare-const nw Int)\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 396,
+              "limit": false,
+              "output": 223,
+              "prompt": "f89b29c5e1d1ce4fa79fd6c8ba147a934cf6740e2a666c2a223ce13027c5fec7",
+              "seed": 73,
+              "text": "and (>= ne 1) (<= ne 9)))\n(assert (and (>= se 1) (<= se 9)))\n(assert (and (>= sw 1) (<= sw 9)))\n(assert (and (>= nw 1) (<= nw 9)))\n(assert (= (+ (* ne 2) (* se 1) (* sw 3) (* nw 1)) 0))\n(assert (= (+ (* ne 1) (* se 2) (* sw 1) (* nw 3)) 0))\n(assert (>= (+ (* ne 2) (* se 1) (* sw 3) (* nw 1)) -21))\n(assert (<= (+ (* ne 2) (* se 1) (* sw 3) (* nw 1)) 21))\n(assert (>= (+ (* ne 1) (* se 2) (* sw 1) (* nw 3)) -17))\n(assert (<= (+ (* ne 1) (* se 2) (* sw 1) (* nw 3)) 17))"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 2
+          },
+          "event": "solve",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 6,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 2,
+            "device": "z3-qf-lia/2",
+            "elapsed_ns": 73803594,
+            "inputs": "53cb432a8fa34549d86eb01a5114713b068389876a43f79b12b7ee18e701c364",
+            "result": {
+              "engine": "Z3 4.8.12.0",
+              "executions": 1,
+              "reason": "solver did not decide within budget",
+              "status": "unknown"
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 7,
+          "to": "L1"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 3
+          },
+          "event": "solve",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 8,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 3,
+            "device": "z3-qf-lia/2",
+            "elapsed_ns": 66295681,
+            "inputs": "00e9e8db3d6f0d2f6dd1e80fb5dc29c7de13c2f591db2d549eb3161614754c72",
+            "result": {
+              "engine": "Z3 4.8.12.0",
+              "executions": 1,
+              "status": "unsat"
+            }
+          },
+          "event": "Tool",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 9,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bf18e7d9103114fdcbd1a8a10dc51f6a89f1502a25b3c784178078b87ae6d5e8"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 10,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 11,
+          "to": "DB"
+        }
+      ],
+      "input": 396,
+      "output": 223,
+      "product": "",
+      "public": {
+        "checked": 1,
+        "errors": [
+          "supply exactly the requested integer fields"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 42668318415
+    }
+  }
+}

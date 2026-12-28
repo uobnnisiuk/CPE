@@ -311,9 +311,20 @@ def check(era, private=None):
             scripts = dict(capacity=["study_capacity176.py",destination],
                            challenges=["challenge_revision.py",era])
             scripts["plot"] = ["cross_plot177.py","check",destination/"plot.json"]
+            scripts["geometry"] = ["study_translation177.py"]
+            scripts["order"] = ["study_order177.py"]
+            scripts["offset"] = ["study_offset177.py"]
             scripts["rounding"] = ["study_rounding176.py","--compare",destination/"diagnosis"]
             if private:
+                from hashlib import sha256
+                import json
+                proof = json.loads(Path(tmp,"examples",era,"calibration.json").read_bytes())
+                checker = private/era/"verify_design.py"
+                if sha256(checker.read_bytes()).hexdigest()!=proof["sha256"]["verify_design.py"]:
+                    raise ValueError("changed independent design calibration")
+                execute(checker)
                 scripts["plot-check"] = ["cross_plot177.py","assess",destination/"plot.json",*exams]
+                scripts["translation"] = ["study_translation177.py",destination/"plot.json",*exams]
                 scripts["diagnosis-check"] = ["cross_capacity177.py","assess",destination/"diagnosis",
                                               private/"e174"/"exam"]
                 scripts["fidelity"] = ["study_fidelity.py",era,*exams]
