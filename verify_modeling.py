@@ -353,7 +353,8 @@ def check(era, private=None):
                 if private:
                     scripts["selection"] = ["study_selection182.py",destination,*exams]
                 for kind,script,flags in [("retry","cross_retry179.py",["--e182"]),
-                                          ("memory","cross_memory182.py",[])]:
+                                          ("memory","cross_memory182.py",[]),
+                                          ("direct","cross_direct182.py",[])]:
                     path = destination/(kind+".json")
                     scripts[kind] = [script,"check",path,*flags]
                     if private:
