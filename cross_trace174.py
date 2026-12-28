@@ -8,13 +8,16 @@ from cross_e108 import trial
 from study_outcome import receipts
 
 
-def replay(root, saved=None, typed=False):
+def replay(root, saved=None, typed=False,local=False):
     base = Path("records/e170")
     require(digest(read(base/"renewlong.zip"))==decode(read(base/"results.json"))["archives"]["renewlong"],
             "unknown archive")
     order,data,_ = receipts(base,"renewlong","u1")
     draft = data["attempts"][12]
     name,examples,_ = construct.frontier(order,draft)
+    if local:
+        name,first = contrast.target(order,draft)
+        examples = [first]
     sessions = {}
     def ask(tag,msg,seed,maximum):
         path = root/tag
@@ -28,7 +31,7 @@ def replay(root, saved=None, typed=False):
         sessions[tag] = item
         call, = [e["details"] for e in item["events"] if e["event"]=="Inference"]
         return call["response"]["text"]
-    choose = contrast.focused if typed else contrast.question
+    choose = contrast.focused if typed or local else contrast.question
     question = ask("select",choose(order,draft,name),71,320)
     plan = contrast.experiment(question,name,draft,examples[0])
     def measure(text):
@@ -37,7 +40,8 @@ def replay(root, saved=None, typed=False):
     rows = {}
     for tag in ("output","trace"):
         actual = {k:v for k,v in seen.items() if tag=="trace" or k!="trace"}
-        answer = ask(tag,contrast.correction(order,draft,name,plan,actual),72,490)
+        fix = contrast.local if local else contrast.correction
+        answer = ask(tag,fix(order,draft,name,plan,actual),72,490)
         rows[tag] = {}
         for key,text in contrast.variants(order,draft,answer):
             trace = branching.trace(order,instruments.incident(order,text))
@@ -50,11 +54,13 @@ def replay(root, saved=None, typed=False):
 if __name__=="__main__":
     cmd,raw = sys.argv[1:]
     path = Path(raw)
-    if cmd=="typed":
+    if cmd=="leaf":
+        save_new(path/"leaf.json",encode(replay(path,local=True)))
+    elif cmd=="typed":
         save_new(path/"focused.json",encode(replay(path,typed=True)))
     elif cmd=="generate":
         save_new(path/"pilot.json",encode(replay(path)))
     else:
         data = decode(read(path))
-        require(cmd=="check" and data==replay(path.parent,data,path.name=="focused.json"),"pilot drift")
+        require(cmd=="check" and data==replay(path.parent,data,path.name=="focused.json",path.name=="leaf.json"),"pilot drift")
         sys.stdout.buffer.write(encode(data))

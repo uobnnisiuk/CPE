@@ -108,3 +108,46 @@ def focused(order, draft, name):
             xs=None,watch=None,expected=None)
     msg["schema"]["properties"]["xs"] = dict(type="array",items=elements,maxItems=8)
     return msg
+
+
+def target(order,draft):
+    # Exercise a failing leaf first. Break ties in public interface order.
+    trace = draft["trace"]
+    broken = {r["name"] for r in trace["conditions"] if r["result"]!="passed"}
+    for api in order["api"]:
+        name = api["name"]
+        if name not in broken or name not in draft["units"]:
+            continue
+        if broken.intersection(trace["calls"][name]["uses"]):
+            continue
+        i = next(r["case"] for r in trace["conditions"]
+                 if r["name"]==name and r["result"]!="passed")
+        return name,api["tests"][i-1]
+
+
+def labels(draft,name):
+    span = draft["trace"]["calls"][name]
+    return range(span["start"],span["end"]+1)
+
+
+def local(order,draft,name,plan,observed):
+    from .relay import clip
+    lines = draft["text"].split("\n")
+    scope = labels(draft,name)
+    options = ["0"]+[str(i) for i in scope if lines[i-1][:1].isspace()
+                       and lines[i-1].strip() and not lines[i-1].lstrip().startswith("#")]
+    body = "\n".join(str(i)+" "+lines[i-1] for i in scope)
+    api = next(a for a in order["api"] if a["name"]==name)
+    return message("Edit only "+name+". Identify up to TWO single statements to replace. "
+        "Each code field must be ONE line of Python without indentation. To remove a "
+        "statement, replace it by pass. For an unused slot give label 0 and empty text. "
+        "Do not supply a block, a newline or an entire function.\nRequirement and examples: "+
+        io.compact(dict(request=order["request"],files=order["files"],interface=api))+
+        "\nSuspect function, numbered lines:\n"+body+
+        "\nHypothesis (may be wrong): "+clip(io.compact(plan),900)+
+        "\nActual run (partial changes after line numbers if available): "+
+        clip(io.compact(observed),1800)+
+        "\nCompare what the requirement implies with the observed run. A second mistake "
+        "may hide the effect of the first. Explain the first difference in 35 words or less, "
+        "then provide exact replacements. Preserve unrelated behavior. No hardcoding.",
+        reason=None,lineA=options,codeA=None,lineB=options,codeB=None)
