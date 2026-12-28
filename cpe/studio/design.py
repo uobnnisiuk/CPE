@@ -226,7 +226,7 @@ def translate(cell,order,current,integrate,put,infer,dispatch,*,observe=None,pro
         return None,""
     if notes["route"]=="given" and read_design(order,current()["text"]):
         return "direct assignment proposed",""
-    if getattr(cell,"style",None) in ("fresh","clauses") and read_design(order,current()["text"]):
+    if getattr(cell,"style",None) in ("fresh","clauses","contrast") and read_design(order,current()["text"]):
         from . import candidates
         return candidates.compare(cell,order,current,integrate,put,infer,dispatch,
                                   observe,prompt,None,None),""

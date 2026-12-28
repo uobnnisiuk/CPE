@@ -14,7 +14,7 @@ ROOT = Path("records/e186")
 BOUND = 4096
 
 
-def flags(files, compact, points):
+def flags(files, compact, points, *, conjunction=False):
     """Fail closed on interface errors; do not score an unavailable run as a rejection."""
     results = []
     for i in range(0,len(points),60):
@@ -23,6 +23,9 @@ def flags(files, compact, points):
         if compact:
             program["compare_rows.py"] = program["compare_rows.py"].replace(
                 "append(probe(point))", 'append(probe(point)["feasible"])')
+        elif conjunction:
+            program["compare_rows.py"] = program["compare_rows.py"].replace(
+                "append(probe(point))", "append(all(probe(point).values()))")
         obs = lab_worker.run(program,"compare_rows",[],trace=False)
         part = forward.verdicts(obs,chunk)
         if part is None:
@@ -44,6 +47,83 @@ def metrics(rows,observed,accepted):
                           first=tuple(positives[0]) in accepted if positives else None,
                           reverse=tuple(positives[-1]) in accepted if positives else None)
     return result
+
+
+def verify_challenge(order,calls,graph,decision,files,grid,first,accepted):
+    """Replay the decision from its own observations, then vary the public axes."""
+    from cpe.studio import counterexample as ce
+    from cross_contract188 import score
+
+    anchor = decision["program"]
+    node = graph.get(anchor)
+    msg = ce.request(order,workshop.experiment_prompt)
+    call, = [c for c in calls if c["node"]=="obligations"]
+    source = msg["start"]+call["response"]["text"]
+    require(node["kind"]=="obligations" and call["message"]==msg
+            and node["value"]==dict(source=source,order=version(order),message=version(msg),
+                                    checker=version(files),axes=version(grid)),"challenge inputs")
+    history = iter(ordered(graph))
+    require(any(n==node for n in history),"detached challenge")
+    operations = []
+    for n in history:
+        if n["kind"]=="counterexample":
+            break
+        if n["kind"] in ("challenge-run","measurement"):
+            operations.append(n)
+    replay = iter(operations)
+
+    def consume(kind,inputs):
+        item = next(replay,None)
+        require(item and item["kind"]==kind and
+                item["value"]==dict(**inputs,result=item["value"]["result"]),"challenge operation")
+        return item["value"]["result"]
+
+    def sweep(code,axes):
+        return consume("challenge-run",dict(program=anchor,code=version(code),axes=version(axes)))
+
+    def observe(code,xs):
+        return consume("measurement",dict(files={"probe.py":version(code)},entry="probe",xs=xs))
+
+    report = ce.investigate(source,files,grid,first,sweep,observe)
+    require(next(replay,None) is None and version(report)==version(decision["report"]),
+            "challenge decision drift")
+    info = dict(report=report,changed=first!=report["selected"],operations=len(operations))
+    if accepted is not None:
+        approved = [dict(zip(order["fields"],p,strict=True)) for p in accepted]
+        info["valid"] = score(report,order,approved)
+    if prod(map(len,grid))>BOUND:
+        return info
+
+    # The independent labels are used for scoring only. Workers get the public grid.
+    points = list(map(list,product(*grid)))
+    old = flags(files,False,points)
+    tests = dict(prior=metrics(points,old,accepted))
+    info["tests"] = tests
+    for query in ("alone","both"):
+        code = ce.program(source,files["probe.py"],query)
+        check = finite.sweep(code,grid)
+        observed = flags({"probe.py":code},False,points,conjunction=True) if check["ok"] else None
+        tests[query] = metrics(points,observed,accepted)
+        if observed is not None:
+            require(sum(observed)==check["value"]["matched"] and
+                    next((p for p,f in zip(points,observed,strict=True) if f),None)
+                    ==check["value"]["first"],"challenge sweep drift")
+        if query=="both" and check["ok"] and "joint" in report:
+            require(report["joint"]==check["value"],"challenge counts changed")
+
+    if old is not None:
+        supports = [p for p,f in zip(points,old,strict=True) if f]
+        require(len(supports)>1 and supports[0]==first,"old proposal drift")
+        # Reversing the intersection alone would omit the fallback to the incumbent.
+        def point(code,xs):
+            return lab_worker.run({"probe.py":code},"probe",xs)
+        reverse = ce.investigate(source,files,[a[::-1] for a in grid],supports[-1],
+                                 finite.sweep,point)
+        info["reverse"] = dict(prior=supports[-1],selected=reverse["selected"],
+                               measured="joint" in reverse)
+        if accepted is not None:
+            info["reverse"]["valid"] = score(reverse,order,approved)
+    return info
 
 
 def collect(arm,key,accepted,programs,spaces):
@@ -137,6 +217,12 @@ def collect(arm,key,accepted,programs,spaces):
                             "joint result drift")
             else:
                 test.update(error=result["error"])
+        if kind=="counterexample":
+            require(arm.startswith("basecontrast") and row["grids"][-1]["method"]=="domains"
+                    and row["sweeps"][-1]["matched"]>1 and "challenge" not in row,
+                    "unexpected challenge")
+            row["challenge"] = verify_challenge(order,calls,graph,v,files,grid,first,accepted)
+            selected = v["report"]["selected"]
         if kind=="forward-choice":
             program = graph.get(v["program"])["value"]
             call, = [c for c in calls if c["node"]=="build-rows"]
@@ -259,7 +345,6 @@ def study(private):
 
 if __name__=="__main__":
     argv = sys.argv[1:]
-    if argv[-1:]==["--e187"]:
-        ROOT = Path("records/e187")
-        argv.pop()
+    if argv and argv[-1] in ("--e187","--e189"):
+        ROOT = Path("records")/argv.pop()[2:]
     sys.stdout.buffer.write(encode(study(Path(argv[0]) if argv else None)))

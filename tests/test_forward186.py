@@ -122,6 +122,19 @@ class ForwardTests(unittest.TestCase):
         self.assertEqual(row,{"x":4})
         self.assertEqual(msg[-1]["start"],"def build(xs):\n")
 
+    def test_isolated_property_changes_choice_and_rechecks(self):
+        for expr,want in [("{'r':x>2}",4),("{'a':x>2,'b':x>3}",2),("{'z':False}",2)]:
+            row,msg,obs = self.run_case("basecontrasta",
+                [self.even,'{"x":[1,2,4]}',"    return "+expr])
+            self.assertEqual(row,{"x":want})
+            self.assertIn("def rules(xs)",msg[-1]["start"])
+            self.assertNotIn(self.even,msg[-1]["text"])
+            old = {"probe.py":version(msg[2]["start"]+self.even)}
+            self.assertCountEqual([r["xs"] for r in obs if r["files"]==old],[[0],[want]])
+        for replies,want in [([self.even,'{"x":[1,2]}'],2),
+                             ([self.even,'{"x":[1,3]}',"    return [[6]]"],6)]:
+            self.assertEqual(self.run_case("basecontrastb",replies)[0],{"x":want})
+
     def test_empty_distinct_from_unobserved(self):
         order = dict(fields=["x"])
         self.assertEqual(forward.proposals(order,dict(ok=True,value=[])),[])
