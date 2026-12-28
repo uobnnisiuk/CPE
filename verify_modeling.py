@@ -366,6 +366,7 @@ def check(era, private=None):
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
+                scripts["transfer"] = ["study_transfer190.py",*exams]
                 if execute("calibrate_library.py","examples/"+era,*exams)!=Path(tmp,"examples",era,"calibration.json").read_bytes():
                     raise ValueError("calibration drift")
         if era=="e176":
