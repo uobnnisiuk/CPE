@@ -1,0 +1,612 @@
+{
+  "plaina": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "7cda2f8226e48b9f952628f9f6c5d99b7f5344b49a84992358aec62af9cad0f2"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "plaina",
+          "inputs": "5ed1d6883977ee7d3bd77052e463bd4c337586f6406819ef49301a3f05232d26"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 609,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 19472599088,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"paid_cycles\",\"purpose\":\"Return a list of integers giving the number of paid cycles each day in date order, including zeros.\",\"tests\":[{\"args\":[[2,1]],\"expected\":[2,1]},{\"args\":[[4,2]],\"expected\":[4,1]},{\"args\":[[11,4,0]],\"expected\":[9,3,0]},{\"args\":[[3,6,1]],\"expected\":[3,5,0]}]},{\"name\":\"bill_cents\",\"purpose\":\"Return the customer's total bill for the entire period as one integer in cents after all discounts.\",\"tests\":[{\"args\":[[2,1]],\"expected\":750},{\"args\":[[4,2]],\"expected\":1250},{\"args\":[[11,4,0]],\"expected\":2950},{\"args\":[[3,6,1]],\"expected\":2000}]}],\"files\":{\"card.md\":\"The customer starts with no stamps. Every paid cycle earns one stamp. With four stamps the very next cycle is free, even on the same day. That free cycle spends all four stamps and earns none. Stamps carry over to later days, including across days with no washes.\",\"prices.md\":\"A paid cycle costs 250 cents. On each day with at least six paid cycles, take 50 cents off that day's bill once. There are no other charges.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our self-service laundry needs the daily number of paid wash cycles and the bill for one customer's account. Both functions receive a list xs of 0 to 20 consecutive days in date order. Each entry gives the total wash cycles used that day, including free ones, as an integer from 0 through 12.\"}"
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 609,
+            "limit": false,
+            "output": 225,
+            "prompt": "6f6a14f11c78e4a3cb8d3f1051fe8394c1cc23f8321f1cc79775e9c5fd77df26",
+            "seed": 71,
+            "text": "def paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        paid = day_washes\n        if paid >= 6:\n            paid -= 1\n        stamps += paid\n        if stamps >= 4:\n            stamps -= 4\n        result.append(paid)\n    return result\n\ndef bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        if day_washes == 0:\n            daily_bills.append(0)\n            continue\n        paid = day_washes\n        if paid >= 6:\n            paid -= 1\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    free_days = 0\n    for day_washes in xs:\n        if day_washes >= 6:\n            free_days += 1\n    if free_days > 0:\n        total -= free_days * 50\n    return total\n"
+          },
+          "seed": 71,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "12b806f952184f64dbcff8a695c5b40980855d5565faf75b1a54a3a5fb9827e0"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 6,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 7,
+        "to": "DB"
+      }
+    ],
+    "input": 609,
+    "output": 225,
+    "product": "def paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        paid = day_washes\n        if paid >= 6:\n            paid -= 1\n        stamps += paid\n        if stamps >= 4:\n            stamps -= 4\n        result.append(paid)\n    return result\n\ndef bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        if day_washes == 0:\n            daily_bills.append(0)\n            continue\n        paid = day_washes\n        if paid >= 6:\n            paid -= 1\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    free_days = 0\n    for day_washes in xs:\n        if day_washes >= 6:\n            free_days += 1\n    if free_days > 0:\n        total -= free_days * 50\n    return total\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "paid_cycles args=[[4, 2]] expected=[4, 1] actual=[4, 2]"
+      ],
+      "failures": [
+        [
+          2,
+          "paid_cycles args=[[4, 2]] expected=[4, 1] actual=[4, 2]"
+        ],
+        [
+          3,
+          "paid_cycles args=[[11, 4, 0]] expected=[9, 3, 0] actual=[10, 4, 0]"
+        ],
+        [
+          4,
+          "paid_cycles args=[[3, 6, 1]] expected=[3, 5, 0] actual=[3, 5, 1]"
+        ],
+        [
+          6,
+          "bill_cents args=[[4, 2]] expected=1250 actual=1500"
+        ],
+        [
+          7,
+          "bill_cents args=[[11, 4, 0]] expected=2950 actual=3450"
+        ],
+        [
+          8,
+          "bill_cents args=[[3, 6, 1]] expected=2000 actual=2200"
+        ]
+      ],
+      "layout": {
+        "bill_cents": {
+          "end": 34,
+          "start": 17,
+          "uses": []
+        },
+        "paid_cycles": {
+          "end": 15,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "seed": 71,
+    "wall_ns": 26913320992
+  },
+  "plainb": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "472a202e3123d0b8abb49d9731f8d7199d3e945fa9eb954238ccdb47a25a7807"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "plainb",
+          "inputs": "5ed1d6883977ee7d3bd77052e463bd4c337586f6406819ef49301a3f05232d26"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 609,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 22308595876,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"paid_cycles\",\"purpose\":\"Return a list of integers giving the number of paid cycles each day in date order, including zeros.\",\"tests\":[{\"args\":[[2,1]],\"expected\":[2,1]},{\"args\":[[4,2]],\"expected\":[4,1]},{\"args\":[[11,4,0]],\"expected\":[9,3,0]},{\"args\":[[3,6,1]],\"expected\":[3,5,0]}]},{\"name\":\"bill_cents\",\"purpose\":\"Return the customer's total bill for the entire period as one integer in cents after all discounts.\",\"tests\":[{\"args\":[[2,1]],\"expected\":750},{\"args\":[[4,2]],\"expected\":1250},{\"args\":[[11,4,0]],\"expected\":2950},{\"args\":[[3,6,1]],\"expected\":2000}]}],\"files\":{\"card.md\":\"The customer starts with no stamps. Every paid cycle earns one stamp. With four stamps the very next cycle is free, even on the same day. That free cycle spends all four stamps and earns none. Stamps carry over to later days, including across days with no washes.\",\"prices.md\":\"A paid cycle costs 250 cents. On each day with at least six paid cycles, take 50 cents off that day's bill once. There are no other charges.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our self-service laundry needs the daily number of paid wash cycles and the bill for one customer's account. Both functions receive a list xs of 0 to 20 consecutive days in date order. Each entry gives the total wash cycles used that day, including free ones, as an integer from 0 through 12.\"}"
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 609,
+            "limit": false,
+            "output": 255,
+            "prompt": "6f6a14f11c78e4a3cb8d3f1051fe8394c1cc23f8321f1cc79775e9c5fd77df26",
+            "seed": 83,
+            "text": "def paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        paid = 0\n        if stamps >= 4:\n            paid = 0\n            stamps -= 4\n        else:\n            paid = day_washes\n            stamps += paid\n        result.append(paid)\n    return result\n\ndef bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        paid = 0\n        if day_washes == 0:\n            paid = 0\n        else:\n            if paid_cycles([day_washes])[0] >= 4:\n                paid = 0\n            else:\n                paid = day_washes\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    free_days = 0\n    for day_washes in xs:\n        if day_washes > 0:\n            paid = paid_cycles([day_washes])[0]\n            if paid >= 6:\n                free_days += 1\n    discount = 50 * free_days\n    return total - discount\n"
+          },
+          "seed": 83,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "b5304a520f92d60a36c4b44b17f5223b28eed34ce468b9644c1fa09752ba274d"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 6,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 7,
+        "to": "DB"
+      }
+    ],
+    "input": 609,
+    "output": 255,
+    "product": "def paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        paid = 0\n        if stamps >= 4:\n            paid = 0\n            stamps -= 4\n        else:\n            paid = day_washes\n            stamps += paid\n        result.append(paid)\n    return result\n\ndef bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        paid = 0\n        if day_washes == 0:\n            paid = 0\n        else:\n            if paid_cycles([day_washes])[0] >= 4:\n                paid = 0\n            else:\n                paid = day_washes\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    free_days = 0\n    for day_washes in xs:\n        if day_washes > 0:\n            paid = paid_cycles([day_washes])[0]\n            if paid >= 6:\n                free_days += 1\n    discount = 50 * free_days\n    return total - discount\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "paid_cycles args=[[4, 2]] expected=[4, 1] actual=[4, 0]"
+      ],
+      "failures": [
+        [
+          2,
+          "paid_cycles args=[[4, 2]] expected=[4, 1] actual=[4, 0]"
+        ],
+        [
+          3,
+          "paid_cycles args=[[11, 4, 0]] expected=[9, 3, 0] actual=[11, 0, 0]"
+        ],
+        [
+          4,
+          "paid_cycles args=[[3, 6, 1]] expected=[3, 5, 0] actual=[3, 6, 0]"
+        ],
+        [
+          6,
+          "bill_cents args=[[4, 2]] expected=1250 actual=500"
+        ],
+        [
+          7,
+          "bill_cents args=[[11, 4, 0]] expected=2950 actual=-50"
+        ],
+        [
+          8,
+          "bill_cents args=[[3, 6, 1]] expected=2000 actual=950"
+        ]
+      ],
+      "layout": {
+        "bill_cents": {
+          "end": 38,
+          "start": 18,
+          "uses": [
+            "paid_cycles"
+          ]
+        },
+        "paid_cycles": {
+          "end": 16,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "seed": 83,
+    "wall_ns": 27112455320
+  },
+  "scana": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "15d7cc7b79c5e86f2a4966cb6d0d2e08f019f583d3376d5e8e7994142e9f5d0c"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "scana",
+          "inputs": "e2f2afb7d52a3ffd72403eb4afbb5d63699b1f476ba99e494736ef9de76ca09e"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 703,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 20548095534,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "text": "Method for a sequence with state, if applicable. Identify one event and the boundary of the whole run. Initialize state once per run. For each event, test guards on the specified state, apply the selected transition once and carry the result forward. A group can contain several events. A group boundary alone need not reset state. Derive summaries from the same history. When calling another function, pass the history it needs. Use only the rules and interfaces in the request.\nWrite only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"paid_cycles\",\"purpose\":\"Return a list of integers giving the number of paid cycles each day in date order, including zeros.\",\"tests\":[{\"args\":[[2,1]],\"expected\":[2,1]},{\"args\":[[4,2]],\"expected\":[4,1]},{\"args\":[[11,4,0]],\"expected\":[9,3,0]},{\"args\":[[3,6,1]],\"expected\":[3,5,0]}]},{\"name\":\"bill_cents\",\"purpose\":\"Return the customer's total bill for the entire period as one integer in cents after all discounts.\",\"tests\":[{\"args\":[[2,1]],\"expected\":750},{\"args\":[[4,2]],\"expected\":1250},{\"args\":[[11,4,0]],\"expected\":2950},{\"args\":[[3,6,1]],\"expected\":2000}]}],\"files\":{\"card.md\":\"The customer starts with no stamps. Every paid cycle earns one stamp. With four stamps the very next cycle is free, even on the same day. That free cycle spends all four stamps and earns none. Stamps carry over to later days, including across days with no washes.\",\"prices.md\":\"A paid cycle costs 250 cents. On each day with at least six paid cycles, take 50 cents off that day's bill once. There are no other charges.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our self-service laundry needs the daily number of paid wash cycles and the bill for one customer's account. Both functions receive a list xs of 0 to 20 consecutive days in date order. Each entry gives the total wash cycles used that day, including free ones, as an integer from 0 through 12.\"}"
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 703,
+            "limit": false,
+            "output": 214,
+            "prompt": "9765486160b0920a93c158d5dbf1e641ecd53e7da7be2d655009c8837e33102c",
+            "seed": 71,
+            "text": "def paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        # Count paid cycles: free cycles are not paid\n        paid = day_washes\n        if stamps >= 4:\n            # One free cycle is granted, so only (paid - 1) are paid if there's a free one\n            paid -= 1\n            stamps -= 4\n        # Add the paid cycles to result\n        result.append(paid)\n        # Update stamp count: each paid cycle earns one stamp\n        stamps += paid\n    return result\n\ndef bill_cents(xs):\n    daily_paid = paid_cycles(xs)\n    total = 0\n    for day in range(len(xs)):\n        if daily_paid[day] >= 6:\n            total += 250 - 50\n        else:\n            total += daily_paid[day] * 250\n    return total\n"
+          },
+          "seed": 71,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "19ead844270d98255bc5c41cfb7a369a37fb15a59d6ab9c633ac764680cd8a19"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 6,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 7,
+        "to": "DB"
+      }
+    ],
+    "input": 703,
+    "output": 214,
+    "product": "def paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        # Count paid cycles: free cycles are not paid\n        paid = day_washes\n        if stamps >= 4:\n            # One free cycle is granted, so only (paid - 1) are paid if there's a free one\n            paid -= 1\n            stamps -= 4\n        # Add the paid cycles to result\n        result.append(paid)\n        # Update stamp count: each paid cycle earns one stamp\n        stamps += paid\n    return result\n\ndef bill_cents(xs):\n    daily_paid = paid_cycles(xs)\n    total = 0\n    for day in range(len(xs)):\n        if daily_paid[day] >= 6:\n            total += 250 - 50\n        else:\n            total += daily_paid[day] * 250\n    return total\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "paid_cycles args=[[11, 4, 0]] expected=[9, 3, 0] actual=[11, 3, 0]"
+      ],
+      "failures": [
+        [
+          3,
+          "paid_cycles args=[[11, 4, 0]] expected=[9, 3, 0] actual=[11, 3, 0]"
+        ],
+        [
+          4,
+          "paid_cycles args=[[3, 6, 1]] expected=[3, 5, 0] actual=[3, 6, 0]"
+        ],
+        [
+          7,
+          "bill_cents args=[[11, 4, 0]] expected=2950 actual=950"
+        ],
+        [
+          8,
+          "bill_cents args=[[3, 6, 1]] expected=2000 actual=950"
+        ]
+      ],
+      "layout": {
+        "bill_cents": {
+          "end": 28,
+          "start": 20,
+          "uses": [
+            "paid_cycles"
+          ]
+        },
+        "paid_cycles": {
+          "end": 18,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "seed": 71,
+    "wall_ns": 25059977269
+  },
+  "scanb": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "4ac613e282e3b06c20696b594dcb7924d631853c70cf95d8bd0293da720a7b02"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "scanb",
+          "inputs": "e2f2afb7d52a3ffd72403eb4afbb5d63699b1f476ba99e494736ef9de76ca09e"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 703,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 19979158912,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "text": "Method for a sequence with state, if applicable. Identify one event and the boundary of the whole run. Initialize state once per run. For each event, test guards on the specified state, apply the selected transition once and carry the result forward. A group can contain several events. A group boundary alone need not reset state. Derive summaries from the same history. When calling another function, pass the history it needs. Use only the rules and interfaces in the request.\nWrite only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"paid_cycles\",\"purpose\":\"Return a list of integers giving the number of paid cycles each day in date order, including zeros.\",\"tests\":[{\"args\":[[2,1]],\"expected\":[2,1]},{\"args\":[[4,2]],\"expected\":[4,1]},{\"args\":[[11,4,0]],\"expected\":[9,3,0]},{\"args\":[[3,6,1]],\"expected\":[3,5,0]}]},{\"name\":\"bill_cents\",\"purpose\":\"Return the customer's total bill for the entire period as one integer in cents after all discounts.\",\"tests\":[{\"args\":[[2,1]],\"expected\":750},{\"args\":[[4,2]],\"expected\":1250},{\"args\":[[11,4,0]],\"expected\":2950},{\"args\":[[3,6,1]],\"expected\":2000}]}],\"files\":{\"card.md\":\"The customer starts with no stamps. Every paid cycle earns one stamp. With four stamps the very next cycle is free, even on the same day. That free cycle spends all four stamps and earns none. Stamps carry over to later days, including across days with no washes.\",\"prices.md\":\"A paid cycle costs 250 cents. On each day with at least six paid cycles, take 50 cents off that day's bill once. There are no other charges.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our self-service laundry needs the daily number of paid wash cycles and the bill for one customer's account. Both functions receive a list xs of 0 to 20 consecutive days in date order. Each entry gives the total wash cycles used that day, including free ones, as an integer from 0 through 12.\"}"
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 703,
+            "limit": false,
+            "output": 210,
+            "prompt": "9765486160b0920a93c158d5dbf1e641ecd53e7da7be2d655009c8837e33102c",
+            "seed": 83,
+            "text": "def paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        # Count paid cycles: free cycles are not paid\n        paid = day_washes\n        if stamps >= 4:\n            # One free cycle, so subtract one from paid\n            paid -= 1\n            stamps -= 4\n        else:\n            # All cycles are paid\n            stamps += day_washes\n        result.append(paid)\n    return result\n\ndef bill_cents(xs):\n    daily_paid = paid_cycles(xs)\n    total = 0\n    for i, paid in enumerate(daily_paid):\n        total += 625 * paid  # 250 cents per paid cycle\n        # Apply discount: if at least 6 paid cycles on a day, subtract 50 cents\n        if paid >= 6:\n            total -= 50\n    return total\n"
+          },
+          "seed": 83,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "083026d13030e5666e0a263c893e95a17f6a2fb0bf1fbd09b9e13e9fc90f0cc4"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 6,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 7,
+        "to": "DB"
+      }
+    ],
+    "input": 703,
+    "output": 210,
+    "product": "def paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        # Count paid cycles: free cycles are not paid\n        paid = day_washes\n        if stamps >= 4:\n            # One free cycle, so subtract one from paid\n            paid -= 1\n            stamps -= 4\n        else:\n            # All cycles are paid\n            stamps += day_washes\n        result.append(paid)\n    return result\n\ndef bill_cents(xs):\n    daily_paid = paid_cycles(xs)\n    total = 0\n    for i, paid in enumerate(daily_paid):\n        total += 625 * paid  # 250 cents per paid cycle\n        # Apply discount: if at least 6 paid cycles on a day, subtract 50 cents\n        if paid >= 6:\n            total -= 50\n    return total\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "paid_cycles args=[[11, 4, 0]] expected=[9, 3, 0] actual=[11, 3, 0]"
+      ],
+      "failures": [
+        [
+          3,
+          "paid_cycles args=[[11, 4, 0]] expected=[9, 3, 0] actual=[11, 3, 0]"
+        ],
+        [
+          4,
+          "paid_cycles args=[[3, 6, 1]] expected=[3, 5, 0] actual=[3, 6, 0]"
+        ],
+        [
+          5,
+          "bill_cents args=[[2, 1]] expected=750 actual=1875"
+        ],
+        [
+          6,
+          "bill_cents args=[[4, 2]] expected=1250 actual=3125"
+        ],
+        [
+          7,
+          "bill_cents args=[[11, 4, 0]] expected=2950 actual=8700"
+        ],
+        [
+          8,
+          "bill_cents args=[[3, 6, 1]] expected=2000 actual=5575"
+        ]
+      ],
+      "layout": {
+        "bill_cents": {
+          "end": 28,
+          "start": 20,
+          "uses": [
+            "paid_cycles"
+          ]
+        },
+        "paid_cycles": {
+          "end": 18,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "seed": 83,
+    "wall_ns": 24708868130
+  }
+}
