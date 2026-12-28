@@ -72,7 +72,14 @@ def study(era, private):
                     graph.check()
                     for node in ordered(graph):
                         if node["kind"]=="formulation":
-                            trace.append(coverage(order["fields"],accepted,node["value"],extended=era in ("e179","e180")))
+                            evidence = node["value"]
+                            entry = coverage(order["fields"],accepted,evidence,
+                                             extended=era in ("e179","e180"))
+                            if era=="e180":
+                                alternative = evidence["result"].get("alternative")
+                                entry["alternative_valid"] = (alternative in accepted
+                                                              if alternative is not None else None)
+                            trace.append(entry)
                 output.setdefault(key,{})[mode] = trace
     return output
 
