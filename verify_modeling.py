@@ -352,6 +352,10 @@ def check(era, private=None):
                                challenges=["challenge_revision.py",era])
                 if private:
                     scripts["selection"] = ["study_selection182.py",destination,*exams]
+                if era=="e184":
+                    scripts["reuse"] = ["study_reuse184.py"]
+                    if private:
+                        scripts["reuse-check"] = ["study_reuse184.py",*exams]
                 if era=="e183":
                     scripts["joint"] = ["study_joint183.py"]
                     scripts["sensitivity"] = ["study_sensitivity183.py"]

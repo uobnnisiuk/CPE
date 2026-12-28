@@ -25,7 +25,7 @@ COHORTS = {"e182":["j1","j2","j3","j4"], "e183":["k1","k2"], "e184":["l1","l2"]}
 GENERATION_PAIR = ("plain", "probe")
 
 
-def generation(events):
+def generation(events, *, first_query=False):
     """Compare actual operations and calls, omitting timestamps and arm-dependent plan IDs."""
     actions, calls, tools = [], [], []
     for event in events:
@@ -41,6 +41,8 @@ def generation(events):
             tools.append(record)
             if data["device"] in (smt.DEVICE.identity, RESERVE.identity):
                 result = data["result"]
+                if first_query:
+                    return dict(actions=actions,calls=calls,tools=tools,status=result["status"])
                 if result["status"] == "sat":
                     return dict(actions=actions, calls=calls, tools=tools,
                                 offers=version([result["model"], result.get("alternative")]))
@@ -77,7 +79,7 @@ def report(root):
     require(campaign["modes"] == modes and grades["arms"].keys() == set(modes)
             == grades["archives"].keys(), "cohort")
     sequence = schedule(modes, keys)
-    signatures, inputs, shared, windows = {}, {}, {}, {}
+    signatures, inputs, shared, windows, queries = {}, {}, {}, {}, {}
     orders = {key:dict(arms={}, pairs={}) for key in keys}
     for mode in modes:
         path = root/(mode+".zip")
@@ -98,6 +100,8 @@ def report(root):
                 if mode[4:-1] in pair_styles:
                     events = archive.read(key+"/runs/job/events.jsonl").splitlines()
                     windows[key, mode] = generation(map(decode, events))
+                    if root.name=="e184":
+                        queries[key,mode] = generation(map(decode,events),first_query=True)
     counts = {m:summarize([o["arms"][m] for o in orders.values()]) for m in modes}
     combined = {style:delivery(orders, style) for style in styles}
     overall = summarize([row for o in orders.values() for row in o["arms"].values()])
@@ -109,6 +113,11 @@ def report(root):
             first = compare([signatures[key, "base"+style+s] for style in styles])
             a, b = ("base"+style+s for style in pair_styles)
             through_sat = match(windows[key, a], windows[key, b])
+            if root.name=="e184":
+                through_sat["scope_sat"] = through_sat.pop("plain_sat")
+                through_sat["reuse_sat"] = through_sat.pop("probe_sat")
+                x,y = queries[key,a],queries[key,b]
+                through_sat["same_first_query"] = x==y if x and y else None
             initial = contrast(order["arms"][a]["trace"], order["arms"][b]["trace"])
             pair = dict(first=first, initial=initial, generation=through_sat)
             order["pairs"][str(seed)] = pair
