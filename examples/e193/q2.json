@@ -1,0 +1,167 @@
+{
+  "api": [
+    {
+      "name": "recording",
+      "purpose": "Return a list with one integer for every second in the log, 1 if recorded and 0 otherwise.",
+      "tests": [
+        {
+          "args": [
+            [
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              0,
+              3,
+              0,
+              1,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clip_lengths",
+      "purpose": "Return the lengths in seconds of the uninterrupted stretches of recorded footage, in order. Count only time within the log. Return [] if nothing was recorded.",
+      "tests": [
+        {
+          "args": [
+            [
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "expected": [
+            5,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              0,
+              3,
+              0,
+              1,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "camera.md": "0 means no signal. Motion (1) requests recording for three seconds including this one. A close sighting (2) requests five seconds including this one. Record whenever any request is active. A privacy stop (3) cancels all active requests immediately and leaves this second blank. New requests can start from the next second."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "We need a footage report from a wildlife camera log. Both functions take xs, a list of 0 to 20 consecutive seconds in time order. Each integer is the signal at the start of that second. The camera is idle before the log."
+}

@@ -276,6 +276,18 @@ def run(cell, order, infer, dispatch, exercise):
             integrate(other, "alternative")
             record("initial", dict(draft=1, text=base["text"]))
 
+    # The treatment changes only the working message. The objective and tests stay fixed.
+    style = getattr(cell, "style", None)
+    if style in ("guide", "prep"):
+        from . import experience
+        card = experience.prepared(order)
+        put("preparation", card)
+        generate = infer
+
+        def infer(node, role, message, maximum):
+            require(role=="L1" and node in ("draft","retry"), "outside preparation scope")
+            return generate(node,role,experience.advise(card,message),maximum)
+
     integrate(prepare("draft","",independent=True), "direct")
     view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly") else None
     if cell.mode in ("modeling","relational","carry","composefacts","recompose","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly"):
@@ -301,7 +313,18 @@ def run(cell, order, infer, dispatch, exercise):
         for n in graph.nodes.values())
     end = "budget"
     offer = None
-    if cell.mode=="refine":
+    if style in ("alone","guide"):
+        # Same public stopping rule and retention, without any feedback to the model.
+        while (current()["screen"]["verdict"] != "Pass"
+               and reinvest.fits(cell,[1600],1)):
+            try:
+                integrate(prepare("retry","",independent=True), "direct")
+            except Halt as exc:
+                if str(exc)!="unusable draft":
+                    raise
+                record("refused",dict(op="retry",reason="unusable draft"))
+        end = outcome = "public examples met" if current()["screen"]["verdict"]=="Pass" else "reserve"
+    elif cell.mode=="refine":
         from . import refine
         outcome,focus = refine.develop(cell,order,current,integrate,put,infer,dispatch)
         if outcome:
