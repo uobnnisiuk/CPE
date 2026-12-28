@@ -22,7 +22,7 @@ from study_outcome import receipts
 
 STYLES = ("plain", "visible", "probe", "scope")
 COHORTS = {"e182":["j1","j2","j3","j4"], "e183":["k1","k2"], "e184":["l1","l2"],
-           "e186":["m1","m2","m3","m4"],"e187":["n1","n2"]}
+           "e186":["m1","m2","m3","m4"],"e187":["n1","n2"],"e189":["p1","p2","p3"]}
 GENERATION_PAIR = ("plain", "probe")
 
 
@@ -115,12 +115,15 @@ def report(root):
     if root.name=="e184":
         styles = ("plain","scope","reuse")
         pair_styles = ("scope","reuse")
-    if root.name in ("e186","e187"):
+    if root.name in ("e186","e187","e189"):
         styles = ("reuse","compact","forward","fresh")
         pair_styles = ("reuse","forward")
     if root.name=="e187":
         styles = ("reuse","fresh","clauses")
         pair_styles = ("fresh","clauses")
+    if root.name=="e189":
+        styles = ("fresh","clauses","contrast")
+        pair_styles = ("fresh","contrast")
     modes = ["base"+s+"a" for s in styles]+["base"+s+"b" for s in reversed(styles)]
     campaign = decode(read(root/"campaign.json"))
     grades = decode(read(root/"results.json"))
@@ -149,9 +152,9 @@ def report(root):
                 if mode[4:-1] in pair_styles:
                     events = archive.read(key+"/runs/job/events.jsonl").splitlines()
                     windows[key, mode] = generation(map(decode, events))
-                    if root.name in ("e184","e186","e187"):
+                    if root.name in ("e184","e186","e187","e189"):
                         queries[key,mode] = generation(map(decode,events),first_query=True)
-                    if root.name in ("e186","e187"):
+                    if root.name in ("e186","e187","e189"):
                         checks[key,mode] = checker_history(map(decode,events))
     counts = {m:summarize([o["arms"][m] for o in orders.values()]) for m in modes}
     combined = {style:delivery(orders, style) for style in styles}
@@ -164,12 +167,12 @@ def report(root):
             first = compare([signatures[key, "base"+style+s] for style in styles])
             a, b = ("base"+style+s for style in pair_styles)
             through_sat = match(windows[key, a], windows[key, b], pair_styles)
-            if root.name in ("e184","e186","e187"):
+            if root.name in ("e184","e186","e187","e189"):
                 x,y = queries[key,a],queries[key,b]
                 through_sat["same_first_query"] = x==y if x and y else None
             initial = contrast(order["arms"][a]["trace"], order["arms"][b]["trace"])
             pair = dict(first=first, initial=initial, generation=through_sat)
-            if root.name in ("e186","e187"):
+            if root.name in ("e186","e187","e189"):
                 pair["checker"] = checker_match(checks[key,a], checks[key,b], pair_styles)
             order["pairs"][str(seed)] = pair
             pairs.append(pair)
@@ -178,7 +181,7 @@ def report(root):
                    both_sat=sum(p["generation"]["same_prefix"] is not None for p in pairs),
                    same_prefix=sum(p["generation"]["same_prefix"] is True for p in pairs),
                    same_offers=sum(p["generation"].get("same_offers") is True for p in pairs))
-    if root.name in ("e186","e187"):
+    if root.name in ("e186","e187","e189"):
         both = [p["checker"] for p in pairs if p["checker"]["same_prefix"] is not None]
         matches.update(same_first_query=sum(p["generation"]["same_first_query"] is True
                                             for p in pairs),

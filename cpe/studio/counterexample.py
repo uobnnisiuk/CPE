@@ -87,3 +87,32 @@ def investigate(source,files,grid,first,sweep,point):
             and report["pairs"].get("one")==prior):
         report["selected"] = common["first"]
     return report
+
+
+def narrow(cell,order,files,origin,grid,first,put,infer,dispatch,observe,prompt):
+    from . import reinvest
+    if not reinvest.fits(cell,[LIMIT],9):
+        return first,origin
+    msg = request(order,prompt)
+    source = msg["start"]+infer("obligations","L1",msg,LIMIT)
+    anchor = put("obligations",dict(source=source,order=version(order),message=version(msg),
+                 checker=version(files),axes=version(grid)),origin)
+    if not reinvest.fits(cell,[],9):
+        return first,anchor
+    links = []
+
+    def sweep(code,axes):
+        result = dispatch("enumerate","L1",lambda:cell.tool("L1",finite.DEVICE.spec,code,axes),
+                          [version(code),version(axes)])
+        links.append(put("challenge-run",dict(program=anchor,code=version(code),
+                         axes=version(axes),result=result),anchor))
+        return result
+
+    def point(code,xs):
+        result,ref = observe({"probe.py":code},"probe",xs,private=True)
+        links.append(ref)
+        return result
+
+    report = investigate(source,files,grid,first,sweep,point)
+    ref = put("counterexample",dict(program=anchor,report=report),origin,anchor,*links)
+    return report["selected"],ref
