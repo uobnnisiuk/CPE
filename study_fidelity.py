@@ -9,7 +9,18 @@ from cpe.studio.lineage import Lineage
 from study_workshop import ordered
 
 
-def coverage(fields, accepted, evidence):
+def decision(source):
+    """Post-seal only. Do not change a formula or include a witness in the report."""
+    from cpe.studio import alternate178
+    answer = smt.run(source)
+    if answer["status"]=="unknown":
+        answer = smt.run(source,"simple")
+    if answer["status"] in ("unavailable","unknown"):
+        answer = alternate178.run(source)
+    return answer["status"]
+
+
+def coverage(fields, accepted, evidence, *, extended=False):
     result = evidence["result"]
     report = dict(formula=version(evidence["source"]),status=result["status"])
     terms = refine.assertions(fields,evidence)
@@ -21,15 +32,27 @@ def coverage(fields, accepted, evidence):
     permitted = ["(or "+" ".join("(and "+" ".join(
         f"(= {k} {x[k]})" for k in fields)+")" for x in accepted)+")"]
     for key,lhs,rhs in [("extra",terms,permitted),("lost",permitted,terms)]:
-        answer = smt.run(refine.separation(fields,lhs,rhs))
-        report[key] = answer["status"]
+        source = refine.separation(fields,lhs,rhs)
+        report[key] = decision(source) if extended else smt.run(source)["status"]
+    if extended:
+        # Even a wrong first witness may come from a partly useful formula.
+        # Ask about a common solution without publishing any private designs.
+        if report["status"]=="unsat":
+            report["intersection"] = "unsat"
+        elif report["first_witness_valid"]:
+            report["intersection"] = "sat"
+        else:
+            source = evidence["source"]
+            from cpe.studio import smt_worker
+            _, script = smt_worker.constraints(source)
+            report["intersection"] = decision(script.decode()+"\n(assert "+permitted[0]+")")
     report["exact"] = (report["extra"]==report["lost"]=="unsat"
         if {report["extra"],report["lost"]} <= {"sat","unsat"} else None)
     return report
 
 
 def study(era, private):
-    require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151","e152","e157","e159","e177"),"cohort")
+    require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151","e152","e157","e159","e177","e179"),"cohort")
     base = Path("records")/era
     grades = decode(read(base/"results.json"))
     pins = decode(read(Path("examples")/era/"criteria.json"))
@@ -49,7 +72,7 @@ def study(era, private):
                     graph.check()
                     for node in ordered(graph):
                         if node["kind"]=="formulation":
-                            trace.append(coverage(order["fields"],accepted,node["value"]))
+                            trace.append(coverage(order["fields"],accepted,node["value"],extended=era=="e179"))
                 output.setdefault(key,{})[mode] = trace
     return output
 
