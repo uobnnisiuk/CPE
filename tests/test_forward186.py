@@ -102,6 +102,26 @@ class ForwardTests(unittest.TestCase):
                 row,_,_ = self.run_case("baseforwarda",["= x",checker,body])
                 self.assertEqual(row,{"x":0})
 
+    def test_separate_checks_narrow_only_the_multiple_matches(self):
+        for body,want in [
+            ('    return {"s0": x > 2}',4),
+            ('    return {"s0": x == 1}',2), # It cannot override a prior exclusion.
+            ('    return {"s0": 1}',2),
+            ('    return {"other": x == 4}',2),
+        ]:
+            row,msg,obs = self.run_case("baseclausesa",
+                [self.even,'{"x":[1,2,4]}',body])
+            self.assertEqual(row,{"x":want})
+            self.assertIn("def audit(xs)",msg[-1]["start"])
+            self.assertNotIn(self.even,msg[-1]["text"])
+            self.assertCountEqual([v["xs"] for v in obs],[[0],[want]])
+        row,msg,_ = self.run_case("baseclausesb",[self.even,'{"x":[2,3]}'])
+        self.assertEqual(row,{"x":2})
+        self.assertEqual(len(msg),4)
+        row,msg,_ = self.run_case("baseclausesb",[self.even,'{"x":[1,3]}',"    return [[4]]"])
+        self.assertEqual(row,{"x":4})
+        self.assertEqual(msg[-1]["start"],"def build(xs):\n")
+
     def test_empty_distinct_from_unobserved(self):
         order = dict(fields=["x"])
         self.assertEqual(forward.proposals(order,dict(ok=True,value=[])),[])

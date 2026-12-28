@@ -1,4 +1,4 @@
-"""Extra independent 4B draws after sealing E179, E182–184 and E186. No candidate selection or shipping."""
+"""Extra independent 4B draws after sealing E179, E182–184 and E186–187. No candidate selection or shipping."""
 from pathlib import Path
 import sys
 
@@ -15,7 +15,7 @@ KEYS = ("g1","g2","g3")
 
 def starts():
     station = Comparison("baseunit")
-    prefix = "basereuse" if ROOT.name=="e186" else "baseplain"
+    prefix = "basereuse" if ROOT.name in ("e186","e187") else "baseplain"
     for mode in (prefix+"a",prefix+"b"):
         for key in KEYS:
             order,data,calls = receipts(ROOT,mode,key)
@@ -85,6 +85,10 @@ if __name__=="__main__":
     elif args[-1:] == ["--e186"]:
         ROOT = Path("records/e186")
         KEYS = ("m1","m2","m3","m4")
+        args.pop()
+    elif args[-1:] == ["--e187"]:
+        ROOT = Path("records/e187")
+        KEYS = ("n1","n2")
         args.pop()
     path = Path(target)
     if cmd=="run":
