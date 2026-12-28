@@ -7,7 +7,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e178","e179","e180","e181","e182","e183","e184","e185","e186","e187","e188","e189","e190"):
+    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e178","e179","e180","e181","e182","e183","e184","e185","e186","e187","e188","e189","e190","e191"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)
@@ -89,7 +89,7 @@ def check(era, private=None):
             print("Verified diagnostic sessions and pilot runs. No releases.",flush=True)
             return
         print(execute("studio_evidence.py","check","examples/"+era,destination,*exams).decode().strip())
-        if era not in ("e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e179","e180","e182","e183","e184","e186","e187","e189","e190"):
+        if era not in ("e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e179","e180","e182","e183","e184","e186","e187","e189","e190","e191"):
             print(execute("cross_modeling.py","check",era,*controls).decode().strip())
         scripts = {"comparison":["study_freedom.py",destination],
                    "curve":["study_redesign.py",destination],
@@ -336,7 +336,7 @@ def check(era, private=None):
             scripts["binding"] = ["study_binding134.py"]
         if private and era=="e134":
             scripts["calibration"] = ["panel134.py","check",*controls]
-        if private and era not in ("e133","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e155","e157","e158","e159","e160","e162","e163","e165","e166","e168","e169","e170","e172","e174","e176","e177","e179","e180","e182","e183","e184","e186","e187","e189","e190"):
+        if private and era not in ("e133","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e155","e157","e158","e159","e160","e162","e163","e165","e166","e168","e169","e170","e172","e174","e176","e177","e179","e180","e182","e183","e184","e186","e187","e189","e190","e191"):
             scripts["axes"] = ["study_axes.py",destination,*controls]
         if era=="e122":
             scripts["series"] = ["study_modeling.py","e121","e122"]
@@ -382,12 +382,19 @@ def check(era, private=None):
                                             private/"e174"/"exam"]
                 if execute("calibrate_library.py","examples/"+era,*exams)!=Path(tmp,"examples",era,"calibration.json").read_bytes():
                     raise ValueError("calibration drift")
-        if era in ("e179","e180","e182","e183","e184","e186","e187","e189"):
-            if era in ("e182","e183","e184","e186","e187","e189"):
+        if era in ("e179","e180","e182","e183","e184","e186","e187","e189","e191"):
+            if era in ("e182","e183","e184","e186","e187","e189","e191"):
                 scripts = dict(capacity=["study_candidates182.py",destination],
                                challenges=["challenge_revision.py",era])
                 if private:
                     scripts["selection"] = ["study_selection182.py",destination,*exams]
+                if era=="e191":
+                    pilot = destination/"pilot.json"
+                    scripts["pilot"] = ["cross_predict191.py","check",pilot]
+                    scripts["space"] = ["study_space186.py","--e191"]
+                    if private:
+                        scripts["space-check"] = ["study_space186.py",*exams,"--e191"]
+                        scripts["pilot-check"] = ["cross_predict191.py","assess",pilot,private]
                 if era=="e189":
                     scripts["space"] = ["study_space186.py","--e189"]
                     if private:

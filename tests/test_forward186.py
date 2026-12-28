@@ -135,6 +135,20 @@ class ForwardTests(unittest.TestCase):
                              ([self.even,'{"x":[1,3]}',"    return [[6]]"],6)]:
             self.assertEqual(self.run_case("basecontrastb",replies)[0],{"x":want})
 
+    def test_recompute_one_supported_claim(self):
+        draft = dict(x=3,y=4)
+        for body,want in [("{'y':x*2}",6), ("{'y':y+1}",4), ("{'y':True}",4),
+                          ("{'y':12}",4), ("{'x':1,'y':2}",4), ("{}",4)]:
+            row,msg,obs = self.run_case("basepredicta",
+                ["    return 0<x<8 and 2<y<10","    return "+body],draft)
+            self.assertEqual(row,dict(x=3,y=want))
+            self.assertNotIn("2<y<10",msg[-1]["text"])
+            self.assertNotIn("NOTE_MARKER",msg[-1]["text"])
+        row,msg,_ = self.run_case("basepredictb",["    return x==3 and y==4"],draft)
+        self.assertEqual((row,len(msg)),(draft,3))
+        row,msg,_ = self.run_case("basepredictb",[self.even,'{"x":[1,2,3]}'])
+        self.assertEqual(row,{"x":2})
+
     def test_empty_distinct_from_unobserved(self):
         order = dict(fields=["x"])
         self.assertEqual(forward.proposals(order,dict(ok=True,value=[])),[])

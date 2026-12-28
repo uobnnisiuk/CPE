@@ -15,7 +15,7 @@ KEYS = ("g1","g2","g3")
 
 def starts():
     station = Comparison("baseunit")
-    prefix = "basefresh" if ROOT.name=="e189" else "basereuse" if ROOT.name in ("e186","e187") else "baseplain"
+    prefix = "basefresh" if ROOT.name in ("e189","e191") else "basereuse" if ROOT.name in ("e186","e187") else "baseplain"
     for mode in (prefix+"a",prefix+"b"):
         for key in KEYS:
             order,data,calls = receipts(ROOT,mode,key)
@@ -93,6 +93,10 @@ if __name__=="__main__":
     elif args[-1:] == ["--e189"]:
         ROOT = Path("records/e189")
         KEYS = ("p1","p2","p3")
+        args.pop()
+    elif args[-1:] == ["--e191"]:
+        ROOT = Path("records/e191")
+        KEYS = ("r1","r2")
         args.pop()
     path = Path(target)
     if cmd=="run":
