@@ -30,3 +30,4 @@ class Fit(unittest.TestCase):
         xs = list(range(30))
         task = ("f",[dict(args=[xs])],[])
         self.assertEqual([len(x) for x in fitting.samples({},None,task,"state")],[1,16,29,30])
+        self.assertEqual(fitting.samples({},None,("f",[dict(args=[[]])],[]),"state"),[[]])

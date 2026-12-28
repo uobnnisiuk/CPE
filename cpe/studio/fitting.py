@@ -16,7 +16,7 @@ def samples(order, draft, task, method):
         if len(xs) > 30:
             return []
         seq = list(accumulate(([x] for x in xs), add))
-        return [seq[i] for i in sorted({0, len(seq)//2, len(seq)-2, len(seq)-1}) if i>=0] or [xs]
+        return [seq[i] for i in sorted({0, len(seq)//2, len(seq)-2, len(seq)-1}) if 0<=i<len(seq)] or [xs]
     if method == "branches":
         tests = next(a["tests"] for a in order["api"] if a["name"]==name)
         others = []
