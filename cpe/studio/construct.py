@@ -534,6 +534,14 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             if not reinvest.fits(cell,[1600],1):
                 return "reserve"
             left = session.allowance(cell)["calls"]
+        if (getattr(cell,"style",None)=="fit" and name and task and not inspected
+                and left>=2 and reinvest.fits(cell,[160,1600],5)):
+            from . import fitting
+            inspected = True
+            packet,trial = fitting.prepare(order,d,task,put,infer,observe)
+            left -= 1
+            if not reinvest.fits(cell,[1600],1):
+                return "reserve"
         if (getattr(cell,"style",None)=="witness" and task and not inspected
                 and left>=2 and reinvest.fits(cell,[360,1600],5)):
             inspected = True

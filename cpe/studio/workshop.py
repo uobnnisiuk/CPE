@@ -173,6 +173,16 @@ def run(cell, order, infer, dispatch, exercise):
             cell.totals["repairs"] += 1
         if getattr(cell, "times", None) is not None:
             cell.times.append(monotonic_ns())
+        if (style=="fit" and check["errors"]==["ValueError unused helper"]
+                and not any(t["plan"]["route"]=="trim" for t in drafts)
+                and len(drafts)<LIMIT and reinvest.fits(cell,[],1)):
+            from .interventions import trim_unused
+            reduced = trim_unused(order,text,check)
+            if reduced is not None:
+                reduced = content(reduced,order)
+                proof = put("trimming",dict(source=version(text),result=version(reduced)),
+                            item["decision"])
+                return integrate(reduced,"trim",parent=proof)
         return item
 
     def prepare(node, instructions, target="", independent=False):

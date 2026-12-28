@@ -35,16 +35,67 @@ def edits(a, b):
     yield from spans
 
 
+def _reachable(order, layout):
+    """Keep all public roots and their static dependencies, including untried branches."""
+    used = {a["name"] for a in order["api"]}
+    for _ in range(len(layout)):
+        used.update(chain.from_iterable(layout[k]["uses"] for k in tuple(used) if k in layout))
+    return used
+
+
 def transfer(order, base, other, names):
     """Substitute definitions. Use either the original or donor dependencies."""
-    api = [a["name"] for a in order["api"]]
     pool = {**base["units"], **{name:other["units"][name] for name in names}}
     layout = {**base["trace"]["calls"], **{k:other["trace"]["calls"][k] for k in names}}
     # Drop orphaned helpers. Undefined dependencies and cycles fail in XRI.
-    used = set(api)
-    for _ in range(len(pool)):
-        used.update(chain.from_iterable(layout[k]["uses"] for k in tuple(used) if k in layout))
+    used = _reachable(order, layout)
     return "\n".join(pool[k] for k in sorted(used) if k in pool)
+
+
+def trim_unused(order, text, screen):
+    """Propose the reachable definitions after an isolated DAG rejection.
+
+    The caller supplies the trusted exercise result for this exact order and
+    text, then must exercise the returned source as a new candidate.
+    """
+    if (order.get("kind") != "library" or order.get("linkage") != "dag/1" or
+            screen != dict(verdict="Fail", checked=0, errors=["ValueError unused helper"])):
+        return None
+
+    # linked_contract emits this error only AFTER allowlisting all definitions
+    # and checking the entire public call graph, but returns no layout on failure.
+    import ast
+    from ..generative.worker import HELPERS
+
+    data = text.encode()
+    if len(data) > 16001:  # work.content adds one terminal newline
+        return None
+    try:
+        functions = ast.parse(text).body
+    except (ValueError, SyntaxError, RecursionError, OverflowError):
+        return None
+    api = {a["name"] for a in order["api"]}
+    if not api or not all(isinstance(f, ast.FunctionDef) for f in functions):
+        return None
+    names = {f.name for f in functions}
+    if len(names) != len(functions) or not api < names or not (names - api) <= HELPERS:
+        return None
+
+    layout = {}
+    for f in functions:
+        uses = {c.func.id for c in ast.walk(f) if isinstance(c, ast.Call)
+                and isinstance(c.func, ast.Name) and c.func.id in names}
+        layout[f.name] = dict(uses=uses)
+    used = _reachable(order, layout)
+    if not used < names:
+        return None
+    # Remove only the orphan spans. Keep order, comments and physical line
+    # endings, even when source contains other Unicode line separators.
+    lines = data.splitlines(keepends=True)
+    for f in reversed(functions):
+        if f.name not in used:
+            del lines[f.lineno-1:f.end_lineno]
+    return b"".join(lines).decode()
 
 
 def variants(order, base, other, targets):
