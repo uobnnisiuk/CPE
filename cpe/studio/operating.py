@@ -23,7 +23,7 @@ SCOPE = {
 
 
 def condition(style, step, message):
-    if step not in WORK or style in ("plain", "free", "visible", "probe"):
+    if step not in WORK or style in ("plain", "free", "visible", "probe", "joint"):
         return message
     if style=="scope":
         return dict(message,text=SCOPE[step]+"\n"+message["text"]) if step in SCOPE else message

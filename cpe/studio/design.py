@@ -37,6 +37,14 @@ def read_design(order,text):
     return None
 
 
+def projection(order, assignment):
+    """Discard solver-local declarations, never relax the customer interface."""
+    if type(assignment) is not dict or not assignment.keys() >= set(order["fields"]):
+        return None
+    fields = {name:assignment[name] for name in order["fields"]}
+    return read_design(order,encode(fields).decode())
+
+
 def prompt(order,text):
     fields = {k:dict(type="integer") for k in order["fields"]}
     return dict(format="json",schema=links.format_object(fields),text=text)
@@ -98,10 +106,10 @@ def experiment(cell,order,current,task,previous,infer,dispatch,put,*,mapping=Non
     ref = put("formulation",evidence)
     if result["status"]!="sat":
         return evidence,None
-    values = {k:result["model"][k] for k in order["fields"]}
-    candidate = encode(values).decode()
-    if not read_design(order,candidate):
+    values = projection(order,result["model"])
+    if values is None:
         return evidence,None
+    candidate = encode(values).decode()
     d = current()
     fixed = read_design(order,d["text"])
     # Invalid JSON cannot be interpreted as an assignment. Never map a subset.
@@ -149,7 +157,7 @@ def formulate(cell,order,current,put,infer,dispatch,*,mapping=None):
 def build(cell,order,current,integrate,put,infer,dispatch,*,mapping=None,observe=None,prompt=None):
     evidence,offer,previous = formulate(cell,order,current,put,infer,dispatch,mapping=mapping)
     if offer:
-        if getattr(cell,"style",None) in ("probe","scope"):
+        if getattr(cell,"style",None) in ("probe","scope","joint"):
             from . import candidates
             stop = candidates.compare(cell,order,current,integrate,put,infer,dispatch,
                                       observe,prompt,evidence,offer)

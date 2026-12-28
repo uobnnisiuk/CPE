@@ -52,7 +52,7 @@ def coverage(fields, accepted, evidence, *, extended=False):
 
 
 def study(era, private):
-    require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151","e152","e157","e159","e177","e179","e180","e182"),"cohort")
+    require(era in ("e138","e139","e141","e142","e144","e145","e146","e147","e149","e150","e151","e152","e157","e159","e177","e179","e180","e182","e183"),"cohort")
     base = Path("records")/era
     grades = decode(read(base/"results.json"))
     pins = decode(read(Path("examples")/era/"criteria.json"))
@@ -74,8 +74,8 @@ def study(era, private):
                         if node["kind"]=="formulation":
                             evidence = node["value"]
                             entry = coverage(order["fields"],accepted,evidence,
-                                             extended=era in ("e179","e180","e182"))
-                            if era in ("e180","e182"):
+                                             extended=era in ("e179","e180","e182","e183"))
+                            if era in ("e180","e182","e183"):
                                 alternative = evidence["result"].get("alternative")
                                 entry["alternative_valid"] = (alternative in accepted
                                                               if alternative is not None else None)

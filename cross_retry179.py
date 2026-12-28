@@ -1,4 +1,4 @@
-"""Extra independent 4B draws after sealing E179 or E182. No candidate selection or shipping."""
+"""Extra independent 4B draws after sealing E179, E182 or E183. No candidate selection or shipping."""
 from pathlib import Path
 import sys
 
@@ -72,6 +72,10 @@ if __name__=="__main__":
     if args[-1:] == ["--e182"]:
         ROOT = Path("records/e182")
         KEYS = ("j1","j2","j3","j4")
+        args.pop()
+    elif args[-1:] == ["--e183"]:
+        ROOT = Path("records/e183")
+        KEYS = ("k1","k2")
         args.pop()
     path = Path(target)
     if cmd=="run":
