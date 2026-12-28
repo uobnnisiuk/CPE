@@ -11,9 +11,9 @@ from cross_capacity176 import baseline, check, TARGET
 from study_movement153 import outcomes
 
 
-def study(path):
+def study(path, *, arm=None):
     order, base = baseline()
-    diagnostic = check(path)
+    diagnostic = check(path, arm=arm)
     # Only the named output is examined. Keep the entire module for the sandbox.
     require(order["api"][0]["name"] == TARGET, "changed output order")
     pairs = list(product(range(0,101,5), repeat=2))
@@ -31,7 +31,9 @@ def study(path):
             batch = {api["name"]: api["tests"][:1] for api in order["api"]}
             batch[TARGET] = cases[start:start+21]
             passed = outcomes(order,source,batch)
-            require(passed is not None, "incomplete observation")
+            if passed is None:
+                return dict(product=digest(source.encode()), passed=None, ties_passed=None,
+                            first_miss=None)
             ok.update(i-1+start for i in passed if i<=len(batch[TARGET]))
         return dict(product=digest(source.encode()), passed=len(ok), ties_passed=len(ok & ties),
                     first_miss=next((p for i,p in enumerate(pairs) if i not in ok), None))
@@ -45,4 +47,9 @@ def study(path):
 
 
 if __name__ == "__main__":
-    sys.stdout.buffer.write(encode(study(Path(sys.argv[1]))))
+    if sys.argv[1] == "--compare":
+        from cross_capacity177 import ARMS
+        result = {arm:study(Path(sys.argv[2])/(arm+".json"), arm=arm) for arm in ARMS}
+    else:
+        result = study(Path(sys.argv[1]))
+    sys.stdout.buffer.write(encode(result))

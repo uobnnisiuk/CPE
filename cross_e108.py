@@ -50,7 +50,8 @@ def trial(raw, name, plan, record=None, *, record_unusable=False, maximum=840, a
     start = monotonic_ns()
     if arm is not None:
         from cpe.studio.comparison import Comparison
-        require(arm in ("baseunit","midunit","largeunit") and not projection, "capacity diagnostic")
+        methods = ("basetrans","midtrans","largetrans") if projection else ("baseunit","midunit","largeunit")
+        require(arm in methods, "capacity diagnostic")
         local = Comparison(arm)
     else:
         local = Local("q40-8k")
