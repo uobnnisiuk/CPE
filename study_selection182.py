@@ -29,8 +29,21 @@ def track(order,material,calls,exam):
             result = value["result"]
             if result["status"]=="sat":
                 rows = candidates.choices(order,material["first"],result)
-                proposals = {k:r for k,r in rows.items() if k!="current"}
+                # Count projectable assignments even when the frozen comparison
+                # ignored a model with solver-only auxiliary constants.
+                proposals, auxiliary = {}, []
+                for k in ("model","alternative"):
+                    full = result.get(k)
+                    if full is None:
+                        continue
+                    if set(full)-set(order["fields"]):
+                        auxiliary.append(k)
+                    product = {f:full[f] for f in order["fields"] if f in full}
+                    if design.read_design(order,encode(product).decode()):
+                        proposals[k] = product
                 offers.append(dict(formula=version(value["source"]),
+                    auxiliary=auxiliary, omitted=sorted(proposals.keys()-rows.keys()),
+                    distinct=len({version(r) for r in proposals.values()}),
                     valid={k:valid(r) for k,r in proposals.items()},
                     final_matches=[k for k,r in proposals.items() if r==final]))
         if kind=="use-test":

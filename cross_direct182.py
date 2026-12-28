@@ -80,7 +80,19 @@ def assess(records,exam):
             data = records[name]
             text = data["product"]
             chosen = next((k for k,row in rows.items() if encode(row).decode()==text),None)
-            record.update(selected=chosen,selected_valid=passed(text) if chosen else None,
+            msg = candidates.compact(order,workshop.experiment_prompt)
+            response, = [e["details"]["response"] for e in data["events"] if e["event"]=="Inference"]
+            files = {"probe.py":msg["start"]+response["text"]}
+            tools = iter(e["details"]["result"] for e in data["events"] if e["event"]=="Tool")
+            checks = {}
+            for k,r in rows.items():
+                xs = [r[f] for f in order["fields"]]
+                checks[k] = candidates.boolean(next(tools)) if lab_worker.valid(files,"probe",xs) else None
+            decision = candidates.decide(checks)
+            require(next(tools,None) is None and chosen==(decision if decision in rows else None),
+                    "projection not supported")
+            record.update(decision=decision,observed={k:v and v["feasible"] for k,v in checks.items()},
+                          selected=chosen,selected_valid=passed(text) if chosen else None,
                           seed=seed)
         report[name] = record
     return report
