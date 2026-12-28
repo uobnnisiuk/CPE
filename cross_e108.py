@@ -44,20 +44,25 @@ def conditions(key):
     return raw,plans,{"direct71":m["first"],"both73":m["attempts"][1]["text"]}
 
 
-def trial(raw, name, plan, record=None, *, record_unusable=False, maximum=840, assemble=None, projection=None):
+def trial(raw, name, plan, record=None, *, record_unusable=False, maximum=840, assemble=None, projection=None, arm=None):
     msg, seed = plan
     order = io.validate(decode(raw))
     start = monotonic_ns()
-    local = Local("q40-8k")
+    if arm is not None:
+        from cpe.studio.comparison import Comparison
+        require(arm in ("baseunit","midunit","largeunit") and not projection, "capacity diagnostic")
+        local = Comparison(arm)
+    else:
+        local = Local("q40-8k")
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         plant = Plant(root)
         save_new(root/"input.json",raw)
         db = Ledger(plant,"probe")
         guard = Guard(db,Sources(root))
-        guard.deadline = monotonic()+300
+        guard.deadline = monotonic()+(1500 if arm else 300)
         def collect(model):
-            cell = Studio(guard,model,"translate" if projection else "pivot")
+            cell = Studio(guard,model,arm or ("translate" if projection else "pivot"))
             cell.seed = seed
             db.put("L4","objective",dict(scope="diagnostic only",source=version(order),seed=seed,
                                           settings=model.profile,condition=name))
@@ -83,7 +88,7 @@ def trial(raw, name, plan, record=None, *, record_unusable=False, maximum=840, a
             with local as model:
                 data = collect(model)
         else:
-            replay = Transcript(local.profile,record["events"])
+            replay = Transcript(local.profile,record["events"],adapter=local)
             data = collect(replay)
             require(not replay.rows,"unused answer")
         guard.check()
