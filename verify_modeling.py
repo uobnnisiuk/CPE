@@ -7,7 +7,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e178","e179","e180","e181","e182","e183","e184","e185","e186","e187","e188","e189","e190","e191","e192","e193","e194","e195","e196","e197","e198","e199","e200","e201","e202","e203","e204","e205","e206","e207","e208","e209","e210"):
+    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e178","e179","e180","e181","e182","e183","e184","e185","e186","e187","e188","e189","e190","e191","e192","e193","e194","e195","e196","e197","e198","e199","e200","e201","e202","e203","e204","e205","e206","e207","e208","e209","e210","e211"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)
@@ -21,6 +21,24 @@ def check(era, private=None):
         destination = Path(tmp)/"records"/era
         controls = [private/era] if private else []
         exams = [private/era/"exam"] if private else []
+        if era=="e211":
+            scripts = dict(witness=["study_witness211.py"],chain=["study_chain211.py"])
+            for test in ("capacity","slot"):
+                command = "cross_"+test+"211.py"
+                source = destination/(test+".json")
+                scripts[test] = [command,"check",source]
+                if private:
+                    scripts[test+"-score"] = [command,"assess",source,private]
+            if private:
+                scripts["chain-score"] = ["study_chain211.py",private]
+            for name,args in scripts.items():
+                if execute(*args)!=(destination/(name+".json")).read_bytes():
+                    raise ValueError("changed "+name)
+            for v in ("312","314"):
+                if not (destination/("python"+v+".txt")).read_text().rstrip().endswith("\nOK"):
+                    raise ValueError("missing regression")
+            print("Verified device comparisons, interventions and observations. No releases.",flush=True)
+            return
         if era=="e207":
             calls = destination/"projection.json"
             scripts = dict(projection=["cross_projection207.py","check",calls],
