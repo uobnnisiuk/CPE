@@ -1,0 +1,308 @@
+{
+  "q1": {
+    "archive": "691f272371e945421e35194c63ff1cb93d9e2da179e7395352adafb690816be1",
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "eaef24c179a89d36aac0118474a332d6782fa75a2481d42fd65b6db9d8850787"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "q1",
+            "inputs": "9a3ae68807556d6df2a65adef2c773872a2b329e6ad4d1a9e6b29e44e66b927a"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 671,
+            "device": "qwen3-14b-q4_k_m",
+            "elapsed_ns": 62808496631,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"slide_starts\",\"purpose\":\"Return the start time of each slide in seconds from the start of the show, one integer per slide. Include the first moment of a fade as the start of the incoming slide.\",\"tests\":[{\"args\":[[5]],\"expected\":[0]},{\"args\":[[6,6,6,6]],\"expected\":[0,3,7,10]},{\"args\":[[1,5,2,5]],\"expected\":[0,1,5,7]},{\"args\":[[3,9,2,6,5]],\"expected\":[0,1,9,11,14]}]},{\"name\":\"solo_times\",\"purpose\":\"Return the number of seconds each slide is on screen alone, one integer per slide.\",\"tests\":[{\"args\":[[5]],\"expected\":[5]},{\"args\":[[6,6,6,6]],\"expected\":[3,1,1,3]},{\"args\":[[1,5,2,5]],\"expected\":[1,4,1,5]},{\"args\":[[3,9,2,6,5]],\"expected\":[1,6,1,3,2]}]}],\"files\":{\"fades.md\":\"At each change the outgoing and incoming slides overlap for as many whole seconds as possible, up to three. Book these fades in show order. Once booked, a fade cannot be shortened to make room for a later one. If no overlap is possible, the next slide starts exactly when the previous one ends.\",\"show.md\":\"The first slide starts at time zero. Each slide stays on screen for its full duration, including any time it shares with another slide. Every slide must have at least one whole second alone on screen.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our gallery needs a timing sheet for a slide show. Both functions take xs, a list of the durations of 0 to 20 slides in show order. Each duration is a whole number of seconds from 1 to 20 inclusive. Return lists of integers in slide order. An empty show gives two empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 671,
+              "limit": false,
+              "output": 211,
+              "prompt": "6b62374eec0d59580bf97d79aee0072b40dd072672de006f987310407e0c6689",
+              "seed": 71,
+              "text": "def slide_starts(xs):\n    if not xs:\n        return []\n    result = [0]\n    current_time = xs[0]\n    for i in range(1, len(xs)):\n        overlap = min(3, current_time)\n        start = current_time - overlap\n        result.append(start)\n        current_time = xs[i] + start\n    return result\n\ndef solo_times(xs):\n    if not xs:\n        return []\n    starts = slide_starts(xs)\n    ends = [starts[i] + xs[i] for i in range(len(xs))]\n    result = []\n    for i in range(len(xs)):\n        solo_start = starts[i]\n        solo_end = ends[i]\n        for j in range(len(xs)):\n            if j == i:\n                continue\n            if starts[j] < solo_end and ends[j] > solo_start:\n                solo_end = min(solo_end, starts[j])\n                solo_start = max(solo_start, ends[j])\n        result.append(solo_end - solo_start)\n    return result\n"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "410309e9f86cda27add21ddc69d1cec2d3b12c20ad4edc652bd5f72ae9d58d46"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 671,
+      "output": 211,
+      "product": "def slide_starts(xs):\n    if not xs:\n        return []\n    result = [0]\n    current_time = xs[0]\n    for i in range(1, len(xs)):\n        overlap = min(3, current_time)\n        start = current_time - overlap\n        result.append(start)\n        current_time = xs[i] + start\n    return result\n\ndef solo_times(xs):\n    if not xs:\n        return []\n    starts = slide_starts(xs)\n    ends = [starts[i] + xs[i] for i in range(len(xs))]\n    result = []\n    for i in range(len(xs)):\n        solo_start = starts[i]\n        solo_end = ends[i]\n        for j in range(len(xs)):\n            if j == i:\n                continue\n            if starts[j] < solo_end and ends[j] > solo_start:\n                solo_end = min(solo_end, starts[j])\n                solo_start = max(solo_start, ends[j])\n        result.append(solo_end - solo_start)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "slide_starts args=[[6, 6, 6, 6]] expected=[0, 3, 7, 10] actual=[0, 3, 6, 9]"
+        ],
+        "failures": [
+          [
+            2,
+            "slide_starts args=[[6, 6, 6, 6]] expected=[0, 3, 7, 10] actual=[0, 3, 6, 9]"
+          ],
+          [
+            3,
+            "slide_starts args=[[1, 5, 2, 5]] expected=[0, 1, 5, 7] actual=[0, 0, 2, 1]"
+          ],
+          [
+            4,
+            "slide_starts args=[[3, 9, 2, 6, 5]] expected=[0, 1, 9, 11, 14] actual=[0, 0, 6, 5, 8]"
+          ],
+          [
+            6,
+            "solo_times args=[[6, 6, 6, 6]] expected=[3, 1, 1, 3] actual=[-6, -6, -6, -6]"
+          ],
+          [
+            7,
+            "solo_times args=[[1, 5, 2, 5]] expected=[1, 4, 1, 5] actual=[-5, -1, -5, -5]"
+          ],
+          [
+            8,
+            "solo_times args=[[3, 9, 2, 6, 5]] expected=[1, 6, 1, 3, 2] actual=[-9, -3, -9, -9, -9]"
+          ]
+        ],
+        "layout": {
+          "slide_starts": {
+            "end": 11,
+            "start": 1,
+            "uses": []
+          },
+          "solo_times": {
+            "end": 29,
+            "start": 13,
+            "uses": [
+              "slide_starts"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "wall_ns": 92606069048
+    },
+    "cpu_ns": 521990352842,
+    "request": "9a3ae68807556d6df2a65adef2c773872a2b329e6ad4d1a9e6b29e44e66b927a"
+  },
+  "q2": {
+    "archive": "691f272371e945421e35194c63ff1cb93d9e2da179e7395352adafb690816be1",
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "08f891e17b9b09e0d552b52fd38c1572de8f38a30a0549031633b5ceb36ff880"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "q2",
+            "inputs": "4886453255ca96c957da82cbd725e37fa996d3920159c2da64590d6e4c66bfcf"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 747,
+            "device": "qwen3-14b-q4_k_m",
+            "elapsed_ns": 49594432241,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gust_peaks\",\"purpose\":\"Return the highest displayed speed during each gust in metres per second, one integer per gust. Keep separate gusts even when their peaks match.\",\"tests\":[{\"args\":[[7,7,7,7]],\"expected\":[]},{\"args\":[[16,15,15,6,3]],\"expected\":[13]},{\"args\":[[12,10,28,0,0,24]],\"expected\":[18,14]},{\"args\":[[20,0,11,8,8,0,0,20,16]],\"expected\":[10,8,13]}]},{\"name\":\"wind_display\",\"purpose\":\"Return the displayed wind speed in metres per second after every reading, one integer per second including zeros.\",\"tests\":[{\"args\":[[7,7,7,7]],\"expected\":[3,5,6,6]},{\"args\":[[16,15,15,6,3]],\"expected\":[8,11,13,9,6]},{\"args\":[[12,10,28,0,0,24]],\"expected\":[6,8,18,9,4,14]},{\"args\":[[20,0,11,8,8,0,0,20,16]],\"expected\":[10,5,8,8,8,4,2,11,13]}]}],\"files\":{\"club.md\":\"We count a gust whenever the display reads at least 8 metres per second for one or more consecutive seconds. A gust lasts until the display falls below 8. A single second below 8 separates two gusts. Include a gust still in progress at the end of the log.\",\"meter.md\":\"The display reads zero before the first second. Each second it shows the average of the previous displayed speed and the new raw speed, rounded down to a whole number of metres per second. Only the displayed whole number carries over.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our kite club needs a wind report from a handheld meter. Both functions receive xs, the raw wind speeds at 0 to 20 consecutive seconds in time order. Each is a whole number from 0 to 30 metres per second inclusive. Return lists of integers in time order. Use an empty list for a report with no entries.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 747,
+              "limit": false,
+              "output": 120,
+              "prompt": "0e3e8786f4a05c914a9c889b0cfac2d6dc4d0f2064fe1a8b96bc9bf308789cc6",
+              "seed": 71,
+              "text": "def gust_peaks(xs):\n    result = []\n    current_gust = []\n    for x in xs:\n        if x >= 8:\n            current_gust.append(x)\n        else:\n            if current_gust:\n                result.append(max(current_gust))\n                current_gust = []\n    if current_gust:\n        result.append(max(current_gust))\n    return result\n\ndef wind_display(xs):\n    result = []\n    display = 0\n    for x in xs:\n        display = (display + x) // 2\n        result.append(display)\n    return result\n"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d1ab9d0b71287e28a7161022b37e913f12a691767159ec7191ce7204f1791e3b"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 747,
+      "output": 120,
+      "product": "def gust_peaks(xs):\n    result = []\n    current_gust = []\n    for x in xs:\n        if x >= 8:\n            current_gust.append(x)\n        else:\n            if current_gust:\n                result.append(max(current_gust))\n                current_gust = []\n    if current_gust:\n        result.append(max(current_gust))\n    return result\n\ndef wind_display(xs):\n    result = []\n    display = 0\n    for x in xs:\n        display = (display + x) // 2\n        result.append(display)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "gust_peaks args=[[16, 15, 15, 6, 3]] expected=[13] actual=[16]"
+        ],
+        "failures": [
+          [
+            2,
+            "gust_peaks args=[[16, 15, 15, 6, 3]] expected=[13] actual=[16]"
+          ],
+          [
+            3,
+            "gust_peaks args=[[12, 10, 28, 0, 0, 24]] expected=[18, 14] actual=[28, 24]"
+          ],
+          [
+            4,
+            "gust_peaks args=[[20, 0, 11, 8, 8, 0, 0, 20, 16]] expected=[10, 8, 13] actual=[20, 11, 20]"
+          ]
+        ],
+        "layout": {
+          "gust_peaks": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          },
+          "wind_display": {
+            "end": 21,
+            "start": 15,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "wall_ns": 72805767146
+    },
+    "cpu_ns": 413870093625,
+    "request": "4886453255ca96c957da82cbd725e37fa996d3920159c2da64590d6e4c66bfcf"
+  }
+}
