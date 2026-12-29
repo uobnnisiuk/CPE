@@ -18,7 +18,7 @@ def decision(rows,calibrated,pair,prior):
     return dict(kept=version(prior),withdrawn=None)
 
 
-def stress(order,target,pair,prior,sample):
+def stress(order,target,pair,prior,sample,*,extend=False):
     provider, = [a["name"] for a in order["api"] if a["name"]!=target]
     tests = next(a["tests"] for a in order["api"] if a["name"]==target)
     examples = [dict(xs=t["args"][0]) for t in tests]
@@ -37,26 +37,44 @@ def stress(order,target,pair,prior,sample):
     _,expected = prompt(order,target,point)
     observed = observe(prior,[calibration])[0][target]
     valid = observed==expected
-    rows = []
-    batches = 0
-    for group in batched(points,8):
-        xs = list(map(list,group))
-        a,b = [observe(text,xs) for text in pair]
-        batches += 2
-        tests = []
-        for x,l,r in zip(xs,a,b,strict=True):
-            require(l[provider]==r[provider],"different suppliers")
-            if l[target]!=r[target]:
-                tests.append((x,l[provider],[l[target],r[target]]))
-        if not tests:
-            continue
-        forecasts = observe(prior,[x for x,_,_ in tests])
-        batches += 1
-        for (x,history,options),prediction in zip(tests,forecasts,strict=True):
-            require(prediction[provider]==history,"changed supplier")
-            value = prediction[target]
-            rows.append(dict(xs=x,history=history,options=options,prediction=value,
-                             support=options.index(value) if value in options else None))
+    def compare(points):
+        rows = []
+        batches = 0
+        for group in batched(points,8):
+            xs = list(map(list,group))
+            a,b = [observe(text,xs) for text in pair]
+            batches += 2
+            tests = []
+            for x,l,r in zip(xs,a,b,strict=True):
+                require(l[provider]==r[provider],"different suppliers")
+                if l[target]!=r[target]:
+                    tests.append((x,l[provider],[l[target],r[target]]))
+            if not tests:
+                continue
+            forecasts = observe(prior,[x for x,_,_ in tests])
+            batches += 1
+            for (x,history,options),prediction in zip(tests,forecasts,strict=True):
+                require(prediction[provider]==history,"changed supplier")
+                value = prediction[target]
+                rows.append(dict(xs=x,history=history,options=options,prediction=value,
+                                 support=options.index(value) if value in options else None))
+        return rows,batches
+
+    rows,batches = compare(points)
+    if extend:
+        known = set(points)
+        points = list(dict.fromkeys((x,*r["xs"]) for x in all_values for r in rows
+                                    if (x,*r["xs"]) not in known))
+        require(all(len(x)<=20 for x in points),"scope")
+        more,calls = compare(points)
+        counts,examples = Counter(),{}
+        for r in more:
+            category = str(r["support"])
+            counts[category]+=1
+            examples.setdefault(category,r)
+        return dict(probes=len(points),batches=calls,differences=len(more),examples=examples,
+                    observations=version(more),counts=dict(counts),
+                    combined=decision(rows+more,valid,pair,prior))
     seed, = [r for r in rows if r["xs"]==point]
     require(seed["options"]==[sample[target][k] for k in "AB"],"wrong pair")
     examples = {}
@@ -73,9 +91,9 @@ def stress(order,target,pair,prior,sample):
                 unchecked=decision(rows,True,pair,prior))
 
 
-def report():
-    return {k:stress(*args) for k,*args in inputs()}
+def report(extend=False):
+    return {k:stress(*args,extend=extend) for k,*args in inputs()}
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(report()))
+    sys.stdout.buffer.write(encode(report(sys.argv[1:]==["--extend"])))
