@@ -495,10 +495,12 @@ def check(era, private=None):
             scripts = dict(capacity=["study_span209.py","report",destination],
                            probe=["study_span209.py","probe",destination],
                            intervals=["study_interval209.py"],
+                           lifetime=["study_lifetime209.py"],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["interval-score"] = ["study_interval209.py",destination/"intervals.json",private]
+                scripts["lifetime-score"] = ["study_lifetime209.py",destination/"lifetime.json",private]
                 scripts["probe-score"] = ["study_span209.py","score",destination,*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e208":
