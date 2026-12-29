@@ -29,14 +29,16 @@ def opportunity(order,d):
     return "operator matches" if options else "missing composition"
 
 
-def report(root):
+def report(root,paired=False):
     campaign = decode(read(root/"campaign.json"))
     results = decode(read(root/"results.json"))
     modes = campaign["modes"]
-    groups = [("base","a"),("base","b"),("large","a")]
-    styles = ("alone","unit","adapt")
+    groups = [("base","a"),("base","b")]
+    if not paired:
+        groups.append(("large","a"))
+    styles = ("unit","adapt") if paired else ("alone","unit","adapt")
     expected = {size+s+suffix for size,suffix in groups for s in styles}
-    require(len(modes)==9 and expected==set(modes)==results["archives"].keys()==results["arms"].keys(),
+    require(len(modes)==len(expected) and expected==set(modes)==results["archives"].keys()==results["arms"].keys(),
             "incomplete comparison")
     rows, signatures,limits, inputs, profiles, logs, products = {},{},{},{},{},{},{}
     for mode in modes:
@@ -73,13 +75,16 @@ def report(root):
     for size,suffix in groups:
         group = [size+s+suffix for s in styles]
         first = compare([signatures[m] for m in group])
-        _,unit,adapt = group
+        unit,adapt = group[-2:]
         pairs[size+suffix] = dict(first=first,common_calls=shared(logs[unit],logs[adapt]),
              common_drafts=shared(products[unit],products[adapt]),
              shipped=[m for m in group if rows[m]["delivered"]])
+    if paired:
+        return dict(models=profiles,limits=limits,arms=rows,pairs=pairs)
     return dict(models=profiles,limits=limits,arms=rows,pairs=pairs,
                 across_equipment=compare([signatures[m] for m in modes if m.endswith("a")]))
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(report(Path(sys.argv[1]))))
+    require(sys.argv[2:] in ([],["--paired"]),"comparison design")
+    sys.stdout.buffer.write(encode(report(Path(sys.argv[1]),bool(sys.argv[2:]))))
