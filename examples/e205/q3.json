@@ -1,0 +1,141 @@
+{
+  "api": [
+    {
+      "name": "rain_totals",
+      "purpose": "Return a list giving the three-hour total in millimetres at the end of each hour, one integer per hour. Use -1 for an incomplete total.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              3,
+              4,
+              0,
+              8
+            ]
+          ],
+          "expected": [
+            -1,
+            -1,
+            9,
+            7,
+            12
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              4,
+              4,
+              4
+            ]
+          ],
+          "expected": [
+            -1,
+            -1,
+            12,
+            12
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              -1,
+              5,
+              1,
+              0,
+              7
+            ]
+          ],
+          "expected": [
+            -1,
+            -1,
+            -1,
+            -1,
+            6,
+            8
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            -1,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "record_hours",
+      "purpose": "Return a list of the hour numbers when records were set. Number all hours from 1, including those without readings.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              3,
+              4,
+              0,
+              8
+            ]
+          ],
+          "expected": [
+            3,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              4,
+              4,
+              4
+            ]
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              -1,
+              5,
+              1,
+              0,
+              7
+            ]
+          ],
+          "expected": [
+            5,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "station.md": "A three-hour total covers the current hour and the two hours just before it. All three readings must be present. The first valid total sets a record. Each later record must beat every earlier valid total in this log, even those before a gap."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our field station needs a report on short bursts of rain. Both functions take xs, the complete list of 0 to 20 successive hours. Each integer gives the rain in millimetres for that hour from 0 to 30, or -1 for a missing reading. Return lists of integers in time order, with at most one entry per hour and [] for no entries."
+}

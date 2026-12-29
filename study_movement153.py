@@ -75,5 +75,5 @@ def study(root, exam):
 
 if __name__=="__main__":
     era = "e153" if len(sys.argv)==2 else sys.argv[2]
-    require(era in ("e148","e153","e155","e158","e160","e162","e163","e165","e166","e168","e169","e170","e172","e174","e176","e190","e193","e196","e200","e202","e203"),"outside study")
+    require(era in ("e148","e153","e155","e158","e160","e162","e163","e165","e166","e168","e169","e170","e172","e174","e176","e190","e193","e196","e200","e202","e203","e205"),"outside study")
     sys.stdout.buffer.write(encode(study(Path("records")/era,Path(sys.argv[1]))))

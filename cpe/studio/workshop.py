@@ -154,6 +154,10 @@ def run(cell, order, infer, dispatch, exercise):
             if route=="omission":
                 keep = keep or not (cell.mode=="omittrial" and after>before and parts
                                     and all(r["result"]!="unobserved" for r in view["conditions"]))
+            if route=="salvage":
+                # A rejected proposal can still supply a component to a later one.
+                keep = keep or not (style=="join" and after>before and parts
+                                    and all(r["result"]!="unobserved" for r in view["conditions"]))
             if route=="partial":
                 keep = keep or not (cell.mode=="recombine" and after>before
                                     and after.intersection(recover) and parts
@@ -371,6 +375,9 @@ def run(cell, order, infer, dispatch, exercise):
     elif cell.mode in ("retrywhole","omittrial","isolateunit","tracepair","comparetrial","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
         from . import construct
         outcome = construct.replicate(cell,order,current,put,integrate,infer,observe)
+        if style=="join" and code and current()["screen"]["verdict"]!="Pass":
+            from . import salvage
+            outcome = salvage.finish(cell,order,drafts,current,put,integrate,LIMIT) or outcome
         end = outcome
     elif cell.mode=="construct":
         from . import construct
