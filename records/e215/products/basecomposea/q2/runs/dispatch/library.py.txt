@@ -1,0 +1,37 @@
+def gust_peaks(xs):
+    if not xs:
+        return []
+    
+    # Compute displayed wind speeds using wind_display logic
+    displayed = wind_display(xs)
+    
+    gust_peaks_list = []
+    current_gust = 0
+    
+    for speed in displayed:
+        if speed >= 8:
+            if current_gust == 0:
+                current_gust = speed
+            else:
+                # Peak is the maximum during this gust
+                current_gust = max(current_gust, speed)
+        else:
+            # Gust ends, record peak if it was at least 8
+            if current_gust > 0:
+                gust_peaks_list.append(current_gust)
+                current_gust = 0
+    
+    # If the last gust is still ongoing, record its peak
+    if current_gust > 0:
+        gust_peaks_list.append(current_gust)
+    
+    return gust_peaks_list
+
+def wind_display(xs):
+    if not xs:
+        return []
+    display = [0]
+    for i, speed in enumerate(xs):
+        new_display = (display[i] + speed) // 2
+        display.append(new_display)
+    return display[1:]
