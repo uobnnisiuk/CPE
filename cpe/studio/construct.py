@@ -516,6 +516,11 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
                 left -= 2
                 continue
         name = task[0] if task and stalled<2 else ""
+        if name and left==1 and getattr(cell,"style",None)=="weave":
+            # Use the existing independent rewrite when some provider is ready.
+            from .pool import complete
+            if complete(d):
+                name = ""
         choice = apply_pair(pair,d) if pair and not stalled else None
         provider = None
         if choice:
