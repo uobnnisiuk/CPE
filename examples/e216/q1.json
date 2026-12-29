@@ -1,0 +1,199 @@
+{
+  "api": [
+    {
+      "name": "weekly_spread",
+      "purpose": "Return the difference between the largest and smallest daily donations that week, one integer per week. Count days with zero donations when measuring the spread.",
+      "tests": [
+        {
+          "args": [
+            [
+              12,
+              0,
+              7,
+              2
+            ]
+          ],
+          "expected": [
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              6,
+              15,
+              14,
+              9,
+              12,
+              5
+            ]
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              2,
+              4,
+              8,
+              1,
+              4,
+              2,
+              6,
+              9
+            ]
+          ],
+          "expected": [
+            7,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              6,
+              0,
+              9,
+              1,
+              2,
+              10,
+              4,
+              2,
+              3,
+              5,
+              1,
+              4,
+              4,
+              1,
+              10
+            ]
+          ],
+          "expected": [
+            6,
+            4,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "daily_donations",
+      "purpose": "Return the number of loaves donated at closing each day, one integer per day including zero.",
+      "tests": [
+        {
+          "args": [
+            [
+              12,
+              0,
+              7,
+              2
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            1,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              6,
+              15,
+              14,
+              9,
+              12,
+              5
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              2,
+              4,
+              8,
+              1,
+              4,
+              2,
+              6,
+              9
+            ]
+          ],
+          "expected": [
+            0,
+            6,
+            4,
+            0,
+            7,
+            4,
+            6,
+            2,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              6,
+              0,
+              9,
+              1,
+              2,
+              10,
+              4,
+              2,
+              3,
+              5,
+              1,
+              4,
+              4,
+              1,
+              10
+            ]
+          ],
+          "expected": [
+            0,
+            2,
+            0,
+            6,
+            6,
+            0,
+            2,
+            6,
+            5,
+            3,
+            7,
+            4,
+            4,
+            7,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "bakery.md": "The bakery starts with no bread. It bakes eight loaves every morning. It fills as much of that day's demand as possible, selling the oldest loaves first. Unfilled requests expire that evening. At closing the bakery donates all remaining loaves baked the day before. It keeps all unsold loaves baked today for tomorrow, even on the last day of the log.",
+    "pantry.md": "Our reports cover Monday through Sunday. Include weeks with no donations and any incomplete final week. Use only the days recorded."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our food pantry wants to know how much the bakery's donations vary. Both functions take xs, the bakery's customer demand for 0 to 20 consecutive days starting on a Monday. Each entry gives the number of loaves requested that day, a whole number from 0 to 20 inclusive. Return integer lists in time order. An empty log gives two empty lists."
+}

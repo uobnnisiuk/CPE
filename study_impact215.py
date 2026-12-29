@@ -82,15 +82,17 @@ def pair(modes, rows, evidence):
     return result
 
 
-def report(root):
+def report(root, *, targeted=False):
+    cohort = {"q1":"targeted"} if targeted else ORDERS
+    styles = ("unit","compose") if targeted else STYLES
     campaign = decode(read(root/"campaign.json"))
     results = decode(read(root/"results.json"))
     modes = campaign["modes"]
-    expected = ["base"+s+"a" for s in STYLES] + ["base"+s+"b" for s in reversed(STYLES)]
+    expected = ["base"+s+"a" for s in styles] + ["base"+s+"b" for s in reversed(styles)]
     require(modes == expected and set(modes) == results["archives"].keys() == results["arms"].keys(),
             "incomplete comparison")
-    sequence = schedule(modes, ORDERS)
-    orders = {key: dict(stratum=label, arms={}, pairs={}) for key, label in ORDERS.items()}
+    sequence = schedule(modes, cohort)
+    orders = {key: dict(stratum=label, arms={}, pairs={}) for key, label in cohort.items()}
     profiles, limits = {}, {}
     evidence = {key: {} for key in ORDERS}
     for mode in modes:
@@ -115,11 +117,12 @@ def report(root):
     for key, order in orders.items():
         for suffix in ("a", "b"):
             group = order["pairs"]["base"+suffix] = {}
-            for a, b in combinations(STYLES, 2):
+            for a, b in combinations(styles, 2):
                 names = ["base"+s+suffix for s in (a, b)]
                 group[a+"_"+b] = pair(names, order["arms"], evidence[key])
     return dict(models=profiles, limits=limits, orders=orders)
 
 
 if __name__ == "__main__":
-    sys.stdout.buffer.write(encode(report(Path(sys.argv[1]))))
+    require(sys.argv[2:] in ([],["--targeted"]),"design")
+    sys.stdout.buffer.write(encode(report(Path(sys.argv[1]),targeted=len(sys.argv)>2)))
