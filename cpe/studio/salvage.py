@@ -170,7 +170,7 @@ def rebind(order, base, donor):
             interventions.transfer(order,base,donor,[k]))
 
 
-def consumers(order,d):
+def consumers(order,d,*,span=False):
     """Preserve a usable producer, or test the shape of a failing call first."""
     from . import bridge, projection, shape, workshop
     fix = shape.flatten(order,d)
@@ -179,12 +179,21 @@ def consumers(order,d):
         yield dict(edit,kind="shape"),workshop.combine(d,edit["target"],body)
     job = bridge.opportunity(order,d)
     if job:
+        if span:
+            from . import intervals
+            if intervals.AUX.intersection(d["units"]):
+                return
         edit = projection.match(job)
         if edit and edit["ties"]==1:
             yield edit,workshop.combine(d,edit["target"],projection.render(edit))
+        elif span and edit is None:
+            edit = intervals.match(job)
+            body = intervals.render(edit) if edit else None
+            if body:
+                yield edit,workshop.combine(d,edit["target"],body)
 
 
-def options(order,drafts,*,weave=False,bridge=False):
+def options(order,drafts,*,weave=False,bridge=False,span=False):
     active = drafts[drafts[-1]["selected"]-1]
     if order.get("linkage")!="dag/1" or active["screen"]["verdict"]=="Pass":
         return
@@ -207,9 +216,9 @@ def options(order,drafts,*,weave=False,bridge=False):
                 yield dict(edit=edit,inputs=[d["number"] for d in parents],
                            active=active["number"],product=version(text)),text
 
-    if bridge:
+    if bridge or span:
         for d in roots:
-            yield from submit([d],consumers(order,d))
+            yield from submit([d],consumers(order,d,span=span))
         weave = True
     if weave:
         for a in roots:
@@ -248,7 +257,8 @@ def finish(cell,order,drafts,current,put,integrate,limit):
         if not reinvest.fits(cell,[],1):
             break
         style = getattr(cell,"style",None)
-        choice = next(options(order,drafts,weave=style=="weave",bridge=style=="bridge"),None)
+        choice = next(options(order,drafts,weave=style=="weave",bridge=style=="bridge",
+                              span=style=="span"),None)
         if not choice:
             break
         plan,text = choice

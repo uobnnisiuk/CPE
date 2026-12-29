@@ -1,0 +1,212 @@
+{
+  "q1a": {
+    "before": "2cf1c087cff56b8c1176b3aafe66f3cdf1ae8ecace89fc3a95be1d2cc32d4adf",
+    "current": 1,
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "variants": []
+  },
+  "q1b": {
+    "before": "2cf1c087cff56b8c1176b3aafe66f3cdf1ae8ecace89fc3a95be1d2cc32d4adf",
+    "current": 1,
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "variants": []
+  },
+  "q2a": {
+    "before": "afddb2a8136872ef6e121c80fd56145bf844769a1383a4b4540351d4a9811c6c",
+    "current": 3,
+    "plan": {
+      "active": 3,
+      "edit": {
+        "alignment": "18a23e1e3135b232ab39618fafde04c0fc989a1c08e5dec4ff225bb9e37b0b7d",
+        "bounds": "first",
+        "column": "i+1",
+        "guard": "now != item and now != 0",
+        "guards": [
+          "now != item and now != 0",
+          "now != item and now > 0",
+          "now != item and item >= 0"
+        ],
+        "kind": "interval",
+        "provider": "volume_log",
+        "selected": "0x168b",
+        "target": "lag_starts",
+        "width": 2
+      },
+      "inputs": [
+        3
+      ],
+      "product": "79168ed854c59a9ee67c99990c0310fa839bd1b4d2d4005154f70240948154c7"
+    },
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      7,
+      8
+    ],
+    "variants": [
+      {
+        "guard": "now != item and now != 0",
+        "public": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def volume_log(xs):\n    levels = [0] * len(xs)\n    current = 0\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        elif target > current:\n            move = min(target - current, 2)\n            current += move\n        else:\n            move = min(current - target, 3)\n            current -= move\n        levels[i] = current\n    return levels\n\ndef lag_starts(xs):\n    history = volume_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now != item and now != 0 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+      },
+      {
+        "guard": "now != item and now > 0",
+        "public": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def volume_log(xs):\n    levels = [0] * len(xs)\n    current = 0\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        elif target > current:\n            move = min(target - current, 2)\n            current += move\n        else:\n            move = min(current - target, 3)\n            current -= move\n        levels[i] = current\n    return levels\n\ndef lag_starts(xs):\n    history = volume_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now != item and now > 0 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+      },
+      {
+        "guard": "now != item and item >= 0",
+        "public": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def volume_log(xs):\n    levels = [0] * len(xs)\n    current = 0\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        elif target > current:\n            move = min(target - current, 2)\n            current += move\n        else:\n            move = min(current - target, 3)\n            current -= move\n        levels[i] = current\n    return levels\n\ndef lag_starts(xs):\n    history = volume_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now != item and item >= 0 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+      }
+    ]
+  },
+  "q2b": {
+    "before": "b46ed36eb92d48c65078163d68d3e498e1fa01b0ed49f4f53c4006bcc1b81cf2",
+    "current": 5,
+    "plan": {
+      "active": 5,
+      "edit": {
+        "alignment": "18a23e1e3135b232ab39618fafde04c0fc989a1c08e5dec4ff225bb9e37b0b7d",
+        "bounds": "first",
+        "column": "i+1",
+        "guard": "now != item and now != 0",
+        "guards": [
+          "now != item and now != 0",
+          "now != item and now > 0",
+          "now != item and item >= 0"
+        ],
+        "kind": "interval",
+        "provider": "volume_log",
+        "selected": "0x168b",
+        "target": "lag_starts",
+        "width": 2
+      },
+      "inputs": [
+        5
+      ],
+      "product": "79168ed854c59a9ee67c99990c0310fa839bd1b4d2d4005154f70240948154c7"
+    },
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8
+    ],
+    "variants": [
+      {
+        "guard": "now != item and now != 0",
+        "public": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def volume_log(xs):\n    levels = [0] * len(xs)\n    current = 0\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        elif target > current:\n            move = min(target - current, 2)\n            current += move\n        else:\n            move = min(current - target, 3)\n            current -= move\n        levels[i] = current\n    return levels\n\ndef lag_starts(xs):\n    history = volume_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now != item and now != 0 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+      },
+      {
+        "guard": "now != item and now > 0",
+        "public": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def volume_log(xs):\n    levels = [0] * len(xs)\n    current = 0\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        elif target > current:\n            move = min(target - current, 2)\n            current += move\n        else:\n            move = min(current - target, 3)\n            current -= move\n        levels[i] = current\n    return levels\n\ndef lag_starts(xs):\n    history = volume_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now != item and now > 0 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+      },
+      {
+        "guard": "now != item and item >= 0",
+        "public": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def volume_log(xs):\n    levels = [0] * len(xs)\n    current = 0\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        elif target > current:\n            move = min(target - current, 2)\n            current += move\n        else:\n            move = min(current - target, 3)\n            current -= move\n        levels[i] = current\n    return levels\n\ndef lag_starts(xs):\n    history = volume_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now != item and item >= 0 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+      }
+    ]
+  },
+  "q3a": {
+    "before": "1d6c50c640cae8888fca7cf0d56ab52f19d47449bb35b66ff082657e915466f6",
+    "current": 5,
+    "public": [
+      3,
+      5,
+      6,
+      7,
+      8
+    ],
+    "variants": []
+  },
+  "q3b": {
+    "before": "1b5efcbd3032a473d14fbaa5af77cdc57efe96183dddd8426262d547a23f5020",
+    "current": 5,
+    "public": [
+      3,
+      7
+    ],
+    "variants": []
+  }
+}
