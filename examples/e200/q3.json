@@ -1,0 +1,137 @@
+{
+  "api": [
+    {
+      "name": "shade_log",
+      "purpose": "Return a list with one integer per minute in order, 1 for the shade down and 0 for the shade up after that minute's reading.",
+      "tests": [
+        {
+          "args": [
+            [
+              50,
+              75,
+              80,
+              50
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              95,
+              92,
+              20,
+              75
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              71,
+              60,
+              78
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              80,
+              81,
+              30,
+              97,
+              33
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lowering_minutes",
+      "purpose": "Return the minute numbers when the shade moved from up to down, in order. Count from 1. Return [] if it never lowered.",
+      "tests": [
+        {
+          "args": [
+            [
+              50,
+              75,
+              80,
+              50
+            ]
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              95,
+              92,
+              20,
+              75
+            ]
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              71,
+              60,
+              78
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              80,
+              81,
+              30,
+              97,
+              33
+            ]
+          ],
+          "expected": [
+            2,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "shade.md": "The shade starts raised, with no earlier readings. It lowers on the second of two consecutive readings of 70 or more. A reading of 90 or more lowers it immediately. It rises on any reading of 35 or less. Otherwise it stays in place. Each change takes effect in that minute."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "We want to check when the shade moves in our glasshouse. Both functions take xs, a list of brightness readings for 0 to 20 consecutive minutes, in time order. Each reading is an integer from 0 to 100."
+}

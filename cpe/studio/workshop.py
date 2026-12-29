@@ -173,7 +173,7 @@ def run(cell, order, infer, dispatch, exercise):
             cell.totals["repairs"] += 1
         if getattr(cell, "times", None) is not None:
             cell.times.append(monotonic_ns())
-        if (style=="fit" and check["errors"]==["ValueError unused helper"]
+        if (style in ("fit","fold") and check["errors"]==["ValueError unused helper"]
                 and not any(t["plan"]["route"]=="trim" for t in drafts)
                 and len(drafts)<LIMIT and reinvest.fits(cell,[],1)):
             from .interventions import trim_unused
@@ -364,6 +364,9 @@ def run(cell, order, infer, dispatch, exercise):
         from . import construct
         outcome = construct.assemble(cell,order,current,put,integrate,infer)
         end = outcome
+    elif style=="fold":
+        from . import foldwork
+        end = outcome = foldwork.develop(cell,order,drafts,current,put,integrate,infer,observe)
     elif cell.mode in ("retrywhole","omittrial","isolateunit","tracepair","comparetrial","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
         from . import construct
         outcome = construct.replicate(cell,order,current,put,integrate,infer,observe)

@@ -31,28 +31,30 @@ def parse(order,reply):
     return model if model and all(type(x) is str for x in model.values()) else None
 
 
-def render(order,model):
+def render(order,model,*,finish=None,lengths=False):
     keys = slots(order)
     if type(model) is not dict or set(keys)!=model.keys():
         return None
     parts = []
-    for key in keys:
-        value = model[key]
+    for key in (keys if finish is None else [*keys,"finish"]):
+        value = model[key] if key!="finish" else finish
         if type(value) is not str or not value.strip() or len(value)>8000:
             return None
         if any(not contained(line) for line in value.split("\n") if line):
             return None
-        if re.search(r"\b(return|yield|def|class|async|import|lambda|break|continue|xs|part_1)\b",value):
+        checked = re.sub(r"\blen *\( *xs *\)", "0",value) if lengths else value
+        if re.search(r"\b(return|yield|def|class|async|import|lambda|break|continue|xs|part_1)\b",checked):
             return None
-        if key in ("init","event"):
+        if key in ("init","event","finish"):
             parts.append(dedent(value.strip("\n")))
         elif "\n" in value:
             return None
         else:
             parts.append("("+value.strip()+")")
+    tail = "" if finish is None else indent(parts.pop(),"    ")+"\n"
     init,event,*outputs = parts
     body = ("def part_1(xs):\n"+indent(init,"    ")+"\n    for i, x in enumerate(xs):\n"
-            +indent(event,"        ")+"\n    return ("+", ".join(outputs)+",)\n")
+            +indent(event,"        ")+"\n"+tail+"    return ("+", ".join(outputs)+",)\n")
     for index,api in enumerate(order["api"]):
         body += f'\ndef {api["name"]}(xs):\n    return part_1(xs)[{index}]\n'
     return body
