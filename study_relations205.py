@@ -59,7 +59,7 @@ def contest(a,b,cut=3):
     return result
 
 
-def search(order,original,cache,weave=False):
+def search(order,original,cache,weave=False,*,bridge=False):
     book = list(original)
     start = selected(book)
     def report(item):
@@ -69,7 +69,7 @@ def search(order,original,cache,weave=False):
     for _ in range(3):
         if solved(book):
             break
-        choice = next(salvage.options(order,book,weave=weave),None)
+        choice = next(salvage.options(order,book,weave=weave,bridge=bridge),None)
         if not choice:
             break
         plan,source = choice
