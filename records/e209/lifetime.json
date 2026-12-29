@@ -1,0 +1,215 @@
+{
+  "a-expiry-connected": {
+    "code": "def rack_intake(xs):\n    rack_capacity = 6\n    daily_signs = []\n    current_rack = 0\n    \n    for day_signs in xs:\n        if len(daily_signs) >= 3:\n            current_rack -= daily_signs[-3]\n        # Add new signs to rack, up to capacity\n        new_signs_to_add = min(day_signs, rack_capacity - current_rack)\n        daily_signs.append(new_signs_to_add)\n        current_rack += new_signs_to_add\n        \n        # Remove signs that have left the rack (after 3 days: day of arrival + 2 days)\n        # Signs stay for their day of arrival and next two days\n        # So we need to remove signs from previous days\n        # But since we're processing day by day, we just track how many signs are on rack\n        # and only add new ones each day\n        \n    return daily_signs\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    intake = rack_intake(xs)\n    loads = []\n    for day in range(len(xs)):\n        new_signs = xs[day]\n        if new_signs > intake[day]:\n            excess = new_signs - intake[day]\n            loads.append(excess)\n    return loads\n",
+    "issue": [],
+    "order": "26f032b288a46ed473b6b8dfb72669a182e9399d2d251a10a5eb7c171ec0dd78",
+    "parent": "1d6c50c640cae8888fca7cf0d56ab52f19d47449bb35b66ff082657e915466f6",
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "source": "00d7e5ef95e3e5c76b840678aee9ac0a171ae07f92ed50835cad1d895c58ec3f"
+  },
+  "a-expiry-original": {
+    "code": "def rack_intake(xs):\n    rack_capacity = 6\n    daily_signs = []\n    current_rack = 0\n    \n    for day_signs in xs:\n        if len(daily_signs) >= 3:\n            current_rack -= daily_signs[-3]\n        # Add new signs to rack, up to capacity\n        new_signs_to_add = min(day_signs, rack_capacity - current_rack)\n        daily_signs.append(new_signs_to_add)\n        current_rack += new_signs_to_add\n        \n        # Remove signs that have left the rack (after 3 days: day of arrival + 2 days)\n        # Signs stay for their day of arrival and next two days\n        # So we need to remove signs from previous days\n        # But since we're processing day by day, we just track how many signs are on rack\n        # and only add new ones each day\n        \n    return daily_signs\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    rack_capacity = 6\n    rack = 0\n    loads = []\n    daily_signs = xs[:]\n    \n    for day, signs in enumerate(daily_signs):\n        # Add new signs to rack\n        rack += signs\n        \n        # Signs stay on rack for their day and next two days\n        # We simulate the sign lifecycle: each sign from day i stays until day i+2\n        # So we need to track how many signs are currently on rack and when they leave\n        # Instead, we can simulate by tracking how many signs are due to be removed each day\n        \n        # For each day, signs that were added on day d stay until day d+2\n        # So we can compute the number of signs that will be removed today\n        # But we already have rack state, so we can just compute excess\n        \n        # Instead, let's simulate the sign lifecycle properly:\n        # We maintain a list of signs by their arrival day (they stay for 3 days)\n        # Each sign added on day d will be on rack on days d, d+1, d+2\n        # So we can track how many signs are currently on rack and remove them when they expire\n        \n        # But since we need to compute loads (excess signs removed), we do:\n        # For each day, we add new signs, then remove signs that have expired\n        # Signs expire at the end of day d+2\n        \n        # We'll maintain a list of sign arrival days\n        # But we can also just simulate the rack state per day\n        \n        # Actually, let's reframe: we know the rack capacity is 6\n        # Each day, we add signs, and if rack exceeds 6, excess is taken by courier\n        # Excess = max(0, rack - 6)\n        \n        # But signs don't just vanish — they stay for 3 days\n        # So the rack state is not just current signs, but signs from previous days\n        \n        # We must simulate the sign lifecycle:\n        # Signs added on day d are on rack on days d, d+1, d+2\n        # So we can maintain a list of \"active\" signs (by arrival day)\n        \n        # Let's maintain a list of signs that are currently on rack\n        # We'll use a list to track when signs leave\n        \n        # Instead, we'll simulate the rack state properly:\n        # We maintain a list of signs by arrival day, and each sign stays until day +2\n        # So at the start of day, we remove signs that have expired (arrival day < current_day - 2)\n        \n        # But we already have the daily signs, so we can just compute rack state per day\n        \n        # We'll maintain a list of signs that are currently on rack (by arrival day)\n        # At each day, we:\n        # 1. Remove signs that arrived more than 2 days ago (i.e., arrived at day <= current_day - 3)\n        # 2. Add new signs\n        # 3. If rack > 6, excess is taken by courier\n        \n        # We need to do this per day, so we maintain a list of signs on rack\n        pass\n    \n    # Instead, let's do it correctly with a simple simulation:\n    # We maintain a list of signs that are currently on the rack (by arrival day)\n    # Each sign added on day d stays until day d+2 (inclusive), then leaves\n    # So at day d, signs that arrived on day d-3 or earlier leave\n    \n    # We'll simulate day by day\n    rack_signs = []  # list of arrival days of signs currently on rack\n    loads = []\n    \n    for day in range(len(xs)):\n        # Remove signs that have expired: arrived more than 2 days ago\n        while rack_signs and rack_signs[0] <= day - 3:\n            rack_signs.pop(0)\n        \n        # Add new signs\n        new_signs = xs[day]\n        for _ in range(new_signs):\n            rack_signs.append(day)\n        \n        # If rack exceeds capacity, excess is taken by courier\n        if len(rack_signs) > 6:\n            excess = len(rack_signs) - 6\n            loads.append(excess)\n            # Remove the excess signs (they are taken)\n            # We remove the most recent ones (since they arrived latest)\n            # But actually, the problem says: \"a courier takes all excess signs to an outside dryer that same day\"\n            # So we remove the excess from the end of the list (most recent)\n            rack_signs = rack_signs[:-excess]\n    \n    return loads\n",
+    "issue": [],
+    "order": "26f032b288a46ed473b6b8dfb72669a182e9399d2d251a10a5eb7c171ec0dd78",
+    "parent": "1d6c50c640cae8888fca7cf0d56ab52f19d47449bb35b66ff082657e915466f6",
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "source": "3430c0cdd3b3170ee66c95acbd4d69a55a2ced6859ee378299f417e8b474d398"
+  },
+  "a-original-connected": {
+    "code": "def rack_intake(xs):\n    rack_capacity = 6\n    daily_signs = []\n    current_rack = 0\n    \n    for day_signs in xs:\n        # Add new signs to rack, up to capacity\n        new_signs_to_add = min(day_signs, rack_capacity - current_rack)\n        daily_signs.append(new_signs_to_add)\n        current_rack += new_signs_to_add\n        \n        # Remove signs that have left the rack (after 3 days: day of arrival + 2 days)\n        # Signs stay for their day of arrival and next two days\n        # So we need to remove signs from previous days\n        # But since we're processing day by day, we just track how many signs are on rack\n        # and only add new ones each day\n        \n    return daily_signs\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    intake = rack_intake(xs)\n    loads = []\n    for day in range(len(xs)):\n        new_signs = xs[day]\n        if new_signs > intake[day]:\n            excess = new_signs - intake[day]\n            loads.append(excess)\n    return loads\n",
+    "issue": [
+      [
+        1,
+        "rack_intake args=[[3, 4, 2, 5]] expected=[3, 3, 0, 3] actual=[3, 3, 0, 0]"
+      ],
+      [
+        2,
+        "rack_intake args=[[0, 6, 0, 0, 5]] expected=[0, 6, 0, 0, 5] actual=[0, 6, 0, 0, 0]"
+      ],
+      [
+        4,
+        "rack_intake args=[[2, 1, 3, 2, 1]] expected=[2, 1, 3, 2, 1] actual=[2, 1, 3, 0, 0]"
+      ],
+      [
+        5,
+        "courier_loads args=[[3, 4, 2, 5]] expected=[1, 2, 2] actual=[1, 2, 5]"
+      ],
+      [
+        6,
+        "courier_loads args=[[0, 6, 0, 0, 5]] expected=[] actual=[5]"
+      ],
+      [
+        8,
+        "courier_loads args=[[2, 1, 3, 2, 1]] expected=[] actual=[2, 1]"
+      ]
+    ],
+    "order": "26f032b288a46ed473b6b8dfb72669a182e9399d2d251a10a5eb7c171ec0dd78",
+    "parent": "1d6c50c640cae8888fca7cf0d56ab52f19d47449bb35b66ff082657e915466f6",
+    "public": [
+      3,
+      7
+    ],
+    "source": "47007b67f20f9143ed2e1952ef7af0485201d461df51b54a9c33219696a3d544"
+  },
+  "a-original-original": {
+    "code": "def rack_intake(xs):\n    rack_capacity = 6\n    daily_signs = []\n    current_rack = 0\n    \n    for day_signs in xs:\n        # Add new signs to rack, up to capacity\n        new_signs_to_add = min(day_signs, rack_capacity - current_rack)\n        daily_signs.append(new_signs_to_add)\n        current_rack += new_signs_to_add\n        \n        # Remove signs that have left the rack (after 3 days: day of arrival + 2 days)\n        # Signs stay for their day of arrival and next two days\n        # So we need to remove signs from previous days\n        # But since we're processing day by day, we just track how many signs are on rack\n        # and only add new ones each day\n        \n    return daily_signs\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    rack_capacity = 6\n    rack = 0\n    loads = []\n    daily_signs = xs[:]\n    \n    for day, signs in enumerate(daily_signs):\n        # Add new signs to rack\n        rack += signs\n        \n        # Signs stay on rack for their day and next two days\n        # We simulate the sign lifecycle: each sign from day i stays until day i+2\n        # So we need to track how many signs are currently on rack and when they leave\n        # Instead, we can simulate by tracking how many signs are due to be removed each day\n        \n        # For each day, signs that were added on day d stay until day d+2\n        # So we can compute the number of signs that will be removed today\n        # But we already have rack state, so we can just compute excess\n        \n        # Instead, let's simulate the sign lifecycle properly:\n        # We maintain a list of signs by their arrival day (they stay for 3 days)\n        # Each sign added on day d will be on rack on days d, d+1, d+2\n        # So we can track how many signs are currently on rack and remove them when they expire\n        \n        # But since we need to compute loads (excess signs removed), we do:\n        # For each day, we add new signs, then remove signs that have expired\n        # Signs expire at the end of day d+2\n        \n        # We'll maintain a list of sign arrival days\n        # But we can also just simulate the rack state per day\n        \n        # Actually, let's reframe: we know the rack capacity is 6\n        # Each day, we add signs, and if rack exceeds 6, excess is taken by courier\n        # Excess = max(0, rack - 6)\n        \n        # But signs don't just vanish — they stay for 3 days\n        # So the rack state is not just current signs, but signs from previous days\n        \n        # We must simulate the sign lifecycle:\n        # Signs added on day d are on rack on days d, d+1, d+2\n        # So we can maintain a list of \"active\" signs (by arrival day)\n        \n        # Let's maintain a list of signs that are currently on rack\n        # We'll use a list to track when signs leave\n        \n        # Instead, we'll simulate the rack state properly:\n        # We maintain a list of signs by arrival day, and each sign stays until day +2\n        # So at the start of day, we remove signs that have expired (arrival day < current_day - 2)\n        \n        # But we already have the daily signs, so we can just compute rack state per day\n        \n        # We'll maintain a list of signs that are currently on rack (by arrival day)\n        # At each day, we:\n        # 1. Remove signs that arrived more than 2 days ago (i.e., arrived at day <= current_day - 3)\n        # 2. Add new signs\n        # 3. If rack > 6, excess is taken by courier\n        \n        # We need to do this per day, so we maintain a list of signs on rack\n        pass\n    \n    # Instead, let's do it correctly with a simple simulation:\n    # We maintain a list of signs that are currently on the rack (by arrival day)\n    # Each sign added on day d stays until day d+2 (inclusive), then leaves\n    # So at day d, signs that arrived on day d-3 or earlier leave\n    \n    # We'll simulate day by day\n    rack_signs = []  # list of arrival days of signs currently on rack\n    loads = []\n    \n    for day in range(len(xs)):\n        # Remove signs that have expired: arrived more than 2 days ago\n        while rack_signs and rack_signs[0] <= day - 3:\n            rack_signs.pop(0)\n        \n        # Add new signs\n        new_signs = xs[day]\n        for _ in range(new_signs):\n            rack_signs.append(day)\n        \n        # If rack exceeds capacity, excess is taken by courier\n        if len(rack_signs) > 6:\n            excess = len(rack_signs) - 6\n            loads.append(excess)\n            # Remove the excess signs (they are taken)\n            # We remove the most recent ones (since they arrived latest)\n            # But actually, the problem says: \"a courier takes all excess signs to an outside dryer that same day\"\n            # So we remove the excess from the end of the list (most recent)\n            rack_signs = rack_signs[:-excess]\n    \n    return loads\n",
+    "issue": [
+      [
+        1,
+        "rack_intake args=[[3, 4, 2, 5]] expected=[3, 3, 0, 3] actual=[3, 3, 0, 0]"
+      ],
+      [
+        2,
+        "rack_intake args=[[0, 6, 0, 0, 5]] expected=[0, 6, 0, 0, 5] actual=[0, 6, 0, 0, 0]"
+      ],
+      [
+        4,
+        "rack_intake args=[[2, 1, 3, 2, 1]] expected=[2, 1, 3, 2, 1] actual=[2, 1, 3, 0, 0]"
+      ]
+    ],
+    "order": "26f032b288a46ed473b6b8dfb72669a182e9399d2d251a10a5eb7c171ec0dd78",
+    "parent": "1d6c50c640cae8888fca7cf0d56ab52f19d47449bb35b66ff082657e915466f6",
+    "public": [
+      3,
+      5,
+      6,
+      7,
+      8
+    ],
+    "source": "1d6c50c640cae8888fca7cf0d56ab52f19d47449bb35b66ff082657e915466f6"
+  },
+  "b-expiry-connected": {
+    "code": "def rack_intake(xs):\n    rack_capacity = 6\n    daily_signs = []\n    current_rack = 0\n    \n    for day_signs in xs:\n        if len(daily_signs) >= 3:\n            current_rack -= daily_signs[-3]\n        # Add new signs to rack, up to capacity\n        new_on_rack = min(day_signs, rack_capacity - current_rack)\n        daily_signs.append(new_on_rack)\n        current_rack += new_on_rack\n        \n        # Remove signs that have left the rack (after 3 days)\n        # Signs stay for their arrival day and next two days\n        # So after 3 days, they are gone\n        if current_rack > 0:\n            # Signs leave after 3 days: we simulate by removing signs from previous days\n            # But we only track daily additions\n            pass\n    \n    return daily_signs\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    \n    intake = rack_intake(xs)\n    loads = []\n    for day, day_signs in enumerate(xs):\n        excess = max(0, day_signs - intake[day])\n        if excess > 0:\n            loads.append(excess)\n        \n    return loads\n",
+    "issue": [],
+    "order": "26f032b288a46ed473b6b8dfb72669a182e9399d2d251a10a5eb7c171ec0dd78",
+    "parent": "1b5efcbd3032a473d14fbaa5af77cdc57efe96183dddd8426262d547a23f5020",
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "source": "6ad625d0101361467902d12439259df215e3fde99041a3c528bcc671a8910a19"
+  },
+  "b-expiry-original": {
+    "code": "def rack_intake(xs):\n    rack_capacity = 6\n    daily_signs = []\n    current_rack = 0\n    \n    for day_signs in xs:\n        if len(daily_signs) >= 3:\n            current_rack -= daily_signs[-3]\n        # Add new signs to rack, up to capacity\n        new_on_rack = min(day_signs, rack_capacity - current_rack)\n        daily_signs.append(new_on_rack)\n        current_rack += new_on_rack\n        \n        # Remove signs that have left the rack (after 3 days)\n        # Signs stay for their arrival day and next two days\n        # So after 3 days, they are gone\n        if current_rack > 0:\n            # Signs leave after 3 days: we simulate by removing signs from previous days\n            # But we only track daily additions\n            pass\n    \n    return daily_signs\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    \n    rack_capacity = 6\n    rack = 0\n    loads = []\n    \n    for day_signs in xs:\n        # Add new signs to the rack\n        total_on_rack = rack + day_signs\n        \n        # Determine how many signs are in excess (to be picked up)\n        excess = max(0, total_on_rack - rack_capacity)\n        \n        # If there's excess, record the pickup\n        if excess > 0:\n            loads.append(excess)\n        \n        # Update rack state: signs stay for 3 days (arrival day + next two days)\n        # But we only track the current day's accumulation\n        rack = min(rack_capacity, total_on_rack)\n    \n    return loads\n",
+    "issue": [
+      [
+        5,
+        "courier_loads args=[[3, 4, 2, 5]] expected=[1, 2, 2] actual=[1, 2, 5]"
+      ],
+      [
+        6,
+        "courier_loads args=[[0, 6, 0, 0, 5]] expected=[] actual=[5]"
+      ],
+      [
+        8,
+        "courier_loads args=[[2, 1, 3, 2, 1]] expected=[] actual=[2, 1]"
+      ]
+    ],
+    "order": "26f032b288a46ed473b6b8dfb72669a182e9399d2d251a10a5eb7c171ec0dd78",
+    "parent": "1b5efcbd3032a473d14fbaa5af77cdc57efe96183dddd8426262d547a23f5020",
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      7
+    ],
+    "source": "5ca8e7582dd26a9c79135b96e09f5739ab278210526fc113a809e0912d761d5d"
+  },
+  "b-original-connected": {
+    "code": "def rack_intake(xs):\n    rack_capacity = 6\n    daily_signs = []\n    current_rack = 0\n    \n    for day_signs in xs:\n        # Add new signs to rack, up to capacity\n        new_on_rack = min(day_signs, rack_capacity - current_rack)\n        daily_signs.append(new_on_rack)\n        current_rack += new_on_rack\n        \n        # Remove signs that have left the rack (after 3 days)\n        # Signs stay for their arrival day and next two days\n        # So after 3 days, they are gone\n        if current_rack > 0:\n            # Signs leave after 3 days: we simulate by removing signs from previous days\n            # But we only track daily additions\n            pass\n    \n    return daily_signs\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    \n    intake = rack_intake(xs)\n    loads = []\n    for day, day_signs in enumerate(xs):\n        excess = max(0, day_signs - intake[day])\n        if excess > 0:\n            loads.append(excess)\n        \n    return loads\n",
+    "issue": [
+      [
+        1,
+        "rack_intake args=[[3, 4, 2, 5]] expected=[3, 3, 0, 3] actual=[3, 3, 0, 0]"
+      ],
+      [
+        2,
+        "rack_intake args=[[0, 6, 0, 0, 5]] expected=[0, 6, 0, 0, 5] actual=[0, 6, 0, 0, 0]"
+      ],
+      [
+        4,
+        "rack_intake args=[[2, 1, 3, 2, 1]] expected=[2, 1, 3, 2, 1] actual=[2, 1, 3, 0, 0]"
+      ],
+      [
+        5,
+        "courier_loads args=[[3, 4, 2, 5]] expected=[1, 2, 2] actual=[1, 2, 5]"
+      ],
+      [
+        6,
+        "courier_loads args=[[0, 6, 0, 0, 5]] expected=[] actual=[5]"
+      ],
+      [
+        8,
+        "courier_loads args=[[2, 1, 3, 2, 1]] expected=[] actual=[2, 1]"
+      ]
+    ],
+    "order": "26f032b288a46ed473b6b8dfb72669a182e9399d2d251a10a5eb7c171ec0dd78",
+    "parent": "1b5efcbd3032a473d14fbaa5af77cdc57efe96183dddd8426262d547a23f5020",
+    "public": [
+      3,
+      7
+    ],
+    "source": "1b5a3beb66093e4bab8dd8a1e64278c1545e53292b7792119c7306450a56cbc1"
+  },
+  "b-original-original": {
+    "code": "def rack_intake(xs):\n    rack_capacity = 6\n    daily_signs = []\n    current_rack = 0\n    \n    for day_signs in xs:\n        # Add new signs to rack, up to capacity\n        new_on_rack = min(day_signs, rack_capacity - current_rack)\n        daily_signs.append(new_on_rack)\n        current_rack += new_on_rack\n        \n        # Remove signs that have left the rack (after 3 days)\n        # Signs stay for their arrival day and next two days\n        # So after 3 days, they are gone\n        if current_rack > 0:\n            # Signs leave after 3 days: we simulate by removing signs from previous days\n            # But we only track daily additions\n            pass\n    \n    return daily_signs\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    \n    rack_capacity = 6\n    rack = 0\n    loads = []\n    \n    for day_signs in xs:\n        # Add new signs to the rack\n        total_on_rack = rack + day_signs\n        \n        # Determine how many signs are in excess (to be picked up)\n        excess = max(0, total_on_rack - rack_capacity)\n        \n        # If there's excess, record the pickup\n        if excess > 0:\n            loads.append(excess)\n        \n        # Update rack state: signs stay for 3 days (arrival day + next two days)\n        # But we only track the current day's accumulation\n        rack = min(rack_capacity, total_on_rack)\n    \n    return loads\n",
+    "issue": [
+      [
+        1,
+        "rack_intake args=[[3, 4, 2, 5]] expected=[3, 3, 0, 3] actual=[3, 3, 0, 0]"
+      ],
+      [
+        2,
+        "rack_intake args=[[0, 6, 0, 0, 5]] expected=[0, 6, 0, 0, 5] actual=[0, 6, 0, 0, 0]"
+      ],
+      [
+        4,
+        "rack_intake args=[[2, 1, 3, 2, 1]] expected=[2, 1, 3, 2, 1] actual=[2, 1, 3, 0, 0]"
+      ],
+      [
+        5,
+        "courier_loads args=[[3, 4, 2, 5]] expected=[1, 2, 2] actual=[1, 2, 5]"
+      ],
+      [
+        6,
+        "courier_loads args=[[0, 6, 0, 0, 5]] expected=[] actual=[5]"
+      ],
+      [
+        8,
+        "courier_loads args=[[2, 1, 3, 2, 1]] expected=[] actual=[2, 1]"
+      ]
+    ],
+    "order": "26f032b288a46ed473b6b8dfb72669a182e9399d2d251a10a5eb7c171ec0dd78",
+    "parent": "1b5efcbd3032a473d14fbaa5af77cdc57efe96183dddd8426262d547a23f5020",
+    "public": [
+      3,
+      7
+    ],
+    "source": "1b5efcbd3032a473d14fbaa5af77cdc57efe96183dddd8426262d547a23f5020"
+  }
+}
