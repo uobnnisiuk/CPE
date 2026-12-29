@@ -16,7 +16,11 @@ class OperatingTests(unittest.TestCase):
         joins = {"base"+style+suffix:("base",style,seed) for style in ("join","weave","bridge","span","block")
                  for suffix,seed in (("a",71),("b",83))}
         self.assertEqual({k:v for k,v in OPERATING.items() if v[1] in ("join","weave","bridge","span","block")},joins)
-        self.assertEqual(len(OPERATING.keys()-joins.keys()),56)
+        expanded = {model+style+suffix for model,styles in
+                    (("base",("adapt",)),("large",("alone","unit","adapt")))
+                    for style in styles for suffix in ("a","b")}
+        self.assertTrue(expanded.issubset(OPERATING))
+        self.assertEqual(len(OPERATING.keys()-joins.keys()-expanded),56)
         for arm, (_,style,seed) in OPERATING.items():
             self.assertIs(operating.condition(style,"draft",msg),msg)
             self.assertEqual(allocation(arm),allocation("basetrans"))
