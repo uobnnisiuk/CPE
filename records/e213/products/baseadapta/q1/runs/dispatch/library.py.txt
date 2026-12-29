@@ -1,0 +1,25 @@
+def daily_energy(xs):
+    if not xs:
+        return []
+    result = []
+    cold_start = True
+    for day_batches in xs:
+        if day_batches > 0:
+            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold
+            energy = day_batches * 2
+            if cold_start:
+                energy += 5
+            cold_start = False  # Set to false if any batches were made on previous day
+        else:
+            energy = 0
+            cold_start = True  # Reset to cold if no batches
+        result.append(energy)
+    return result
+
+def weekly_energy(xs):
+    feed = daily_energy(xs)
+    out = []
+    for i in range(0,len(feed),7):
+        part = feed[i:i+7]
+        out.append(sum(part))
+    return out
