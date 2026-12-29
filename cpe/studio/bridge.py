@@ -18,6 +18,11 @@ def opportunity(order,d):
     if len(eligible)!=1:
         return
     provider, = eligible
+    return aligned(order,provider,target)
+
+
+def aligned(order,provider,target):
+    """Pair the two public specifications. This says nothing about the implementation."""
     apis = {a["name"]:a for a in order["api"]}
     given = {version(t["args"]):t["expected"] for t in apis[provider]["tests"]}
     examples = []

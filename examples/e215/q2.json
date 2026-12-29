@@ -1,0 +1,164 @@
+{
+  "api": [
+    {
+      "name": "gust_peaks",
+      "purpose": "Return the highest displayed speed during each gust in metres per second, one integer per gust. Keep separate gusts even when their peaks match.",
+      "tests": [
+        {
+          "args": [
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              16,
+              15,
+              15,
+              6,
+              3
+            ]
+          ],
+          "expected": [
+            13
+          ]
+        },
+        {
+          "args": [
+            [
+              12,
+              10,
+              28,
+              0,
+              0,
+              24
+            ]
+          ],
+          "expected": [
+            18,
+            14
+          ]
+        },
+        {
+          "args": [
+            [
+              20,
+              0,
+              11,
+              8,
+              8,
+              0,
+              0,
+              20,
+              16
+            ]
+          ],
+          "expected": [
+            10,
+            8,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wind_display",
+      "purpose": "Return the displayed wind speed in metres per second after every reading, one integer per second including zeros.",
+      "tests": [
+        {
+          "args": [
+            [
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "expected": [
+            3,
+            5,
+            6,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              16,
+              15,
+              15,
+              6,
+              3
+            ]
+          ],
+          "expected": [
+            8,
+            11,
+            13,
+            9,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              12,
+              10,
+              28,
+              0,
+              0,
+              24
+            ]
+          ],
+          "expected": [
+            6,
+            8,
+            18,
+            9,
+            4,
+            14
+          ]
+        },
+        {
+          "args": [
+            [
+              20,
+              0,
+              11,
+              8,
+              8,
+              0,
+              0,
+              20,
+              16
+            ]
+          ],
+          "expected": [
+            10,
+            5,
+            8,
+            8,
+            8,
+            4,
+            2,
+            11,
+            13
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "club.md": "We count a gust whenever the display reads at least 8 metres per second for one or more consecutive seconds. A gust lasts until the display falls below 8. A single second below 8 separates two gusts. Include a gust still in progress at the end of the log.",
+    "meter.md": "The display reads zero before the first second. Each second it shows the average of the previous displayed speed and the new raw speed, rounded down to a whole number of metres per second. Only the displayed whole number carries over."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our kite club needs a wind report from a handheld meter. Both functions receive xs, the raw wind speeds at 0 to 20 consecutive seconds in time order. Each is a whole number from 0 to 30 metres per second inclusive. Return lists of integers in time order. Use an empty list for a report with no entries."
+}
