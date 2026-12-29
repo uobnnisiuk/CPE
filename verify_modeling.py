@@ -493,12 +493,16 @@ def check(era, private=None):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e210":
             scripts = dict(capacity=["study_block210.py","report",destination],
+                           coupled=["cross_coupled210.py","check",destination/"coupled.json"],
+                           role=["cross_role210.py","check",destination/"role.json"],
                            probe=["study_block210.py","probe",destination],
                            prior=["study_block210.py","prior"],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["probe-score"] = ["study_block210.py","score",destination,private]
+                scripts["coupled-score"] = ["cross_coupled210.py","assess",destination/"coupled.json",private]
+                scripts["role-score"] = ["cross_role210.py","assess",destination/"role.json",private]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e209":
             scripts = dict(capacity=["study_span209.py","report",destination],
