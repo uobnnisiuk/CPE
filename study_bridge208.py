@@ -32,16 +32,16 @@ def inspect(order,d):
                 matches=proposal["ties"] if proposal else 0)
 
 
-def report(root):
-    data = paired.baseline.report(root,styles=("unit","bridge"),
-        modes=["baseunita","basebridgea","basebridgeb","baseunitb"],
-        keys=["q1","q2","q3"],pairs=(("unit","bridge"),),bind=paired.binding)
+def report(root,style="bridge",keys=("q1","q2","q3")):
+    data = paired.baseline.report(root,styles=("unit",style),
+        modes=["baseunita","base"+style+"a","base"+style+"b","baseunitb"],
+        keys=list(keys),pairs=(("unit",style),),bind=paired.binding)
     for key,order in data["orders"].items():
         for suffix,seed in paired.baseline.SEEDS.items():
-            unit,b = (order["arms"][m+suffix] for m in ("baseunit","basebridge"))
+            unit,b = (order["arms"][m+suffix] for m in ("baseunit","base"+style))
             delta = paired.contrast(unit,b)
-            order["pairs"][str(seed)]["unit-bridge"].update(delta)
-            spec,book,_ = receipts(root,"basebridge"+suffix,key)
+            order["pairs"][str(seed)]["unit-"+style].update(delta)
+            spec,book,_ = receipts(root,"base"+style+suffix,key)
             drafts = materials(spec,book)
             if not drafts:
                 continue
@@ -52,7 +52,7 @@ def report(root):
                 stopped=active["screen"]["verdict"]=="Pass")
             if active["screen"]["verdict"]!="Pass":
                 b["prefix_diagnosis"].update(before=[inspect(spec,d) for d in prefix],
-                    first_option=next((p for p,_ in salvage.options(spec,prefix,bridge=True)),None))
+                    first_option=next((p for p,_ in salvage.options(spec,prefix,bridge=style=="bridge",span=style=="span")),None))
             for row in b["binding"]["salvage"]:
                 plan = row["plan"]
                 new = drafts[row["step"]-1]
@@ -66,7 +66,7 @@ def report(root):
                 edit = plan["edit"]
                 row.update(parent_is_held=parent==held,against_parent=changed(parent),
                            against_active=changed(held))
-                if edit["kind"] in ("shape","filter") and new["units"]:
+                if edit["kind"] in ("shape","filter","interval") and new["units"]:
                     target,provider = edit["target"],edit["provider"]
                     require(changed(parent)==[target] and
                             provider in new["trace"]["calls"][target]["uses"] and
