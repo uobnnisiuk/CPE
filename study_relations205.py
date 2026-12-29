@@ -11,7 +11,7 @@ from study_supply204 import ORDERS
 
 def material(era,key,suffix,live):
     mode = "baseunit"+suffix
-    if era==205 and live:
+    if era in (205,206) and live:
         root = live/mode/key
         order = decode(read(root/"input.json"))
         path = root/"runs/job"
@@ -46,12 +46,12 @@ def solved(book):
     return selected(book)["screen"]["verdict"]=="Pass"
 
 
-def contest(a,b):
-    """After 3+2 calls prefer a strict improvement. No grades or prompt mixing."""
-    first = a[:3]
+def contest(a,b,cut=3):
+    """After a split (default 3+2) prefer a strict improvement. No grades or prompt mixing."""
+    first = a[:cut]
     if solved(first):
         return first
-    second = b[:2]
+    second = b[:5-cut]
     k = len(first)
     result = first+[dict(d,number=k+d["number"],selected=k+d["selected"]) for d in second]
     if not passes(selected(second))>passes(selected(first)):
@@ -59,7 +59,7 @@ def contest(a,b):
     return result
 
 
-def search(order,original,cache):
+def search(order,original,cache,weave=False):
     book = list(original)
     start = selected(book)
     def report(item):
@@ -69,7 +69,7 @@ def search(order,original,cache):
     for _ in range(3):
         if solved(book):
             break
-        choice = next(salvage.options(order,book),None)
+        choice = next(salvage.options(order,book,weave=weave),None)
         if not choice:
             break
         plan,source = choice

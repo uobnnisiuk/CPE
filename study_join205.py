@@ -46,7 +46,7 @@ def binding(root,mode,key):
         require(units==d["units"] and trace==d["trace"],"draft observations drift")
         drafts.append(dict(d,units=units))
     n = len(drafts)-len(marks)
-    require(1<=n and len(marks)<=(3 if mode[4:-1]=="join" else 0)
+    require(1<=n and len(marks)<=(3 if mode[4:-1] in ("join","weave") else 0)
             and all(d["plan"]["route"] in ("direct","isolateunit") for d in drafts[:n]),
             "ordinary prefix coverage")
     result["prefix"] = [dict(product=digest(d["text"].encode()),draft=version(d),
@@ -54,7 +54,7 @@ def binding(root,mode,key):
     result["before"] = drafts[n-1]["selected"]
     result["salvage"] = []
     for pos,(node,draft) in enumerate(zip(marks,drafts[n:],strict=True),n):
-        choice = next(salvage.options(order,drafts[:pos]),None)
+        choice = next(salvage.options(order,drafts[:pos],weave=mode[4:-1]=="weave"),None)
         require(choice is not None and choice==(node["value"],draft["text"]),"salvage choice drift")
         plan,_ = choice
         active = drafts[plan["active"]-1]
