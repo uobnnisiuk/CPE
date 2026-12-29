@@ -1,0 +1,215 @@
+"""Bounded proposals from completed attempts on the same order. No inference or execution.
+
+Use only observed DAGs for composition. A novel layout is a hypothesis even
+when each input passed all examples of one of the requested interfaces.
+"""
+import ast
+from itertools import permutations
+
+from ..plant import Halt, version
+from . import branching, interventions, pool, reinvest
+from .work import content
+
+
+def observed(draft):
+    return bool(draft["units"]) and all(r["result"]!="unobserved"
+                                           for r in draft["trace"]["conditions"])
+
+
+def closure(draft, names):
+    layout = draft["trace"]["calls"]
+    return interventions._reachable(dict(api=[dict(name=n) for n in names]),layout)
+
+
+def joins(order, base, donor):
+    """Import a strict improvement on an interface, retaining both dependency closures."""
+    names = {a["name"] for a in order["api"]}
+    def cases(d):
+        return {k:{r["id"] for r in d["trace"]["conditions"]
+                   if r["name"]==k and r["result"]=="passed"} for k in names}
+    a,b = cases(base),cases(donor)
+    gain = {k for k in names if a[k]<b[k]}
+    if not gain or not any(a[k]-b[k] for k in names):
+        return
+    keep = closure(base,names-gain)
+    take = closure(donor,gain)
+    if any(base["units"][k]!=donor["units"][k] for k in keep & take):
+        return
+    yield dict(kind="transfer",roots=sorted(gain),take=sorted(take),
+               retain=sorted(keep)),interventions.transfer(order,base,donor,take)
+
+
+def body_variants(fn):
+    """Look for locally accumulated lists that never reach a consumer."""
+    if not fn.body or not isinstance(fn.body[-1],ast.Return):
+        return
+    ret = fn.body[-1]
+    parts = ret.value.elts if isinstance(ret.value,ast.Tuple) else [ret.value]
+    if not 1<=len(parts)<=2:
+        return
+    reads = [n for n in ast.walk(fn) if isinstance(n,ast.Name) and isinstance(n.ctx,ast.Load)]
+    appended = {n.func.value for n in ast.walk(fn) if isinstance(n,ast.Call)
+                and isinstance(n.func,ast.Attribute) and n.func.attr=="append"
+                and isinstance(n.func.value,ast.Name)}
+    names = []
+    for s in fn.body:
+        if (isinstance(s,ast.Assign) and len(s.targets)==1 and isinstance(s.targets[0],ast.Name)
+                and isinstance(s.value,ast.List) and not s.value.elts):
+            name = s.targets[0].id
+            uses = [n for n in reads if n.id==name]
+            if uses and all(n in appended for n in uses):
+                names.append(name)
+    if len(names)==len(set(names))==len(parts):
+        for outputs in permutations(names):
+            original = ret.value
+            items = [ast.Name(id=k,ctx=ast.Load()) for k in outputs]
+            ret.value = ast.Tuple(elts=items,ctx=ast.Load()) if isinstance(original,ast.Tuple) else items[0]
+            source = ast.unparse(fn)
+            ret.value = original
+            yield dict(kind="return",buffers=list(outputs)),source
+
+    # A calculation repeated over the input length without reading its index
+    # may instead be a per-event observation. Move only that existing expression.
+    for i,stmt in enumerate(fn.body[:-1]):
+        if not (i and isinstance(stmt,ast.Assign) and len(stmt.targets)==1
+                and isinstance(stmt.targets[0],ast.Name) and isinstance(stmt.value,ast.ListComp)
+                and len(stmt.value.generators)==1):
+            continue
+        loop = fn.body[i-1]
+        comp = stmt.value.generators[0]
+        name = stmt.targets[0].id
+        if not (isinstance(loop,ast.For) and not loop.orelse and not comp.ifs
+                and ast.unparse(loop.iter) in ("xs","enumerate(xs)")
+                and isinstance(comp.target,ast.Name) and ast.unparse(comp.iter)=="range(len(xs))"
+                and any(isinstance(p,ast.Name) and p.id==name for p in parts)):
+            continue
+        if any(isinstance(n,(ast.Break,ast.Continue,ast.Return)) or
+               isinstance(n,ast.Name) and n.id==name for n in ast.walk(loop)):
+            continue
+        if any(isinstance(n,ast.Name) and n.id in (name,comp.target.id) or
+               isinstance(n,ast.Call) and not isinstance(n.func,ast.Name)
+               for n in ast.walk(stmt.value.elt)):
+            continue
+        setup,record = ast.parse(name+" = []\n"+name+".append(None)").body
+        record.value.args[0] = stmt.value.elt
+        fn.body[i-1:i+1] = [setup,loop]
+        loop.body.append(record)
+        source = ast.unparse(fn)
+        loop.body.pop()
+        fn.body[i-1:i+1] = [loop,stmt]
+        yield dict(kind="time",buffer=name,line=stmt.lineno),source
+
+
+def bindings(order, draft):
+    if len(draft["text"].encode())>8192:
+        return
+    missing = {a["name"] for a in order["api"]}-pool.complete(draft)
+    layout = draft["trace"]["calls"]
+    for k in sorted(closure(draft,missing)):
+        if not missing.intersection(branching.consequences(layout,[k])):
+            continue
+        try:
+            tree = ast.parse(draft["units"][k])
+            if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef):
+                continue
+            for action,body in body_variants(tree.body[0]):
+                yield dict(action,unit=k),"\n".join(body if n==k else s for n,s in draft["units"].items())
+        except (ValueError,SyntaxError,RecursionError,OverflowError):
+            continue
+
+
+def unshadow(order, draft):
+    """Only lexical locals in a single scope. Never rename a call or free variable."""
+    if (draft["screen"]!=dict(verdict="Fail",checked=0,errors=["ValueError function reference"])
+            or len(draft["text"].encode())>8192):
+        return
+    try:
+        tree = ast.parse(draft["text"])
+        public = {a["name"] for a in order["api"]}
+        seen = {n.id for n in ast.walk(tree) if isinstance(n,ast.Name)}
+        changes = []
+        for fn in tree.body:
+            if not isinstance(fn,ast.FunctionDef):
+                return
+            nodes = [n for stmt in fn.body for n in ast.walk(stmt)]
+            assigned = {t.id for n in nodes if isinstance(n,ast.Assign)
+                        for t in n.targets if isinstance(t,ast.Name)}
+            for name in sorted(public & assigned):
+                if any(isinstance(n,(ast.Lambda,ast.comprehension,ast.FunctionDef,ast.ClassDef))
+                       or isinstance(n,ast.Call) and isinstance(n.func,ast.Name)
+                       and n.func.id==name for n in nodes):
+                    return
+                fresh = "local_"+name
+                if fresh in seen or fresh in public:
+                    return
+                for n in nodes:
+                    if isinstance(n,ast.Name) and n.id==name:
+                        n.id = fresh
+                changes.append(dict(function=fn.name,old=name,new=fresh))
+        if changes:
+            yield dict(kind="local",names=changes),ast.unparse(tree)
+    except (ValueError,SyntaxError,RecursionError,OverflowError):
+        return
+
+
+def options(order,drafts):
+    active = drafts[drafts[-1]["selected"]-1]
+    if order.get("linkage")!="dag/1" or active["screen"]["verdict"]=="Pass":
+        return
+    usable = [d for d in reversed(drafts) if observed(d)]
+    roots = [active] if observed(active) else []
+    roots.extend(d for d in usable if d is not active)
+    done = {d["text"] for d in drafts}
+    wanted = set(active["trace"]["passed"])
+
+    def submit(parents,variants):
+        for edit,source in variants:
+            try:
+                text = content(source,order)
+            except Halt as exc:
+                if str(exc)!="unusable draft":
+                    raise
+                continue
+            if text not in done:
+                done.add(text)
+                yield dict(edit=edit,inputs=[d["number"] for d in parents],
+                           active=active["number"],product=version(text)),text
+
+    pairs = [(a,b) for a in roots for b in usable if a is not b
+             and set(a["trace"]["passed"])|set(b["trace"]["passed"])>wanted]
+    names = {a["name"] for a in order["api"]}
+    pairs.sort(key=lambda pair:(pool.complete(pair[0])|pool.complete(pair[1]))!=names)
+    for a,b in pairs:
+        yield from submit([a,b],joins(order,a,b))
+    for d in roots:
+        yield from submit([d],bindings(order,d))
+    for d in reversed(drafts):
+        yield from submit([d],unshadow(order,d))
+        reduced = interventions.trim_unused(order,d["text"],d["screen"])
+        if reduced:
+            yield from submit([d],[(dict(kind="trim"),reduced)])
+    for a,b in pairs:
+        gains = set(b["trace"]["passed"])-set(a["trace"]["passed"])
+        if not gains or not set(a["trace"]["passed"])-set(b["trace"]["passed"]):
+            continue
+        amendments = interventions.interventions(order,a,b,gains)
+        yield from submit([a,b],((dict(kind="hunk",**edit),text) for edit,text in amendments
+                                 if edit["edit"]["scope"]=="lines"))
+
+
+def finish(cell,order,drafts,current,put,integrate,limit):
+    """Only after the ordinary production sequence. Retry no rejected connection."""
+    if current()["screen"]["verdict"]=="Pass":
+        return
+    for _ in range(min(3,limit-len(drafts))):
+        if not reinvest.fits(cell,[],1):
+            break
+        choice = next(options(order,drafts),None)
+        if not choice:
+            break
+        plan,text = choice
+        ref = put("salvage",plan,current()["decision"],
+                  *(drafts[i-1]["decision"] for i in plan["inputs"]))
+        proposal = integrate(text,"salvage",parent=ref)
+        if proposal["screen"]["verdict"]=="Pass":
+            return "public examples met"
