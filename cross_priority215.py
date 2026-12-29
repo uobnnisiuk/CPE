@@ -6,7 +6,7 @@ import sys
 
 from bench_playbook import cpu
 from cpe.plant import decode, encode, read, require, save_new, version
-from cpe.studio import instruments, workshop
+from cpe.studio import branching, instruments, workshop
 from cpe.studio.runtime import allocation
 from cpe.studio.work import content
 from cross_capacity211 import trial
@@ -24,10 +24,14 @@ def branches():
                     yield label,"priority",e
 
 
-def branch(label,kind,e,size,saved):
+def branch(label,kind,e,size,saved,checkpoint=None):
     era,key,s = label.split("-")
     order,book,calls = receipts(Path("records")/era,"baseunit"+s,key)
     d,control = book["attempts"][:2]
+    # Canonical JSON sorts object keys. The live join uses source order.
+    units = branching.files(d["text"],d["trace"]["calls"])
+    require(units==d["units"],"source binding")
+    d = dict(d,units=units)
     reference,old = calls[:2]
     require(d["selected"]==1 and control["plan"]["target"]==e["old"],"baseline target")
     meter = Counter()
@@ -56,6 +60,8 @@ def branch(label,kind,e,size,saved):
             elapsed = saved["cpu_ns"] if saved else cpu()-start
             require(elapsed>0,"duration")
             sample.update(call=call,cpu_ns=elapsed)
+            if not saved and checkpoint:
+                save_new(checkpoint,encode(sample))
             reply, = [x["details"]["response"] for x in call["events"] if x["event"]=="Inference"]
         meter.update(calls=1,input_tokens=reply["input"],output_tokens=reply["output"])
         return reply["text"]
@@ -86,7 +92,9 @@ def collect(root,archive=None):
             k = label+"-"+size
             path = root/k
             saved = archive[k] if archive is not None else decode(read(path)) if path.exists() else None
-            rows[k] = branch(label,kind,e,size,saved)
+            checkpoint = root/(k+".call")
+            previous = saved or (decode(read(checkpoint)) if checkpoint.exists() else None)
+            rows[k] = branch(label,kind,e,size,previous,checkpoint)
             if not saved:
                 save_new(path,encode(rows[k]))
                 print(k,rows[k]["meter"],flush=True)
