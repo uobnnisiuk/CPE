@@ -1,0 +1,72 @@
+{
+  "a": {
+    "code": "def tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef bell_commands(xs):\n    shared_value = tray_log(xs)\n    bell_times = []\n    for i in range(len(xs)):\n        command = xs[i]\n        # The bell rings only on a forward step from tray 8 to tray 1\n        # This happens when we move from 8 to 1 (i.e., when the current position is 8 and we move forward)\n        # Since we start at tray 1, and each command moves the tray, we need to track the current position\n        # But we don't have the current position directly — we have the log of positions after each command\n        \n        # Instead, we can simulate the movement:\n        # Start at 1 (tray 1)\n        # After each command, update the position\n        # The bell rings only when we go from 8 to 1 (i.e., when we move from 8 to 1 in a positive step)\n        \n        # We have the full log of tray positions in shared_value\n        # shared_value[i] is the tray number after command i\n        \n        # To check if a bell rings at command i:\n        # If the previous position was 8 and the current position is 1 (or if we move from 8 to 1)\n        # But note: the movement is in steps, so we need to see if the step from previous to current is from 8 to 1\n        \n        # We can't directly get the previous position from shared_value[i] and shared_value[i-1]\n        # Instead, we can reconstruct the movement from the log\n        \n        # However, the problem says: \"A bell rings only on a forward step from tray 8 to tray 1\"\n        # This means: when we move from 8 to 1 (i.e., the next tray is 1 after a positive movement from 8)\n        \n        # So we check: if the current position is 1 and the previous position was 8, then a bell rings\n        \n        if i == 0:\n            # First command: no previous position\n            continue\n        prev_position = shared_value[i-1]\n        curr_position = shared_value[i]\n        \n        # If we moved from 8 to 1 (forward step)\n        if prev_position == 8 and curr_position == 1:\n            bell_times.append(i + 1)  # command numbers start at 1\n    return bell_times\n",
+    "matched": {
+      "bell_commands": 92,
+      "tray_log": 120
+    },
+    "pairs": 120,
+    "product": "649a1f0414aceb6558c83704bec30166fc1ee00d9f555b48b3f06b3c41f6a153",
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      7
+    ]
+  },
+  "a-steps": {
+    "code": "def tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef part_1(xs):\n    shared_value = tray_log(xs)\n    bell_times = []\n    for i in range(len(xs)):\n        command = xs[i]\n        # The bell rings only on a forward step from tray 8 to tray 1\n        # This happens when we move from 8 to 1 (i.e., when the current position is 8 and we move forward)\n        # Since we start at tray 1, and each command moves the tray, we need to track the current position\n        # But we don't have the current position directly — we have the log of positions after each command\n        \n        # Instead, we can simulate the movement:\n        # Start at 1 (tray 1)\n        # After each command, update the position\n        # The bell rings only when we go from 8 to 1 (i.e., when we move from 8 to 1 in a positive step)\n        \n        # We have the full log of tray positions in shared_value\n        # shared_value[i] is the tray number after command i\n        \n        # To check if a bell rings at command i:\n        # If the previous position was 8 and the current position is 1 (or if we move from 8 to 1)\n        # But note: the movement is in steps, so we need to see if the step from previous to current is from 8 to 1\n        \n        # We can't directly get the previous position from shared_value[i] and shared_value[i-1]\n        # Instead, we can reconstruct the movement from the log\n        \n        # However, the problem says: \"A bell rings only on a forward step from tray 8 to tray 1\"\n        # This means: when we move from 8 to 1 (i.e., the next tray is 1 after a positive movement from 8)\n        \n        # So we check: if the current position is 1 and the previous position was 8, then a bell rings\n        \n        if i == 0:\n            # First command: no previous position\n            continue\n        prev_position = shared_value[i-1]\n        curr_position = shared_value[i]\n        \n        # If we moved from 8 to 1 (forward step)\n        if prev_position == 8 and curr_position == 1:\n            bell_times.append(i + 1)  # command numbers start at 1\n    return bell_times\n\ndef bell_commands(xs):\n    positions = tray_log(xs)\n    result = []\n    prev = 1\n    for i, command in enumerate(xs):\n        clicks = [prev - 1]\n        if command > 0:\n            clicks = clicks + [1] * command\n        elif command < 0:\n            clicks = clicks + [-1] * (-command)\n        if part_1(clicks):\n            result.append(i + 1)\n        prev = positions[i]\n    return result\n",
+    "matched": {
+      "bell_commands": 120,
+      "tray_log": 120
+    },
+    "pairs": 120,
+    "product": "a2f614de976d417f1ff7b4337787ebcc70935f9da2b5a29f166e03d6167b1b0b",
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "b": {
+    "code": "def tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef bell_commands(xs):\n    shared_value = tray_log(xs)\n    bell_times = []\n    for i, command in enumerate(xs):\n        if command > 0 and shared_value[i] == 1:\n            bell_times.append(i + 1)\n    return bell_times\n",
+    "matched": {
+      "bell_commands": 99,
+      "tray_log": 120
+    },
+    "pairs": 120,
+    "product": "eacbe368e1c6d2c21432f6761946fb13f9b5c30998c966396439b6a303b7e1a9",
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      7
+    ]
+  },
+  "b-steps": {
+    "code": "def tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef part_1(xs):\n    shared_value = tray_log(xs)\n    bell_times = []\n    for i, command in enumerate(xs):\n        if command > 0 and shared_value[i] == 1:\n            bell_times.append(i + 1)\n    return bell_times\n\ndef bell_commands(xs):\n    positions = tray_log(xs)\n    result = []\n    prev = 1\n    for i, command in enumerate(xs):\n        clicks = [prev - 1]\n        if command > 0:\n            clicks = clicks + [1] * command\n        elif command < 0:\n            clicks = clicks + [-1] * (-command)\n        if part_1(clicks):\n            result.append(i + 1)\n        prev = positions[i]\n    return result\n",
+    "matched": {
+      "bell_commands": 120,
+      "tray_log": 120
+    },
+    "pairs": 120,
+    "product": "fd995ab907f26c5b3c55c15dee58c470084d74ad121aa5507142812574d56229",
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  }
+}

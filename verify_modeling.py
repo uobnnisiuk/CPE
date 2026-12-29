@@ -477,6 +477,9 @@ def check(era, private=None):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e206":
             scripts = dict(capacity=["study_weave206.py","report",destination],
+                           boundary=["study_boundary206.py"],
+                           steps=["study_steps206.py"],
+                           consumer=["cross_consumer206.py","check",destination/"consumer.json"],
                            plans=["study_weave206.py","plans"],
                            ceiling=["study_ceiling205.py","e206"],
                            support=["study_weave206.py","support",destination],
@@ -484,6 +487,9 @@ def check(era, private=None):
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["assessment"] = ["study_weave206.py","score",destination/"plans.json",private]
+                scripts["consumer-score"] = ["cross_consumer206.py","assess",destination/"consumer.json",private]
+                scripts["boundary-score"] = ["study_boundary206.py",destination/"boundary.json",private]
+                scripts["steps-score"] = ["study_steps206.py",destination/"steps.json",private]
                 scripts["ceiling-score"] = ["study_ceiling205.py","e206",destination/"ceiling.json",private]
                 if execute("calibrate_library.py","examples/"+era,*exams)!=Path(tmp,"examples",era,"calibration.json").read_bytes():
                     raise ValueError("calibration drift")
