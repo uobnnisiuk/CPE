@@ -1,0 +1,150 @@
+{
+  "a-final": {
+    "held": 3,
+    "text": "def attendance(xs):\n    result = []\n    current = 0\n    for change in xs:\n        current += change\n        # Ensure we don't go below zero (as per studio.md: \"The count never goes below zero\")\n        if current < 0:\n            current = 0\n        result.append(current)\n    return result\n\ndef table_hire(xs):\n    if not xs:\n        return []\n    \n    tables = []\n    current_attendance = 0\n    \n    for change in xs:\n        current_attendance += change\n        # The number of tables needed is the ceiling of current attendance / 6\n        # If negative or zero, we need 0 tables\n        if current_attendance <= 0:\n            tables.append(0)\n        else:\n            tables.append((current_attendance + 5) // 6)  # Ceiling division\n    \n    # We only need to return one value per hour, so group every 4 quarter-hours\n    result = []\n    for i in range(0, len(tables), 4):\n        hour_tables = tables[i]\n        if i + 1 < len(tables):\n            hour_tables = max(hour_tables, tables[i+1])\n        if i + 2 < len(tables):\n            hour_tables = max(hour_tables, tables[i+2])\n        if i + 3 < len(tables):\n            hour_tables = max(hour_tables, tables[i+3])\n        result.append(hour_tables)\n    \n    return result\n"
+  },
+  "a-second": {
+    "held": 2,
+    "text": "def attendance(xs):\n    result = []\n    current = 0\n    for change in xs:\n        current += change\n        # Ensure we don't go below zero (as per studio.md: \"The count never goes below zero\")\n        if current < 0:\n            current = 0\n        result.append(current)\n    return result\n\ndef table_hire(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for i in range(len(xs)):\n        if i == 0:\n            current = 0\n        current += xs[i]\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\n",
+    "trial": {
+      "control": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "donor": "0f188ba79566209db48db09ecf216ac5192c34f55cc66032cd9dea4f45f7a33b",
+      "original": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "plan": {
+        "active": 2,
+        "edit": {
+          "kind": "block",
+          "observed": "3fe70e38a6aede2f5a98247008f81357f4332d4da367be1e08dd5940ef0938a9",
+          "provider": "part_1",
+          "reduce": "max(part)",
+          "retained": true,
+          "target": "table_hire",
+          "width": 4
+        },
+        "inputs": [
+          2
+        ],
+        "product": "e49b045e79ad3cfa75ca9c359846d090a5b391571744860501104e2b298a6934"
+      },
+      "preserved": true,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw": "def attendance(xs):\n    result = []\n    current = 0\n    for change in xs:\n        current += change\n        # Ensure we don't go below zero (as per studio.md: \"The count never goes below zero\")\n        if current < 0:\n            current = 0\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for i in range(len(xs)):\n        if i == 0:\n            current = 0\n        current += xs[i]\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    feed = xs\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n",
+      "text": "def attendance(xs):\n    result = []\n    current = 0\n    for change in xs:\n        current += change\n        # Ensure we don't go below zero (as per studio.md: \"The count never goes below zero\")\n        if current < 0:\n            current = 0\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for i in range(len(xs)):\n        if i == 0:\n            current = 0\n        current += xs[i]\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n"
+    }
+  },
+  "b-final": {
+    "held": 3,
+    "text": "def attendance(xs):\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        # Ensure we never go below zero (as per studio.md)\n        current = max(current, 0)\n        result.append(current)\n    return result\n\ndef table_hire(xs):\n    if not xs:\n        return []\n    \n    tables = []\n    current_attendance = 0\n    max_tables_needed = 0\n    \n    for change in xs:\n        current_attendance += change\n        # Attendance cannot go below zero\n        if current_attendance < 0:\n            current_attendance = 0\n        \n        # Calculate tables needed for this hour (each table seats 6)\n        tables_needed = (current_attendance + 5) // 6  # Ceiling division\n        max_tables_needed = max(max_tables_needed, tables_needed)\n    \n    # Group by hour: every 4 quarter-hours make an hour\n    result = []\n    for i in range(0, len(xs), 4):\n        hour_tables = (current_attendance + 5) // 6\n        result.append(hour_tables)\n    \n    return result\n",
+    "trial": {
+      "control": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "donor": "e4e9280b68c6e9ddeba3d338849e5063aca7b9e15ee2cda738ea34c0eea2c252",
+      "original": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "plan": {
+        "active": 3,
+        "edit": {
+          "kind": "block",
+          "observed": "3fe70e38a6aede2f5a98247008f81357f4332d4da367be1e08dd5940ef0938a9",
+          "provider": "part_1",
+          "reduce": "max(part)",
+          "retained": true,
+          "target": "table_hire",
+          "width": 4
+        },
+        "inputs": [
+          5
+        ],
+        "product": "7aa06ebb3a9afe2899f4f462e7fe846522dd1335c03cb3e0c20e3e9dabf1052a"
+      },
+      "preserved": true,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw": "def attendance(xs):\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        # Ensure we never go below zero (as per studio.md)\n        current = max(current, 0)\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    \n    tables = []\n    current_attendance = 0\n    \n    for change in xs:\n        current_attendance += change\n        # Attendance can't go below zero\n        current_attendance = max(0, current_attendance)\n        \n        # Calculate tables needed: ceil(current_attendance / 6)\n        # Since we need integer tables and tables must seat at least the people present\n        if current_attendance == 0:\n            tables.append(0)\n        else:\n            tables.append((current_attendance + 5) // 6)\n    \n    return tables\ndef table_hire(xs):\n    feed = part_1(xs)\n    feed = xs\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n",
+      "text": "def attendance(xs):\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        # Ensure we never go below zero (as per studio.md)\n        current = max(current, 0)\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    \n    tables = []\n    current_attendance = 0\n    \n    for change in xs:\n        current_attendance += change\n        # Attendance can't go below zero\n        current_attendance = max(0, current_attendance)\n        \n        # Calculate tables needed: ceil(current_attendance / 6)\n        # Since we need integer tables and tables must seat at least the people present\n        if current_attendance == 0:\n            tables.append(0)\n        else:\n            tables.append((current_attendance + 5) // 6)\n    \n    return tables\ndef table_hire(xs):\n    feed = part_1(xs)\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n"
+    }
+  },
+  "b-second": {
+    "held": 2,
+    "text": "def attendance(xs):\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        # Ensure we never go below zero (as per studio.md)\n        current = max(current, 0)\n        result.append(current)\n    return result\n\ndef table_hire(xs):\n    if not xs:\n        return []\n    result = []\n    current_seats = 0\n    total_people = 0\n    for change in xs:\n        total_people += change\n        if total_people < 0:\n            total_people = 0\n        tables_needed = (total_people + 5) // 6\n        result.append(tables_needed)\n    return result\n",
+    "trial": {
+      "control": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "donor": "30fd12eeb69bad6ac8ee3fafb1a094bb0e387de8de066269a0a6b7636ff466c8",
+      "original": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "plan": {
+        "active": 2,
+        "edit": {
+          "kind": "block",
+          "observed": "3fe70e38a6aede2f5a98247008f81357f4332d4da367be1e08dd5940ef0938a9",
+          "provider": "part_1",
+          "reduce": "max(part)",
+          "retained": true,
+          "target": "table_hire",
+          "width": 4
+        },
+        "inputs": [
+          2
+        ],
+        "product": "5244daa19e359f13687977a99a50c5ad66fa9a6a554ced073851a0e271a00e6e"
+      },
+      "preserved": true,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw": "def attendance(xs):\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        # Ensure we never go below zero (as per studio.md)\n        current = max(current, 0)\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current_seats = 0\n    total_people = 0\n    for change in xs:\n        total_people += change\n        if total_people < 0:\n            total_people = 0\n        tables_needed = (total_people + 5) // 6\n        result.append(tables_needed)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    feed = xs\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n",
+      "text": "def attendance(xs):\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        # Ensure we never go below zero (as per studio.md)\n        current = max(current, 0)\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current_seats = 0\n    total_people = 0\n    for change in xs:\n        total_people += change\n        if total_people < 0:\n            total_people = 0\n        tables_needed = (total_people + 5) // 6\n        result.append(tables_needed)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n"
+    }
+  }
+}

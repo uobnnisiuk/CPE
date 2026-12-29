@@ -52,7 +52,7 @@ def report(root,style="bridge",keys=("q1","q2","q3")):
                 stopped=active["screen"]["verdict"]=="Pass")
             if active["screen"]["verdict"]!="Pass":
                 b["prefix_diagnosis"].update(before=[inspect(spec,d) for d in prefix],
-                    first_option=next((p for p,_ in salvage.options(spec,prefix,bridge=style=="bridge",span=style=="span")),None))
+                    first_option=next((p for p,_ in salvage.options(spec,prefix,bridge=style=="bridge",span=style=="span",block=style=="block")),None))
             for row in b["binding"]["salvage"]:
                 plan = row["plan"]
                 new = drafts[row["step"]-1]
