@@ -1,0 +1,283 @@
+{
+  "a": {
+    "parent": "a36dc4b845a8ce0910a43f5ddfa5cf143766d147c86203597d1f758726518db7",
+    "priority": {
+      "aligned": "c5e094c4a13f0d32c4232684b2569d67b584a54b60c2b813dad2d4cf28ff4dc6",
+      "base": 1,
+      "operations": [
+        {
+          "guard": null,
+          "kind": "partition",
+          "reduce": "max(part)-min(part)",
+          "width": 7
+        }
+      ],
+      "prior": "daily_donations",
+      "provider": "daily_donations",
+      "target": "weekly_spread"
+    },
+    "variants": {
+      "14": {
+        "cases": {
+          "reconnect": {
+            "public": [
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "result": "Fail",
+            "text": "def part_1(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\ndef weekly_spread(xs):\n    return part_1(daily_donations(xs))\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = max(0, daily_stock - sold)\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          },
+          "unchanged": {
+            "public": [
+              6,
+              7,
+              8
+            ],
+            "result": "Fail",
+            "text": "def weekly_spread(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = max(0, daily_stock - sold)\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          }
+        },
+        "edit": null,
+        "probes": {
+          "checked": 189,
+          "first": null,
+          "today": 189,
+          "tomorrow": 189,
+          "whole": 189
+        }
+      },
+      "23": {
+        "cases": {
+          "reconnect": {
+            "public": [
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "result": "Fail",
+            "text": "def part_1(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\ndef weekly_spread(xs):\n    return part_1(daily_donations(xs))\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = max(0, 8 - sold)\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          },
+          "unchanged": {
+            "public": [
+              6,
+              7,
+              8
+            ],
+            "result": "Fail",
+            "text": "def weekly_spread(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = max(0, 8 - sold)\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          }
+        },
+        "edit": null,
+        "probes": {
+          "checked": 189,
+          "first": null,
+          "today": 189,
+          "tomorrow": 189,
+          "whole": 189
+        }
+      },
+      "46": {
+        "cases": {
+          "reconnect": {
+            "public": [
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "result": "Fail",
+            "text": "def part_1(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\ndef weekly_spread(xs):\n    return part_1(daily_donations(xs))\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = max(0, prev_day_stock - sold_from_prev)\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          },
+          "unchanged": {
+            "public": [
+              6,
+              7,
+              8
+            ],
+            "result": "Fail",
+            "text": "def weekly_spread(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = max(0, prev_day_stock - sold_from_prev)\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          }
+        },
+        "edit": null,
+        "probes": {
+          "checked": 189,
+          "first": null,
+          "today": 189,
+          "tomorrow": 189,
+          "whole": 189
+        }
+      },
+      "52": {
+        "cases": {
+          "compose": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "result": "Pass",
+            "text": "def weekly_spread(xs):\n    feed = daily_donations(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(max(part)-min(part))\n    return out\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = max(0, today_baked - (demand - sold_from_prev))\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          },
+          "reconnect": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "result": "Pass",
+            "text": "def part_1(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\ndef weekly_spread(xs):\n    return part_1(daily_donations(xs))\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = max(0, today_baked - (demand - sold_from_prev))\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          },
+          "unchanged": {
+            "public": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "result": "Fail",
+            "text": "def weekly_spread(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = max(0, today_baked - (demand - sold_from_prev))\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          }
+        },
+        "edit": {
+          "aligned": "c5e094c4a13f0d32c4232684b2569d67b584a54b60c2b813dad2d4cf28ff4dc6",
+          "omissions": [
+            1,
+            2,
+            3
+          ],
+          "operation": {
+            "guard": null,
+            "kind": "partition",
+            "reduce": "max(part)-min(part)",
+            "width": 7
+          },
+          "provider": "daily_donations",
+          "raw_matches": 0,
+          "target": "weekly_spread"
+        },
+        "probes": {
+          "checked": 189,
+          "first": null,
+          "today": 189,
+          "tomorrow": 189,
+          "whole": 189
+        }
+      },
+      "original": {
+        "cases": {
+          "reconnect": {
+            "public": [
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "result": "Fail",
+            "text": "def part_1(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\ndef weekly_spread(xs):\n    return part_1(daily_donations(xs))\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          },
+          "unchanged": {
+            "public": [
+              6,
+              7,
+              8
+            ],
+            "result": "Fail",
+            "text": "def weekly_spread(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n    \n    return donations\n"
+          }
+        },
+        "edit": null,
+        "probes": {
+          "checked": 189,
+          "first": null,
+          "today": 189,
+          "tomorrow": 189,
+          "whole": 189
+        }
+      }
+    }
+  },
+  "b": {
+    "parent": "7be184a1104bbc46624e5ca8e348fdd4e8099cfd30dd20dae77f1074575d97a8",
+    "priority": {
+      "aligned": "c5e094c4a13f0d32c4232684b2569d67b584a54b60c2b813dad2d4cf28ff4dc6",
+      "base": 1,
+      "operations": [
+        {
+          "guard": null,
+          "kind": "partition",
+          "reduce": "max(part)-min(part)",
+          "width": 7
+        }
+      ],
+      "prior": "daily_donations",
+      "provider": "daily_donations",
+      "target": "weekly_spread"
+    },
+    "variants": {
+      "original": {
+        "cases": {
+          "reconnect": {
+            "public": [
+              2,
+              6
+            ],
+            "result": "Fail",
+            "text": "def part_1(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_donation = max(week)\n        min_donation = min(week)\n        weekly.append(max_donation - min_donation)\n    return weekly\ndef weekly_spread(xs):\n    return part_1(daily_donations(xs))\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    result = []\n    for day in xs:\n        if day == 0:\n            result.append(0)\n        else:\n            result.append(0)\n    return result\n"
+          },
+          "unchanged": {
+            "public": [
+              6
+            ],
+            "result": "Fail",
+            "text": "def weekly_spread(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_donation = max(week)\n        min_donation = min(week)\n        weekly.append(max_donation - min_donation)\n    return weekly\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    result = []\n    for day in xs:\n        if day == 0:\n            result.append(0)\n        else:\n            result.append(0)\n    return result\n"
+          }
+        },
+        "edit": null,
+        "probes": {
+          "checked": 189,
+          "first": {
+            "actual": [
+              0,
+              0,
+              0
+            ],
+            "expected": [
+              0,
+              0,
+              8
+            ],
+            "xs": [
+              8,
+              0,
+              0
+            ]
+          },
+          "today": 153,
+          "tomorrow": 81,
+          "whole": 81
+        }
+      }
+    }
+  }
+}
