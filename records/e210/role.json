@@ -1,0 +1,312 @@
+{
+  "a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "c78e56cab4c9a8d7a6d0d3298b40c4b0dcb83b37f844695ce2ae614c59183308"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "a-role",
+          "inputs": "91ca797073d8de4d5dc479d6f19676b01e6c3481d8cec0cdc0dc3bf6f4b1a8e4"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 720,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 9125783664,
+          "maximum": 360,
+          "message": {
+            "format": "json",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "emit": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "width",
+                "emit"
+              ],
+              "type": "object"
+            },
+            "text": "Complete the missing consumer repair_counts. We call excess_mm(xs) once, then split its returned list into fixed-width nonoverlapping consecutive blocks, including a shorter last block. Choose a positive integer width. The elements of window are OUTPUTS of excess_mm, not raw inputs. Its exact output contract is: Return the excess in millimetres for each entrance joint, one integer per slab. For each nonempty list named window supply ONE Python expression (emit) for the integer to record for that block. Use only window, constants, arithmetic, comparisons, iteration over window, min, max, sum or len. No statements, imports, comments or example matching. JSON keys width, emit. Order data:\n{\"api\":[{\"name\":\"excess_mm\",\"purpose\":\"Return the excess in millimetres for each entrance joint, one integer per slab.\",\"tests\":[{\"args\":[[]],\"expected\":[]},{\"args\":[[32,36,42]],\"expected\":[4,0,2]},{\"args\":[[43,43,45,41,38]],\"expected\":[0,0,0,0,0]},{\"args\":[[49,47,35,35,28,39,38]],\"expected\":[5,0,8,0,3,7,0]}]},{\"name\":\"repair_counts\",\"purpose\":\"Return the number of joints needing repair in each section, one integer per section.\",\"tests\":[{\"args\":[[]],\"expected\":[]},{\"args\":[[32,36,42]],\"expected\":[2]},{\"args\":[[43,43,45,41,38]],\"expected\":[0]},{\"args\":[[49,47,35,35,28,39,38]],\"expected\":[3,1]}]}],\"files\":{\"route.md\":\"The crew covers consecutive five-metre sections, starting at the landing. Each joint belongs to the slab being entered. Include sections needing no repairs and any shorter final section.\",\"survey.md\":\"The path starts at a fixed landing at 40 mm. Inspect the joint at the entrance to each slab. A step up or down from the preceding surface needs repair only if it exceeds 4 mm. Report the excess above that allowance, or zero if no work is needed.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our paving crew needs two inspection reports for a path of one-metre slabs. Both functions take xs, the slab surface heights in walking order, measured in whole millimetres above a common datum. There are 0 to 20 slabs and every height is from 0 to 100 inclusive. Return integer lists in walking order, both empty for an empty path.\"}\nAligned public examples:\n[{\"history\":[],\"needed\":[],\"xs\":[]},{\"history\":[4,0,2],\"needed\":[2],\"xs\":[32,36,42]},{\"history\":[0,0,0,0,0],\"needed\":[0],\"xs\":[43,43,45,41,38]},{\"history\":[5,0,8,0,3,7,0],\"needed\":[3,1],\"xs\":[49,47,35,35,28,39,38]}]"
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 720,
+            "limit": false,
+            "output": 28,
+            "prompt": "5b7fe35b4c648a761e5d0c04fa2d628a053f3ebef28a4bf4173214d1e31e558e",
+            "seed": 75,
+            "text": "{\"emit\": \"sum(1 for x in window if x > 4) // 1\", \"width\": 5}"
+          },
+          "seed": 75,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "09a66bacee24651339bf025cc4e1d93b0e2062d0e450f16eba7d610acdf4a5ca"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 6,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 7,
+        "to": "DB"
+      }
+    ],
+    "input": 720,
+    "output": 28,
+    "product": "def excess_mm(xs):\n    if not xs:\n        return []\n    result = []\n    for i in range(len(xs)):\n        if i == 0:\n            prev = 40\n        else:\n            prev = xs[i-1]\n        diff = abs(xs[i] - prev)\n        if diff > 4:\n            result.append(diff - 4)\n        else:\n            result.append(0)\n    return result\n\ndef repair_counts(xs):\n    feed = excess_mm(xs)\n    out = []\n    for i in range(0,len(feed),5):\n        window = feed[i:i+5]\n        out.append((sum(1 for x in window if x > 4) // 1))\n    return out\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "repair_counts args=[[32, 36, 42]] expected=[2] actual=[0]"
+      ],
+      "failures": [
+        [
+          6,
+          "repair_counts args=[[32, 36, 42]] expected=[2] actual=[0]"
+        ],
+        [
+          8,
+          "repair_counts args=[[49, 47, 35, 35, 28, 39, 38]] expected=[3, 1] actual=[2, 1]"
+        ]
+      ],
+      "layout": {
+        "excess_mm": {
+          "end": 15,
+          "start": 1,
+          "uses": []
+        },
+        "repair_counts": {
+          "end": 23,
+          "start": 17,
+          "uses": [
+            "excess_mm"
+          ]
+        }
+      },
+      "verdict": "Fail"
+    },
+    "seed": 75,
+    "wall_ns": 14283437847
+  },
+  "b": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "113c7b8b3f15dc47d9d4a4840f04ef4d318888181da43f524e01e3dc94540a82"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "b-role",
+          "inputs": "91ca797073d8de4d5dc479d6f19676b01e6c3481d8cec0cdc0dc3bf6f4b1a8e4"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 720,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 9377605601,
+          "maximum": 360,
+          "message": {
+            "format": "json",
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "emit": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "width",
+                "emit"
+              ],
+              "type": "object"
+            },
+            "text": "Complete the missing consumer repair_counts. We call excess_mm(xs) once, then split its returned list into fixed-width nonoverlapping consecutive blocks, including a shorter last block. Choose a positive integer width. The elements of window are OUTPUTS of excess_mm, not raw inputs. Its exact output contract is: Return the excess in millimetres for each entrance joint, one integer per slab. For each nonempty list named window supply ONE Python expression (emit) for the integer to record for that block. Use only window, constants, arithmetic, comparisons, iteration over window, min, max, sum or len. No statements, imports, comments or example matching. JSON keys width, emit. Order data:\n{\"api\":[{\"name\":\"excess_mm\",\"purpose\":\"Return the excess in millimetres for each entrance joint, one integer per slab.\",\"tests\":[{\"args\":[[]],\"expected\":[]},{\"args\":[[32,36,42]],\"expected\":[4,0,2]},{\"args\":[[43,43,45,41,38]],\"expected\":[0,0,0,0,0]},{\"args\":[[49,47,35,35,28,39,38]],\"expected\":[5,0,8,0,3,7,0]}]},{\"name\":\"repair_counts\",\"purpose\":\"Return the number of joints needing repair in each section, one integer per section.\",\"tests\":[{\"args\":[[]],\"expected\":[]},{\"args\":[[32,36,42]],\"expected\":[2]},{\"args\":[[43,43,45,41,38]],\"expected\":[0]},{\"args\":[[49,47,35,35,28,39,38]],\"expected\":[3,1]}]}],\"files\":{\"route.md\":\"The crew covers consecutive five-metre sections, starting at the landing. Each joint belongs to the slab being entered. Include sections needing no repairs and any shorter final section.\",\"survey.md\":\"The path starts at a fixed landing at 40 mm. Inspect the joint at the entrance to each slab. A step up or down from the preceding surface needs repair only if it exceeds 4 mm. Report the excess above that allowance, or zero if no work is needed.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our paving crew needs two inspection reports for a path of one-metre slabs. Both functions take xs, the slab surface heights in walking order, measured in whole millimetres above a common datum. There are 0 to 20 slabs and every height is from 0 to 100 inclusive. Return integer lists in walking order, both empty for an empty path.\"}\nAligned public examples:\n[{\"history\":[],\"needed\":[],\"xs\":[]},{\"history\":[4,0,2],\"needed\":[2],\"xs\":[32,36,42]},{\"history\":[0,0,0,0,0],\"needed\":[0],\"xs\":[43,43,45,41,38]},{\"history\":[5,0,8,0,3,7,0],\"needed\":[3,1],\"xs\":[49,47,35,35,28,39,38]}]"
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 720,
+            "limit": false,
+            "output": 28,
+            "prompt": "5b7fe35b4c648a761e5d0c04fa2d628a053f3ebef28a4bf4173214d1e31e558e",
+            "seed": 84,
+            "text": "{\"emit\": \"sum(1 for x in window if x > 4) // 1\", \"width\": 5}"
+          },
+          "seed": 84,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "09a66bacee24651339bf025cc4e1d93b0e2062d0e450f16eba7d610acdf4a5ca"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 6,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 7,
+        "to": "DB"
+      }
+    ],
+    "input": 720,
+    "output": 28,
+    "product": "def excess_mm(xs):\n    if not xs:\n        return []\n    result = []\n    for i in range(len(xs)):\n        if i == 0:\n            prev = 40\n        else:\n            prev = xs[i-1]\n        diff = abs(xs[i] - prev)\n        if diff > 4:\n            result.append(diff - 4)\n        else:\n            result.append(0)\n    return result\n\ndef repair_counts(xs):\n    feed = excess_mm(xs)\n    out = []\n    for i in range(0,len(feed),5):\n        window = feed[i:i+5]\n        out.append((sum(1 for x in window if x > 4) // 1))\n    return out\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "repair_counts args=[[32, 36, 42]] expected=[2] actual=[0]"
+      ],
+      "failures": [
+        [
+          6,
+          "repair_counts args=[[32, 36, 42]] expected=[2] actual=[0]"
+        ],
+        [
+          8,
+          "repair_counts args=[[49, 47, 35, 35, 28, 39, 38]] expected=[3, 1] actual=[2, 1]"
+        ]
+      ],
+      "layout": {
+        "excess_mm": {
+          "end": 15,
+          "start": 1,
+          "uses": []
+        },
+        "repair_counts": {
+          "end": 23,
+          "start": 17,
+          "uses": [
+            "excess_mm"
+          ]
+        }
+      },
+      "verdict": "Fail"
+    },
+    "seed": 84,
+    "wall_ns": 13927752715
+  }
+}
