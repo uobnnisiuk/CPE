@@ -1,0 +1,2895 @@
+{
+  "calls": {
+    "2c9d18fd352689bd9791ca9047b7e33cd1b13321cd801bf60aadf778170deec1": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "f6843b4e21b312762fcf1513aeb39bf0e1861c5fe64f6bcd76300abeae71b755"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "2c9d18fd352689bd9791ca9047b7e33cd1b13321cd801bf60aadf778170deec1",
+              "inputs": "5af628a3d52d0b436584d7cda9d5c1e99a591090f0c865cf513afa5d841ab28e"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 758,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 21792591871,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 758,
+                "limit": false,
+                "output": 224,
+                "prompt": "076a63fc681fe89125b24b90ebe91b6495d971ca91819311787ee76d9cae1d92",
+                "seed": 100,
+                "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches today\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # use daily_energy to get daily kWh\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else []\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+              },
+              "seed": 100,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "e31f9e6e43ab796ad544bb9647ca8e6c86e6e3ebfb14090362dc19ee60c8784b"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 758,
+        "output": 224,
+        "product": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches today\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # use daily_energy to get daily kWh\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else []\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError unused helper"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 100,
+        "wall_ns": 26271385357
+      },
+      "cpu_ns": 178180215992,
+      "node": "retry"
+    },
+    "4456ed82b2cf8fa185c3f0eafe3677f0d40e05f1edadb37a8c3349bcffc9331b": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "c4da6f7948dc6e06a6407223b3b7cf7bd795822a77720c3a8d49cf25015d6785"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "4456ed82b2cf8fa185c3f0eafe3677f0d40e05f1edadb37a8c3349bcffc9331b",
+              "inputs": "5af628a3d52d0b436584d7cda9d5c1e99a591090f0c865cf513afa5d841ab28e"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 758,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 20975497549,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 758,
+                "limit": false,
+                "output": 212,
+                "prompt": "076a63fc681fe89125b24b90ebe91b6495d971ca91819311787ee76d9cae1d92",
+                "seed": 111,
+                "text": "def daily_energy(xs):\n    result = []\n    warm = False\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if warm:\n                energy += 5  # 5 kWh warm-up on working days\n        result.append(energy)\n        warm = day > 0\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly = []\n    for i, day in enumerate(xs):\n        weekly.append(daily_energy([day])[0])\n        if i % 7 == 6:\n            if len(weekly) > 0:\n                result.append(sum(weekly))\n            weekly = []\n    if len(weekly) > 0:\n        result.append(sum(weekly))\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+              },
+              "seed": 111,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "794942c3eff9776771066de6c0daec0246139b0dbf5e606d9c84603286cfb310"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 758,
+        "output": 212,
+        "product": "def daily_energy(xs):\n    result = []\n    warm = False\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if warm:\n                energy += 5  # 5 kWh warm-up on working days\n        result.append(energy)\n        warm = day > 0\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly = []\n    for i, day in enumerate(xs):\n        weekly.append(daily_energy([day])[0])\n        if i % 7 == 6:\n            if len(weekly) > 0:\n                result.append(sum(weekly))\n            weekly = []\n    if len(weekly) > 0:\n        result.append(sum(weekly))\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError unused helper"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 111,
+        "wall_ns": 25358125533
+      },
+      "cpu_ns": 171355745829,
+      "node": "retry"
+    },
+    "5517c149dda607a98aa210d8c4d3859e4080177806a0f7636fdfbfab1f3a65e0": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "304dbcde82d3438393df03555d1aab9765a656653002bc6de3386938f4e9ab4b"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "5517c149dda607a98aa210d8c4d3859e4080177806a0f7636fdfbfab1f3a65e0",
+              "inputs": "5af628a3d52d0b436584d7cda9d5c1e99a591090f0c865cf513afa5d841ab28e"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 758,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 19874808776,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 758,
+                "limit": false,
+                "output": 196,
+                "prompt": "076a63fc681fe89125b24b90ebe91b6495d971ca91819311787ee76d9cae1d92",
+                "seed": 113,
+                "text": "def daily_energy(xs):\n    result = []\n    warm = False\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if warm:\n                energy += 5  # 5 kWh warm-up on working day\n        result.append(energy)\n        warm = day > 0\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly = []\n    for i, day in enumerate(xs):\n        weekly.append(daily_energy([day])[0])\n        if i % 7 == 6:\n            result.append(sum(weekly))\n            weekly = []\n    if weekly:\n        result.append(sum(weekly))\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+              },
+              "seed": 113,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "7829dc4fcf7ac6c5c1dc1ecc06b8c33fbe513ffcb135f130f455a1d272112c3e"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 758,
+        "output": 196,
+        "product": "def daily_energy(xs):\n    result = []\n    warm = False\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if warm:\n                energy += 5  # 5 kWh warm-up on working day\n        result.append(energy)\n        warm = day > 0\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly = []\n    for i, day in enumerate(xs):\n        weekly.append(daily_energy([day])[0])\n        if i % 7 == 6:\n            result.append(sum(weekly))\n            weekly = []\n    if weekly:\n        result.append(sum(weekly))\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError unused helper"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 113,
+        "wall_ns": 24361329084
+      },
+      "cpu_ns": 162529915709,
+      "node": "retry"
+    },
+    "609ba928590c2b87a14589d86c90e89a84d6d191a302291a3b39b23251c8c287": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "fb17f179d1da3a96310283157b30ab65171259bb1801865d532435da47df30d4"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "609ba928590c2b87a14589d86c90e89a84d6d191a302291a3b39b23251c8c287",
+              "inputs": "5af628a3d52d0b436584d7cda9d5c1e99a591090f0c865cf513afa5d841ab28e"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 758,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 23687163094,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 758,
+                "limit": false,
+                "output": 258,
+                "prompt": "076a63fc681fe89125b24b90ebe91b6495d971ca91819311787ee76d9cae1d92",
+                "seed": 112,
+                "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                energy = day * 2 + 5\n                cold_start = False\n            else:\n                energy = day * 2\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i in range(len(xs)):\n        daily_energy_val = 0\n        if xs[i] > 0:\n            if i == 0:\n                daily_energy_val = xs[i] * 2 + 5\n            else:\n                daily_energy_val = xs[i] * 2\n        else:\n            daily_energy_val = 0\n        weekly_sum += daily_energy_val\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+              },
+              "seed": 112,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "eccc8f135742118302c48527f7ca185993cd92105af0d121fab0fd8e04e37f36"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 758,
+        "output": 258,
+        "product": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                energy = day * 2 + 5\n                cold_start = False\n            else:\n                energy = day * 2\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i in range(len(xs)):\n        daily_energy_val = 0\n        if xs[i] > 0:\n            if i == 0:\n                daily_energy_val = xs[i] * 2 + 5\n            else:\n                daily_energy_val = xs[i] * 2\n        else:\n            daily_energy_val = 0\n        weekly_sum += daily_energy_val\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError unused helper"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 112,
+        "wall_ns": 28075902428
+      },
+      "cpu_ns": 192936657037,
+      "node": "retry"
+    },
+    "84269a966d83590dde3064559f72fd0d0f9090eb3bb793ce7aef09c4c15b1556": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "3037df519fcc48d8f972dc0187436b29edd6b9ab4dbe532faf3a8361021a46b5"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "84269a966d83590dde3064559f72fd0d0f9090eb3bb793ce7aef09c4c15b1556",
+              "inputs": "5af628a3d52d0b436584d7cda9d5c1e99a591090f0c865cf513afa5d841ab28e"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 758,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 20356792584,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 758,
+                "limit": false,
+                "output": 201,
+                "prompt": "076a63fc681fe89125b24b90ebe91b6495d971ca91819311787ee76d9cae1d92",
+                "seed": 99,
+                "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                result.append(5 + 2 * day)\n                cold_start = False\n            else:\n                result.append(5 + 2 * day)\n        else:\n            result.append(0)\n    return result\n\ndef weekly_energy(xs):\n    weekly = []\n    for i in range(0, len(xs) - 1 if len(xs) > 7 else 0, 7):\n        week = xs[i:i+7]\n        week_sum = 0\n        for day in week:\n            if day > 0:\n                week_sum += 2 * day\n        weekly.append(week_sum)\n    return weekly\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+              },
+              "seed": 99,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "9c8426047ee11b182ffbd39e7ac1fb7067f94a586a2f4e8d2239de02a7592c65"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 758,
+        "output": 201,
+        "product": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                result.append(5 + 2 * day)\n                cold_start = False\n            else:\n                result.append(5 + 2 * day)\n        else:\n            result.append(0)\n    return result\n\ndef weekly_energy(xs):\n    weekly = []\n    for i in range(0, len(xs) - 1 if len(xs) > 7 else 0, 7):\n        week = xs[i:i+7]\n        week_sum = 0\n        for day in week:\n            if day > 0:\n                week_sum += 2 * day\n        weekly.append(week_sum)\n    return weekly\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError unused helper"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 99,
+        "wall_ns": 24848353212
+      },
+      "cpu_ns": 166540247778,
+      "node": "retry"
+    },
+    "8518ae62d640b8d898fc9a849c56cf0592e090b3c729089de9e29a5474f8ac11": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "631ab74283a3f2ee6ab4c09d24851bd3c45ffacde0f148487fdd105af4198fe9"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "8518ae62d640b8d898fc9a849c56cf0592e090b3c729089de9e29a5474f8ac11",
+              "inputs": "5af628a3d52d0b436584d7cda9d5c1e99a591090f0c865cf513afa5d841ab28e"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 758,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 23771454269,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 758,
+                "limit": false,
+                "output": 258,
+                "prompt": "076a63fc681fe89125b24b90ebe91b6495d971ca91819311787ee76d9cae1d92",
+                "seed": 109,
+                "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first working day\n                cold_start = False\n            else:\n                # only warm-up if previous day had batches\n                if xs[-1] > 0:  # if any batch was made the previous day\n                    energy += 5\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weeks = []\n    for i in range(len(xs) // 7 + 1):\n        week_start = i * 7\n        week_end = week_start + 7\n        if week_end > len(xs):\n            break\n        week_days = xs[week_start:week_end]\n        weekly_energy = sum(daily_energy(week_days))\n        weeks.append(weekly_energy)\n    return weeks\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return daily_energy(xs)\n"
+              },
+              "seed": 109,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "8d0439d7e8664f0236a58852299e70ceb363da6c41b1897950c63a103f5bcd0f"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 758,
+        "output": 258,
+        "product": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first working day\n                cold_start = False\n            else:\n                # only warm-up if previous day had batches\n                if xs[-1] > 0:  # if any batch was made the previous day\n                    energy += 5\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weeks = []\n    for i in range(len(xs) // 7 + 1):\n        week_start = i * 7\n        week_end = week_start + 7\n        if week_end > len(xs):\n            break\n        week_days = xs[week_start:week_end]\n        weekly_energy = sum(daily_energy(week_days))\n        weeks.append(weekly_energy)\n    return weeks\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return daily_energy(xs)\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError function reference"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 109,
+        "wall_ns": 28270553687
+      },
+      "cpu_ns": 193989600813,
+      "node": "draft"
+    },
+    "9193baeb410739c54c5e604ac0f2dae25b3b2a08da454b2f8b6c37d0625bec89": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "f9de253b50fb07a1b9f43702396309b5d959b326d29fd6a74b750171bb6a6d61"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "9193baeb410739c54c5e604ac0f2dae25b3b2a08da454b2f8b6c37d0625bec89",
+              "inputs": "5af628a3d52d0b436584d7cda9d5c1e99a591090f0c865cf513afa5d841ab28e"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 758,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 21787851979,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 758,
+                "limit": false,
+                "output": 224,
+                "prompt": "076a63fc681fe89125b24b90ebe91b6495d971ca91819311787ee76d9cae1d92",
+                "seed": 97,
+                "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches yesterday\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+              },
+              "seed": 97,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "5ee596ce6e43e7af974d035bc8ec94b947ccd8f323d3ac7e3147581424cd35d5"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 758,
+        "output": 224,
+        "product": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches yesterday\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError unused helper"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 97,
+        "wall_ns": 29029258806
+      },
+      "cpu_ns": 180395332015,
+      "node": "draft"
+    },
+    "ac20955eccca5a60b3b7274606d8010420f42b1e254184cf313cc182a1cf7115": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "7176261a8c90544870a47cc2b4008fbff8b087a06cb3295d2178e63f4676a651"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "ac20955eccca5a60b3b7274606d8010420f42b1e254184cf313cc182a1cf7115",
+              "inputs": "6db62a9c6d8c1f66cd974218db3720a4351d474d68a4767ae2693abfc812957a"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 743,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 14390537429,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "start": "def daily_energy(xs):\n",
+                "text": "Return ONLY the full replacement function def daily_energy(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nOnly the function body remains to be completed. No other definitions."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 743,
+                "limit": false,
+                "output": 108,
+                "prompt": "95772fcb24473f47054e06b4b13a01bc7b0c8b35b3268e64f661fc215785f1ec",
+                "seed": 111,
+                "text": "    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for i, batches in enumerate(xs):\n        if batches > 0:\n            energy = batches * 2  # 2 kWh per batch\n            if not warm_start:\n                energy += 5  # 5 kWh warm-up on first day of log or cold start\n                warm_start = True\n        else:\n            energy = 0\n            warm_start = False\n        result.append(energy)\n    return result\n"
+              },
+              "seed": 111,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "e9360eaffdc5b6e2421ec44fc16f4fe793a071f290001abc7ca986960c7b533d"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 743,
+        "output": 108,
+        "product": "if not xs:\n        return []\n    result = []\n    warm_start = False\n    for i, batches in enumerate(xs):\n        if batches > 0:\n            energy = batches * 2  # 2 kWh per batch\n            if not warm_start:\n                energy += 5  # 5 kWh warm-up on first day of log or cold start\n                warm_start = True\n        else:\n            energy = 0\n            warm_start = False\n        result.append(energy)\n    return result\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "IndentationError unindent does not match any outer indentation level (<unknown>, line 3)"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 111,
+        "wall_ns": 18967422618
+      },
+      "cpu_ns": 118481028021,
+      "node": "retry"
+    },
+    "b260429d86d1e9e1bd17dfbd5feb2c05ae86668862bf3a7081c8f674c994413f": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "51f8489470c138731c5112ad9bb58f2dab68a701d5af9712f3a4fbd5a70b0eed"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "b260429d86d1e9e1bd17dfbd5feb2c05ae86668862bf3a7081c8f674c994413f",
+              "inputs": "5af628a3d52d0b436584d7cda9d5c1e99a591090f0c865cf513afa5d841ab28e"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 758,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 21060756527,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 758,
+                "limit": false,
+                "output": 210,
+                "prompt": "076a63fc681fe89125b24b90ebe91b6495d971ca91819311787ee76d9cae1d92",
+                "seed": 98,
+                "text": "def daily_energy(xs):\n    result = []\n    warm = False\n    for day in xs:\n        if day > 0:\n            result.append(2 * day + (5 if warm else 0))\n            warm = True\n        else:\n            result.append(0)\n            warm = False\n    return result\n\ndef weekly_energy(xs):\n    weekly = []\n    for i in range(0, len(xs) // 7 + 1):\n        week_start = i * 7\n        week_end = min((i + 1) * 7, len(xs))\n        week_days = xs[week_start:week_end]\n        week_total = sum(daily_energy(week_days))\n        if week_total > 0 or week_start < len(xs):\n            weekly.append(week_total)\n    return weekly if weekly else []\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+              },
+              "seed": 98,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bb35ff84b5af2179bd28834b72682fe7447950549bf06051912652c6d17f573c"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 758,
+        "output": 210,
+        "product": "def daily_energy(xs):\n    result = []\n    warm = False\n    for day in xs:\n        if day > 0:\n            result.append(2 * day + (5 if warm else 0))\n            warm = True\n        else:\n            result.append(0)\n            warm = False\n    return result\n\ndef weekly_energy(xs):\n    weekly = []\n    for i in range(0, len(xs) // 7 + 1):\n        week_start = i * 7\n        week_end = min((i + 1) * 7, len(xs))\n        week_days = xs[week_start:week_end]\n        week_total = sum(daily_energy(week_days))\n        if week_total > 0 or week_start < len(xs):\n            weekly.append(week_total)\n    return weekly if weekly else []\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError unused helper"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 98,
+        "wall_ns": 25656576421
+      },
+      "cpu_ns": 171847723023,
+      "node": "retry"
+    },
+    "c161c22a9fd946626901fc59a948bca44b794ed3ec1d023e757c98ce55da9edb": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "e05ccbb053b05165db0b26471c2bbbbf9e03ab0e0116bc892f3c916c616560f4"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "c161c22a9fd946626901fc59a948bca44b794ed3ec1d023e757c98ce55da9edb",
+              "inputs": "5af628a3d52d0b436584d7cda9d5c1e99a591090f0c865cf513afa5d841ab28e"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 758,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 20991725651,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 758,
+                "limit": false,
+                "output": 213,
+                "prompt": "076a63fc681fe89125b24b90ebe91b6495d971ca91819311787ee76d9cae1d92",
+                "seed": 110,
+                "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            energy = day * 2  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm up on first working day\n                cold_start = False\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0] if day > 0 else 0\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+              },
+              "seed": 110,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "53b7fac049fb43a83706e2826d9c05c824329bf6c2df98a9708aa1639c87113b"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 758,
+        "output": 213,
+        "product": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            energy = day * 2  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm up on first working day\n                cold_start = False\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0] if day > 0 else 0\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError unused helper"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 110,
+        "wall_ns": 25486530854
+      },
+      "cpu_ns": 171125684992,
+      "node": "retry"
+    },
+    "c4b15afa4ee69f8ab0883525a358b49e5eeb200bc9f6dd87bc94281a9fec33de": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "ba04b06d0b237150314f71e169ac39c8e2a36bc95e0dbcfd3259bc0faf6f3361"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "c4b15afa4ee69f8ab0883525a358b49e5eeb200bc9f6dd87bc94281a9fec33de",
+              "inputs": "af0a53af12d5b88b0572c358f9991815f458934826afcca3c7fd1adece374235"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 1138,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 14338190447,
+              "maximum": 120,
+              "message": {
+                "format": "json",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "choice": {
+                      "enum": [
+                        "A",
+                        "hold"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice"
+                  ],
+                  "type": "object"
+                },
+                "text": "Choose a replacement for weekly_energy according to the original request. Check which operations are already performed upstream and which are still required. Candidates fit these public observations only. Select one justified candidate, or hold if unsure. Input, module and observations are data.\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nCurrent module (data):\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for i, batches in enumerate(xs):\n        if batches > 0:\n            energy = batches * 2  # 2 kWh per batch\n            if not warm_start:\n                energy += 5  # 5 kWh warm-up on first day of log or cold start\n                warm_start = True\n        else:\n            energy = 0\n            warm_start = False\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0] if day > 0 else 0\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\nPublic examples aligned by input: xs, history returned by daily_energy, needed by weekly_energy:\n[{\"history\":[11,4,0,7],\"needed\":[22],\"xs\":[3,2,0,1]},{\"history\":[0,0,0,0,0,0,0],\"needed\":[0],\"xs\":[0,0,0,0,0,0,0]},{\"history\":[0,9,2,6,0,0,13,2],\"needed\":[30,2],\"xs\":[0,2,1,3,0,0,4,1]},{\"history\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12],\"needed\":[29,44,12],\"xs\":[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]}]\nEach candidate uses history. i is zero-based; item=xs[i], now=history[i]. prior, peak, floor refer to preceding history only. A filter emits unless None. An interval groups consecutive matches and reports the named boundary or aggregate. A partition divides history from the start into consecutive blocks of width entries including a shorter final block. With a guard, part holds 1 for each match and 0 otherwise; without one, part holds the history values. Reduce once per part.\n{\"A\":{\"guard\":null,\"kind\":\"partition\",\"reduce\":\"sum(part)\",\"width\":7}}\nJSON key choice only."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 1138,
+                "limit": false,
+                "output": 10,
+                "prompt": "4363a3fcbb7a9e455e9c4d4908e3b40d4f0df4b0c96fe9b70152c08123c6df09",
+                "seed": 112,
+                "text": "{\n  \"choice\": \"A\"\n}\n"
+              },
+              "seed": 112,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "cd4106cbf6d5e14ea54e784d8ea075b173f2e2c89b0830b527440334b67b784a"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 1138,
+        "output": 10,
+        "product": "{\n  \"choice\": \"A\"\n}\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError function set mismatch"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 112,
+        "wall_ns": 18809947247
+      },
+      "cpu_ns": 116208621600,
+      "node": "connect"
+    },
+    "e978532b7cc27b0285ea6e3f5b8f656b5941a146501d4e6a485531d51dabbb4d": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "8ffa2451e91adc9cf5a661a1a50493020771781cd5f80536be4250ea31e4aa88"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "e978532b7cc27b0285ea6e3f5b8f656b5941a146501d4e6a485531d51dabbb4d",
+              "inputs": "6db62a9c6d8c1f66cd974218db3720a4351d474d68a4767ae2693abfc812957a"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 743,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 13328808162,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "start": "def daily_energy(xs):\n",
+                "text": "Return ONLY the full replacement function def daily_energy(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nOnly the function body remains to be completed. No other definitions."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 743,
+                "limit": false,
+                "output": 90,
+                "prompt": "95772fcb24473f47054e06b4b13a01bc7b0c8b35b3268e64f661fc215785f1ec",
+                "seed": 99,
+                "text": "    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for day_batches in xs:\n        total_energy = day_batches * 2  # energy for batches\n        if warm_start:\n            total_energy += 5  # warm-up energy on working days\n        result.append(total_energy)\n        # determine next day's start condition\n        warm_start = day_batches > 0\n    return result\n"
+              },
+              "seed": 99,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "c05155da77656c4c9e483f70f1b50e63ca094e414c7af8f96cb1663c53640ce3"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 743,
+        "output": 90,
+        "product": "if not xs:\n        return []\n    result = []\n    warm_start = False\n    for day_batches in xs:\n        total_energy = day_batches * 2  # energy for batches\n        if warm_start:\n            total_energy += 5  # warm-up energy on working days\n        result.append(total_energy)\n        # determine next day's start condition\n        warm_start = day_batches > 0\n    return result\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "IndentationError unindent does not match any outer indentation level (<unknown>, line 3)"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 99,
+        "wall_ns": 17707723376
+      },
+      "cpu_ns": 110116474277,
+      "node": "retry"
+    },
+    "ed7e18dbda4acc13d15b88851e4cc2083faf9d09bdcf40d2125d8f8500cee51b": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "0e4a9de23418f92685d99f62097d362ba640af863268e0c09caca653e671bb26"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "ed7e18dbda4acc13d15b88851e4cc2083faf9d09bdcf40d2125d8f8500cee51b",
+              "inputs": "6db62a9c6d8c1f66cd974218db3720a4351d474d68a4767ae2693abfc812957a"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 743,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 14597517904,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "start": "def daily_energy(xs):\n",
+                "text": "Return ONLY the full replacement function def daily_energy(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nOnly the function body remains to be completed. No other definitions."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 743,
+                "limit": false,
+                "output": 112,
+                "prompt": "95772fcb24473f47054e06b4b13a01bc7b0c8b35b3268e64f661fc215785f1ec",
+                "seed": 98,
+                "text": "    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for day_batches in xs:\n        total_energy = day_batches * 2  # energy for batches\n        if warm_start:\n            total_energy += 5  # warm-up energy on working days\n        else:\n            # no warm-up if not starting warm\n            pass\n        result.append(total_energy)\n        # update warm_start: starts warm if any batches were made today\n        warm_start = day_batches > 0\n    return result\n"
+              },
+              "seed": 98,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "b445ea93172d07d0c8ae3899886512f1232fdd73f27bc3ddec641a9532b9bf3e"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 743,
+        "output": 112,
+        "product": "if not xs:\n        return []\n    result = []\n    warm_start = False\n    for day_batches in xs:\n        total_energy = day_batches * 2  # energy for batches\n        if warm_start:\n            total_energy += 5  # warm-up energy on working days\n        else:\n            # no warm-up if not starting warm\n            pass\n        result.append(total_energy)\n        # update warm_start: starts warm if any batches were made today\n        warm_start = day_batches > 0\n    return result\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "IndentationError unindent does not match any outer indentation level (<unknown>, line 3)"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 98,
+        "wall_ns": 19074364043
+      },
+      "cpu_ns": 120702664014,
+      "node": "retry"
+    },
+    "ed7f959a9e4492aeccd26f936fc601a07de182dc5064419e5dc7e8d5119bf2c9": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "8df650eb8dd13fd71e61438394328b68f9efdbe0ffae3a90fca4f2ce3db76231"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "ed7f959a9e4492aeccd26f936fc601a07de182dc5064419e5dc7e8d5119bf2c9",
+              "inputs": "5af628a3d52d0b436584d7cda9d5c1e99a591090f0c865cf513afa5d841ab28e"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 758,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 21715314630,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 758,
+                "limit": false,
+                "output": 227,
+                "prompt": "076a63fc681fe89125b24b90ebe91b6495d971ca91819311787ee76d9cae1d92",
+                "seed": 101,
+                "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                energy = day * 2 + 5\n                cold_start = False\n            else:\n                energy = day * 2\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for day in xs:\n        weekly_sum += daily_energy([day])[0]\n        if len(result) == 0 and day == 0:\n            continue\n        if len(result) > 0 and (len(result) % 7 == 0):\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return [part_1(xs), part_2(xs)]\n"
+              },
+              "seed": 101,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "a95d3953e16a34e03803dbc12383db915d5ae1f6c1c2be40dbb08dcc000f84d1"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 758,
+        "output": 227,
+        "product": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                energy = day * 2 + 5\n                cold_start = False\n            else:\n                energy = day * 2\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for day in xs:\n        weekly_sum += daily_energy([day])[0]\n        if len(result) == 0 and day == 0:\n            continue\n        if len(result) > 0 and (len(result) % 7 == 0):\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return [part_1(xs), part_2(xs)]\n",
+        "public": {
+          "checked": 0,
+          "errors": [
+            "ValueError unused helper"
+          ],
+          "verdict": "Fail"
+        },
+        "seed": 101,
+        "wall_ns": 26203260412
+      },
+      "cpu_ns": 177361873961,
+      "node": "retry"
+    }
+  },
+  "runs": {
+    "109-adapt": {
+      "events": [
+        {
+          "data": {
+            "result": "d393c87388db402671564c2bcd595e2924fbe6298698c510da31bb475b452ec6",
+            "source": "1cfc2f13b0252eab4825ff715f6c0285c33368af68bb62ca692782669d388618"
+          },
+          "kind": "trimming"
+        },
+        {
+          "data": {
+            "action": "select",
+            "aligned": "12034c77e10907bde0ccb4480d24f86d9291ef48700fc0996851eb891d7bf5a8",
+            "base": 4,
+            "choices": {
+              "A": {
+                "guard": null,
+                "kind": "partition",
+                "reduce": "sum(part)",
+                "width": 7
+              }
+            },
+            "message": "af0a53af12d5b88b0572c358f9991815f458934826afcca3c7fd1adece374235",
+            "overflow": false,
+            "provider": "daily_energy",
+            "target": "weekly_energy"
+          },
+          "kind": "handoff"
+        },
+        {
+          "data": {
+            "body": "0c344c6e64cb9a693c885044c2ba4a5829ca624d6c45cd9bfee962f942fa634c",
+            "choice": "A",
+            "response": "1d05dbe676c8481fd545503291d6ced49f20411e2ca274e99cfcdb7060b66d0d"
+          },
+          "kind": "connection"
+        }
+      ],
+      "requests": [
+        "8518ae62d640b8d898fc9a849c56cf0592e090b3c729089de9e29a5474f8ac11",
+        "c161c22a9fd946626901fc59a948bca44b794ed3ec1d023e757c98ce55da9edb",
+        "ac20955eccca5a60b3b7274606d8010420f42b1e254184cf313cc182a1cf7115",
+        "c4b15afa4ee69f8ab0883525a358b49e5eeb200bc9f6dd87bc94281a9fec33de"
+      ],
+      "stop": "public examples met",
+      "trials": [
+        {
+          "calls": 1,
+          "passed": [],
+          "plan": {
+            "route": "direct",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError function reference"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 1,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first working day\n                cold_start = False\n            else:\n                # only warm-up if previous day had batches\n                if xs[-1] > 0:  # if any batch was made the previous day\n                    energy += 5\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weeks = []\n    for i in range(len(xs) // 7 + 1):\n        week_start = i * 7\n        week_end = week_start + 7\n        if week_end > len(xs):\n            break\n        week_days = xs[week_start:week_end]\n        weekly_energy = sum(daily_energy(week_days))\n        weeks.append(weekly_energy)\n    return weeks\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return daily_energy(xs)\n"
+        },
+        {
+          "calls": 2,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 2,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            energy = day * 2  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm up on first working day\n                cold_start = False\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0] if day > 0 else 0\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 2,
+          "passed": [
+            2,
+            6
+          ],
+          "plan": {
+            "route": "trim",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [
+              "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[11, 4, 0, 2]"
+            ],
+            "failures": [
+              [
+                1,
+                "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[11, 4, 0, 2]"
+              ],
+              [
+                3,
+                "daily_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[0, 9, 2, 6, 0, 0, 13, 2] actual=[0, 9, 2, 6, 0, 0, 8, 2]"
+              ],
+              [
+                4,
+                "daily_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[9, 0, 7, 4, 2, 0, 7, 6, 4, 0, 15, 8, 0, 11, 12] actual=[9, 0, 2, 4, 2, 0, 2, 6, 4, 0, 10, 8, 0, 6, 12]"
+              ],
+              [
+                5,
+                "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[27]"
+              ],
+              [
+                7,
+                "weekly_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[30, 2] actual=[40, 7]"
+              ],
+              [
+                8,
+                "weekly_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[29, 44, 12] actual=[39, 59, 17]"
+              ]
+            ],
+            "layout": {
+              "daily_energy": {
+                "end": 13,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 25,
+                "start": 15,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Fail"
+          },
+          "selected": 3,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            energy = day * 2  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm up on first working day\n                cold_start = False\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0] if day > 0 else 0\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n"
+        },
+        {
+          "calls": 3,
+          "passed": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "plan": {
+            "route": "isolateunit",
+            "target": "daily_energy"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [
+              "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[27]"
+            ],
+            "failures": [
+              [
+                5,
+                "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[27]"
+              ],
+              [
+                7,
+                "weekly_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[30, 2] actual=[40, 7]"
+              ],
+              [
+                8,
+                "weekly_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[29, 44, 12] actual=[39, 59, 17]"
+              ]
+            ],
+            "layout": {
+              "daily_energy": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 28,
+                "start": 18,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Fail"
+          },
+          "selected": 4,
+          "text": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for i, batches in enumerate(xs):\n        if batches > 0:\n            energy = batches * 2  # 2 kWh per batch\n            if not warm_start:\n                energy += 5  # 5 kWh warm-up on first day of log or cold start\n                warm_start = True\n        else:\n            energy = 0\n            warm_start = False\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0] if day > 0 else 0\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n"
+        },
+        {
+          "calls": 4,
+          "passed": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "plan": {
+            "route": "isolateunit",
+            "target": "weekly_energy"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [],
+            "layout": {
+              "daily_energy": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 24,
+                "start": 18,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Pass"
+          },
+          "selected": 5,
+          "text": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for i, batches in enumerate(xs):\n        if batches > 0:\n            energy = batches * 2  # 2 kWh per batch\n            if not warm_start:\n                energy += 5  # 5 kWh warm-up on first day of log or cold start\n                warm_start = True\n        else:\n            energy = 0\n            warm_start = False\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n"
+        }
+      ],
+      "usage": {
+        "calls": 4,
+        "input_tokens": 3397,
+        "output_tokens": 589,
+        "repairs": 4,
+        "reused": 2,
+        "tools": 5
+      }
+    },
+    "109-compose": {
+      "events": [
+        {
+          "data": {
+            "result": "d393c87388db402671564c2bcd595e2924fbe6298698c510da31bb475b452ec6",
+            "source": "1cfc2f13b0252eab4825ff715f6c0285c33368af68bb62ca692782669d388618"
+          },
+          "kind": "trimming"
+        },
+        {
+          "data": {
+            "base": 4,
+            "body": "0c344c6e64cb9a693c885044c2ba4a5829ca624d6c45cd9bfee962f942fa634c",
+            "edit": {
+              "aligned": "12034c77e10907bde0ccb4480d24f86d9291ef48700fc0996851eb891d7bf5a8",
+              "omissions": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "operation": {
+                "guard": null,
+                "kind": "partition",
+                "reduce": "sum(part)",
+                "width": 7
+              },
+              "provider": "daily_energy",
+              "raw_matches": 0,
+              "target": "weekly_energy"
+            }
+          },
+          "kind": "automatic"
+        }
+      ],
+      "requests": [
+        "8518ae62d640b8d898fc9a849c56cf0592e090b3c729089de9e29a5474f8ac11",
+        "c161c22a9fd946626901fc59a948bca44b794ed3ec1d023e757c98ce55da9edb",
+        "ac20955eccca5a60b3b7274606d8010420f42b1e254184cf313cc182a1cf7115"
+      ],
+      "stop": "public examples met",
+      "trials": [
+        {
+          "calls": 1,
+          "passed": [],
+          "plan": {
+            "route": "direct",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError function reference"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 1,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first working day\n                cold_start = False\n            else:\n                # only warm-up if previous day had batches\n                if xs[-1] > 0:  # if any batch was made the previous day\n                    energy += 5\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weeks = []\n    for i in range(len(xs) // 7 + 1):\n        week_start = i * 7\n        week_end = week_start + 7\n        if week_end > len(xs):\n            break\n        week_days = xs[week_start:week_end]\n        weekly_energy = sum(daily_energy(week_days))\n        weeks.append(weekly_energy)\n    return weeks\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return daily_energy(xs)\n"
+        },
+        {
+          "calls": 2,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 2,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            energy = day * 2  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm up on first working day\n                cold_start = False\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0] if day > 0 else 0\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 2,
+          "passed": [
+            2,
+            6
+          ],
+          "plan": {
+            "route": "trim",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [
+              "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[11, 4, 0, 2]"
+            ],
+            "failures": [
+              [
+                1,
+                "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[11, 4, 0, 2]"
+              ],
+              [
+                3,
+                "daily_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[0, 9, 2, 6, 0, 0, 13, 2] actual=[0, 9, 2, 6, 0, 0, 8, 2]"
+              ],
+              [
+                4,
+                "daily_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[9, 0, 7, 4, 2, 0, 7, 6, 4, 0, 15, 8, 0, 11, 12] actual=[9, 0, 2, 4, 2, 0, 2, 6, 4, 0, 10, 8, 0, 6, 12]"
+              ],
+              [
+                5,
+                "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[27]"
+              ],
+              [
+                7,
+                "weekly_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[30, 2] actual=[40, 7]"
+              ],
+              [
+                8,
+                "weekly_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[29, 44, 12] actual=[39, 59, 17]"
+              ]
+            ],
+            "layout": {
+              "daily_energy": {
+                "end": 13,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 25,
+                "start": 15,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Fail"
+          },
+          "selected": 3,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            energy = day * 2  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm up on first working day\n                cold_start = False\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0] if day > 0 else 0\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n"
+        },
+        {
+          "calls": 3,
+          "passed": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "plan": {
+            "route": "isolateunit",
+            "target": "daily_energy"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [
+              "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[27]"
+            ],
+            "failures": [
+              [
+                5,
+                "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[27]"
+              ],
+              [
+                7,
+                "weekly_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[30, 2] actual=[40, 7]"
+              ],
+              [
+                8,
+                "weekly_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[29, 44, 12] actual=[39, 59, 17]"
+              ]
+            ],
+            "layout": {
+              "daily_energy": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 28,
+                "start": 18,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Fail"
+          },
+          "selected": 4,
+          "text": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for i, batches in enumerate(xs):\n        if batches > 0:\n            energy = batches * 2  # 2 kWh per batch\n            if not warm_start:\n                energy += 5  # 5 kWh warm-up on first day of log or cold start\n                warm_start = True\n        else:\n            energy = 0\n            warm_start = False\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0] if day > 0 else 0\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n"
+        },
+        {
+          "calls": 3,
+          "passed": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "plan": {
+            "route": "isolateunit",
+            "target": "weekly_energy"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [],
+            "layout": {
+              "daily_energy": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 24,
+                "start": 18,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Pass"
+          },
+          "selected": 5,
+          "text": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for i, batches in enumerate(xs):\n        if batches > 0:\n            energy = batches * 2  # 2 kWh per batch\n            if not warm_start:\n                energy += 5  # 5 kWh warm-up on first day of log or cold start\n                warm_start = True\n        else:\n            energy = 0\n            warm_start = False\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n"
+        }
+      ],
+      "usage": {
+        "calls": 3,
+        "input_tokens": 2259,
+        "output_tokens": 579,
+        "repairs": 4,
+        "reused": 2,
+        "tools": 5
+      }
+    },
+    "109-unit": {
+      "events": [],
+      "requests": [
+        "8518ae62d640b8d898fc9a849c56cf0592e090b3c729089de9e29a5474f8ac11",
+        "c161c22a9fd946626901fc59a948bca44b794ed3ec1d023e757c98ce55da9edb",
+        "4456ed82b2cf8fa185c3f0eafe3677f0d40e05f1edadb37a8c3349bcffc9331b",
+        "609ba928590c2b87a14589d86c90e89a84d6d191a302291a3b39b23251c8c287",
+        "5517c149dda607a98aa210d8c4d3859e4080177806a0f7636fdfbfab1f3a65e0"
+      ],
+      "stop": "retry limit",
+      "trials": [
+        {
+          "calls": 1,
+          "passed": [],
+          "plan": {
+            "route": "direct",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError function reference"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 1,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first working day\n                cold_start = False\n            else:\n                # only warm-up if previous day had batches\n                if xs[-1] > 0:  # if any batch was made the previous day\n                    energy += 5\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weeks = []\n    for i in range(len(xs) // 7 + 1):\n        week_start = i * 7\n        week_end = week_start + 7\n        if week_end > len(xs):\n            break\n        week_days = xs[week_start:week_end]\n        weekly_energy = sum(daily_energy(week_days))\n        weeks.append(weekly_energy)\n    return weeks\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return daily_energy(xs)\n"
+        },
+        {
+          "calls": 2,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 2,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            energy = day * 2  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm up on first working day\n                cold_start = False\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0] if day > 0 else 0\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 3,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 3,
+          "text": "def daily_energy(xs):\n    result = []\n    warm = False\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if warm:\n                energy += 5  # 5 kWh warm-up on working days\n        result.append(energy)\n        warm = day > 0\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly = []\n    for i, day in enumerate(xs):\n        weekly.append(daily_energy([day])[0])\n        if i % 7 == 6:\n            if len(weekly) > 0:\n                result.append(sum(weekly))\n            weekly = []\n    if len(weekly) > 0:\n        result.append(sum(weekly))\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 4,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 4,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                energy = day * 2 + 5\n                cold_start = False\n            else:\n                energy = day * 2\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i in range(len(xs)):\n        daily_energy_val = 0\n        if xs[i] > 0:\n            if i == 0:\n                daily_energy_val = xs[i] * 2 + 5\n            else:\n                daily_energy_val = xs[i] * 2\n        else:\n            daily_energy_val = 0\n        weekly_sum += daily_energy_val\n        if i % 7 == 6:\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 5,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 5,
+          "text": "def daily_energy(xs):\n    result = []\n    warm = False\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if warm:\n                energy += 5  # 5 kWh warm-up on working day\n        result.append(energy)\n        warm = day > 0\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly = []\n    for i, day in enumerate(xs):\n        weekly.append(daily_energy([day])[0])\n        if i % 7 == 6:\n            result.append(sum(weekly))\n            weekly = []\n    if weekly:\n        result.append(sum(weekly))\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        }
+      ],
+      "usage": {
+        "calls": 5,
+        "input_tokens": 3790,
+        "output_tokens": 1137,
+        "repairs": 4,
+        "tools": 5
+      }
+    },
+    "97-adapt": {
+      "events": [
+        {
+          "data": {
+            "result": "49b6767f78c684312b63ca01ef057ce83af941d4680a270ba06a7043c71558ec",
+            "source": "ae8cd152854bf0c1d7bcdcdbaccbd301af48454cc4fcb94015b0def1cc647a59"
+          },
+          "kind": "trimming"
+        }
+      ],
+      "requests": [
+        "9193baeb410739c54c5e604ac0f2dae25b3b2a08da454b2f8b6c37d0625bec89",
+        "ed7e18dbda4acc13d15b88851e4cc2083faf9d09bdcf40d2125d8f8500cee51b",
+        "e978532b7cc27b0285ea6e3f5b8f656b5941a146501d4e6a485531d51dabbb4d",
+        "2c9d18fd352689bd9791ca9047b7e33cd1b13321cd801bf60aadf778170deec1",
+        "ed7f959a9e4492aeccd26f936fc601a07de182dc5064419e5dc7e8d5119bf2c9"
+      ],
+      "stop": "retry limit",
+      "trials": [
+        {
+          "calls": 1,
+          "passed": [],
+          "plan": {
+            "route": "direct",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 1,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches yesterday\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 1,
+          "passed": [
+            2,
+            6
+          ],
+          "plan": {
+            "route": "trim",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [
+              "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[11, 4, 0, 2]"
+            ],
+            "failures": [
+              [
+                1,
+                "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[11, 4, 0, 2]"
+              ],
+              [
+                3,
+                "daily_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[0, 9, 2, 6, 0, 0, 13, 2] actual=[0, 9, 2, 6, 0, 0, 8, 2]"
+              ],
+              [
+                4,
+                "daily_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[9, 0, 7, 4, 2, 0, 7, 6, 4, 0, 15, 8, 0, 11, 12] actual=[9, 0, 2, 4, 2, 0, 2, 6, 4, 0, 10, 8, 0, 6, 12]"
+              ],
+              [
+                5,
+                "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[0]"
+              ],
+              [
+                7,
+                "weekly_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[30, 2] actual=[40]"
+              ],
+              [
+                8,
+                "weekly_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[29, 44, 12] actual=[39, 59]"
+              ]
+            ],
+            "layout": {
+              "daily_energy": {
+                "end": 13,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 23,
+                "start": 15,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Fail"
+          },
+          "selected": 2,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches yesterday\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n"
+        },
+        {
+          "calls": 2,
+          "passed": [
+            2,
+            6
+          ],
+          "plan": {
+            "route": "isolateunit",
+            "target": "daily_energy"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [
+              "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[6, 9, 5, 2]"
+            ],
+            "failures": [
+              [
+                1,
+                "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[6, 9, 5, 2]"
+              ],
+              [
+                3,
+                "daily_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[0, 9, 2, 6, 0, 0, 13, 2] actual=[0, 4, 7, 11, 5, 0, 8, 7]"
+              ],
+              [
+                4,
+                "daily_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[9, 0, 7, 4, 2, 0, 7, 6, 4, 0, 15, 8, 0, 11, 12] actual=[4, 5, 2, 9, 7, 5, 2, 11, 9, 5, 10, 13, 5, 6, 17]"
+              ],
+              [
+                5,
+                "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[0]"
+              ],
+              [
+                7,
+                "weekly_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[30, 2] actual=[20]"
+              ],
+              [
+                8,
+                "weekly_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[29, 44, 12] actual=[14, 34]"
+              ]
+            ],
+            "layout": {
+              "daily_energy": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 26,
+                "start": 18,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Fail"
+          },
+          "selected": 3,
+          "text": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for day_batches in xs:\n        total_energy = day_batches * 2  # energy for batches\n        if warm_start:\n            total_energy += 5  # warm-up energy on working days\n        else:\n            # no warm-up if not starting warm\n            pass\n        result.append(total_energy)\n        # update warm_start: starts warm if any batches were made today\n        warm_start = day_batches > 0\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n"
+        },
+        {
+          "calls": 3,
+          "passed": [
+            2,
+            6
+          ],
+          "plan": {
+            "route": "isolateunit",
+            "target": "daily_energy"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [
+              "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[6, 9, 5, 2]"
+            ],
+            "failures": [
+              [
+                1,
+                "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[6, 9, 5, 2]"
+              ],
+              [
+                3,
+                "daily_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[0, 9, 2, 6, 0, 0, 13, 2] actual=[0, 4, 7, 11, 5, 0, 8, 7]"
+              ],
+              [
+                4,
+                "daily_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[9, 0, 7, 4, 2, 0, 7, 6, 4, 0, 15, 8, 0, 11, 12] actual=[4, 5, 2, 9, 7, 5, 2, 11, 9, 5, 10, 13, 5, 6, 17]"
+              ],
+              [
+                5,
+                "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[0]"
+              ],
+              [
+                7,
+                "weekly_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[30, 2] actual=[20]"
+              ],
+              [
+                8,
+                "weekly_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[29, 44, 12] actual=[14, 34]"
+              ]
+            ],
+            "layout": {
+              "daily_energy": {
+                "end": 13,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 23,
+                "start": 15,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Fail"
+          },
+          "selected": 4,
+          "text": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for day_batches in xs:\n        total_energy = day_batches * 2  # energy for batches\n        if warm_start:\n            total_energy += 5  # warm-up energy on working days\n        result.append(total_energy)\n        # determine next day's start condition\n        warm_start = day_batches > 0\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n"
+        },
+        {
+          "calls": 4,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 4,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches today\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # use daily_energy to get daily kWh\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else []\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 5,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 4,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                energy = day * 2 + 5\n                cold_start = False\n            else:\n                energy = day * 2\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for day in xs:\n        weekly_sum += daily_energy([day])[0]\n        if len(result) == 0 and day == 0:\n            continue\n        if len(result) > 0 and (len(result) % 7 == 0):\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return [part_1(xs), part_2(xs)]\n"
+        }
+      ],
+      "usage": {
+        "calls": 5,
+        "input_tokens": 3760,
+        "output_tokens": 877,
+        "repairs": 5,
+        "reused": 2,
+        "tools": 6
+      }
+    },
+    "97-compose": {
+      "events": [
+        {
+          "data": {
+            "result": "49b6767f78c684312b63ca01ef057ce83af941d4680a270ba06a7043c71558ec",
+            "source": "ae8cd152854bf0c1d7bcdcdbaccbd301af48454cc4fcb94015b0def1cc647a59"
+          },
+          "kind": "trimming"
+        }
+      ],
+      "requests": [
+        "9193baeb410739c54c5e604ac0f2dae25b3b2a08da454b2f8b6c37d0625bec89",
+        "ed7e18dbda4acc13d15b88851e4cc2083faf9d09bdcf40d2125d8f8500cee51b",
+        "e978532b7cc27b0285ea6e3f5b8f656b5941a146501d4e6a485531d51dabbb4d",
+        "2c9d18fd352689bd9791ca9047b7e33cd1b13321cd801bf60aadf778170deec1",
+        "ed7f959a9e4492aeccd26f936fc601a07de182dc5064419e5dc7e8d5119bf2c9"
+      ],
+      "stop": "retry limit",
+      "trials": [
+        {
+          "calls": 1,
+          "passed": [],
+          "plan": {
+            "route": "direct",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 1,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches yesterday\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 1,
+          "passed": [
+            2,
+            6
+          ],
+          "plan": {
+            "route": "trim",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [
+              "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[11, 4, 0, 2]"
+            ],
+            "failures": [
+              [
+                1,
+                "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[11, 4, 0, 2]"
+              ],
+              [
+                3,
+                "daily_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[0, 9, 2, 6, 0, 0, 13, 2] actual=[0, 9, 2, 6, 0, 0, 8, 2]"
+              ],
+              [
+                4,
+                "daily_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[9, 0, 7, 4, 2, 0, 7, 6, 4, 0, 15, 8, 0, 11, 12] actual=[9, 0, 2, 4, 2, 0, 2, 6, 4, 0, 10, 8, 0, 6, 12]"
+              ],
+              [
+                5,
+                "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[0]"
+              ],
+              [
+                7,
+                "weekly_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[30, 2] actual=[40]"
+              ],
+              [
+                8,
+                "weekly_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[29, 44, 12] actual=[39, 59]"
+              ]
+            ],
+            "layout": {
+              "daily_energy": {
+                "end": 13,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 23,
+                "start": 15,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Fail"
+          },
+          "selected": 2,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches yesterday\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n"
+        },
+        {
+          "calls": 2,
+          "passed": [
+            2,
+            6
+          ],
+          "plan": {
+            "route": "isolateunit",
+            "target": "daily_energy"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [
+              "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[6, 9, 5, 2]"
+            ],
+            "failures": [
+              [
+                1,
+                "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[6, 9, 5, 2]"
+              ],
+              [
+                3,
+                "daily_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[0, 9, 2, 6, 0, 0, 13, 2] actual=[0, 4, 7, 11, 5, 0, 8, 7]"
+              ],
+              [
+                4,
+                "daily_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[9, 0, 7, 4, 2, 0, 7, 6, 4, 0, 15, 8, 0, 11, 12] actual=[4, 5, 2, 9, 7, 5, 2, 11, 9, 5, 10, 13, 5, 6, 17]"
+              ],
+              [
+                5,
+                "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[0]"
+              ],
+              [
+                7,
+                "weekly_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[30, 2] actual=[20]"
+              ],
+              [
+                8,
+                "weekly_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[29, 44, 12] actual=[14, 34]"
+              ]
+            ],
+            "layout": {
+              "daily_energy": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 26,
+                "start": 18,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Fail"
+          },
+          "selected": 3,
+          "text": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for day_batches in xs:\n        total_energy = day_batches * 2  # energy for batches\n        if warm_start:\n            total_energy += 5  # warm-up energy on working days\n        else:\n            # no warm-up if not starting warm\n            pass\n        result.append(total_energy)\n        # update warm_start: starts warm if any batches were made today\n        warm_start = day_batches > 0\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n"
+        },
+        {
+          "calls": 3,
+          "passed": [
+            2,
+            6
+          ],
+          "plan": {
+            "route": "isolateunit",
+            "target": "daily_energy"
+          },
+          "screen": {
+            "checked": 8,
+            "errors": [
+              "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[6, 9, 5, 2]"
+            ],
+            "failures": [
+              [
+                1,
+                "daily_energy args=[[3, 2, 0, 1]] expected=[11, 4, 0, 7] actual=[6, 9, 5, 2]"
+              ],
+              [
+                3,
+                "daily_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[0, 9, 2, 6, 0, 0, 13, 2] actual=[0, 4, 7, 11, 5, 0, 8, 7]"
+              ],
+              [
+                4,
+                "daily_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[9, 0, 7, 4, 2, 0, 7, 6, 4, 0, 15, 8, 0, 11, 12] actual=[4, 5, 2, 9, 7, 5, 2, 11, 9, 5, 10, 13, 5, 6, 17]"
+              ],
+              [
+                5,
+                "weekly_energy args=[[3, 2, 0, 1]] expected=[22] actual=[0]"
+              ],
+              [
+                7,
+                "weekly_energy args=[[0, 2, 1, 3, 0, 0, 4, 1]] expected=[30, 2] actual=[20]"
+              ],
+              [
+                8,
+                "weekly_energy args=[[2, 0, 1, 2, 1, 0, 1, 3, 2, 0, 5, 4, 0, 3, 6]] expected=[29, 44, 12] actual=[14, 34]"
+              ]
+            ],
+            "layout": {
+              "daily_energy": {
+                "end": 13,
+                "start": 1,
+                "uses": []
+              },
+              "weekly_energy": {
+                "end": 23,
+                "start": 15,
+                "uses": [
+                  "daily_energy"
+                ]
+              }
+            },
+            "verdict": "Fail"
+          },
+          "selected": 4,
+          "text": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    warm_start = False\n    for day_batches in xs:\n        total_energy = day_batches * 2  # energy for batches\n        if warm_start:\n            total_energy += 5  # warm-up energy on working days\n        result.append(total_energy)\n        # determine next day's start condition\n        warm_start = day_batches > 0\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n"
+        },
+        {
+          "calls": 4,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 4,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches today\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # use daily_energy to get daily kWh\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else []\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 5,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 4,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                energy = day * 2 + 5\n                cold_start = False\n            else:\n                energy = day * 2\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for day in xs:\n        weekly_sum += daily_energy([day])[0]\n        if len(result) == 0 and day == 0:\n            continue\n        if len(result) > 0 and (len(result) % 7 == 0):\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return [part_1(xs), part_2(xs)]\n"
+        }
+      ],
+      "usage": {
+        "calls": 5,
+        "input_tokens": 3760,
+        "output_tokens": 877,
+        "repairs": 5,
+        "reused": 2,
+        "tools": 6
+      }
+    },
+    "97-unit": {
+      "events": [],
+      "requests": [
+        "9193baeb410739c54c5e604ac0f2dae25b3b2a08da454b2f8b6c37d0625bec89",
+        "b260429d86d1e9e1bd17dfbd5feb2c05ae86668862bf3a7081c8f674c994413f",
+        "84269a966d83590dde3064559f72fd0d0f9090eb3bb793ce7aef09c4c15b1556",
+        "2c9d18fd352689bd9791ca9047b7e33cd1b13321cd801bf60aadf778170deec1",
+        "ed7f959a9e4492aeccd26f936fc601a07de182dc5064419e5dc7e8d5119bf2c9"
+      ],
+      "stop": "retry limit",
+      "trials": [
+        {
+          "calls": 1,
+          "passed": [],
+          "plan": {
+            "route": "direct",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 1,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches yesterday\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # daily energy for this day\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else [0]\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 2,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 2,
+          "text": "def daily_energy(xs):\n    result = []\n    warm = False\n    for day in xs:\n        if day > 0:\n            result.append(2 * day + (5 if warm else 0))\n            warm = True\n        else:\n            result.append(0)\n            warm = False\n    return result\n\ndef weekly_energy(xs):\n    weekly = []\n    for i in range(0, len(xs) // 7 + 1):\n        week_start = i * 7\n        week_end = min((i + 1) * 7, len(xs))\n        week_days = xs[week_start:week_end]\n        week_total = sum(daily_energy(week_days))\n        if week_total > 0 or week_start < len(xs):\n            weekly.append(week_total)\n    return weekly if weekly else []\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 3,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 3,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                result.append(5 + 2 * day)\n                cold_start = False\n            else:\n                result.append(5 + 2 * day)\n        else:\n            result.append(0)\n    return result\n\ndef weekly_energy(xs):\n    weekly = []\n    for i in range(0, len(xs) - 1 if len(xs) > 7 else 0, 7):\n        week = xs[i:i+7]\n        week_sum = 0\n        for day in week:\n            if day > 0:\n                week_sum += 2 * day\n        weekly.append(week_sum)\n    return weekly\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 4,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 4,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day == 0:\n            energy = 0\n        else:\n            energy = 2 * day  # 2 kWh per batch\n            if cold_start:\n                energy += 5  # warm-up on first day or when starting cold\n            cold_start = day == 0  # only cold if no batches today\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for i, day in enumerate(xs):\n        weekly_sum += daily_energy([day])[0]  # use daily_energy to get daily kWh\n        if i % 7 == 6:  # end of week (Sunday)\n            result.append(weekly_sum)\n            weekly_sum = 0\n    return result if result else []\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+        },
+        {
+          "calls": 5,
+          "passed": [],
+          "plan": {
+            "route": "isolateunit",
+            "target": "all"
+          },
+          "screen": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          },
+          "selected": 5,
+          "text": "def daily_energy(xs):\n    result = []\n    cold_start = True\n    for day in xs:\n        if day > 0:\n            if cold_start:\n                energy = day * 2 + 5\n                cold_start = False\n            else:\n                energy = day * 2\n        else:\n            energy = 0\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    result = []\n    weekly_sum = 0\n    for day in xs:\n        weekly_sum += daily_energy([day])[0]\n        if len(result) == 0 and day == 0:\n            continue\n        if len(result) > 0 and (len(result) % 7 == 0):\n            result.append(weekly_sum)\n            weekly_sum = 0\n    if weekly_sum > 0:\n        result.append(weekly_sum)\n    return result\n\ndef part_1(xs):\n    return daily_energy(xs)\n\ndef part_2(xs):\n    return weekly_energy(xs)\n\ndef part_3(xs):\n    return [part_1(xs), part_2(xs)]\n"
+        }
+      ],
+      "usage": {
+        "calls": 5,
+        "input_tokens": 3790,
+        "output_tokens": 1086,
+        "repairs": 4,
+        "tools": 5
+      }
+    }
+  }
+}
