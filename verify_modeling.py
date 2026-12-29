@@ -463,7 +463,8 @@ def check(era, private=None):
         elif era in ("e125","e126","e127","e128"):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e203":
-            scripts = dict(capacity=["study_pool203.py",destination],
+            scripts = dict(repetition=["study_repetition203.py"],
+                           capacity=["study_pool203.py",destination],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]

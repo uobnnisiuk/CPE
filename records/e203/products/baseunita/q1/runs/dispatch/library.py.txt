@@ -1,0 +1,51 @@
+def bay_distances(xs):
+    distances = []
+    current_bay = 0
+    for dispatch in xs:
+        distance = abs(dispatch - current_bay)
+        distances.append(distance)
+        current_bay = dispatch
+    return distances
+
+def direction_changes(xs):
+    if not xs:
+        return []
+    
+    # The first movement is never a reversal
+    if len(xs) == 1:
+        return []
+    
+    # Initialize current position and initial direction (assume moving forward initially)
+    current_pos = 0
+    prev_direction = 1  # 1 for forward, -1 for backward
+    
+    reversals = []
+    
+    for i, dest in enumerate(xs):
+        # Skip the first dispatch since it's not a reversal
+        if i == 0:
+            current_pos = dest
+            continue
+            
+        # Calculate direction of this trip
+        delta = dest - current_pos
+        
+        # If delta is zero, no movement
+        if delta == 0:
+            # Direction remains unchanged
+            current_pos = dest
+            continue
+            
+        # Determine new direction
+        new_direction = 1 if delta > 0 else -1
+        
+        # Check if direction changed from previous
+        if new_direction != prev_direction:
+            # This is a reversal
+            reversals.append(i + 1)  # Dispatch numbers are 1-indexed
+        
+        # Update position and direction
+        current_pos = dest
+        prev_direction = new_direction
+    
+    return reversals
