@@ -1,0 +1,141 @@
+{
+  "api": [
+    {
+      "name": "volume_log",
+      "purpose": "Return a list of the actual levels at the end of every second, one integer per second.",
+      "tests": [
+        {
+          "args": [
+            [
+              5,
+              5,
+              5,
+              8
+            ]
+          ],
+          "expected": [
+            2,
+            4,
+            5,
+            7
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              4,
+              6,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            4,
+            6,
+            3,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              8,
+              9,
+              -1,
+              3
+            ]
+          ],
+          "expected": [
+            2,
+            4,
+            0,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              2,
+              1,
+              1
+            ]
+          ],
+          "expected": [
+            0,
+            2,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lag_starts",
+      "purpose": "Return a list of the starting second numbers of all runs of consecutive late seconds. Changes of target do not split a run. Count from 1.",
+      "tests": [
+        {
+          "args": [
+            [
+              5,
+              5,
+              5,
+              8
+            ]
+          ],
+          "expected": [
+            1,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              4,
+              6,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              8,
+              9,
+              -1,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              2,
+              1,
+              1
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "mixer.md": "The actual level starts at 0. In each second the mixer moves as far as possible toward that second's target without overshooting. It can rise by two levels or fall by three. Mute bypasses this limit and sets the level to 0. A second counts as late if the mixer ends it short of the requested change. A mute is never late."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our theatre needs a playback report from an automatic sound mixer. Both functions take the entire list xs of 0 to 20 consecutive seconds in time order. Each integer is the requested volume level from 0 to 10, or -1 for an immediate mute. Return lists of integers in time order with at most one entry per second and [] for no entries."
+}
