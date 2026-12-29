@@ -1,0 +1,328 @@
+{
+  "209-base-direct": {
+    "public": [],
+    "start": "6db0fd9fa1eafb089e10773ae56d83e8695c9bec375e591af39750213c956ba5",
+    "stop": "no proposal"
+  },
+  "209-base-fresh": {
+    "after": [
+      6
+    ],
+    "public": [],
+    "start": "b97cc54e3c4050b3ea51aee7e81890bf026ba6d516a6902ae5da667c440d4d88",
+    "stop": "no proposal",
+    "trimmed": "def attendance(xs):\n    result = []\n    for i in range(len(xs)):\n        qh = i * 15  # quarter-hour\n        count = 0\n        current = 0\n        for j in range(i, len(xs)):\n            current += xs[j]\n            count += abs(current)\n        result.append(count)\n    return result\n\ndef table_hire(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    max_tables = 0\n    for change in xs:\n        current += change\n        if current < 0:\n            current = 0\n        tables_needed = (current + 5) // 6\n        max_tables = max(max_tables, tables_needed)\n    return [max_tables]\n\n\n\n"
+  },
+  "209-base-local": {
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "start": "fa090e630c7043a762a49f0d067cb763deb516fb56a47c81a7dca59e3ece2d1e",
+    "stop": "complete"
+  },
+  "209-base-visible": {
+    "intervention": {
+      "control": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "donor": "8b4b3ab583c8a007888cb12ca8bdc435c6afc943399be163152caf056d4c8bfa",
+      "original": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "plan": {
+        "edit": {
+          "kind": "block",
+          "observed": "3fe70e38a6aede2f5a98247008f81357f4332d4da367be1e08dd5940ef0938a9",
+          "provider": "part_1",
+          "reduce": "max(part)",
+          "retained": true,
+          "target": "table_hire",
+          "width": 4
+        }
+      },
+      "preserved": true,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw": "def attendance(xs):\n    result = []\n    current = 0\n    for change in xs:\n        current += change\n        # Ensure we don't go below zero (as per studio.md: \"The count never goes below zero\")\n        if current < 0:\n            current = 0\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for i in range(len(xs)):\n        current += xs[i]\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    feed = xs\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n",
+      "text": "def attendance(xs):\n    result = []\n    current = 0\n    for change in xs:\n        current += change\n        # Ensure we don't go below zero (as per studio.md: \"The count never goes below zero\")\n        if current < 0:\n            current = 0\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for i in range(len(xs)):\n        current += xs[i]\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n"
+    },
+    "public": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "start": "8b4b3ab583c8a007888cb12ca8bdc435c6afc943399be163152caf056d4c8bfa",
+    "stop": "tested"
+  },
+  "209-large-direct": {
+    "after": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "intervention": {
+      "control": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "donor": "e089aad6b53c6d1e3953c10113f747514cdbfef56e2d396f4174c86fd7a02e2f",
+      "original": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "plan": {
+        "edit": {
+          "kind": "block",
+          "observed": "3fe70e38a6aede2f5a98247008f81357f4332d4da367be1e08dd5940ef0938a9",
+          "provider": "part_1",
+          "reduce": "max(part)",
+          "retained": true,
+          "target": "table_hire",
+          "width": 4
+        }
+      },
+      "preserved": true,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw": "def attendance(xs):\n    if not xs:\n        return []\n    current = 0\n    result = []\n    for x in xs:\n        current += x\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        if current < 0:\n            current = 0\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    feed = xs\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n",
+      "text": "def attendance(xs):\n    if not xs:\n        return []\n    current = 0\n    result = []\n    for x in xs:\n        current += x\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        if current < 0:\n            current = 0\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n"
+    },
+    "public": [],
+    "start": "01c5f1e44da594173068ec4aeef1460fd5cc1a71337489f6c0e6f2aff424e3b3",
+    "stop": "tested",
+    "trimmed": "def attendance(xs):\n    if not xs:\n        return []\n    current = 0\n    result = []\n    for x in xs:\n        current += x\n        result.append(current)\n    return result\n\n\n\ndef table_hire(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        if current < 0:\n            current = 0\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\n\n"
+  },
+  "209-large-fresh": {
+    "after": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "intervention": {
+      "control": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "donor": "3f8192faab404bfac18d1210b19ca031aad4d00a684c29903f3a96c084fe1bac",
+      "original": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "plan": {
+        "edit": {
+          "kind": "block",
+          "observed": "3fe70e38a6aede2f5a98247008f81357f4332d4da367be1e08dd5940ef0938a9",
+          "provider": "part_1",
+          "reduce": "max(part)",
+          "retained": true,
+          "target": "table_hire",
+          "width": 4
+        }
+      },
+      "preserved": true,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw": "def attendance(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    feed = xs\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n",
+      "text": "def attendance(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n"
+    },
+    "public": [],
+    "start": "64785e232618ff5089b4f0ae9965d9e24177d46b92e1122b3de9acc86dd83492",
+    "stop": "tested",
+    "trimmed": "def attendance(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        result.append(current)\n    return result\n\n\ndef table_hire(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\n\n"
+  },
+  "209-large-local": {
+    "public": [],
+    "start": "d718af41a5fb042c84734b39da997303ea0081292ff9f20238d08cd5a73b112e",
+    "stop": "unavailable"
+  },
+  "209-large-visible": {
+    "intervention": {
+      "control": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "donor": "7802eedab18827f4700a6b1496f68fb63b6356685bcee7992eca7292e981c2b3",
+      "original": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "plan": {
+        "edit": {
+          "kind": "block",
+          "observed": "3fe70e38a6aede2f5a98247008f81357f4332d4da367be1e08dd5940ef0938a9",
+          "provider": "part_1",
+          "reduce": "max(part)",
+          "retained": true,
+          "target": "table_hire",
+          "width": 4
+        }
+      },
+      "preserved": true,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "raw": "def attendance(xs):\n    result = []\n    current = 0\n    for change in xs:\n        current += change\n        # Ensure we don't go below zero (as per studio.md: \"The count never goes below zero\")\n        if current < 0:\n            current = 0\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for i in range(len(xs)):\n        current += xs[i]\n        if current < 0:\n            current = 0\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    feed = xs\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n",
+      "text": "def attendance(xs):\n    result = []\n    current = 0\n    for change in xs:\n        current += change\n        # Ensure we don't go below zero (as per studio.md: \"The count never goes below zero\")\n        if current < 0:\n            current = 0\n        result.append(current)\n    return result\n\ndef part_1(xs):\n    if not xs:\n        return []\n    result = []\n    current = 0\n    for i in range(len(xs)):\n        current += xs[i]\n        if current < 0:\n            current = 0\n        tables = (current + 5) // 6\n        result.append(tables)\n    return result\ndef table_hire(xs):\n    feed = part_1(xs)\n    out = []\n    for i in range(0,len(feed),4):\n        part = feed[i:i+4]\n        out.append(max(part))\n    return out\n"
+    },
+    "public": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "start": "7802eedab18827f4700a6b1496f68fb63b6356685bcee7992eca7292e981c2b3",
+    "stop": "tested"
+  },
+  "210-base-direct": {
+    "public": [
+      1,
+      5
+    ],
+    "start": "93eb1109ba8e41f4d8cf5e6aff18031cceb8db6980f68af0b88656cee3edbe00",
+    "stop": "no proposal"
+  },
+  "210-base-fresh": {
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "start": "54e00ef5fe8fe155194c5d5da52faea28460beb1159ae1d7eb5cf06780eec050",
+    "stop": "no proposal"
+  },
+  "210-base-local": {
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "start": "6efb8948c07e41e320604f6ca334b93f174a1870e8afd7dd7646f4968f1298ac",
+    "stop": "no proposal"
+  },
+  "210-base-visible": {
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "start": "54e00ef5fe8fe155194c5d5da52faea28460beb1159ae1d7eb5cf06780eec050",
+    "stop": "no proposal"
+  },
+  "210-large-direct": {
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "start": "684a0872ddc3687c5fb5bfaf99cbe5401f7df139a5edc119ee9c517560b9901f",
+    "stop": "complete"
+  },
+  "210-large-fresh": {
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "start": "5c769ad6e3ce7e677571656b6fd98b0c9e6f2cb43bcd0d356a325df4d4c3018a",
+    "stop": "complete"
+  },
+  "210-large-local": {
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "start": "8f0cd59a84237022452060dff007624f0067ce191094ac0cdf42f11171c4d426",
+    "stop": "no proposal"
+  },
+  "210-large-visible": {
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "start": "54e00ef5fe8fe155194c5d5da52faea28460beb1159ae1d7eb5cf06780eec050",
+    "stop": "no proposal"
+  }
+}
