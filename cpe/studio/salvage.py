@@ -193,7 +193,7 @@ def consumers(order,d,*,span=False):
                 yield edit,workshop.combine(d,edit["target"],body)
 
 
-def options(order,drafts,*,weave=False,bridge=False,span=False):
+def options(order,drafts,*,weave=False,bridge=False,span=False,block=False):
     active = drafts[drafts[-1]["selected"]-1]
     if order.get("linkage")!="dag/1" or active["screen"]["verdict"]=="Pass":
         return
@@ -216,6 +216,11 @@ def options(order,drafts,*,weave=False,bridge=False,span=False):
                 yield dict(edit=edit,inputs=[d["number"] for d in parents],
                            active=active["number"],product=version(text)),text
 
+    if block:
+        from . import blocks
+        for d in roots:
+            yield from submit([d],blocks.propose(order,d))
+        span = True
     if bridge or span:
         for d in roots:
             yield from submit([d],consumers(order,d,span=span))
@@ -258,7 +263,7 @@ def finish(cell,order,drafts,current,put,integrate,limit):
             break
         style = getattr(cell,"style",None)
         choice = next(options(order,drafts,weave=style=="weave",bridge=style=="bridge",
-                              span=style=="span"),None)
+                              span=style=="span",block=style=="block"),None)
         if not choice:
             break
         plan,text = choice
