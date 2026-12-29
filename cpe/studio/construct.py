@@ -489,6 +489,8 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
     previous_trial = None
     inspected,returning = False,None
     retained = False
+    compose = getattr(cell,"style",None)=="compose"
+    ranked = False
     if cell.mode=="omittrial":
         from .interventions import omit
         omit(cell, order, current(), current(), left, put, integrate)
@@ -504,7 +506,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
-        if getattr(cell,"style",None)=="adapt" and not retained and reinvest.fits(cell,[1600],2):
+        if getattr(cell,"style",None) in ("adapt","compose") and not retained and reinvest.fits(cell,[1600],2):
             from . import blocks
             option = next(blocks.propose(order,d),None)
             if option and option[0]["retained"]:
@@ -531,6 +533,14 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
                 left -= 2
                 continue
         name = task[0] if task and stalled<2 else ""
+        if compose and name and not ranked and not stalled:
+            from . import composition
+            evidence = composition.direction(order,d)
+            if evidence:
+                ranked = True
+                put("dependency-order",dict(base=d["number"],prior=name,**evidence),
+                    d["candidate"],d["sources"][evidence["provider"]])
+                name = evidence["provider"]
         if name and left==1 and getattr(cell,"style",None)=="weave":
             # Use the existing independent rewrite when some provider is ready.
             from .pool import complete
@@ -670,9 +680,18 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
                                   source=d["sources"][provider] if provider else None),
                 d["candidate"],*([d["sources"][provider]] if provider else []))
         msg["text"] = msg["text"].replace("<|", "< |")
-        if getattr(cell,"style",None)=="adapt" and name and not inspected:
+        if getattr(cell,"style",None) in ("adapt","compose") and name and not inspected:
             from . import composition
-            offer = composition.apply(order,d,name,msg,put,infer)
+            if compose and reinvest.fits(cell,[1600],2):
+                step = composition.confirmed(order,d,name)
+                if step:
+                    edit,body = step
+                    inspected = True
+                    ref = put("automatic",dict(base=d["number"],edit=edit,body=version(body)),
+                              d["candidate"],d["sources"][edit["provider"]])
+                    integrate(body,cell.mode,name,parent=ref)
+                    continue
+            offer = composition.apply(order,d,name,msg,put,infer,choices_only=compose)
             if offer:
                 inspected = True
                 msg,trial,body = offer

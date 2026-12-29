@@ -27,7 +27,7 @@ def reductions(blocks):
         yield "sum",name,[sum(map(itemgetter(name),rows)) for k,rows in blocks]
 
 
-def match(job):
+def match(job, *, report_ties=False):
     wanted = [e["needed"] for e in job["examples"]]
     if sum(map(bool,wanted))<2:
         return
@@ -52,7 +52,7 @@ def match(job):
             # Several guards may encode the same *observed* segmentation. Retain all
             # in the proposal. Never choose between different segmentations or reducers.
             if len(solutions)!=1:
-                return
+                return {"ambiguous": True} if report_ties else None
             (mask,edge,name),guards = next(iter(solutions.items()))
             return dict(kind="interval",target=job["target"],provider=job["provider"],
                         alignment=version(job["examples"]),selected=hex(mask),width=width,

@@ -40,14 +40,19 @@ def partitions(job):
                     yield dict(kind="partition",width=w,guard=guard,reduce=expr)
 
 
-def matches(job):
+def matches(job, *, cross_check=False):
     found = projection.match(job,alternatives=True)
+    options = []
     if found:
         if "alternatives" not in found:
             return None
-        return [dict(kind="filter",emit=expr) for expr in found["alternatives"]]
-    options = list(partitions(job))
-    run = intervals.match(job)
+        options = [dict(kind="filter",emit=expr) for expr in found["alternatives"]]
+        if not cross_check:
+            return options
+    options.extend(partitions(job))
+    run = intervals.match(job,report_ties=cross_check)
+    if run and run.get("ambiguous"):
+        return None
     if run:
         options.extend(dict(kind="interval",guard=g,bounds=run["bounds"],column=run["column"])
                        for g in run["guards"])
@@ -113,9 +118,9 @@ def plan(order,d,name,local):
     return job,record,message
 
 
-def apply(order,d,name,local,put,infer):
+def apply(order,d,name,local,put,infer,*,choices_only=False):
     offer = plan(order,d,name,local)
-    if not offer:
+    if not offer or (choices_only and not offer[1]["choices"]):
         return
     job,record,message = offer
     ref = put("handoff",record,d["candidate"],d["sources"][job["provider"]])
@@ -128,3 +133,62 @@ def apply(order,d,name,local,put,infer):
     body = render(job,selected) if selected else None
     decision = put("connection",dict(choice=key,body=version(body),response=version(reply)),ref)
     return None,decision,body
+
+
+def direction(order,d):
+    """A directional explanation of the examples can prioritize a repair, not certify it."""
+    from .branching import consequences
+    names = [a["name"] for a in order["api"]]
+    layout = d["trace"]["calls"]
+    failed = {r["name"] for r in d["trace"]["conditions"] if r["result"]!="passed"}
+    if (len(names)!=2 or failed!=set(names) or not failed.issubset(layout)
+            or any((set(consequences(layout,[p]))-{p}) & failed for p in names)):
+        return
+    viable = []
+    for a,b in (names,names[::-1]):
+        job = bridge.aligned(order,a,b)
+        if not job:
+            continue
+        es = job["examples"]
+        if sum(len(e["xs"]) for e in es)>256:
+            return
+        options = matches(job,cross_check=True)
+        if options is None:
+            return
+        if options:
+            viable.append(dict(provider=a,target=b,aligned=version(es),operations=options))
+    if len(viable)==1:
+        return viable[0]
+
+
+def confirmed(order,d,name):
+    """Try an existing transformation without a vote when independent rows predict it.
+
+    Reidentification on smaller public sets is a stability test, not a semantic
+    guarantee. A matching raw-input alternative prevents the shortcut.
+    """
+    job = bridge.opportunity(order,d)
+    if (not job or name!=job["target"] or len(d["text"].encode())>6000
+            or (intervals.AUX | {"feed","part"}).intersection(d["units"])):
+        return
+    rows = job["examples"]
+    if (not 3<=len(rows)<=8 or sum(len(e["xs"]) for e in rows)>256 or
+            len({version(e["xs"]) for e in rows})!=len(rows)):
+        return
+    choices = matches(job,cross_check=True)
+    if not choices or len(choices)!=1:
+        return
+    raw = [dict(e,history=e["xs"]) for e in rows]
+    if matches(dict(job,examples=raw),cross_check=True)!=[]:
+        return
+    confirmed_by = []
+    for i,e in enumerate(rows):
+        if e["xs"] and matches(dict(job,examples=rows[:i]+rows[i+1:]),cross_check=True)==choices:
+            confirmed_by.append(i+1)
+    if len(confirmed_by)<2:
+        return
+    candidate, = choices
+    body = render(job,candidate)
+    if body:
+        return dict(provider=job["provider"],target=name,operation=candidate,
+                    aligned=version(rows),omissions=confirmed_by,raw_matches=0),body
