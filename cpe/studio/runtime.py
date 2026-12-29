@@ -66,7 +66,7 @@ def allocation(mode):
 class Sources(Inputs):
     def __init__(self, root):
         super().__init__(root)
-        for path in [*sorted((HERE/"studio").glob("*.py")), HERE/"generative/worker.py", HERE/methods.SLOT, HERE/field.SLOT, HERE/impasse.SLOT]:
+        for path in [*sorted((HERE/"studio").glob("*.py")), HERE/"generative/worker.py", HERE/"generative/formula.py", HERE/methods.SLOT, HERE/field.SLOT, HERE/impasse.SLOT]:
             key = str(path.relative_to(HERE))
             self.paths[key] = path
             self.raw[key] = read(path)
