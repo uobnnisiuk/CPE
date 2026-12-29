@@ -511,8 +511,11 @@ def check(era, private=None):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e213":
             scripts = dict(capacity=["study_impact212.py",destination,"--paired"],
+                           follow=["cross_follow213.py","check",destination/"follow.json"],
+                           witness=["cross_witness213.py","check",destination/"witness.json"],
                            challenges=["challenge_revision.py",era])
             if private:
+                scripts["follow-score"] = ["cross_follow213.py","assess",destination/"follow.json",private]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e212":

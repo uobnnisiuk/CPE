@@ -1,0 +1,1223 @@
+{
+  "observations": {
+    "first": {
+      "batches": 16,
+      "completed": 128,
+      "status": "hold",
+      "values": [
+        3,
+        2
+      ],
+      "witness": null
+    },
+    "lowest": {
+      "batches": 1,
+      "completed": 8,
+      "status": "disagreement",
+      "values": [
+        0,
+        1
+      ],
+      "witness": {
+        "daily_energy": [
+          0
+        ],
+        "weekly_energy": {
+          "A": [
+            0
+          ],
+          "B": []
+        },
+        "xs": [
+          0
+        ]
+      }
+    }
+  },
+  "rows": {
+    "71-0-observe": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "a1e0e2463d52789e32135781fc0ed4b786f730532bd93db6a3b5d3ac917aedce"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "71-0-observe",
+              "inputs": "9ade96c20462c52669f8deae82d948741883918d989d2a281aaa0a1e29940c43"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 1011,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 12063568141,
+              "maximum": 80,
+              "message": {
+                "format": "json",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "choice": {
+                      "enum": [
+                        "A",
+                        "B",
+                        "hold"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice"
+                  ],
+                  "type": "object"
+                },
+                "text": "Choose which implementation to use for this order. Both A and B meet the supplied examples. Decide by the original requirements. If neither is justified, choose hold. Return JSON key choice only. Order data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nA:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n\nB:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n\nObserved executions, not expected answers:\n{\"daily_energy\":[0],\"weekly_energy\":{\"A\":[0],\"B\":[]},\"xs\":[0]}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 1011,
+                "limit": false,
+                "output": 7,
+                "prompt": "47c0407c66362318bf179858668c2eb4a3b917e29202ba80cf3a6d1a9ac02b1e",
+                "seed": 71,
+                "text": "{\"choice\": \"A\"}"
+              },
+              "seed": 71,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "367d06398ed46b64085db1b7f1a577e7c477126bcbdcd439d2c6c11f7bc8383a"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 1011,
+        "output": 7,
+        "product": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n",
+        "public": {
+          "checked": 8,
+          "errors": [],
+          "layout": {
+            "daily_energy": {
+              "end": 17,
+              "start": 1,
+              "uses": []
+            },
+            "weekly_energy": {
+              "end": 25,
+              "start": 19,
+              "uses": [
+                "daily_energy"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        "seed": 71,
+        "wall_ns": 16809258318
+      },
+      "cpu_ns": 98750088045,
+      "used": 0
+    },
+    "71-0-source": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "76f65b2b1f2b3f9f8c59eba1ea3a2136b1f05dc35c3b93fd2309e019004e9d56"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "71-0-source",
+              "inputs": "4d3aa0d683b9ca8ae8e5bcad7525377a1de2334733605f1adf0d8a0c79dce47f"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 982,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 11705958953,
+              "maximum": 80,
+              "message": {
+                "format": "json",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "choice": {
+                      "enum": [
+                        "A",
+                        "B",
+                        "hold"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice"
+                  ],
+                  "type": "object"
+                },
+                "text": "Choose which implementation to use for this order. Both A and B meet the supplied examples. Decide by the original requirements. If neither is justified, choose hold. Return JSON key choice only. Order data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nA:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n\nB:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 982,
+                "limit": false,
+                "output": 7,
+                "prompt": "1a51ee16101e81d79c93fb1b0ef04becdfd10384d59510e668721245c6e2efe4",
+                "seed": 71,
+                "text": "{\"choice\": \"A\"}"
+              },
+              "seed": 71,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "b84fc90a94877de738315a64f33e0c7196c1f9276fe5e3c1ee1c2eb208eb0991"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 982,
+        "output": 7,
+        "product": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n",
+        "public": {
+          "checked": 8,
+          "errors": [],
+          "layout": {
+            "daily_energy": {
+              "end": 17,
+              "start": 1,
+              "uses": []
+            },
+            "weekly_energy": {
+              "end": 25,
+              "start": 19,
+              "uses": [
+                "daily_energy"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        "seed": 71,
+        "wall_ns": 17130676790
+      },
+      "cpu_ns": 97093605307,
+      "used": 0
+    },
+    "71-1-observe": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "e88e66d5fd275842008ee9a7c8c9c619f42ac401ac83d4ee33b84660fdf15ac2"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "71-1-observe",
+              "inputs": "07d5a7e8cf45cd2e31f71af3594d79e0c0d57830ff07e0b925a08eb0f269d3e0"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 1011,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 12043659618,
+              "maximum": 80,
+              "message": {
+                "format": "json",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "choice": {
+                      "enum": [
+                        "A",
+                        "B",
+                        "hold"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice"
+                  ],
+                  "type": "object"
+                },
+                "text": "Choose which implementation to use for this order. Both A and B meet the supplied examples. Decide by the original requirements. If neither is justified, choose hold. Return JSON key choice only. Order data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nA:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n\nB:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n\nObserved executions, not expected answers:\n{\"daily_energy\":[0],\"weekly_energy\":{\"A\":[],\"B\":[0]},\"xs\":[0]}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 1011,
+                "limit": false,
+                "output": 7,
+                "prompt": "3b52b426d110a8dbdca3462594c0ba80ad7dec2946bae80f1b4f13ea064905cd",
+                "seed": 71,
+                "text": "{\"choice\": \"A\"}"
+              },
+              "seed": 71,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "70a4f4cdc5d3ca01234b6b246a3f42045f0e5270ff4bb561cdda15748c1d50ca"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 1011,
+        "output": 7,
+        "product": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n",
+        "public": {
+          "checked": 8,
+          "errors": [],
+          "layout": {
+            "daily_energy": {
+              "end": 17,
+              "start": 1,
+              "uses": []
+            },
+            "weekly_energy": {
+              "end": 32,
+              "start": 19,
+              "uses": [
+                "daily_energy"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        "seed": 71,
+        "wall_ns": 16795507182
+      },
+      "cpu_ns": 98992732594,
+      "used": 1
+    },
+    "71-1-source": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "13a4297de7ca40d9ba03e07c2239962d95cfc58d284425ebbd0fdf247bd7279c"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "71-1-source",
+              "inputs": "bc47e4fa965f52269f02279e41fc28e0f179be4f40fbed6910f8b0c1d9f79c05"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 982,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 11849995242,
+              "maximum": 80,
+              "message": {
+                "format": "json",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "choice": {
+                      "enum": [
+                        "A",
+                        "B",
+                        "hold"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice"
+                  ],
+                  "type": "object"
+                },
+                "text": "Choose which implementation to use for this order. Both A and B meet the supplied examples. Decide by the original requirements. If neither is justified, choose hold. Return JSON key choice only. Order data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nA:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n\nB:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 982,
+                "limit": false,
+                "output": 7,
+                "prompt": "3749b8c929f6d8c511c7b358cd908b70c29ecbb47720ab6ee87a780bacf9759f",
+                "seed": 71,
+                "text": "{\"choice\": \"A\"}"
+              },
+              "seed": 71,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "c4323488386672068a66eb11cfa03f05ba9625eb17531001cad844de9db6670d"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 982,
+        "output": 7,
+        "product": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n",
+        "public": {
+          "checked": 8,
+          "errors": [],
+          "layout": {
+            "daily_energy": {
+              "end": 17,
+              "start": 1,
+              "uses": []
+            },
+            "weekly_energy": {
+              "end": 32,
+              "start": 19,
+              "uses": [
+                "daily_energy"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        "seed": 71,
+        "wall_ns": 16783381717
+      },
+      "cpu_ns": 98717256504,
+      "used": 1
+    },
+    "83-0-observe": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "b62086b4d89d4f57340b6a0c7d1a4ef752133af178f752e7dccbc3c4644bca2b"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "83-0-observe",
+              "inputs": "9ade96c20462c52669f8deae82d948741883918d989d2a281aaa0a1e29940c43"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 1011,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 12203465587,
+              "maximum": 80,
+              "message": {
+                "format": "json",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "choice": {
+                      "enum": [
+                        "A",
+                        "B",
+                        "hold"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice"
+                  ],
+                  "type": "object"
+                },
+                "text": "Choose which implementation to use for this order. Both A and B meet the supplied examples. Decide by the original requirements. If neither is justified, choose hold. Return JSON key choice only. Order data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nA:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n\nB:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n\nObserved executions, not expected answers:\n{\"daily_energy\":[0],\"weekly_energy\":{\"A\":[0],\"B\":[]},\"xs\":[0]}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 1011,
+                "limit": false,
+                "output": 7,
+                "prompt": "47c0407c66362318bf179858668c2eb4a3b917e29202ba80cf3a6d1a9ac02b1e",
+                "seed": 83,
+                "text": "{\"choice\": \"A\"}"
+              },
+              "seed": 83,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "367d06398ed46b64085db1b7f1a577e7c477126bcbdcd439d2c6c11f7bc8383a"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 1011,
+        "output": 7,
+        "product": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n",
+        "public": {
+          "checked": 8,
+          "errors": [],
+          "layout": {
+            "daily_energy": {
+              "end": 17,
+              "start": 1,
+              "uses": []
+            },
+            "weekly_energy": {
+              "end": 25,
+              "start": 19,
+              "uses": [
+                "daily_energy"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        "seed": 83,
+        "wall_ns": 16941567272
+      },
+      "cpu_ns": 100066325212,
+      "used": 0
+    },
+    "83-0-source": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "a6a2dc6820aad45ff66d05f37197f3ee0f2d47145a9b106edf4ccd552cb9cb6f"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "83-0-source",
+              "inputs": "4d3aa0d683b9ca8ae8e5bcad7525377a1de2334733605f1adf0d8a0c79dce47f"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 982,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 11940119297,
+              "maximum": 80,
+              "message": {
+                "format": "json",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "choice": {
+                      "enum": [
+                        "A",
+                        "B",
+                        "hold"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice"
+                  ],
+                  "type": "object"
+                },
+                "text": "Choose which implementation to use for this order. Both A and B meet the supplied examples. Decide by the original requirements. If neither is justified, choose hold. Return JSON key choice only. Order data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nA:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n\nB:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 982,
+                "limit": false,
+                "output": 7,
+                "prompt": "1a51ee16101e81d79c93fb1b0ef04becdfd10384d59510e668721245c6e2efe4",
+                "seed": 83,
+                "text": "{\"choice\": \"A\"}"
+              },
+              "seed": 83,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "b84fc90a94877de738315a64f33e0c7196c1f9276fe5e3c1ee1c2eb208eb0991"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 982,
+        "output": 7,
+        "product": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n",
+        "public": {
+          "checked": 8,
+          "errors": [],
+          "layout": {
+            "daily_energy": {
+              "end": 17,
+              "start": 1,
+              "uses": []
+            },
+            "weekly_energy": {
+              "end": 25,
+              "start": 19,
+              "uses": [
+                "daily_energy"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        "seed": 83,
+        "wall_ns": 16802933637
+      },
+      "cpu_ns": 97942570751,
+      "used": 0
+    },
+    "83-1-observe": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "de9ecc34862c6921296a1c2958648d26a3194b2f9d739f1b09135af9d35b3c35"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "83-1-observe",
+              "inputs": "07d5a7e8cf45cd2e31f71af3594d79e0c0d57830ff07e0b925a08eb0f269d3e0"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 1011,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 12170094152,
+              "maximum": 80,
+              "message": {
+                "format": "json",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "choice": {
+                      "enum": [
+                        "A",
+                        "B",
+                        "hold"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice"
+                  ],
+                  "type": "object"
+                },
+                "text": "Choose which implementation to use for this order. Both A and B meet the supplied examples. Decide by the original requirements. If neither is justified, choose hold. Return JSON key choice only. Order data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nA:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n\nB:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n\nObserved executions, not expected answers:\n{\"daily_energy\":[0],\"weekly_energy\":{\"A\":[],\"B\":[0]},\"xs\":[0]}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 1011,
+                "limit": false,
+                "output": 7,
+                "prompt": "3b52b426d110a8dbdca3462594c0ba80ad7dec2946bae80f1b4f13ea064905cd",
+                "seed": 83,
+                "text": "{\"choice\": \"A\"}"
+              },
+              "seed": 83,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "70a4f4cdc5d3ca01234b6b246a3f42045f0e5270ff4bb561cdda15748c1d50ca"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 1011,
+        "output": 7,
+        "product": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n",
+        "public": {
+          "checked": 8,
+          "errors": [],
+          "layout": {
+            "daily_energy": {
+              "end": 17,
+              "start": 1,
+              "uses": []
+            },
+            "weekly_energy": {
+              "end": 32,
+              "start": 19,
+              "uses": [
+                "daily_energy"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        "seed": 83,
+        "wall_ns": 16907729953
+      },
+      "cpu_ns": 100187531635,
+      "used": 1
+    },
+    "83-1-source": {
+      "call": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "984bc1c554b813eabde042630ce048111113083a6e207d39060cc801ae50f74e"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "83-1-source",
+              "inputs": "bc47e4fa965f52269f02279e41fc28e0f179be4f40fbed6910f8b0c1d9f79c05"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 982,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 11860711822,
+              "maximum": 80,
+              "message": {
+                "format": "json",
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "choice": {
+                      "enum": [
+                        "A",
+                        "B",
+                        "hold"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice"
+                  ],
+                  "type": "object"
+                },
+                "text": "Choose which implementation to use for this order. Both A and B meet the supplied examples. Decide by the original requirements. If neither is justified, choose hold. Return JSON key choice only. Order data:\n{\"api\":[{\"name\":\"daily_energy\",\"purpose\":\"Return the electricity used by the press in kWh on each day, one integer per day.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[11,4,0,7]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0,0,0,0,0,0,0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[0,9,2,6,0,0,13,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[9,0,7,4,2,0,7,6,4,0,15,8,0,11,12]}]},{\"name\":\"weekly_energy\",\"purpose\":\"Return the total electricity used by the press in kWh each week, one integer per week.\",\"tests\":[{\"args\":[[3,2,0,1]],\"expected\":[22]},{\"args\":[[0,0,0,0,0,0,0]],\"expected\":[0]},{\"args\":[[0,2,1,3,0,0,4,1]],\"expected\":[30,2]},{\"args\":[[2,0,1,2,1,0,1,3,2,0,5,4,0,3,6]],\"expected\":[29,44,12]}]}],\"files\":{\"office.md\":\"Our reporting weeks run from Monday through Sunday. Include weeks with no production. For a final week cut short by the end of the log, report just the days recorded.\",\"press.md\":\"Each batch uses 2 kWh. On a working day the press also uses 5 kWh to warm up if it starts cold. It starts cold on the first day of the log. On every subsequent day it starts warm if any batches were made the previous day and cold otherwise. Days with no batches use no electricity.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our workshop needs energy figures for a heated press. Both functions receive the same log xs of batches made on each of 0 to 20 consecutive calendar days, starting on a Monday. Each count is an integer from 0 to 8 inclusive. Return integer lists in chronological order. An empty log gives two empty reports.\"}\nA:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n\nB:\ndef daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    feed = daily_energy(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(sum(part))\n    return out\n"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 982,
+                "limit": false,
+                "output": 7,
+                "prompt": "3749b8c929f6d8c511c7b358cd908b70c29ecbb47720ab6ee87a780bacf9759f",
+                "seed": 83,
+                "text": "{\"choice\": \"A\"}"
+              },
+              "seed": 83,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "c4323488386672068a66eb11cfa03f05ba9625eb17531001cad844de9db6670d"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 982,
+        "output": 7,
+        "product": "def daily_energy(xs):\n    if not xs:\n        return []\n    result = []\n    cold_start = True\n    for day_batches in xs:\n        if day_batches > 0:\n            # Electricity: 2 kWh per batch + 5 kWh warm-up if starting cold\n            energy = day_batches * 2\n            if cold_start:\n                energy += 5\n            cold_start = False  # Set to false if any batches were made on previous day\n        else:\n            energy = 0\n            cold_start = True  # Reset to cold if no batches\n        result.append(energy)\n    return result\n\ndef weekly_energy(xs):\n    if not xs:\n        return []\n    daily = daily_energy(xs)\n    weekly = []\n    total = 0\n    for i in range(len(daily)):\n        total += daily[i]\n        if i % 7 == 6:\n            weekly.append(total)\n            total = 0\n    if total > 0:\n        weekly.append(total)\n    return weekly\n",
+        "public": {
+          "checked": 8,
+          "errors": [],
+          "layout": {
+            "daily_energy": {
+              "end": 17,
+              "start": 1,
+              "uses": []
+            },
+            "weekly_energy": {
+              "end": 32,
+              "start": 19,
+              "uses": [
+                "daily_energy"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        "seed": 83,
+        "wall_ns": 16700434322
+      },
+      "cpu_ns": 97638746644,
+      "used": 1
+    }
+  }
+}
