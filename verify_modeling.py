@@ -23,6 +23,8 @@ def check(era, private=None):
         exams = [private/era/"exam"] if private else []
         if era=="e201":
             execute("inspect_transfer201.py","check",destination/"equipment.json")
+            if execute("audit_transfer201.py",destination/"equipment.json")!=(destination/"audit.json").read_bytes():
+                raise ValueError("independent coordinate drift")
             for v in ("312","314"):
                 if not (destination/("python"+v+".txt")).read_text().rstrip().endswith("\nOK"):
                     raise ValueError("missing regression")
