@@ -1,0 +1,338 @@
+{
+  "q2-a": {
+    "base": 2,
+    "base_model": "7b2373a73bf48fd7c72f5ce852ae766d6900722f4c859f5c848e59388d804bd4",
+    "omitted": {
+      "model": "aa309e28320361e52bea6e4655c6b9fd7237a1dbd621f32a94751eb3b8966e4f",
+      "public": null,
+      "repeat_of": null,
+      "slot": "event",
+      "status": "invalid"
+    },
+    "original": {
+      "model": "ee31a020058e9192a971f0bb47207e84807a9b9eeba65e37889fa5bb32c12574",
+      "public": {
+        "passed": [
+          5,
+          6,
+          8
+        ],
+        "product": "9c59e67efc7b1025e1675a10b278b5c234abfa667e9567a7ffc8cfcf60cb4381",
+        "verdict": "Fail"
+      },
+      "repeat_of": 2,
+      "slot": "event",
+      "status": "repeat"
+    },
+    "original_call": 3,
+    "original_input": 803,
+    "original_message": "4faac674493e14febc392a0dbc45c8c5a0f736fd6c5bc1984f016b83f8ab1b63",
+    "original_ns": 21943126230,
+    "original_output": 172,
+    "original_step": null,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "61b94e4015adf30c7b0cfe88c6c7dc6406adc7eb4b5446c29097c7e6f2a54c01"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "q2-a",
+            "inputs": "55fec778a7ff98ff070dda4ef4dc6646fadbc716730e1976391a8dc1e4ad6ce9"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 756,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16745768858,
+            "maximum": 1600,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "replacement": {
+                    "type": "string"
+                  },
+                  "slot": {
+                    "enum": [
+                      "init",
+                      "event",
+                      "finish"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slot",
+                  "replacement"
+                ],
+                "type": "object"
+              },
+              "text": "Order data: {\"api\":[{\"name\":\"on_loan\",\"purpose\":\"Return a list of integers giving the number of magnifiers out on loan just after each event in order.\",\"store_in\":\"result_1\",\"tests\":[{\"args\":[[2,5,-2,3]],\"expected\":[1,2,1,2]},{\"args\":[[1,3,1,-1]],\"expected\":[1,2,2,1]},{\"args\":[[4,2,6,7,-2,7]],\"expected\":[1,2,3,3,2,3]},{\"args\":[[8,-8,8]],\"expected\":[1,0,1]}]},{\"name\":\"refused_requests\",\"purpose\":\"Return the event numbers of the requests we refused, in order. Number events from 1. Return [] if none.\",\"store_in\":\"result_2\",\"tests\":[{\"args\":[[2,5,-2,3]],\"expected\":[]},{\"args\":[[1,3,1,-1]],\"expected\":[3]},{\"args\":[[4,2,6,7,-2,7]],\"expected\":[4]},{\"args\":[[8,-8,8]],\"expected\":[]}]}],\"files\":{\"desk.md\":\"We start with all three magnifiers at the desk. Lend one on request unless none is available or the person already has one. Refused requests do not join a waiting list. A return makes that person's magnifier available again. Ignore returns from people without a loan.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please replay the borrowing log for our nature walk. Both functions take xs, a list of 0 to 20 events in time order. Participants have numbers 1 to 8. A positive integer is that person's request for a magnifier. The negative of their number records a return.\"}\nImplement this report by filling three Python blocks. For each API store the final answer in its store_in variable (result_1, result_2). Never use API names as variables. Work out what must persist and when changes take effect. The runner executes this template:\n    <init>\n    for i, x in enumerate(xs):\n        <event>\n    <finish>\ninit sets up state ONCE, including empty input. event handles ONE current integer x at zero-based position i. finish runs once after all events (use pass if nothing to do). Current blocks: {\"event\":\"event_num = i + 1\\nif x > 0:\\n    person = x\\n    if available[person - 1]:\\n        available[person - 1] = False\\n        loaned[person] += 1\\n    else:\\n        refused.append(event_num)\\nelse:\\n    person = -x\\n    if loaned[person] > 0:\\n        loaned[person] -= 1\\n        available[person - 1] = True\",\"finish\":\"result_1 = [sum(1 for j in range(8) if not available[j]) for _ in range(len(xs))]\\nresult_2 = refused\",\"init\":\"available = [True, True, True, True, True, True, True, True]\\nloaned = [0] * 9\\nrefused = []\"}\nLocate the first divergence from the request. Choose the block that causes it and supply its complete replacement. Other blocks run unchanged. Preserve working behavior. Use Python statements only. No comments, return, functions or strings. Use spaces for indentation and escaped newlines."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 756,
+              "limit": false,
+              "output": 140,
+              "prompt": "2e9af61297a543d7c3a7a22a276122b02d21952d36fd170dae8c3633f3dcff03",
+              "seed": 73,
+              "text": "{\n  \"replacement\": \"event = \\\"event_num = i + 1\\\\nif x > 0:\\\\n    person = x\\\\n    if available[person - 1]:\\\\n        available[person - 1] = False\\\\n        loaned[person] += 1\\\\n    else:\\\\n        refused.append(event_num)\\\\nelse:\\\\n    person = -x\\\\n    if loaned[person] > 0:\\\\n        loaned[person] -= 1\\\\n        available[person - 1] = True\\\"\"\n  ,\n  \"slot\": \"event\"\n}"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6a6561434bbd93e151b5373b27df4c219567564b61a5021cf13b382160a6b529"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 756,
+      "output": 140,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 21377119826
+    }
+  },
+  "q2-b": {
+    "base": 2,
+    "base_model": "f1b73a8f1649fb7da77640fbfcaee69c712ec6671f300f9a276cab73706cd8f0",
+    "omitted": {
+      "model": "1995f11917ec7eff79bc09b3fb3ecb8ae6f31d86c854aa5505b4892be2cedd31",
+      "public": null,
+      "repeat_of": null,
+      "slot": "event",
+      "status": "invalid"
+    },
+    "original": {
+      "model": "05d831e73397f59bfa7f260298770f089c7c39443f406534ab0be5afd8e12f9e",
+      "public": {
+        "passed": [
+          5,
+          6,
+          8
+        ],
+        "product": "924213522fdc1d3d103201c852724c932e0e958908b381585acfcca8eafa95fd",
+        "verdict": "Fail"
+      },
+      "repeat_of": 2,
+      "slot": "event",
+      "status": "repeat"
+    },
+    "original_call": 3,
+    "original_input": 809,
+    "original_message": "a4610a18a22fa889369be98aee636e847eddd0fab356f934b42878b6481b82a2",
+    "original_ns": 19962486923,
+    "original_output": 138,
+    "original_step": null,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0ae82e1d16d5727497e0ed45d401e30bb137633bfd1bbb5b0c9c2aa1269ded92"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "q2-b",
+            "inputs": "79d4a274d09f605650f6fe61e21cc15ed5d00f78f1c740e531ac31b29526b72f"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 762,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16624515565,
+            "maximum": 1600,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "replacement": {
+                    "type": "string"
+                  },
+                  "slot": {
+                    "enum": [
+                      "init",
+                      "event",
+                      "finish"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slot",
+                  "replacement"
+                ],
+                "type": "object"
+              },
+              "text": "Order data: {\"api\":[{\"name\":\"on_loan\",\"purpose\":\"Return a list of integers giving the number of magnifiers out on loan just after each event in order.\",\"store_in\":\"result_1\",\"tests\":[{\"args\":[[2,5,-2,3]],\"expected\":[1,2,1,2]},{\"args\":[[1,3,1,-1]],\"expected\":[1,2,2,1]},{\"args\":[[4,2,6,7,-2,7]],\"expected\":[1,2,3,3,2,3]},{\"args\":[[8,-8,8]],\"expected\":[1,0,1]}]},{\"name\":\"refused_requests\",\"purpose\":\"Return the event numbers of the requests we refused, in order. Number events from 1. Return [] if none.\",\"store_in\":\"result_2\",\"tests\":[{\"args\":[[2,5,-2,3]],\"expected\":[]},{\"args\":[[1,3,1,-1]],\"expected\":[3]},{\"args\":[[4,2,6,7,-2,7]],\"expected\":[4]},{\"args\":[[8,-8,8]],\"expected\":[]}]}],\"files\":{\"desk.md\":\"We start with all three magnifiers at the desk. Lend one on request unless none is available or the person already has one. Refused requests do not join a waiting list. A return makes that person's magnifier available again. Ignore returns from people without a loan.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please replay the borrowing log for our nature walk. Both functions take xs, a list of 0 to 20 events in time order. Participants have numbers 1 to 8. A positive integer is that person's request for a magnifier. The negative of their number records a return.\"}\nImplement this report by filling three Python blocks. For each API store the final answer in its store_in variable (result_1, result_2). Never use API names as variables. Work out what must persist and when changes take effect. The runner executes this template:\n    <init>\n    for i, x in enumerate(xs):\n        <event>\n    <finish>\ninit sets up state ONCE, including empty input. event handles ONE current integer x at zero-based position i. finish runs once after all events (use pass if nothing to do). Current blocks: {\"event\":\"event_num = i + 1\\nif x > 0:\\n    person = x\\n    if available[person - 1]:\\n        available[person - 1] = False\\n        loaned[person] += 1\\n    else:\\n        refused.append(event_num)\\nelse:\\n    person = -x\\n    if loaned[person] > 0:\\n        loaned[person] -= 1\\n        available[person - 1] = True\",\"finish\":\"result_1 = [len([p for p in range(1,9) if loaned[p] > 0]) for _ in range(len(xs))]\\nresult_2 = refused\",\"init\":\"available = [True, True, True, True, True, True, True, True]\\nloaned = [0] * 9\\nrefused = []\"}\nLocate the first divergence from the request. Choose the block that causes it and supply its complete replacement. Other blocks run unchanged. Preserve working behavior. Use Python statements only. No comments, return, functions or strings. Use spaces for indentation and escaped newlines."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 762,
+              "limit": false,
+              "output": 138,
+              "prompt": "32d457849f92cce6c3258a57301c1e820453d1063ef54dd40d49fd1f3454e68c",
+              "seed": 85,
+              "text": "{\n  \"replacement\": \"event = \\\"event_num = i + 1\\\\nif x > 0:\\\\n    person = x\\\\n    if available[person - 1]:\\\\n        available[person - 1] = False\\\\n        loaned[person] += 1\\\\n    else:\\\\n        refused.append(event_num)\\\\nelse:\\\\n    person = -x\\\\n    if loaned[person] > 0:\\\\n        loaned[person] -= 1\\\\n        available[person - 1] = True\\\"\"\n  ,\n  \"slot\": \"event\"\n}"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9ca7503c3f8090d76fce056467d591f9206103f15ba706cba8d0dd05f0b2f388"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 762,
+      "output": 138,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 21103635425
+    }
+  }
+}
