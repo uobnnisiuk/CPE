@@ -1,0 +1,1347 @@
+{
+  "e203-q1-a": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "61266c2c648f5ccea2961ce2c813191a2e80fb2518e873537b6a5b465a2ae1f1"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e203-q1-a",
+            "inputs": "8d43ddb7e796c8b9a0d4af6c7e48614717c0e0691db08557be25cc028a3e6830"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 877,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16397400220,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def direction_changes(xs):\n",
+              "text": "Return ONLY the full replacement function def direction_changes(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"bay_distances\",\"purpose\":\"Return a list giving the distance travelled in metres on every dispatch, one nonnegative integer per dispatch including zeros.\",\"tests\":[{\"args\":[[4,7,2,6]],\"expected\":[4,3,5,4]},{\"args\":[[0,0,5]],\"expected\":[0,0,5]},{\"args\":[[3,3,7,9]],\"expected\":[3,0,4,2]},{\"args\":[[10,5,0]],\"expected\":[10,5,5]}]},{\"name\":\"direction_changes\",\"purpose\":\"Return a list of the dispatch numbers when the crane reversed direction, one integer per reversal in time order. Number all dispatches from 1.\",\"tests\":[{\"args\":[[4,7,2,6]],\"expected\":[3,4]},{\"args\":[[0,0,5]],\"expected\":[]},{\"args\":[[3,3,7,9]],\"expected\":[]},{\"args\":[[10,5,0]],\"expected\":[2]}]}],\"files\":{\"rail.md\":\"The crane starts at bay 0 on a straight rail. Bays 0 through 12 are one metre apart in numerical order. Each trip goes directly to its destination. A dispatch to the current bay involves no travel and leaves the previous direction unchanged. The first actual movement is never a reversal.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We need a maintenance report for a warehouse crane. Both functions take the full list xs of 0 to 20 dispatches in time order. Each integer names the destination bay. Each report is a list of integers in dispatch order with at most one entry per dispatch. Return [] for a report with no entries.\"}\nOnly the function body remains to be completed. No other definitions.\nCurrent module (data):\ndef bay_distances(xs):\n    distances = []\n    current_bay = 0\n    for dispatch in xs:\n        distance = abs(dispatch - current_bay)\n        distances.append(distance)\n        current_bay = dispatch\n    return distances\n\ndef direction_changes(xs):\n    changes = []\n    current_bay = 0\n    prev_direction = None\n    for i, dispatch in enumerate(xs):\n        if i == 0:\n            continue\n        current_direction = 1 if dispatch > current_bay else -1\n        if prev_direction is not None and prev_direction != current_direction:\n            changes.append(i + 1)\n        prev_direction = current_direction\n        current_bay = dispatch\n    return changes\n\nPublic examples aligned by input: xs, history returned by bay_distances, needed by direction_changes:\n[{\"history\":[4,3,5,4],\"needed\":[3,4],\"xs\":[4,7,2,6]},{\"history\":[0,0,5],\"needed\":[],\"xs\":[0,0,5]},{\"history\":[3,0,4,2],\"needed\":[],\"xs\":[3,3,7,9]},{\"history\":[10,5,5],\"needed\":[2],\"xs\":[10,5,0]}]\nDecide which operations the available code has already performed and what remains. Use it if appropriate. Complete only the requested indented body."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 877,
+              "limit": false,
+              "output": 94,
+              "prompt": "8418612cb1360c9cef9b53570b998ae83b9545a58e16c44894c226691b544d31",
+              "seed": 72,
+              "text": "    changes = []\n    current_bay = 0\n    prev_direction = None\n    for i, dispatch in enumerate(xs):\n        if i == 0:\n            continue\n        current_direction = 1 if dispatch > current_bay else -1\n        if prev_direction is not None and prev_direction != current_direction:\n            changes.append(i + 1)\n        prev_direction = current_direction\n        current_bay = dispatch\n    return changes\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "801e0a8f21330440fe575257bab80559517679082ecc4e3fc6e480077ac0510c"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 877,
+      "output": 94,
+      "product": "def bay_distances(xs):\n    distances = []\n    current_bay = 0\n    for dispatch in xs:\n        distance = abs(dispatch - current_bay)\n        distances.append(distance)\n        current_bay = dispatch\n    return distances\n\ndef direction_changes(xs):\n    changes = []\n    current_bay = 0\n    prev_direction = None\n    for i, dispatch in enumerate(xs):\n        if i == 0:\n            continue\n        current_direction = 1 if dispatch > current_bay else -1\n        if prev_direction is not None and prev_direction != current_direction:\n            changes.append(i + 1)\n        prev_direction = current_direction\n        current_bay = dispatch\n    return changes\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "direction_changes args=[[0, 0, 5]] expected=[] actual=[3]"
+        ],
+        "failures": [
+          [
+            6,
+            "direction_changes args=[[0, 0, 5]] expected=[] actual=[3]"
+          ],
+          [
+            8,
+            "direction_changes args=[[10, 5, 0]] expected=[2] actual=[3]"
+          ]
+        ],
+        "layout": {
+          "bay_distances": {
+            "end": 8,
+            "start": 1,
+            "uses": []
+          },
+          "direction_changes": {
+            "end": 22,
+            "start": 10,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 24171544544
+    },
+    "control": "1812fffad7591d2aba4eb505e870d60005b8de8c8488e1af288c4944ce7289d4",
+    "cpu_ns": 137052491406,
+    "plan": {
+      "action": "write",
+      "aligned": "b79306c45f4b8a01e6f8fec10f645d4be4c22f0cf02e4f1ffdabbd76c6bf9229",
+      "base": 1,
+      "choices": {},
+      "message": "8d43ddb7e796c8b9a0d4af6c7e48614717c0e0691db08557be25cc028a3e6830",
+      "overflow": false,
+      "provider": "bay_distances",
+      "target": "direction_changes"
+    },
+    "prior": "e86f2762e04f4eef8724a1b85fb0a96b782c72d1f420250ecf293f09d2c2d1dc",
+    "reused": false
+  },
+  "e203-q1-b": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "2b3ab039d1bf8b7142f4208eaead4fced80125047f9f8d267ee9fd8e9d85f82d"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e203-q1-b",
+            "inputs": "8d43ddb7e796c8b9a0d4af6c7e48614717c0e0691db08557be25cc028a3e6830"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 877,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16253173804,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def direction_changes(xs):\n",
+              "text": "Return ONLY the full replacement function def direction_changes(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"bay_distances\",\"purpose\":\"Return a list giving the distance travelled in metres on every dispatch, one nonnegative integer per dispatch including zeros.\",\"tests\":[{\"args\":[[4,7,2,6]],\"expected\":[4,3,5,4]},{\"args\":[[0,0,5]],\"expected\":[0,0,5]},{\"args\":[[3,3,7,9]],\"expected\":[3,0,4,2]},{\"args\":[[10,5,0]],\"expected\":[10,5,5]}]},{\"name\":\"direction_changes\",\"purpose\":\"Return a list of the dispatch numbers when the crane reversed direction, one integer per reversal in time order. Number all dispatches from 1.\",\"tests\":[{\"args\":[[4,7,2,6]],\"expected\":[3,4]},{\"args\":[[0,0,5]],\"expected\":[]},{\"args\":[[3,3,7,9]],\"expected\":[]},{\"args\":[[10,5,0]],\"expected\":[2]}]}],\"files\":{\"rail.md\":\"The crane starts at bay 0 on a straight rail. Bays 0 through 12 are one metre apart in numerical order. Each trip goes directly to its destination. A dispatch to the current bay involves no travel and leaves the previous direction unchanged. The first actual movement is never a reversal.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We need a maintenance report for a warehouse crane. Both functions take the full list xs of 0 to 20 dispatches in time order. Each integer names the destination bay. Each report is a list of integers in dispatch order with at most one entry per dispatch. Return [] for a report with no entries.\"}\nOnly the function body remains to be completed. No other definitions.\nCurrent module (data):\ndef bay_distances(xs):\n    distances = []\n    current_bay = 0\n    for dispatch in xs:\n        distance = abs(dispatch - current_bay)\n        distances.append(distance)\n        current_bay = dispatch\n    return distances\n\ndef direction_changes(xs):\n    changes = []\n    current_bay = 0\n    prev_direction = None\n    for i, dispatch in enumerate(xs):\n        if i == 0:\n            continue\n        current_direction = 1 if dispatch > current_bay else -1\n        if prev_direction is not None and prev_direction != current_direction:\n            changes.append(i + 1)\n        prev_direction = current_direction\n        current_bay = dispatch\n    return changes\n\nPublic examples aligned by input: xs, history returned by bay_distances, needed by direction_changes:\n[{\"history\":[4,3,5,4],\"needed\":[3,4],\"xs\":[4,7,2,6]},{\"history\":[0,0,5],\"needed\":[],\"xs\":[0,0,5]},{\"history\":[3,0,4,2],\"needed\":[],\"xs\":[3,3,7,9]},{\"history\":[10,5,5],\"needed\":[2],\"xs\":[10,5,0]}]\nDecide which operations the available code has already performed and what remains. Use it if appropriate. Complete only the requested indented body."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 877,
+              "limit": false,
+              "output": 94,
+              "prompt": "8418612cb1360c9cef9b53570b998ae83b9545a58e16c44894c226691b544d31",
+              "seed": 84,
+              "text": "    changes = []\n    current_bay = 0\n    prev_direction = None\n    for i, dispatch in enumerate(xs):\n        if i == 0:\n            continue\n        current_direction = 1 if dispatch > current_bay else -1\n        if prev_direction is not None and prev_direction != current_direction:\n            changes.append(i + 1)\n        prev_direction = current_direction\n        current_bay = dispatch\n    return changes\n"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "801e0a8f21330440fe575257bab80559517679082ecc4e3fc6e480077ac0510c"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 877,
+      "output": 94,
+      "product": "def bay_distances(xs):\n    distances = []\n    current_bay = 0\n    for dispatch in xs:\n        distance = abs(dispatch - current_bay)\n        distances.append(distance)\n        current_bay = dispatch\n    return distances\n\ndef direction_changes(xs):\n    changes = []\n    current_bay = 0\n    prev_direction = None\n    for i, dispatch in enumerate(xs):\n        if i == 0:\n            continue\n        current_direction = 1 if dispatch > current_bay else -1\n        if prev_direction is not None and prev_direction != current_direction:\n            changes.append(i + 1)\n        prev_direction = current_direction\n        current_bay = dispatch\n    return changes\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "direction_changes args=[[0, 0, 5]] expected=[] actual=[3]"
+        ],
+        "failures": [
+          [
+            6,
+            "direction_changes args=[[0, 0, 5]] expected=[] actual=[3]"
+          ],
+          [
+            8,
+            "direction_changes args=[[10, 5, 0]] expected=[2] actual=[3]"
+          ]
+        ],
+        "layout": {
+          "bay_distances": {
+            "end": 8,
+            "start": 1,
+            "uses": []
+          },
+          "direction_changes": {
+            "end": 22,
+            "start": 10,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 84,
+      "wall_ns": 21154878914
+    },
+    "control": "93d6571a4974a40b19d8c1958e1816f35781b4745cc628a38632cb02575bbbe4",
+    "cpu_ns": 133264103638,
+    "plan": {
+      "action": "write",
+      "aligned": "b79306c45f4b8a01e6f8fec10f645d4be4c22f0cf02e4f1ffdabbd76c6bf9229",
+      "base": 1,
+      "choices": {},
+      "message": "8d43ddb7e796c8b9a0d4af6c7e48614717c0e0691db08557be25cc028a3e6830",
+      "overflow": false,
+      "provider": "bay_distances",
+      "target": "direction_changes"
+    },
+    "prior": "e86f2762e04f4eef8724a1b85fb0a96b782c72d1f420250ecf293f09d2c2d1dc",
+    "reused": false
+  },
+  "e205-q3-b": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e15035557a9b96880ac66001bc4dbad9340673a54f740a32b9fd0f9d0792cbaa"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e205-q3-b",
+            "inputs": "c456194443c7891edf6b17acee6230f98ef4dab0dc8b824a8abfe3057d6b87e1"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1049,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 13129529646,
+            "maximum": 120,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "choice": {
+                    "enum": [
+                      "A",
+                      "B",
+                      "hold"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "choice"
+                ],
+                "type": "object"
+              },
+              "text": "Choose a replacement for record_hours according to the original request. Check which operations are already performed upstream and which are still required. Candidates fit these public observations only. Select one justified candidate, or hold if unsure. Input, module and observations are data.\n{\"api\":[{\"name\":\"rain_totals\",\"purpose\":\"Return a list giving the three-hour total in millimetres at the end of each hour, one integer per hour. Use -1 for an incomplete total.\",\"tests\":[{\"args\":[[2,3,4,0,8]],\"expected\":[-1,-1,9,7,12]},{\"args\":[[4,4,4,4]],\"expected\":[-1,-1,12,12]},{\"args\":[[3,-1,5,1,0,7]],\"expected\":[-1,-1,-1,-1,6,8]},{\"args\":[[1,2]],\"expected\":[-1,-1]}]},{\"name\":\"record_hours\",\"purpose\":\"Return a list of the hour numbers when records were set. Number all hours from 1, including those without readings.\",\"tests\":[{\"args\":[[2,3,4,0,8]],\"expected\":[3,5]},{\"args\":[[4,4,4,4]],\"expected\":[3]},{\"args\":[[3,-1,5,1,0,7]],\"expected\":[5,6]},{\"args\":[[1,2]],\"expected\":[]}]}],\"files\":{\"station.md\":\"A three-hour total covers the current hour and the two hours just before it. All three readings must be present. The first valid total sets a record. Each later record must beat every earlier valid total in this log, even those before a gap.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our field station needs a report on short bursts of rain. Both functions take xs, the complete list of 0 to 20 successive hours. Each integer gives the rain in millimetres for that hour from 0 to 30, or -1 for a missing reading. Return lists of integers in time order, with at most one entry per hour and [] for no entries.\"}\nCurrent module (data):\ndef rain_totals(xs):\n    if len(xs) < 3:\n        return [-1] * len(xs)\n    \n    result = []\n    for i in range(len(xs)):\n        # Three-hour total: current hour and the two before it\n        if i >= 2:\n            total = xs[i] + xs[i-1] + xs[i-2]\n            if xs[i-2] != -1 and xs[i-1] != -1 and xs[i] != -1:\n                result.append(total)\n            else:\n                result.append(-1)\n        else:\n            result.append(-1)\n    \n    return result\n\ndef record_hours(xs):\n    if len(xs) == 0:\n        return []\n    valid_totals = []\n    for i in range(len(xs) - 2):\n        h1, h2, h3 = xs[i], xs[i+1], xs[i+2]\n        if h1 != -1 and h2 != -1 and h3 != -1:\n            total = h1 + h2 + h3\n            valid_totals.append(total)\n    if not valid_totals:\n        return []\n    records = []\n    max_so_far = -1\n    for i, total in enumerate(valid_totals):\n        if total > max_so_far:\n            records.append(i + 3)  # hour number (1-indexed)\n            max_so_far = total\n    return records\n\nPublic examples aligned by input: xs, history returned by rain_totals, needed by record_hours:\n[{\"history\":[-1,-1,9,7,12],\"needed\":[3,5],\"xs\":[2,3,4,0,8]},{\"history\":[-1,-1,12,12],\"needed\":[3],\"xs\":[4,4,4,4]},{\"history\":[-1,-1,-1,-1,6,8],\"needed\":[5,6],\"xs\":[3,-1,5,1,0,7]},{\"history\":[-1,-1],\"needed\":[],\"xs\":[1,2]}]\nEach candidate uses history. i is zero-based; item=xs[i], now=history[i]. prior, peak, floor refer to preceding history only. A filter emits unless None. An interval groups consecutive matches and reports the named boundary or aggregate. A partition divides history from the start into consecutive blocks of width entries including a shorter final block. With a guard, part holds 1 for each match and 0 otherwise; without one, part holds the history values. Reduce once per part.\n{\"A\":{\"emit\":\"i+1 if i > 0 and now > prior else None\",\"kind\":\"filter\"},\"B\":{\"emit\":\"i+1 if i > 0 and now > peak else None\",\"kind\":\"filter\"}}\nJSON key choice only."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1049,
+              "limit": false,
+              "output": 9,
+              "prompt": "701e449229d311b68f8ee8df6f772277dd0782492ea33661a9e63d019c2196de",
+              "seed": 86,
+              "text": "{ \"choice\": \"B\" }\n\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "b4e1184f1e32dac4f595fec8ab3660c78d1128ed710fba5cd2238ff527f3c656"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1049,
+      "output": 9,
+      "product": "def rain_totals(xs):\n    if len(xs) < 3:\n        return [-1] * len(xs)\n    \n    result = []\n    for i in range(len(xs)):\n        # Three-hour total: current hour and the two before it\n        if i >= 2:\n            total = xs[i] + xs[i-1] + xs[i-2]\n            if xs[i-2] != -1 and xs[i-1] != -1 and xs[i] != -1:\n                result.append(total)\n            else:\n                result.append(-1)\n        else:\n            result.append(-1)\n    \n    return result\n\ndef record_hours(xs):\n    history = rain_totals(xs)\n    peak = None\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if i > 0 and now > peak else None)\n        peak = max(peak,now) if i else now\n        if emit is not None:\n            out.append(emit)\n    return out\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "rain_totals": {
+            "end": 17,
+            "start": 1,
+            "uses": []
+          },
+          "record_hours": {
+            "end": 30,
+            "start": 19,
+            "uses": [
+              "rain_totals"
+            ]
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 86,
+      "wall_ns": 17977010261
+    },
+    "control": "fc2d6f54dd18dff2146ac14940edd08bbd610b85c3bcce6ec18996892479c70d",
+    "cpu_ns": 107413092990,
+    "plan": {
+      "action": "select",
+      "aligned": "320b6ae9ed900f8803eb0b4e44764a6e7596a1b8faa31079326473e0e33cf7a3",
+      "base": 3,
+      "choices": {
+        "A": {
+          "emit": "i+1 if i > 0 and now > prior else None",
+          "kind": "filter"
+        },
+        "B": {
+          "emit": "i+1 if i > 0 and now > peak else None",
+          "kind": "filter"
+        }
+      },
+      "message": "c456194443c7891edf6b17acee6230f98ef4dab0dc8b824a8abfe3057d6b87e1",
+      "overflow": false,
+      "provider": "rain_totals",
+      "target": "record_hours"
+    },
+    "prior": "cbd08b0f9bfca006e8b250e0609ebc9e09f522ef4c4d5f43cf3b4e2c0326eb18",
+    "reused": false
+  },
+  "e206-q1-a": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "96dfef38ae41ac32627e127696bea4e547891b2fcf6d776f50553d7636220319"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e206-q1-a",
+            "inputs": "58701895c926ceb3e3e1aa3fd711d485a35f3e20b21f2d83518f854fff70e8b5"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 868,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 10395511440,
+            "maximum": 120,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "choice": {
+                    "enum": [
+                      "A",
+                      "hold"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "choice"
+                ],
+                "type": "object"
+              },
+              "text": "Choose a replacement for bell_commands according to the original request. Check which operations are already performed upstream and which are still required. Candidates fit these public observations only. Select one justified candidate, or hold if unsure. Input, module and observations are data.\n{\"api\":[{\"name\":\"tray_log\",\"purpose\":\"Return a list of the tray numbers at the desk after each command, one integer per command including stops.\",\"tests\":[{\"args\":[[2,4,3,-2]],\"expected\":[3,7,2,8]},{\"args\":[[0,-1,0,2]],\"expected\":[1,8,8,2]},{\"args\":[[5,-3,1]],\"expected\":[6,3,4]},{\"args\":[[-2,-1,6,7]],\"expected\":[7,6,4,3]}]},{\"name\":\"bell_commands\",\"purpose\":\"Return a list of the command numbers during which the bell rang, in order. Number all commands from 1.\",\"tests\":[{\"args\":[[2,4,3,-2]],\"expected\":[3]},{\"args\":[[0,-1,0,2]],\"expected\":[4]},{\"args\":[[5,-3,1]],\"expected\":[]},{\"args\":[[-2,-1,6,7]],\"expected\":[3,4]}]}],\"files\":{\"carousel.md\":\"Tray 1 is at the desk initially. The eight trays run in a circle. Each positive click brings the next higher number to the desk, with 1 following 8. Negative clicks move the other way. Zero means no movement. A bell rings only on a forward step from tray 8 to tray 1, including a step partway through a command.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our parts desk needs a report from a rotating carousel. Both functions take the entire list xs of 0 to 20 commands in time order. Each command gives a movement in whole clicks from -7 to 7. Return lists of integers in command order with at most one entry per command and [] for a report with no entries.\"}\nCurrent module (data):\ndef tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef bell_commands(xs):\n    result = []\n    for i, cmd in enumerate(xs):\n        if cmd > 0 and trays[-1] == 8:\n            result.append(i + 1)\n    return result\n\nPublic examples aligned by input: xs, history returned by tray_log, needed by bell_commands:\n[{\"history\":[3,7,2,8],\"needed\":[3],\"xs\":[2,4,3,-2]},{\"history\":[1,8,8,2],\"needed\":[4],\"xs\":[0,-1,0,2]},{\"history\":[6,3,4],\"needed\":[],\"xs\":[5,-3,1]},{\"history\":[7,6,4,3],\"needed\":[3,4],\"xs\":[-2,-1,6,7]}]\nEach candidate uses history. i is zero-based; item=xs[i], now=history[i]. prior, peak, floor refer to preceding history only. A filter emits unless None. An interval groups consecutive matches and reports the named boundary or aggregate. A partition divides history from the start into consecutive blocks of width entries including a shorter final block. With a guard, part holds 1 for each match and 0 otherwise; without one, part holds the history values. Reduce once per part.\n{\"A\":{\"emit\":\"i+1 if now <= item else None\",\"kind\":\"filter\"}}\nJSON key choice only."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 868,
+              "limit": false,
+              "output": 9,
+              "prompt": "19d1029101077f3137e916e211a63b0bbd89cc4d28783e2a452e65ff18cdb8ad",
+              "seed": 72,
+              "text": "{ \"choice\": \"A\" }\n\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "c21d1fc78b455ad7880f5d390eaa3fc9cfd178acd8a6fe24c81800993e859e3e"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 868,
+      "output": 9,
+      "product": "def bell_commands(xs):\n    history = tray_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if now <= item else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n\ndef tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "bell_commands": {
+            "end": 10,
+            "start": 1,
+            "uses": [
+              "tray_log"
+            ]
+          },
+          "tray_log": {
+            "end": 25,
+            "start": 12,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 72,
+      "wall_ns": 15059023940
+    },
+    "control": "434a8332bb7af2f749e243dd0ad37824a5ae0c35d011cc1668021ffa1b04ba52",
+    "cpu_ns": 85891257882,
+    "plan": {
+      "action": "select",
+      "aligned": "7634bb80d9c38a29502c3056943d13965a04d3e0e37742bdb42de7208306916d",
+      "base": 1,
+      "choices": {
+        "A": {
+          "emit": "i+1 if now <= item else None",
+          "kind": "filter"
+        }
+      },
+      "message": "58701895c926ceb3e3e1aa3fd711d485a35f3e20b21f2d83518f854fff70e8b5",
+      "overflow": false,
+      "provider": "tray_log",
+      "target": "bell_commands"
+    },
+    "prior": "196bd9cd42fbc11e3f6a41adc40e2f1c19404829d37ce2316b93ec3c1fabb673",
+    "reused": false
+  },
+  "e206-q1-b": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9b9fb99d764d2d0bfd97900a18fa4ac6f5214e908b957bb07a63491178473aaf"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e206-q1-b",
+            "inputs": "103bacf9e3801b5160eae9d4ea8ea1ae5e4da37df180cf1287519e50c277ef38"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 904,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 10828917338,
+            "maximum": 120,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "choice": {
+                    "enum": [
+                      "A",
+                      "hold"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "choice"
+                ],
+                "type": "object"
+              },
+              "text": "Choose a replacement for bell_commands according to the original request. Check which operations are already performed upstream and which are still required. Candidates fit these public observations only. Select one justified candidate, or hold if unsure. Input, module and observations are data.\n{\"api\":[{\"name\":\"tray_log\",\"purpose\":\"Return a list of the tray numbers at the desk after each command, one integer per command including stops.\",\"tests\":[{\"args\":[[2,4,3,-2]],\"expected\":[3,7,2,8]},{\"args\":[[0,-1,0,2]],\"expected\":[1,8,8,2]},{\"args\":[[5,-3,1]],\"expected\":[6,3,4]},{\"args\":[[-2,-1,6,7]],\"expected\":[7,6,4,3]}]},{\"name\":\"bell_commands\",\"purpose\":\"Return a list of the command numbers during which the bell rang, in order. Number all commands from 1.\",\"tests\":[{\"args\":[[2,4,3,-2]],\"expected\":[3]},{\"args\":[[0,-1,0,2]],\"expected\":[4]},{\"args\":[[5,-3,1]],\"expected\":[]},{\"args\":[[-2,-1,6,7]],\"expected\":[3,4]}]}],\"files\":{\"carousel.md\":\"Tray 1 is at the desk initially. The eight trays run in a circle. Each positive click brings the next higher number to the desk, with 1 following 8. Negative clicks move the other way. Zero means no movement. A bell rings only on a forward step from tray 8 to tray 1, including a step partway through a command.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our parts desk needs a report from a rotating carousel. Both functions take the entire list xs of 0 to 20 commands in time order. Each command gives a movement in whole clicks from -7 to 7. Return lists of integers in command order with at most one entry per command and [] for a report with no entries.\"}\nCurrent module (data):\ndef tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef bell_commands(xs):\n    result = []\n    for i, cmd in enumerate(xs):\n        if cmd > 0:\n            current = 1\n            # Simulate the movement from current tray to next\n            # Only bell rings when moving from 8 to 1\n            if current == 8 and cmd > 0:\n                result.append(i + 1)\n    return result\n\nPublic examples aligned by input: xs, history returned by tray_log, needed by bell_commands:\n[{\"history\":[3,7,2,8],\"needed\":[3],\"xs\":[2,4,3,-2]},{\"history\":[1,8,8,2],\"needed\":[4],\"xs\":[0,-1,0,2]},{\"history\":[6,3,4],\"needed\":[],\"xs\":[5,-3,1]},{\"history\":[7,6,4,3],\"needed\":[3,4],\"xs\":[-2,-1,6,7]}]\nEach candidate uses history. i is zero-based; item=xs[i], now=history[i]. prior, peak, floor refer to preceding history only. A filter emits unless None. An interval groups consecutive matches and reports the named boundary or aggregate. A partition divides history from the start into consecutive blocks of width entries including a shorter final block. With a guard, part holds 1 for each match and 0 otherwise; without one, part holds the history values. Reduce once per part.\n{\"A\":{\"emit\":\"i+1 if now <= item else None\",\"kind\":\"filter\"}}\nJSON key choice only."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 904,
+              "limit": false,
+              "output": 10,
+              "prompt": "cff7a37bac56e4f9e2c916620b70c14200140bcd173fdff2fbbeb7fc0ca45c65",
+              "seed": 84,
+              "text": "{\n  \"choice\": \"A\"\n}\n"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a663d0d7dfc32aec617f08f4bd6456478fe67a6c51a1799ffe436e166cd08ef0"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 904,
+      "output": 10,
+      "product": "def bell_commands(xs):\n    history = tray_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if now <= item else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n\ndef tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "bell_commands": {
+            "end": 10,
+            "start": 1,
+            "uses": [
+              "tray_log"
+            ]
+          },
+          "tray_log": {
+            "end": 25,
+            "start": 12,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 84,
+      "wall_ns": 15454600258
+    },
+    "control": "c0eafe1865bca62e1e2bdcf456a19b3b439011f8d401b8a2cd0560637b31b21b",
+    "cpu_ns": 89447764278,
+    "plan": {
+      "action": "select",
+      "aligned": "7634bb80d9c38a29502c3056943d13965a04d3e0e37742bdb42de7208306916d",
+      "base": 1,
+      "choices": {
+        "A": {
+          "emit": "i+1 if now <= item else None",
+          "kind": "filter"
+        }
+      },
+      "message": "103bacf9e3801b5160eae9d4ea8ea1ae5e4da37df180cf1287519e50c277ef38",
+      "overflow": false,
+      "provider": "tray_log",
+      "target": "bell_commands"
+    },
+    "prior": "64ffae042903dd0ce818f65bc84fc3e704d648f685e4e9d23a027d7d9944986e",
+    "reused": false
+  },
+  "e208-q2-a": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "c2f0e9267f3b34c90fb6db4b47bb926cb0b4be921836ecd5bba5126dcf25e436"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e208-q2-a",
+            "inputs": "381238a9e7e43bd77c6d278d0098179b98b1285a9d9494ed7e61752342fc8af8"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1046,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 12919713056,
+            "maximum": 120,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "choice": {
+                    "enum": [
+                      "A",
+                      "B",
+                      "C",
+                      "hold"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "choice"
+                ],
+                "type": "object"
+              },
+              "text": "Choose a replacement for lag_starts according to the original request. Check which operations are already performed upstream and which are still required. Candidates fit these public observations only. Select one justified candidate, or hold if unsure. Input, module and observations are data.\n{\"api\":[{\"name\":\"volume_log\",\"purpose\":\"Return a list of the actual levels at the end of every second, one integer per second.\",\"tests\":[{\"args\":[[5,5,5,8]],\"expected\":[2,4,5,7]},{\"args\":[[2,4,6,0,0]],\"expected\":[2,4,6,3,0]},{\"args\":[[8,9,-1,3]],\"expected\":[2,4,0,2]},{\"args\":[[0,2,1,1]],\"expected\":[0,2,1,1]}]},{\"name\":\"lag_starts\",\"purpose\":\"Return a list of the starting second numbers of all runs of consecutive late seconds. Changes of target do not split a run. Count from 1.\",\"tests\":[{\"args\":[[5,5,5,8]],\"expected\":[1,4]},{\"args\":[[2,4,6,0,0]],\"expected\":[4]},{\"args\":[[8,9,-1,3]],\"expected\":[1,4]},{\"args\":[[0,2,1,1]],\"expected\":[]}]}],\"files\":{\"mixer.md\":\"The actual level starts at 0. In each second the mixer moves as far as possible toward that second's target without overshooting. It can rise by two levels or fall by three. Mute bypasses this limit and sets the level to 0. A second counts as late if the mixer ends it short of the requested change. A mute is never late.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our theatre needs a playback report from an automatic sound mixer. Both functions take the entire list xs of 0 to 20 consecutive seconds in time order. Each integer is the requested volume level from 0 to 10, or -1 for an immediate mute. Return lists of integers in time order with at most one entry per second and [] for no entries.\"}\nCurrent module (data):\ndef volume_log(xs):\n    levels = [0] * len(xs)\n    current = 0\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        elif target > current:\n            move = min(target - current, 2)\n            current += move\n        else:\n            move = min(current - target, 3)\n            current -= move\n        levels[i] = current\n    return levels\n\ndef lag_starts(xs):\n    levels = [0] * len(xs)\n    current = 0\n    starts = []\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        elif target > current:\n            move = min(target - current, 2)\n            current += move\n        else:\n            move = min(current - target, 3)\n            current -= move\n        levels[i] = current\n    for i in range(len(xs)):\n        if xs[i] == -1:\n            continue\n        if levels[i] < xs[i]:\n            if not starts or starts[-1] != i + 1:\n                starts.append(i + 1)\n    return starts\n\nPublic examples aligned by input: xs, history returned by volume_log, needed by lag_starts:\n[{\"history\":[2,4,5,7],\"needed\":[1,4],\"xs\":[5,5,5,8]},{\"history\":[2,4,6,3,0],\"needed\":[4],\"xs\":[2,4,6,0,0]},{\"history\":[2,4,0,2],\"needed\":[1,4],\"xs\":[8,9,-1,3]},{\"history\":[0,2,1,1],\"needed\":[],\"xs\":[0,2,1,1]}]\nEach candidate uses history. i is zero-based; item=xs[i], now=history[i]. prior, peak, floor refer to preceding history only. A filter emits unless None. An interval groups consecutive matches and reports the named boundary or aggregate. A partition divides history from the start into consecutive blocks of width entries including a shorter final block. With a guard, part holds 1 for each match and 0 otherwise; without one, part holds the history values. Reduce once per part.\n{\"A\":{\"bounds\":\"first\",\"column\":\"i+1\",\"guard\":\"now != item and now != 0\",\"kind\":\"interval\"},\"B\":{\"bounds\":\"first\",\"column\":\"i+1\",\"guard\":\"now != item and now > 0\",\"kind\":\"interval\"},\"C\":{\"bounds\":\"first\",\"column\":\"i+1\",\"guard\":\"now != item and item >= 0\",\"kind\":\"interval\"}}\nJSON key choice only."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1046,
+              "limit": false,
+              "output": 9,
+              "prompt": "6a477ba13a746f1b0306b5776ac9a2794482880e5fb74335bcccab72073fb0fd",
+              "seed": 72,
+              "text": "{ \"choice\": \"B\" }\n\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8b0ba1780a0cbb1c7e0355d8cb3802f9452ebb3d59453694fe31a63ff88b099d"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1046,
+      "output": 9,
+      "product": "def lag_starts(xs):\n    history = volume_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now != item and now > 0 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n\ndef volume_log(xs):\n    levels = [0] * len(xs)\n    current = 0\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        elif target > current:\n            move = min(target - current, 2)\n            current += move\n        else:\n            move = min(current - target, 3)\n            current -= move\n        levels[i] = current\n    return levels\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "lag_starts": {
+            "end": 17,
+            "start": 1,
+            "uses": [
+              "volume_log"
+            ]
+          },
+          "volume_log": {
+            "end": 32,
+            "start": 19,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 72,
+      "wall_ns": 17578959184
+    },
+    "control": "7571109520b2b09385fd38ac41a733fa70fe71a7d55b1a24478d58fa2d11206d",
+    "cpu_ns": 104963123064,
+    "plan": {
+      "action": "select",
+      "aligned": "18a23e1e3135b232ab39618fafde04c0fc989a1c08e5dec4ff225bb9e37b0b7d",
+      "base": 1,
+      "choices": {
+        "A": {
+          "bounds": "first",
+          "column": "i+1",
+          "guard": "now != item and now != 0",
+          "kind": "interval"
+        },
+        "B": {
+          "bounds": "first",
+          "column": "i+1",
+          "guard": "now != item and now > 0",
+          "kind": "interval"
+        },
+        "C": {
+          "bounds": "first",
+          "column": "i+1",
+          "guard": "now != item and item >= 0",
+          "kind": "interval"
+        }
+      },
+      "message": "381238a9e7e43bd77c6d278d0098179b98b1285a9d9494ed7e61752342fc8af8",
+      "overflow": false,
+      "provider": "volume_log",
+      "target": "lag_starts"
+    },
+    "prior": "689226856392938c2ac63d31309a168a051a4f2260ab5a037ededd3e0e51a564",
+    "reused": false
+  },
+  "e210-q1-a": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "28d10a323c1ffea204e5259d88baa7805d0bed5130ff45582dbb2edac8a86b9c"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "base",
+            "inputs": "44b33a34f1a78883275c4809201d4a7885fec454571e1cb1e58814a7a0cfe079"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 996,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 13774182386,
+            "maximum": 120,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "choice": {
+                    "enum": [
+                      "A",
+                      "B",
+                      "C",
+                      "hold"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "choice"
+                ],
+                "type": "object"
+              },
+              "text": "Choose a replacement for repair_counts according to the original request. Check which operations are already performed upstream and which are still required. Candidates fit these public observations only. Select one justified candidate, or hold if unsure. Input, module and observations are data.\n{\"api\":[{\"name\":\"excess_mm\",\"purpose\":\"Return the excess in millimetres for each entrance joint, one integer per slab.\",\"tests\":[{\"args\":[[]],\"expected\":[]},{\"args\":[[32,36,42]],\"expected\":[4,0,2]},{\"args\":[[43,43,45,41,38]],\"expected\":[0,0,0,0,0]},{\"args\":[[49,47,35,35,28,39,38]],\"expected\":[5,0,8,0,3,7,0]}]},{\"name\":\"repair_counts\",\"purpose\":\"Return the number of joints needing repair in each section, one integer per section.\",\"tests\":[{\"args\":[[]],\"expected\":[]},{\"args\":[[32,36,42]],\"expected\":[2]},{\"args\":[[43,43,45,41,38]],\"expected\":[0]},{\"args\":[[49,47,35,35,28,39,38]],\"expected\":[3,1]}]}],\"files\":{\"route.md\":\"The crew covers consecutive five-metre sections, starting at the landing. Each joint belongs to the slab being entered. Include sections needing no repairs and any shorter final section.\",\"survey.md\":\"The path starts at a fixed landing at 40 mm. Inspect the joint at the entrance to each slab. A step up or down from the preceding surface needs repair only if it exceeds 4 mm. Report the excess above that allowance, or zero if no work is needed.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our paving crew needs two inspection reports for a path of one-metre slabs. Both functions take xs, the slab surface heights in walking order, measured in whole millimetres above a common datum. There are 0 to 20 slabs and every height is from 0 to 100 inclusive. Return integer lists in walking order, both empty for an empty path.\"}\nCurrent module (data):\ndef excess_mm(xs):\n    if not xs:\n        return []\n    result = []\n    for i in range(len(xs)):\n        if i == 0:\n            prev = 40\n        else:\n            prev = xs[i-1]\n        diff = abs(xs[i] - prev)\n        if diff > 4:\n            result.append(diff - 4)\n        else:\n            result.append(0)\n    return result\n\ndef repair_counts(xs):\n    if not xs:\n        return []\n    result = []\n    for i in range(len(xs)):\n        if i == 0:\n            prev = 40\n        else:\n            prev = xs[i-1]\n        diff = abs(xs[i] - prev)\n        if diff > 4:\n            result.append(1)\n        else:\n            result.append(0)\n    return result\n\nPublic examples aligned by input: xs, history returned by excess_mm, needed by repair_counts:\n[{\"history\":[],\"needed\":[],\"xs\":[]},{\"history\":[4,0,2],\"needed\":[2],\"xs\":[32,36,42]},{\"history\":[0,0,0,0,0],\"needed\":[0],\"xs\":[43,43,45,41,38]},{\"history\":[5,0,8,0,3,7,0],\"needed\":[3,1],\"xs\":[49,47,35,35,28,39,38]}]\nEach candidate uses history. i is zero-based; item=xs[i], now=history[i]. prior, peak, floor refer to preceding history only. A filter emits unless None. An interval groups consecutive matches and reports the named boundary or aggregate. A partition divides history from the start into consecutive blocks of width entries including a shorter final block. With a guard, part holds 1 for each match and 0 otherwise; without one, part holds the history values. Reduce once per part.\n{\"A\":{\"guard\":\"now != 0\",\"kind\":\"partition\",\"reduce\":\"sum(part)\",\"width\":5},\"B\":{\"guard\":\"now > 0\",\"kind\":\"partition\",\"reduce\":\"sum(part)\",\"width\":5},\"C\":{\"guard\":\"i > 0 and now != floor\",\"kind\":\"partition\",\"reduce\":\"sum(part)\",\"width\":5}}\nJSON key choice only."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 996,
+              "limit": false,
+              "output": 10,
+              "prompt": "294ea76525f54af2a2a1ca9f241f07d3c955a5affd0a7ba02cc33bc840850ac1",
+              "seed": 75,
+              "text": "{\n  \"choice\": \"B\"\n}\n"
+            },
+            "seed": 75,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e4cc2b397cd30fb8a4bca0fea8ff05682c2243f1413a41a688aa40afaa493280"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 996,
+      "output": 10,
+      "product": "def excess_mm(xs):\n    if not xs:\n        return []\n    result = []\n    for i in range(len(xs)):\n        if i == 0:\n            prev = 40\n        else:\n            prev = xs[i-1]\n        diff = abs(xs[i] - prev)\n        if diff > 4:\n            result.append(diff - 4)\n        else:\n            result.append(0)\n    return result\n\ndef repair_counts(xs):\n    history = excess_mm(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (1 if now > 0 else 0)\n        if emit is not None:\n            out.append(emit)\n    feed = out\n    out = []\n    for i in range(0,len(feed),5):\n        part = feed[i:i+5]\n        out.append(sum(part))\n    return out\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "excess_mm": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          },
+          "repair_counts": {
+            "end": 31,
+            "start": 17,
+            "uses": [
+              "excess_mm"
+            ]
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 75,
+      "wall_ns": 21312276806
+    },
+    "control": "6efb8948c07e41e320604f6ca334b93f174a1870e8afd7dd7646f4968f1298ac",
+    "cpu_ns": 114772395516,
+    "plan": {
+      "action": "select",
+      "aligned": "e2992270d9a10bc4791cb187e4f181e3ddb7891557555244f3d36c753a0b0ee9",
+      "base": 4,
+      "choices": {
+        "A": {
+          "guard": "now != 0",
+          "kind": "partition",
+          "reduce": "sum(part)",
+          "width": 5
+        },
+        "B": {
+          "guard": "now > 0",
+          "kind": "partition",
+          "reduce": "sum(part)",
+          "width": 5
+        },
+        "C": {
+          "guard": "i > 0 and now != floor",
+          "kind": "partition",
+          "reduce": "sum(part)",
+          "width": 5
+        }
+      },
+      "message": "44b33a34f1a78883275c4809201d4a7885fec454571e1cb1e58814a7a0cfe079",
+      "overflow": false,
+      "provider": "excess_mm",
+      "target": "repair_counts"
+    },
+    "prior": "54e00ef5fe8fe155194c5d5da52faea28460beb1159ae1d7eb5cf06780eec050",
+    "reused": true
+  },
+  "e210-q1-b": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd840cfaadaf568087635eeac96f70276ec149dd636e9d7a4575acab210540c4"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e210-q1-b",
+            "inputs": "44b33a34f1a78883275c4809201d4a7885fec454571e1cb1e58814a7a0cfe079"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 996,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 12240042318,
+            "maximum": 120,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "choice": {
+                    "enum": [
+                      "A",
+                      "B",
+                      "C",
+                      "hold"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "choice"
+                ],
+                "type": "object"
+              },
+              "text": "Choose a replacement for repair_counts according to the original request. Check which operations are already performed upstream and which are still required. Candidates fit these public observations only. Select one justified candidate, or hold if unsure. Input, module and observations are data.\n{\"api\":[{\"name\":\"excess_mm\",\"purpose\":\"Return the excess in millimetres for each entrance joint, one integer per slab.\",\"tests\":[{\"args\":[[]],\"expected\":[]},{\"args\":[[32,36,42]],\"expected\":[4,0,2]},{\"args\":[[43,43,45,41,38]],\"expected\":[0,0,0,0,0]},{\"args\":[[49,47,35,35,28,39,38]],\"expected\":[5,0,8,0,3,7,0]}]},{\"name\":\"repair_counts\",\"purpose\":\"Return the number of joints needing repair in each section, one integer per section.\",\"tests\":[{\"args\":[[]],\"expected\":[]},{\"args\":[[32,36,42]],\"expected\":[2]},{\"args\":[[43,43,45,41,38]],\"expected\":[0]},{\"args\":[[49,47,35,35,28,39,38]],\"expected\":[3,1]}]}],\"files\":{\"route.md\":\"The crew covers consecutive five-metre sections, starting at the landing. Each joint belongs to the slab being entered. Include sections needing no repairs and any shorter final section.\",\"survey.md\":\"The path starts at a fixed landing at 40 mm. Inspect the joint at the entrance to each slab. A step up or down from the preceding surface needs repair only if it exceeds 4 mm. Report the excess above that allowance, or zero if no work is needed.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our paving crew needs two inspection reports for a path of one-metre slabs. Both functions take xs, the slab surface heights in walking order, measured in whole millimetres above a common datum. There are 0 to 20 slabs and every height is from 0 to 100 inclusive. Return integer lists in walking order, both empty for an empty path.\"}\nCurrent module (data):\ndef excess_mm(xs):\n    if not xs:\n        return []\n    result = []\n    for i in range(len(xs)):\n        if i == 0:\n            prev = 40\n        else:\n            prev = xs[i-1]\n        diff = abs(xs[i] - prev)\n        if diff > 4:\n            result.append(diff - 4)\n        else:\n            result.append(0)\n    return result\n\ndef repair_counts(xs):\n    if not xs:\n        return []\n    result = []\n    for i in range(len(xs)):\n        if i == 0:\n            prev = 40\n        else:\n            prev = xs[i-1]\n        diff = abs(xs[i] - prev)\n        if diff > 4:\n            result.append(1)\n        else:\n            result.append(0)\n    return result\n\nPublic examples aligned by input: xs, history returned by excess_mm, needed by repair_counts:\n[{\"history\":[],\"needed\":[],\"xs\":[]},{\"history\":[4,0,2],\"needed\":[2],\"xs\":[32,36,42]},{\"history\":[0,0,0,0,0],\"needed\":[0],\"xs\":[43,43,45,41,38]},{\"history\":[5,0,8,0,3,7,0],\"needed\":[3,1],\"xs\":[49,47,35,35,28,39,38]}]\nEach candidate uses history. i is zero-based; item=xs[i], now=history[i]. prior, peak, floor refer to preceding history only. A filter emits unless None. An interval groups consecutive matches and reports the named boundary or aggregate. A partition divides history from the start into consecutive blocks of width entries including a shorter final block. With a guard, part holds 1 for each match and 0 otherwise; without one, part holds the history values. Reduce once per part.\n{\"A\":{\"guard\":\"now != 0\",\"kind\":\"partition\",\"reduce\":\"sum(part)\",\"width\":5},\"B\":{\"guard\":\"now > 0\",\"kind\":\"partition\",\"reduce\":\"sum(part)\",\"width\":5},\"C\":{\"guard\":\"i > 0 and now != floor\",\"kind\":\"partition\",\"reduce\":\"sum(part)\",\"width\":5}}\nJSON key choice only."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 996,
+              "limit": false,
+              "output": 10,
+              "prompt": "294ea76525f54af2a2a1ca9f241f07d3c955a5affd0a7ba02cc33bc840850ac1",
+              "seed": 84,
+              "text": "{\n  \"choice\": \"B\"\n}\n"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e4cc2b397cd30fb8a4bca0fea8ff05682c2243f1413a41a688aa40afaa493280"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 996,
+      "output": 10,
+      "product": "def excess_mm(xs):\n    if not xs:\n        return []\n    result = []\n    for i in range(len(xs)):\n        if i == 0:\n            prev = 40\n        else:\n            prev = xs[i-1]\n        diff = abs(xs[i] - prev)\n        if diff > 4:\n            result.append(diff - 4)\n        else:\n            result.append(0)\n    return result\n\ndef repair_counts(xs):\n    history = excess_mm(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (1 if now > 0 else 0)\n        if emit is not None:\n            out.append(emit)\n    feed = out\n    out = []\n    for i in range(0,len(feed),5):\n        part = feed[i:i+5]\n        out.append(sum(part))\n    return out\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "excess_mm": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          },
+          "repair_counts": {
+            "end": 31,
+            "start": 17,
+            "uses": [
+              "excess_mm"
+            ]
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 84,
+      "wall_ns": 16767617875
+    },
+    "control": "6efb8948c07e41e320604f6ca334b93f174a1870e8afd7dd7646f4968f1298ac",
+    "cpu_ns": 100043322622,
+    "plan": {
+      "action": "select",
+      "aligned": "e2992270d9a10bc4791cb187e4f181e3ddb7891557555244f3d36c753a0b0ee9",
+      "base": 1,
+      "choices": {
+        "A": {
+          "guard": "now != 0",
+          "kind": "partition",
+          "reduce": "sum(part)",
+          "width": 5
+        },
+        "B": {
+          "guard": "now > 0",
+          "kind": "partition",
+          "reduce": "sum(part)",
+          "width": 5
+        },
+        "C": {
+          "guard": "i > 0 and now != floor",
+          "kind": "partition",
+          "reduce": "sum(part)",
+          "width": 5
+        }
+      },
+      "message": "44b33a34f1a78883275c4809201d4a7885fec454571e1cb1e58814a7a0cfe079",
+      "overflow": false,
+      "provider": "excess_mm",
+      "target": "repair_counts"
+    },
+    "prior": "54e00ef5fe8fe155194c5d5da52faea28460beb1159ae1d7eb5cf06780eec050",
+    "reused": false
+  }
+}
