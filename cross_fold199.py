@@ -3,11 +3,11 @@ from pathlib import Path
 import sys
 
 from cpe.plant import decode,encode,read,require,save_new
-from cpe.studio import folding
+from cpe.studio import folding, bindings
 from cross_e108 import trial
 
 
-def run(root,saved=None):
+def run(root,saved=None,adapter=folding):
     out = {}
     for era in ("e193","e196"):
         raw = read(Path("examples")/era/"q2.json")
@@ -19,10 +19,10 @@ def run(root,saved=None):
             require(type(record) is dict or (saved is None and not path.exists()),"missing receipt")
             models = []
             def assemble(reply):
-                model = folding.parse(order,reply)
+                model = adapter.parse(order,reply)
                 models.append(model)
-                return folding.render(order,model) or ""
-            row = trial(raw,key,(folding.prompt(order),seed),record,maximum=1600,
+                return adapter.render(order,model) or ""
+            row = trial(raw,key,(adapter.prompt(order),seed),record,maximum=1600,
                         arm="baseunit",assemble=assemble,record_unusable=True)
             if record is None:
                 save_new(path,encode(row))
@@ -36,9 +36,11 @@ def run(root,saved=None):
 if __name__=="__main__":
     op,place = sys.argv[1:]
     root = Path(place)
+    adapter = bindings if op.endswith("-bound") else folding
+    op = op.removesuffix("-bound")
     if op=="run":
         root.mkdir(mode=0o700,exist_ok=True)
-        save_new(root/"sessions.json",encode(run(root)))
+        save_new(root/"sessions.json",encode(run(root,adapter=adapter)))
     else:
         require(op=="check","unknown operation")
-        sys.stdout.buffer.write(encode(run(root.parent,decode(read(root)))))
+        sys.stdout.buffer.write(encode(run(root.parent,decode(read(root)),adapter)))
