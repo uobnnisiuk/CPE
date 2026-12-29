@@ -524,11 +524,13 @@ def check(era, private=None):
             scripts = dict(capacity=["study_impact215.py",destination],
                            transfer=["study_transfer215.py"],
                            feed=["study_feed215.py"],
+                           unresolved=["study_unresolved215.py"],
                            retract=["study_retract215.py"],
                            extend=["study_retract215.py","--extend"],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["feed-score"] = ["study_feed215.py",private]
+                scripts["unresolved-score"] = ["study_unresolved215.py",private]
             for test in ("direct","priority","restart"):
                 cmd = "cross_"+test+"215.py"
                 archive = destination/(test+".json")
