@@ -1,0 +1,123 @@
+{
+  "api": [
+    {
+      "name": "net_grams",
+      "purpose": "Return a list of net weights in grams in log order. Include one integer for each accepted gross reading and nothing for any other event.",
+      "tests": [
+        {
+          "args": [
+            [
+              -40,
+              145,
+              120
+            ]
+          ],
+          "expected": [
+            105,
+            80
+          ]
+        },
+        {
+          "args": [
+            [
+              90,
+              -20,
+              65,
+              0,
+              95
+            ]
+          ],
+          "expected": [
+            45
+          ]
+        },
+        {
+          "args": [
+            [
+              -35,
+              10,
+              42,
+              -10,
+              33
+            ]
+          ],
+          "expected": [
+            7,
+            23
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              -80,
+              0
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "name": "bad_readings",
+      "purpose": "Return a list of the event numbers of rejected gross readings only, one integer per rejection in log order. Count all events from 1.",
+      "tests": [
+        {
+          "args": [
+            [
+              -40,
+              145,
+              120
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              90,
+              -20,
+              65,
+              0,
+              95
+            ]
+          ],
+          "expected": [
+            1,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              -35,
+              10,
+              42,
+              -10,
+              33
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              -80,
+              0
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "scales.md": "A negative number sets the empty tray weight to its magnitude in grams (1 to 500). It stays in effect until replaced or cleared by a zero. No weight is set initially. A positive number (1 to 3000) is the gross weight of one packed tray in grams. Reject that reading if the empty weight is unknown or the gross weight is less than the empty weight. Neither accepted nor rejected readings change the setting."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Please check our packing scales log. Both functions take the entire list xs of 0 to 20 events in time order. Each report is a list of integers in that order, with at most one entry per event. Return [] for a report with no entries."
+}

@@ -5,38 +5,38 @@ from .instruments import compact
 from .work import content
 
 
-def revision(order,model,screen):
+def revision(order,model,screen,adapter=bindings):
     # Leave the full original public examples visible. Only observed discrepancies
     # belong here. The cause and the first wrong state must still be inferred.
-    text = bindings.template(order)
+    text = adapter.template(order)
     text += ("Current blocks: "+compact(model)+"\nObserved failures: "+compact(screen["errors"][:3])[:1250]+
              "\nLocate the first divergence from the request. Choose the block that causes it "
              "and supply its complete replacement. Other blocks run unchanged. Preserve working "
              "behavior. Use Python statements only. No comments, return, functions or strings. "
              "Use spaces for indentation and escaped newlines.")
     return dict(format="json",text=text.replace("<|","< |"),schema=links.format_object(dict(
-        slot=dict(type="string",enum=list(bindings.KEYS)),replacement=dict(type="string"))))
+        slot=dict(type="string",enum=list(adapter.KEYS)),replacement=dict(type="string"))))
 
 
-def update(model,reply):
+def update(model,reply,adapter=bindings):
     change = links.read_reply(reply,("slot","replacement"))
-    if change and change["slot"] in bindings.KEYS and type(change["replacement"]) is str:
+    if change and change["slot"] in adapter.KEYS and type(change["replacement"]) is str:
         slot = change["slot"]
         return slot,dict(model,**{slot:change["replacement"]})
     return "",None
 
 
-def develop(cell,order,drafts,current,put,integrate,infer,observe):
+def develop(cell,order,drafts,current,put,integrate,infer,observe,adapter=bindings):
     base,model = current(),None
     while base["screen"]["verdict"]!="Pass" and reinvest.fits(cell,[1600],1):
         if model is None:
-            msg = bindings.prompt(order)
+            msg = adapter.prompt(order)
             slot = "all"
-            model = bindings.parse(order,infer("scan","L1",msg,1600))
+            model = adapter.parse(order,infer("scan","L1",msg,1600))
         else:
-            msg = revision(order,model,base["screen"])
-            slot,model = update(model,infer("change-scan","L1",msg,1600))
-        source = bindings.render(order,model)
+            msg = revision(order,model,base["screen"],adapter)
+            slot,model = update(model,infer("change-scan","L1",msg,1600),adapter)
+        source = adapter.render(order,model)
         if source:
             try:
                 source = content(source,order)

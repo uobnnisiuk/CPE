@@ -20,8 +20,8 @@ MODES = ["baseunita","basefolda","basefoldb","baseunitb"]
 PAIRS = (("unit","fold"),)
 
 
-def render(order,model):
-    source = bindings.render(order,model)
+def render(order,model,adapter=bindings):
+    source = adapter.render(order,model)
     if source is None:
         return None
     try:
@@ -32,7 +32,7 @@ def render(order,model):
         return None
 
 
-def actions(order,drafts,nodes,calls):
+def actions(order,drafts,nodes,calls,adapter=bindings):
     trim = trimming(drafts,nodes)
     original = drafts[1 if trim and trim["source"]==1 else 0]["selected"]
     scans = [n for n in nodes if n["kind"]=="scan"]
@@ -52,20 +52,20 @@ def actions(order,drafts,nodes,calls):
         require(prior["decision"] in node["parents"] and prior["screen"]["verdict"]!="Pass",
                 "unbound scan base")
         if call["node"]=="scan":
-            require(call["message"]==bindings.prompt(order) and not rows and base==original,
+            require(call["message"]==adapter.prompt(order) and not rows and base==original,
                     "scan prompt drift")
-            slot,model = "all",bindings.parse(order,reply)
+            slot,model = "all",adapter.parse(order,reply)
         else:
             require(base in models and rows[-1].get("step")==base,"missing model predecessor")
-            require(call["message"]==foldwork.revision(order,models[base],prior["screen"]),
+            require(call["message"]==foldwork.revision(order,models[base],prior["screen"],adapter),
                     "scan revision drift")
             change = links.read_reply(reply,("slot","replacement"))
             slot,model = "",None
-            if change and change["slot"] in bindings.KEYS and type(change["replacement"]) is str:
+            if change and change["slot"] in adapter.KEYS and type(change["replacement"]) is str:
                 slot = change["slot"]
                 model = dict(models[base],**{slot:change["replacement"]})
         require(value["slot"]==slot and value["model"]==model,"changed model or slot")
-        text = render(order,model)
+        text = render(order,model,adapter)
         tested = by_call.pop(index,None)
         repeated = text is not None and any(
             d["calls"]<index and d["text"]==text for d in drafts)
@@ -94,7 +94,7 @@ def actions(order,drafts,nodes,calls):
     return dict(trim=trim,scans=rows,edits=edits)
 
 
-def binding(root,mode,key):
+def binding(root,mode,key,adapter=bindings):
     result = baseline.binding(root,mode,key)
     if mode[4:-1]=="unit":
         return result
@@ -103,7 +103,7 @@ def binding(root,mode,key):
         graph = Lineage(**data["trial_graph"])
         graph.check()
         nodes = list(ordered(graph))
-        result.update(actions(order,data["attempts"],nodes,calls))
+        result.update(actions(order,data["attempts"],nodes,calls,adapter))
     return result
 
 

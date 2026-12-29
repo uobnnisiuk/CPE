@@ -1,0 +1,147 @@
+{
+  "api": [
+    {
+      "name": "watch_display",
+      "purpose": "Return a list showing the elapsed seconds on the watch at the end of every logged second, one integer per second in time order.",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              0,
+              2,
+              0,
+              1,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            2,
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              1,
+              1,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              1,
+              0,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              0,
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "saved_times",
+      "purpose": "Return a list of saved durations in seconds, one integer per save in time order. Omit seconds when nothing was saved.",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              0,
+              2,
+              0,
+              1,
+              3
+            ]
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              1,
+              1,
+              0
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              1,
+              0,
+              3
+            ]
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              0,
+              1,
+              2
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "watch.md": "The watch starts stopped at zero. Command 0 leaves it alone. Command 1 starts or resumes it. Command 2 pauses it. Repeating start while running or pause while stopped has no effect. Only seconds spent running count. Command 3 saves the time if positive, even while paused, and resets the watch to stopped at zero. Nothing is saved automatically at the end."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "We need to replay a stopwatch log from music practice. Both functions take the full list xs of 0 to 20 consecutive seconds. Each integer is the command at the start of that second. Each report is a list of integers in time order, with at most one entry per second. Return [] if there are no entries."
+}
