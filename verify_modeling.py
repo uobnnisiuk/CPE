@@ -477,6 +477,7 @@ def check(era, private=None):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e205":
             scripts = dict(capacity=["study_join205.py",destination],
+                           clock=["study_clock205.py"],
                            coverage=["study_ceiling205.py","known"],
                            ceiling=["study_ceiling205.py","new"],
                            previous=["study_relations205.py","known"],
