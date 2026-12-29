@@ -671,8 +671,8 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
                 d["candidate"],*([d["sources"][provider]] if provider else []))
         msg["text"] = msg["text"].replace("<|", "< |")
         if getattr(cell,"style",None)=="adapt" and name and not inspected:
-            from . import handoff
-            offer = handoff.apply(order,d,name,msg,put,infer)
+            from . import composition
+            offer = composition.apply(order,d,name,msg,put,infer)
             if offer:
                 inspected = True
                 msg,trial,body = offer

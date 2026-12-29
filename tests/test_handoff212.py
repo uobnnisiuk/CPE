@@ -3,7 +3,7 @@ import test_e107 as lab
 from test_block210 import BASE, order, XS
 from test_construct import events
 from test_shape207 import draft
-from cpe.studio import bridge, handoff, runtime, workshop
+from cpe.studio import bridge, composition, runtime, workshop
 
 
 class Handoff(unittest.TestCase):
@@ -13,7 +13,7 @@ class Handoff(unittest.TestCase):
         spec = order([[x*2 for x in xs] for xs in XS])
         d = draft(BASE,spec)
         job = bridge.opportunity(spec,d)
-        ops = handoff.matches(job)
+        ops = composition.matches(job)
         self.assertEqual(len(ops),1)
         self.assertEqual(ops[0]["reduce"],"sum(part)")
         data,r = self.produce("baseadapta",[BASE,'{"choice":"A"}'],spec)
@@ -46,10 +46,10 @@ class Handoff(unittest.TestCase):
         spec = order([[int(x>0) for x in xs] for xs in XS])
         d = draft(BASE,spec)
         job = bridge.opportunity(spec,d)
-        choices = list(handoff.partitions(job))
+        choices = list(composition.partitions(job))
         self.assertTrue(any(c["guard"]=="now > 0" for c in choices))
         for option in choices:
-            body = handoff.render(job,option)
+            body = composition.render(job,option)
             module = workshop.combine(d,job["target"],body)
             self.assertEqual(draft(module,spec)["screen"]["verdict"],"Pass")
 
@@ -57,7 +57,7 @@ class Handoff(unittest.TestCase):
         seq = [7,2,8,3,1,9,2]
         job = dict(examples=[dict(history=xs,xs=xs,needed=[sum(xs[i:i+4]) for i in range(0,len(xs),4)])
                              for xs in (seq,seq[::-1])])
-        self.assertEqual(list(handoff.partitions(job)),[dict(kind="partition",guard=None,width=4,reduce="sum(part)")])
+        self.assertEqual(list(composition.partitions(job)),[dict(kind="partition",guard=None,width=4,reduce="sum(part)")])
 
     def test_existing_chain_needs_no_rewrite(self):
         spec = order([[x+1 for x in xs] for xs in XS])

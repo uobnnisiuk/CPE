@@ -4,7 +4,7 @@ import sys
 
 from bench_playbook import cpu
 from cpe.plant import decode, encode, read, require, save_new, version
-from cpe.studio import handoff, links, workshop
+from cpe.studio import composition, links, workshop
 from cpe.studio.work import content
 from cross_capacity211 import origin, trial
 
@@ -12,7 +12,7 @@ from cross_capacity211 import origin, trial
 def collect(root,archive=None):
     order,d,job,calls,_,pos = origin(210)
     c = calls[pos]
-    task,plan,msg = handoff.plan(order,d,job["target"],c["message"])
+    task,plan,msg = composition.plan(order,d,job["target"],c["message"])
     require(task==job and plan["action"]=="select","unchanged opportunity")
     rows = dict(plan=plan)
     for size in ("large","base"):
@@ -23,7 +23,7 @@ def collect(root,archive=None):
             edit = plan["choices"].get(choice)
             if not edit:
                 return d["text"]
-            body = handoff.render(job,edit)
+            body = composition.render(job,edit)
             return content(workshop.combine(d,job["target"],body),order)
         start = cpu()
         row = trial(encode(order),size,(msg,c["seed"]),stored and stored["call"],
@@ -46,7 +46,7 @@ def assess(results,private):
     cases = decode(bank["q1.exam.json"])
     products = {m:results[m]["call"]["product"] for m in ("large","base")}
     for k,edit in results["plan"]["choices"].items():
-        body = handoff.render(job,edit)
+        body = composition.render(job,edit)
         products[k] = content(workshop.combine(d,job["target"],body),order)
     row = {}
     for k,text in products.items():

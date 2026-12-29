@@ -4,7 +4,7 @@ from zipfile import ZipFile
 import sys
 
 from cpe.plant import decode, digest, encode, read, require, version
-from cpe.studio import bridge, construct, handoff, pool
+from cpe.studio import bridge, construct, composition, pool
 from cpe.studio.comparison import OPERATING
 from study_capacity176 import compare, measure
 from study_outcome import receipts
@@ -23,7 +23,7 @@ def opportunity(order,d):
         return "no alignment"
     if sum(len(e["xs"]) for e in job["examples"])>256:
         return "oversize"
-    options = handoff.matches(job)
+    options = composition.matches(job)
     if options is None:
         return "too many alternatives"
     return "operator matches" if options else "missing composition"
