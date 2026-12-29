@@ -1,0 +1,416 @@
+{
+  "a": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0678482170532904b96de0e0a2319ad1534393efeac484c247809732a3bc5013"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "a",
+            "inputs": "a6e373b35087d76e950bf3a9315fc738c9397270d7e5f1d3ecdc0a15e1322e8e"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 737,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 11584032810,
+            "maximum": 360,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "emit": {
+                    "type": "string"
+                  },
+                  "width": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "width",
+                  "emit"
+                ],
+                "type": "object"
+              },
+              "text": "Complete the missing consumer table_hire for this order. The equipment calls attendance(xs) and breaks the returned history into consecutive nonoverlapping windows, including the last shorter window. Choose a positive integer width, then give ONE Python expression to return one integer for each nonempty list named window. Use only window, integer constants, arithmetic, min, max, sum or len. No imports, statements, comments or example matching. JSON keys width and emit. Order data:\n{\"api\":[{\"name\":\"attendance\",\"purpose\":\"Return one integer per quarter-hour giving the number of people present during it.\",\"tests\":[{\"args\":[[5,4,-2,0,4,-5]],\"expected\":[5,9,7,7,11,6]},{\"args\":[[2,-2,0,3]],\"expected\":[2,0,0,3]},{\"args\":[[0,0,0,0,8]],\"expected\":[0,0,0,0,8]},{\"args\":[[7,5,1,-1,2,3,-6,1,-1]],\"expected\":[7,12,13,12,14,17,11,12,11]}]},{\"name\":\"table_hire\",\"purpose\":\"Return one integer per hour giving the smallest number of tables needed to seat everyone that hour, including zero for an empty hour.\",\"tests\":[{\"args\":[[5,4,-2,0,4,-5]],\"expected\":[2,2]},{\"args\":[[2,-2,0,3]],\"expected\":[1]},{\"args\":[[0,0,0,0,8]],\"expected\":[0,2]},{\"args\":[[7,5,1,-1,2,3,-6,1,-1]],\"expected\":[3,3,2]}]}],\"files\":{\"hire.md\":\"Tables seat up to six people each. We hire by the clock hour, with the same tables in place for the whole hour. Include any partial final hour using just the time covered by the log. Empty hours need no tables.\",\"studio.md\":\"The studio opens empty. A positive change adds people and a negative change means people leave. The count never goes below zero. Everyone present needs a seat throughout the quarter-hour.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our art studio needs an attendance report and an hourly table hire list. Both functions take the full log xs of 0 to 20 consecutive quarter-hours, starting at 9 am. Each integer from -12 to 12 is the net change in attendance at the start of that quarter-hour. Return lists of integers in time order and [] for an empty log.\"}\nAligned public examples:\n[{\"history\":[5,9,7,7,11,6],\"needed\":[2,2],\"xs\":[5,4,-2,0,4,-5]},{\"history\":[2,0,0,3],\"needed\":[1],\"xs\":[2,-2,0,3]},{\"history\":[0,0,0,0,8],\"needed\":[0,2],\"xs\":[0,0,0,0,8]},{\"history\":[7,12,13,12,14,17,11,12,11],\"needed\":[3,3,2],\"xs\":[7,5,1,-1,2,3,-6,1,-1]}]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 737,
+              "limit": false,
+              "output": 47,
+              "prompt": "fb847ec9f640b5ebfe9482110ae23470b4ab4cee357ad68ecac88ce81737655e",
+              "seed": 73,
+              "text": "{\n  \"width\": 1,\n  \"emit\": \"max(0, min(len(window), sum(window) // 6 + (1 if sum(window) % 6 != 0 else 0)))\"\n}"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "3c504edf240ec1b1ed3339f4d5c23de3d21c082714a84c706a5ea4c0134c4071"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 737,
+      "output": 47,
+      "product": "def attendance(xs):\n    result = []\n    current = 0\n    for change in xs:\n        current += change\n        # Ensure we don't go below zero (as per studio.md: \"The count never goes below zero\")\n        if current < 0:\n            current = 0\n        result.append(current)\n    return result\n\ndef table_hire(xs):\n    history = attendance(xs)\n    out = []\n    for i in range(0,len(history),1):\n        window = history[i:i+1]\n        out.append((max(0, min(len(window), sum(window) // 6 + (1 if sum(window) % 6 != 0 else 0)))))\n    return out\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "table_hire args=[[5, 4, -2, 0, 4, -5]] expected=[2, 2] actual=[1, 1, 1, 1, 1, 1]"
+        ],
+        "failures": [
+          [
+            5,
+            "table_hire args=[[5, 4, -2, 0, 4, -5]] expected=[2, 2] actual=[1, 1, 1, 1, 1, 1]"
+          ],
+          [
+            6,
+            "table_hire args=[[2, -2, 0, 3]] expected=[1] actual=[1, 0, 0, 1]"
+          ],
+          [
+            7,
+            "table_hire args=[[0, 0, 0, 0, 8]] expected=[0, 2] actual=[0, 0, 0, 0, 1]"
+          ],
+          [
+            8,
+            "table_hire args=[[7, 5, 1, -1, 2, 3, -6, 1, -1]] expected=[3, 3, 2] actual=[1, 1, 1, 1, 1, 1, 1, 1, 1]"
+          ]
+        ],
+        "layout": {
+          "attendance": {
+            "end": 10,
+            "start": 1,
+            "uses": []
+          },
+          "table_hire": {
+            "end": 18,
+            "start": 12,
+            "uses": [
+              "attendance"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 16729845847
+    },
+    "original": "fa090e630c7043a762a49f0d067cb763deb516fb56a47c81a7dca59e3ece2d1e",
+    "parent": "0f188ba79566209db48db09ecf216ac5192c34f55cc66032cd9dea4f45f7a33b",
+    "provider": "attendance",
+    "raw_input": "def attendance(xs):\n    result = []\n    current = 0\n    for change in xs:\n        current += change\n        # Ensure we don't go below zero (as per studio.md: \"The count never goes below zero\")\n        if current < 0:\n            current = 0\n        result.append(current)\n    return result\n\ndef table_hire(xs):\n    history = xs\n    out = []\n    for i in range(0,len(history),1):\n        window = history[i:i+1]\n        out.append((max(0, min(len(window), sum(window) // 6 + (1 if sum(window) % 6 != 0 else 0)))))\n    return out\n",
+    "raw_public": {
+      "checked": 8,
+      "errors": [
+        "table_hire args=[[5, 4, -2, 0, 4, -5]] expected=[2, 2] actual=[1, 1, 0, 0, 1, 0]"
+      ],
+      "failures": [
+        [
+          5,
+          "table_hire args=[[5, 4, -2, 0, 4, -5]] expected=[2, 2] actual=[1, 1, 0, 0, 1, 0]"
+        ],
+        [
+          6,
+          "table_hire args=[[2, -2, 0, 3]] expected=[1] actual=[1, 0, 0, 1]"
+        ],
+        [
+          7,
+          "table_hire args=[[0, 0, 0, 0, 8]] expected=[0, 2] actual=[0, 0, 0, 0, 1]"
+        ],
+        [
+          8,
+          "table_hire args=[[7, 5, 1, -1, 2, 3, -6, 1, -1]] expected=[3, 3, 2] actual=[1, 1, 1, 0, 1, 1, 0, 1, 0]"
+        ]
+      ],
+      "layout": {
+        "attendance": {
+          "end": 10,
+          "start": 1,
+          "uses": []
+        },
+        "table_hire": {
+          "end": 18,
+          "start": 12,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "target": "table_hire"
+  },
+  "b": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "4a7503c90cdd8f2b3f154ab0de295741b6b06ebee980399e3bb759490a802627"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "b",
+            "inputs": "a6e373b35087d76e950bf3a9315fc738c9397270d7e5f1d3ecdc0a15e1322e8e"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 737,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 11432274506,
+            "maximum": 360,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "emit": {
+                    "type": "string"
+                  },
+                  "width": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "width",
+                  "emit"
+                ],
+                "type": "object"
+              },
+              "text": "Complete the missing consumer table_hire for this order. The equipment calls attendance(xs) and breaks the returned history into consecutive nonoverlapping windows, including the last shorter window. Choose a positive integer width, then give ONE Python expression to return one integer for each nonempty list named window. Use only window, integer constants, arithmetic, min, max, sum or len. No imports, statements, comments or example matching. JSON keys width and emit. Order data:\n{\"api\":[{\"name\":\"attendance\",\"purpose\":\"Return one integer per quarter-hour giving the number of people present during it.\",\"tests\":[{\"args\":[[5,4,-2,0,4,-5]],\"expected\":[5,9,7,7,11,6]},{\"args\":[[2,-2,0,3]],\"expected\":[2,0,0,3]},{\"args\":[[0,0,0,0,8]],\"expected\":[0,0,0,0,8]},{\"args\":[[7,5,1,-1,2,3,-6,1,-1]],\"expected\":[7,12,13,12,14,17,11,12,11]}]},{\"name\":\"table_hire\",\"purpose\":\"Return one integer per hour giving the smallest number of tables needed to seat everyone that hour, including zero for an empty hour.\",\"tests\":[{\"args\":[[5,4,-2,0,4,-5]],\"expected\":[2,2]},{\"args\":[[2,-2,0,3]],\"expected\":[1]},{\"args\":[[0,0,0,0,8]],\"expected\":[0,2]},{\"args\":[[7,5,1,-1,2,3,-6,1,-1]],\"expected\":[3,3,2]}]}],\"files\":{\"hire.md\":\"Tables seat up to six people each. We hire by the clock hour, with the same tables in place for the whole hour. Include any partial final hour using just the time covered by the log. Empty hours need no tables.\",\"studio.md\":\"The studio opens empty. A positive change adds people and a negative change means people leave. The count never goes below zero. Everyone present needs a seat throughout the quarter-hour.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our art studio needs an attendance report and an hourly table hire list. Both functions take the full log xs of 0 to 20 consecutive quarter-hours, starting at 9 am. Each integer from -12 to 12 is the net change in attendance at the start of that quarter-hour. Return lists of integers in time order and [] for an empty log.\"}\nAligned public examples:\n[{\"history\":[5,9,7,7,11,6],\"needed\":[2,2],\"xs\":[5,4,-2,0,4,-5]},{\"history\":[2,0,0,3],\"needed\":[1],\"xs\":[2,-2,0,3]},{\"history\":[0,0,0,0,8],\"needed\":[0,2],\"xs\":[0,0,0,0,8]},{\"history\":[7,12,13,12,14,17,11,12,11],\"needed\":[3,3,2],\"xs\":[7,5,1,-1,2,3,-6,1,-1]}]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 737,
+              "limit": false,
+              "output": 47,
+              "prompt": "fb847ec9f640b5ebfe9482110ae23470b4ab4cee357ad68ecac88ce81737655e",
+              "seed": 85,
+              "text": "{\n  \"width\": 1,\n  \"emit\": \"max(0, min(len(window), sum(window) // 6 + (1 if sum(window) % 6 != 0 else 0)))\"\n}"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8afc81737dd44e4933e9f3dcb8035634b2e8d47218a67578e8e9a566f89b623d"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 737,
+      "output": 47,
+      "product": "def attendance(xs):\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        # Ensure we never go below zero (as per studio.md)\n        current = max(current, 0)\n        result.append(current)\n    return result\n\ndef table_hire(xs):\n    history = attendance(xs)\n    out = []\n    for i in range(0,len(history),1):\n        window = history[i:i+1]\n        out.append((max(0, min(len(window), sum(window) // 6 + (1 if sum(window) % 6 != 0 else 0)))))\n    return out\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "table_hire args=[[5, 4, -2, 0, 4, -5]] expected=[2, 2] actual=[1, 1, 1, 1, 1, 1]"
+        ],
+        "failures": [
+          [
+            5,
+            "table_hire args=[[5, 4, -2, 0, 4, -5]] expected=[2, 2] actual=[1, 1, 1, 1, 1, 1]"
+          ],
+          [
+            6,
+            "table_hire args=[[2, -2, 0, 3]] expected=[1] actual=[1, 0, 0, 1]"
+          ],
+          [
+            7,
+            "table_hire args=[[0, 0, 0, 0, 8]] expected=[0, 2] actual=[0, 0, 0, 0, 1]"
+          ],
+          [
+            8,
+            "table_hire args=[[7, 5, 1, -1, 2, 3, -6, 1, -1]] expected=[3, 3, 2] actual=[1, 1, 1, 1, 1, 1, 1, 1, 1]"
+          ]
+        ],
+        "layout": {
+          "attendance": {
+            "end": 9,
+            "start": 1,
+            "uses": []
+          },
+          "table_hire": {
+            "end": 17,
+            "start": 11,
+            "uses": [
+              "attendance"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 16069407336
+    },
+    "original": "c42def57fb89fe4571298574e2e6060cbb1d3a754ee2fcb902edfca8559f8472",
+    "parent": "30fd12eeb69bad6ac8ee3fafb1a094bb0e387de8de066269a0a6b7636ff466c8",
+    "provider": "attendance",
+    "raw_input": "def attendance(xs):\n    result = []\n    current = 0\n    for x in xs:\n        current += x\n        # Ensure we never go below zero (as per studio.md)\n        current = max(current, 0)\n        result.append(current)\n    return result\n\ndef table_hire(xs):\n    history = xs\n    out = []\n    for i in range(0,len(history),1):\n        window = history[i:i+1]\n        out.append((max(0, min(len(window), sum(window) // 6 + (1 if sum(window) % 6 != 0 else 0)))))\n    return out\n",
+    "raw_public": {
+      "checked": 8,
+      "errors": [
+        "table_hire args=[[5, 4, -2, 0, 4, -5]] expected=[2, 2] actual=[1, 1, 0, 0, 1, 0]"
+      ],
+      "failures": [
+        [
+          5,
+          "table_hire args=[[5, 4, -2, 0, 4, -5]] expected=[2, 2] actual=[1, 1, 0, 0, 1, 0]"
+        ],
+        [
+          6,
+          "table_hire args=[[2, -2, 0, 3]] expected=[1] actual=[1, 0, 0, 1]"
+        ],
+        [
+          7,
+          "table_hire args=[[0, 0, 0, 0, 8]] expected=[0, 2] actual=[0, 0, 0, 0, 1]"
+        ],
+        [
+          8,
+          "table_hire args=[[7, 5, 1, -1, 2, 3, -6, 1, -1]] expected=[3, 3, 2] actual=[1, 1, 1, 0, 1, 1, 0, 1, 0]"
+        ]
+      ],
+      "layout": {
+        "attendance": {
+          "end": 9,
+          "start": 1,
+          "uses": []
+        },
+        "table_hire": {
+          "end": 17,
+          "start": 11,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "target": "table_hire"
+  }
+}
