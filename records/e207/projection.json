@@ -1,0 +1,1245 @@
+{
+  "e203-q1-a": {
+    "actual": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "base": 1,
+    "before": "e86f2762e04f4eef8724a1b85fb0a96b782c72d1f420250ecf293f09d2c2d1dc",
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "61266c2c648f5ccea2961ce2c813191a2e80fb2518e873537b6a5b465a2ae1f1"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e203-q1-a",
+            "inputs": "ca0dee75c1e3e7d36376dc8e8fd2897311fc7c956bdc6b672e3d9c7240a8051e"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 618,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 6937743491,
+            "maximum": 360,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "emit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "emit"
+                ],
+                "type": "object"
+              },
+              "text": "Complete only the missing rule for direction_changes from the original contract. The runner already calls bay_distances(xs) once, saving its result as history. At each input position i (zero based), item=xs[i], now=history[i], prior=history[i-1] if i>0 else None. The whole lists xs and history are available. Choose one Python expression giving the integer to append for this input position, or None to skip. Use the provided calculation. Consider precisely when a rule applies and what the earlier and later values represent. No statements, assignments, comments, or hardcoded examples. JSON key emit. Order data:\n{\"api\":[{\"name\":\"bay_distances\",\"purpose\":\"Return a list giving the distance travelled in metres on every dispatch, one nonnegative integer per dispatch including zeros.\",\"tests\":[{\"args\":[[4,7,2,6]],\"expected\":[4,3,5,4]},{\"args\":[[0,0,5]],\"expected\":[0,0,5]},{\"args\":[[3,3,7,9]],\"expected\":[3,0,4,2]},{\"args\":[[10,5,0]],\"expected\":[10,5,5]}]},{\"name\":\"direction_changes\",\"purpose\":\"Return a list of the dispatch numbers when the crane reversed direction, one integer per reversal in time order. Number all dispatches from 1.\",\"tests\":[{\"args\":[[4,7,2,6]],\"expected\":[3,4]},{\"args\":[[0,0,5]],\"expected\":[]},{\"args\":[[3,3,7,9]],\"expected\":[]},{\"args\":[[10,5,0]],\"expected\":[2]}]}],\"files\":{\"rail.md\":\"The crane starts at bay 0 on a straight rail. Bays 0 through 12 are one metre apart in numerical order. Each trip goes directly to its destination. A dispatch to the current bay involves no travel and leaves the previous direction unchanged. The first actual movement is never a reversal.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We need a maintenance report for a warehouse crane. Both functions take the full list xs of 0 to 20 dispatches in time order. Each integer names the destination bay. Each report is a list of integers in dispatch order with at most one entry per dispatch. Return [] for a report with no entries.\"}\nAligned public observations:\n[{\"history\":[4,3,5,4],\"needed\":[3,4],\"xs\":[4,7,2,6]},{\"history\":[0,0,5],\"needed\":[],\"xs\":[0,0,5]},{\"history\":[3,0,4,2],\"needed\":[],\"xs\":[3,3,7,9]},{\"history\":[10,5,5],\"needed\":[2],\"xs\":[10,5,0]}]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 618,
+              "limit": false,
+              "output": 7,
+              "prompt": "e7cd6fbd97bb77fa259371809abffdf554f433cdef6d6b3d23f88dd4e5ec6cb7",
+              "seed": 72,
+              "text": "{\"emit\": \"None\"}"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "4914f341739b013e365bf3536333bda0c5796a625778ee61f7ab5d01c9a727b0"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 618,
+      "output": 7,
+      "product": "def bay_distances(xs):\n    distances = []\n    current_bay = 0\n    for dispatch in xs:\n        distance = abs(dispatch - current_bay)\n        distances.append(distance)\n        current_bay = dispatch\n    return distances\n\ndef direction_changes(xs):\n    history = bay_distances(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (None)\n        if emit is not None:\n            out.append(emit)\n    return out\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "direction_changes args=[[4, 7, 2, 6]] expected=[3, 4] actual=[]"
+        ],
+        "failures": [
+          [
+            5,
+            "direction_changes args=[[4, 7, 2, 6]] expected=[3, 4] actual=[]"
+          ],
+          [
+            8,
+            "direction_changes args=[[10, 5, 0]] expected=[2] actual=[]"
+          ]
+        ],
+        "layout": {
+          "bay_distances": {
+            "end": 8,
+            "start": 1,
+            "uses": []
+          },
+          "direction_changes": {
+            "end": 19,
+            "start": 10,
+            "uses": [
+              "bay_distances"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 14453605162
+    },
+    "control": "1812fffad7591d2aba4eb505e870d60005b8de8c8488e1af288c4944ce7289d4",
+    "job": {
+      "examples": [
+        {
+          "history": [
+            4,
+            3,
+            5,
+            4
+          ],
+          "needed": [
+            3,
+            4
+          ],
+          "xs": [
+            4,
+            7,
+            2,
+            6
+          ]
+        },
+        {
+          "history": [
+            0,
+            0,
+            5
+          ],
+          "needed": [],
+          "xs": [
+            0,
+            0,
+            5
+          ]
+        },
+        {
+          "history": [
+            3,
+            0,
+            4,
+            2
+          ],
+          "needed": [],
+          "xs": [
+            3,
+            3,
+            7,
+            9
+          ]
+        },
+        {
+          "history": [
+            10,
+            5,
+            5
+          ],
+          "needed": [
+            2
+          ],
+          "xs": [
+            10,
+            5,
+            0
+          ]
+        }
+      ],
+      "provider": "bay_distances",
+      "target": "direction_changes"
+    },
+    "original": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "prior": 2,
+    "target": "direction_changes"
+  },
+  "e203-q1-b": {
+    "actual": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "base": 1,
+    "before": "e86f2762e04f4eef8724a1b85fb0a96b782c72d1f420250ecf293f09d2c2d1dc",
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "2b3ab039d1bf8b7142f4208eaead4fced80125047f9f8d267ee9fd8e9d85f82d"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e203-q1-b",
+            "inputs": "ca0dee75c1e3e7d36376dc8e8fd2897311fc7c956bdc6b672e3d9c7240a8051e"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 618,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 6951287971,
+            "maximum": 360,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "emit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "emit"
+                ],
+                "type": "object"
+              },
+              "text": "Complete only the missing rule for direction_changes from the original contract. The runner already calls bay_distances(xs) once, saving its result as history. At each input position i (zero based), item=xs[i], now=history[i], prior=history[i-1] if i>0 else None. The whole lists xs and history are available. Choose one Python expression giving the integer to append for this input position, or None to skip. Use the provided calculation. Consider precisely when a rule applies and what the earlier and later values represent. No statements, assignments, comments, or hardcoded examples. JSON key emit. Order data:\n{\"api\":[{\"name\":\"bay_distances\",\"purpose\":\"Return a list giving the distance travelled in metres on every dispatch, one nonnegative integer per dispatch including zeros.\",\"tests\":[{\"args\":[[4,7,2,6]],\"expected\":[4,3,5,4]},{\"args\":[[0,0,5]],\"expected\":[0,0,5]},{\"args\":[[3,3,7,9]],\"expected\":[3,0,4,2]},{\"args\":[[10,5,0]],\"expected\":[10,5,5]}]},{\"name\":\"direction_changes\",\"purpose\":\"Return a list of the dispatch numbers when the crane reversed direction, one integer per reversal in time order. Number all dispatches from 1.\",\"tests\":[{\"args\":[[4,7,2,6]],\"expected\":[3,4]},{\"args\":[[0,0,5]],\"expected\":[]},{\"args\":[[3,3,7,9]],\"expected\":[]},{\"args\":[[10,5,0]],\"expected\":[2]}]}],\"files\":{\"rail.md\":\"The crane starts at bay 0 on a straight rail. Bays 0 through 12 are one metre apart in numerical order. Each trip goes directly to its destination. A dispatch to the current bay involves no travel and leaves the previous direction unchanged. The first actual movement is never a reversal.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We need a maintenance report for a warehouse crane. Both functions take the full list xs of 0 to 20 dispatches in time order. Each integer names the destination bay. Each report is a list of integers in dispatch order with at most one entry per dispatch. Return [] for a report with no entries.\"}\nAligned public observations:\n[{\"history\":[4,3,5,4],\"needed\":[3,4],\"xs\":[4,7,2,6]},{\"history\":[0,0,5],\"needed\":[],\"xs\":[0,0,5]},{\"history\":[3,0,4,2],\"needed\":[],\"xs\":[3,3,7,9]},{\"history\":[10,5,5],\"needed\":[2],\"xs\":[10,5,0]}]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 618,
+              "limit": false,
+              "output": 7,
+              "prompt": "e7cd6fbd97bb77fa259371809abffdf554f433cdef6d6b3d23f88dd4e5ec6cb7",
+              "seed": 84,
+              "text": "{\"emit\": \"None\"}"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "4914f341739b013e365bf3536333bda0c5796a625778ee61f7ab5d01c9a727b0"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 618,
+      "output": 7,
+      "product": "def bay_distances(xs):\n    distances = []\n    current_bay = 0\n    for dispatch in xs:\n        distance = abs(dispatch - current_bay)\n        distances.append(distance)\n        current_bay = dispatch\n    return distances\n\ndef direction_changes(xs):\n    history = bay_distances(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (None)\n        if emit is not None:\n            out.append(emit)\n    return out\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "direction_changes args=[[4, 7, 2, 6]] expected=[3, 4] actual=[]"
+        ],
+        "failures": [
+          [
+            5,
+            "direction_changes args=[[4, 7, 2, 6]] expected=[3, 4] actual=[]"
+          ],
+          [
+            8,
+            "direction_changes args=[[10, 5, 0]] expected=[2] actual=[]"
+          ]
+        ],
+        "layout": {
+          "bay_distances": {
+            "end": 8,
+            "start": 1,
+            "uses": []
+          },
+          "direction_changes": {
+            "end": 19,
+            "start": 10,
+            "uses": [
+              "bay_distances"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 84,
+      "wall_ns": 11398336709
+    },
+    "control": "93d6571a4974a40b19d8c1958e1816f35781b4745cc628a38632cb02575bbbe4",
+    "job": {
+      "examples": [
+        {
+          "history": [
+            4,
+            3,
+            5,
+            4
+          ],
+          "needed": [
+            3,
+            4
+          ],
+          "xs": [
+            4,
+            7,
+            2,
+            6
+          ]
+        },
+        {
+          "history": [
+            0,
+            0,
+            5
+          ],
+          "needed": [],
+          "xs": [
+            0,
+            0,
+            5
+          ]
+        },
+        {
+          "history": [
+            3,
+            0,
+            4,
+            2
+          ],
+          "needed": [],
+          "xs": [
+            3,
+            3,
+            7,
+            9
+          ]
+        },
+        {
+          "history": [
+            10,
+            5,
+            5
+          ],
+          "needed": [
+            2
+          ],
+          "xs": [
+            10,
+            5,
+            0
+          ]
+        }
+      ],
+      "provider": "bay_distances",
+      "target": "direction_changes"
+    },
+    "original": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "prior": 2,
+    "target": "direction_changes"
+  },
+  "e203-q2-a": null,
+  "e203-q2-b": null,
+  "e205-q1-a": null,
+  "e205-q1-b": null,
+  "e205-q2-a": null,
+  "e205-q2-b": null,
+  "e205-q3-a": null,
+  "e205-q3-b": {
+    "actual": [
+      1,
+      2,
+      3,
+      4,
+      8
+    ],
+    "base": 3,
+    "before": "cbd08b0f9bfca006e8b250e0609ebc9e09f522ef4c4d5f43cf3b4e2c0326eb18",
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e15035557a9b96880ac66001bc4dbad9340673a54f740a32b9fd0f9d0792cbaa"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e205-q3-b",
+            "inputs": "da21ccdf4ad6312a8929f4102bb6a7b73a9c3af9203fc595265d628a7755d874"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 664,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 7450182259,
+            "maximum": 360,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "emit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "emit"
+                ],
+                "type": "object"
+              },
+              "text": "Complete only the missing rule for record_hours from the original contract. The runner already calls rain_totals(xs) once, saving its result as history. At each input position i (zero based), item=xs[i], now=history[i], prior=history[i-1] if i>0 else None. The whole lists xs and history are available. Choose one Python expression giving the integer to append for this input position, or None to skip. Use the provided calculation. Consider precisely when a rule applies and what the earlier and later values represent. No statements, assignments, comments, or hardcoded examples. JSON key emit. Order data:\n{\"api\":[{\"name\":\"rain_totals\",\"purpose\":\"Return a list giving the three-hour total in millimetres at the end of each hour, one integer per hour. Use -1 for an incomplete total.\",\"tests\":[{\"args\":[[2,3,4,0,8]],\"expected\":[-1,-1,9,7,12]},{\"args\":[[4,4,4,4]],\"expected\":[-1,-1,12,12]},{\"args\":[[3,-1,5,1,0,7]],\"expected\":[-1,-1,-1,-1,6,8]},{\"args\":[[1,2]],\"expected\":[-1,-1]}]},{\"name\":\"record_hours\",\"purpose\":\"Return a list of the hour numbers when records were set. Number all hours from 1, including those without readings.\",\"tests\":[{\"args\":[[2,3,4,0,8]],\"expected\":[3,5]},{\"args\":[[4,4,4,4]],\"expected\":[3]},{\"args\":[[3,-1,5,1,0,7]],\"expected\":[5,6]},{\"args\":[[1,2]],\"expected\":[]}]}],\"files\":{\"station.md\":\"A three-hour total covers the current hour and the two hours just before it. All three readings must be present. The first valid total sets a record. Each later record must beat every earlier valid total in this log, even those before a gap.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our field station needs a report on short bursts of rain. Both functions take xs, the complete list of 0 to 20 successive hours. Each integer gives the rain in millimetres for that hour from 0 to 30, or -1 for a missing reading. Return lists of integers in time order, with at most one entry per hour and [] for no entries.\"}\nAligned public observations:\n[{\"history\":[-1,-1,9,7,12],\"needed\":[3,5],\"xs\":[2,3,4,0,8]},{\"history\":[-1,-1,12,12],\"needed\":[3],\"xs\":[4,4,4,4]},{\"history\":[-1,-1,-1,-1,6,8],\"needed\":[5,6],\"xs\":[3,-1,5,1,0,7]},{\"history\":[-1,-1],\"needed\":[],\"xs\":[1,2]}]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 664,
+              "limit": false,
+              "output": 7,
+              "prompt": "9c2fa39ac082e2a1c6fa2d5494a3ba43b31f8f2d6b767e185bcdb8f08265a818",
+              "seed": 86,
+              "text": "{\"emit\": \"None\"}"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "82be11a4419ad9c6f4b6b72e3b6a70450b3c144f7f70172f688f5ff5f3c034e5"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 664,
+      "output": 7,
+      "product": "def rain_totals(xs):\n    if len(xs) < 3:\n        return [-1] * len(xs)\n    \n    result = []\n    for i in range(len(xs)):\n        # Three-hour total: current hour and the two before it\n        if i >= 2:\n            total = xs[i] + xs[i-1] + xs[i-2]\n            if xs[i-2] != -1 and xs[i-1] != -1 and xs[i] != -1:\n                result.append(total)\n            else:\n                result.append(-1)\n        else:\n            result.append(-1)\n    \n    return result\n\ndef record_hours(xs):\n    history = rain_totals(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (None)\n        if emit is not None:\n            out.append(emit)\n    return out\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "record_hours args=[[2, 3, 4, 0, 8]] expected=[3, 5] actual=[]"
+        ],
+        "failures": [
+          [
+            5,
+            "record_hours args=[[2, 3, 4, 0, 8]] expected=[3, 5] actual=[]"
+          ],
+          [
+            6,
+            "record_hours args=[[4, 4, 4, 4]] expected=[3] actual=[]"
+          ],
+          [
+            7,
+            "record_hours args=[[3, -1, 5, 1, 0, 7]] expected=[5, 6] actual=[]"
+          ]
+        ],
+        "layout": {
+          "rain_totals": {
+            "end": 17,
+            "start": 1,
+            "uses": []
+          },
+          "record_hours": {
+            "end": 28,
+            "start": 19,
+            "uses": [
+              "rain_totals"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 11975444019
+    },
+    "control": "fc2d6f54dd18dff2146ac14940edd08bbd610b85c3bcce6ec18996892479c70d",
+    "job": {
+      "examples": [
+        {
+          "history": [
+            -1,
+            -1,
+            9,
+            7,
+            12
+          ],
+          "needed": [
+            3,
+            5
+          ],
+          "xs": [
+            2,
+            3,
+            4,
+            0,
+            8
+          ]
+        },
+        {
+          "history": [
+            -1,
+            -1,
+            12,
+            12
+          ],
+          "needed": [
+            3
+          ],
+          "xs": [
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "history": [
+            -1,
+            -1,
+            -1,
+            -1,
+            6,
+            8
+          ],
+          "needed": [
+            5,
+            6
+          ],
+          "xs": [
+            3,
+            -1,
+            5,
+            1,
+            0,
+            7
+          ]
+        },
+        {
+          "history": [
+            -1,
+            -1
+          ],
+          "needed": [],
+          "xs": [
+            1,
+            2
+          ]
+        }
+      ],
+      "provider": "rain_totals",
+      "target": "record_hours"
+    },
+    "original": [
+      1,
+      2,
+      3,
+      4,
+      8
+    ],
+    "prior": 4,
+    "target": "record_hours"
+  },
+  "e206-q1-a": {
+    "actual": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "base": 1,
+    "before": "196bd9cd42fbc11e3f6a41adc40e2f1c19404829d37ce2316b93ec3c1fabb673",
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "96dfef38ae41ac32627e127696bea4e547891b2fcf6d776f50553d7636220319"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e206-q1-a",
+            "inputs": "a20b6e5f29701335569aae6e6e0f0721a6e59c1f44dd04867f481fc145e7ce37"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 637,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 8723074364,
+            "maximum": 360,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "emit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "emit"
+                ],
+                "type": "object"
+              },
+              "text": "Complete only the missing rule for bell_commands from the original contract. The runner already calls tray_log(xs) once, saving its result as history. At each input position i (zero based), item=xs[i], now=history[i], prior=history[i-1] if i>0 else None. The whole lists xs and history are available. Choose one Python expression giving the integer to append for this input position, or None to skip. Use the provided calculation. Consider precisely when a rule applies and what the earlier and later values represent. No statements, assignments, comments, or hardcoded examples. JSON key emit. Order data:\n{\"api\":[{\"name\":\"tray_log\",\"purpose\":\"Return a list of the tray numbers at the desk after each command, one integer per command including stops.\",\"tests\":[{\"args\":[[2,4,3,-2]],\"expected\":[3,7,2,8]},{\"args\":[[0,-1,0,2]],\"expected\":[1,8,8,2]},{\"args\":[[5,-3,1]],\"expected\":[6,3,4]},{\"args\":[[-2,-1,6,7]],\"expected\":[7,6,4,3]}]},{\"name\":\"bell_commands\",\"purpose\":\"Return a list of the command numbers during which the bell rang, in order. Number all commands from 1.\",\"tests\":[{\"args\":[[2,4,3,-2]],\"expected\":[3]},{\"args\":[[0,-1,0,2]],\"expected\":[4]},{\"args\":[[5,-3,1]],\"expected\":[]},{\"args\":[[-2,-1,6,7]],\"expected\":[3,4]}]}],\"files\":{\"carousel.md\":\"Tray 1 is at the desk initially. The eight trays run in a circle. Each positive click brings the next higher number to the desk, with 1 following 8. Negative clicks move the other way. Zero means no movement. A bell rings only on a forward step from tray 8 to tray 1, including a step partway through a command.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our parts desk needs a report from a rotating carousel. Both functions take the entire list xs of 0 to 20 commands in time order. Each command gives a movement in whole clicks from -7 to 7. Return lists of integers in command order with at most one entry per command and [] for a report with no entries.\"}\nAligned public observations:\n[{\"history\":[3,7,2,8],\"needed\":[3],\"xs\":[2,4,3,-2]},{\"history\":[1,8,8,2],\"needed\":[4],\"xs\":[0,-1,0,2]},{\"history\":[6,3,4],\"needed\":[],\"xs\":[5,-3,1]},{\"history\":[7,6,4,3],\"needed\":[3,4],\"xs\":[-2,-1,6,7]}]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 637,
+              "limit": false,
+              "output": 34,
+              "prompt": "cd4ecdd462977d604351f1243272c1782599be069e2ac683a3ac2f4941fc1342",
+              "seed": 72,
+              "text": "{\"emit\": \"((now == 1 and prior == 8) or (now > 1 and prior == 8)) and now != 1\"}"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8ddfa490709742b5d833bc2b0311e0181ea3a02151cc17bb710d5973ae0b4346"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 637,
+      "output": 34,
+      "product": "def tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef bell_commands(xs):\n    history = tray_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (((now == 1 and prior == 8) or (now > 1 and prior == 8)) and now != 1)\n        if emit is not None:\n            out.append(emit)\n    return out\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "bell_commands args=[[2, 4, 3, -2]] expected=[3] actual=[False, False, False, False]"
+        ],
+        "failures": [
+          [
+            5,
+            "bell_commands args=[[2, 4, 3, -2]] expected=[3] actual=[False, False, False, False]"
+          ],
+          [
+            6,
+            "bell_commands args=[[0, -1, 0, 2]] expected=[4] actual=[False, False, True, True]"
+          ],
+          [
+            7,
+            "bell_commands args=[[5, -3, 1]] expected=[] actual=[False, False, False]"
+          ],
+          [
+            8,
+            "bell_commands args=[[-2, -1, 6, 7]] expected=[3, 4] actual=[False, False, False, False]"
+          ]
+        ],
+        "layout": {
+          "bell_commands": {
+            "end": 25,
+            "start": 16,
+            "uses": [
+              "tray_log"
+            ]
+          },
+          "tray_log": {
+            "end": 14,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 13451905300
+    },
+    "control": "434a8332bb7af2f749e243dd0ad37824a5ae0c35d011cc1668021ffa1b04ba52",
+    "job": {
+      "examples": [
+        {
+          "history": [
+            3,
+            7,
+            2,
+            8
+          ],
+          "needed": [
+            3
+          ],
+          "xs": [
+            2,
+            4,
+            3,
+            -2
+          ]
+        },
+        {
+          "history": [
+            1,
+            8,
+            8,
+            2
+          ],
+          "needed": [
+            4
+          ],
+          "xs": [
+            0,
+            -1,
+            0,
+            2
+          ]
+        },
+        {
+          "history": [
+            6,
+            3,
+            4
+          ],
+          "needed": [],
+          "xs": [
+            5,
+            -3,
+            1
+          ]
+        },
+        {
+          "history": [
+            7,
+            6,
+            4,
+            3
+          ],
+          "needed": [
+            3,
+            4
+          ],
+          "xs": [
+            -2,
+            -1,
+            6,
+            7
+          ]
+        }
+      ],
+      "provider": "tray_log",
+      "target": "bell_commands"
+    },
+    "original": [
+      1,
+      2,
+      3,
+      4,
+      7
+    ],
+    "prior": 2,
+    "target": "bell_commands"
+  },
+  "e206-q1-b": {
+    "actual": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "base": 1,
+    "before": "64ffae042903dd0ce818f65bc84fc3e704d648f685e4e9d23a027d7d9944986e",
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9b9fb99d764d2d0bfd97900a18fa4ac6f5214e908b957bb07a63491178473aaf"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e206-q1-b",
+            "inputs": "a20b6e5f29701335569aae6e6e0f0721a6e59c1f44dd04867f481fc145e7ce37"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 637,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 8809422424,
+            "maximum": 360,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "emit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "emit"
+                ],
+                "type": "object"
+              },
+              "text": "Complete only the missing rule for bell_commands from the original contract. The runner already calls tray_log(xs) once, saving its result as history. At each input position i (zero based), item=xs[i], now=history[i], prior=history[i-1] if i>0 else None. The whole lists xs and history are available. Choose one Python expression giving the integer to append for this input position, or None to skip. Use the provided calculation. Consider precisely when a rule applies and what the earlier and later values represent. No statements, assignments, comments, or hardcoded examples. JSON key emit. Order data:\n{\"api\":[{\"name\":\"tray_log\",\"purpose\":\"Return a list of the tray numbers at the desk after each command, one integer per command including stops.\",\"tests\":[{\"args\":[[2,4,3,-2]],\"expected\":[3,7,2,8]},{\"args\":[[0,-1,0,2]],\"expected\":[1,8,8,2]},{\"args\":[[5,-3,1]],\"expected\":[6,3,4]},{\"args\":[[-2,-1,6,7]],\"expected\":[7,6,4,3]}]},{\"name\":\"bell_commands\",\"purpose\":\"Return a list of the command numbers during which the bell rang, in order. Number all commands from 1.\",\"tests\":[{\"args\":[[2,4,3,-2]],\"expected\":[3]},{\"args\":[[0,-1,0,2]],\"expected\":[4]},{\"args\":[[5,-3,1]],\"expected\":[]},{\"args\":[[-2,-1,6,7]],\"expected\":[3,4]}]}],\"files\":{\"carousel.md\":\"Tray 1 is at the desk initially. The eight trays run in a circle. Each positive click brings the next higher number to the desk, with 1 following 8. Negative clicks move the other way. Zero means no movement. A bell rings only on a forward step from tray 8 to tray 1, including a step partway through a command.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our parts desk needs a report from a rotating carousel. Both functions take the entire list xs of 0 to 20 commands in time order. Each command gives a movement in whole clicks from -7 to 7. Return lists of integers in command order with at most one entry per command and [] for a report with no entries.\"}\nAligned public observations:\n[{\"history\":[3,7,2,8],\"needed\":[3],\"xs\":[2,4,3,-2]},{\"history\":[1,8,8,2],\"needed\":[4],\"xs\":[0,-1,0,2]},{\"history\":[6,3,4],\"needed\":[],\"xs\":[5,-3,1]},{\"history\":[7,6,4,3],\"needed\":[3,4],\"xs\":[-2,-1,6,7]}]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 637,
+              "limit": false,
+              "output": 36,
+              "prompt": "cd4ecdd462977d604351f1243272c1782599be069e2ac683a3ac2f4941fc1342",
+              "seed": 84,
+              "text": "{\"emit\": \"((now == 1 and prior == 8) or (now > 1 and now - prior == 1)) and now != 1\"}"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d09b63b3ce5cf5c47ca7523ee5910b034d70d4f7a1a5f7c397292a134fdd297e"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 637,
+      "output": 36,
+      "product": "def tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef bell_commands(xs):\n    history = tray_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (((now == 1 and prior == 8) or (now > 1 and now - prior == 1)) and now != 1)\n        if emit is not None:\n            out.append(emit)\n    return out\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "bell_commands args=[[2, 4, 3, -2]] expected=[3] raised=TypeError"
+        ],
+        "failures": [
+          [
+            5,
+            "bell_commands args=[[2, 4, 3, -2]] expected=[3] raised=TypeError"
+          ],
+          [
+            6,
+            "bell_commands args=[[0, -1, 0, 2]] expected=[4] actual=[False, False, False, False]"
+          ],
+          [
+            7,
+            "bell_commands args=[[5, -3, 1]] expected=[] raised=TypeError"
+          ],
+          [
+            8,
+            "bell_commands args=[[-2, -1, 6, 7]] expected=[3, 4] raised=TypeError"
+          ]
+        ],
+        "layout": {
+          "bell_commands": {
+            "end": 25,
+            "start": 16,
+            "uses": [
+              "tray_log"
+            ]
+          },
+          "tray_log": {
+            "end": 14,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 84,
+      "wall_ns": 13230904117
+    },
+    "control": "c0eafe1865bca62e1e2bdcf456a19b3b439011f8d401b8a2cd0560637b31b21b",
+    "job": {
+      "examples": [
+        {
+          "history": [
+            3,
+            7,
+            2,
+            8
+          ],
+          "needed": [
+            3
+          ],
+          "xs": [
+            2,
+            4,
+            3,
+            -2
+          ]
+        },
+        {
+          "history": [
+            1,
+            8,
+            8,
+            2
+          ],
+          "needed": [
+            4
+          ],
+          "xs": [
+            0,
+            -1,
+            0,
+            2
+          ]
+        },
+        {
+          "history": [
+            6,
+            3,
+            4
+          ],
+          "needed": [],
+          "xs": [
+            5,
+            -3,
+            1
+          ]
+        },
+        {
+          "history": [
+            7,
+            6,
+            4,
+            3
+          ],
+          "needed": [
+            3,
+            4
+          ],
+          "xs": [
+            -2,
+            -1,
+            6,
+            7
+          ]
+        }
+      ],
+      "provider": "tray_log",
+      "target": "bell_commands"
+    },
+    "original": [
+      1,
+      2,
+      3,
+      4,
+      7
+    ],
+    "prior": 2,
+    "target": "bell_commands"
+  },
+  "e206-q2-a": null,
+  "e206-q2-b": null
+}

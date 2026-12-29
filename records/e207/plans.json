@@ -1,0 +1,260 @@
+{
+  "e203-q1-a": {
+    "filter": null,
+    "order": "ed2fc32b2eabd6fcc79410dd5c45966f02ece9c250a3762b2ac33443716b1fdc"
+  },
+  "e203-q1-b": {
+    "filter": null,
+    "order": "ed2fc32b2eabd6fcc79410dd5c45966f02ece9c250a3762b2ac33443716b1fdc"
+  },
+  "e203-q2-a": {
+    "order": "a82d9b2c545dc725a8fdf026b752ef78a07540a0f04ff75ead4627e79ce60e01"
+  },
+  "e203-q2-b": {
+    "order": "a82d9b2c545dc725a8fdf026b752ef78a07540a0f04ff75ead4627e79ce60e01"
+  },
+  "e205-q1-a": {
+    "order": "a4e6036beff04d9a476ffe8bfe0e53a37cd38051dc24e4837bb8864fa4c4584d"
+  },
+  "e205-q1-b": {
+    "order": "a4e6036beff04d9a476ffe8bfe0e53a37cd38051dc24e4837bb8864fa4c4584d"
+  },
+  "e205-q2-a": {
+    "order": "463b5a77a24f54d54db85fbc30fefc80aaababb3e595297eb0f318c82e739f00"
+  },
+  "e205-q2-b": {
+    "order": "463b5a77a24f54d54db85fbc30fefc80aaababb3e595297eb0f318c82e739f00"
+  },
+  "e205-q3-a": {
+    "order": "ea5bf72277b8dc3e8f9f3e7be366ec89349cee1d994bd0da48094d0f545fc3b7"
+  },
+  "e205-q3-b": {
+    "ablation": {
+      "before": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "edit": {
+        "alignment": "320b6ae9ed900f8803eb0b4e44764a6e7596a1b8faa31079326473e0e33cf7a3",
+        "emit": "i+1 if i > 0 and now > prior else None",
+        "kind": "ablation",
+        "provider": "rain_totals",
+        "target": "record_hours",
+        "ties": 2,
+        "width": 1
+      },
+      "parent": 3,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        8
+      ],
+      "source": "cbd08b0f9bfca006e8b250e0609ebc9e09f522ef4c4d5f43cf3b4e2c0326eb18",
+      "text": "def rain_totals(xs):\n    if len(xs) < 3:\n        return [-1] * len(xs)\n    \n    result = []\n    for i in range(len(xs)):\n        # Three-hour total: current hour and the two before it\n        if i >= 2:\n            total = xs[i] + xs[i-1] + xs[i-2]\n            if xs[i-2] != -1 and xs[i-1] != -1 and xs[i] != -1:\n                result.append(total)\n            else:\n                result.append(-1)\n        else:\n            result.append(-1)\n    \n    return result\n\ndef record_hours(xs):\n    history = [0]*len(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if i > 0 and now > prior else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n"
+    },
+    "filter": {
+      "before": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "edit": {
+        "alignment": "320b6ae9ed900f8803eb0b4e44764a6e7596a1b8faa31079326473e0e33cf7a3",
+        "emit": "i+1 if i > 0 and now > prior else None",
+        "kind": "filter",
+        "provider": "rain_totals",
+        "target": "record_hours",
+        "ties": 2,
+        "width": 1
+      },
+      "parent": 3,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "source": "cbd08b0f9bfca006e8b250e0609ebc9e09f522ef4c4d5f43cf3b4e2c0326eb18",
+      "text": "def rain_totals(xs):\n    if len(xs) < 3:\n        return [-1] * len(xs)\n    \n    result = []\n    for i in range(len(xs)):\n        # Three-hour total: current hour and the two before it\n        if i >= 2:\n            total = xs[i] + xs[i-1] + xs[i-2]\n            if xs[i-2] != -1 and xs[i-1] != -1 and xs[i] != -1:\n                result.append(total)\n            else:\n                result.append(-1)\n        else:\n            result.append(-1)\n    \n    return result\n\ndef record_hours(xs):\n    history = rain_totals(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if i > 0 and now > prior else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n"
+    },
+    "order": "ea5bf72277b8dc3e8f9f3e7be366ec89349cee1d994bd0da48094d0f545fc3b7"
+  },
+  "e206-q1-a": {
+    "ablation": {
+      "before": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "edit": {
+        "alignment": "7634bb80d9c38a29502c3056943d13965a04d3e0e37742bdb42de7208306916d",
+        "emit": "i+1 if now <= item else None",
+        "kind": "ablation",
+        "provider": "tray_log",
+        "target": "bell_commands",
+        "ties": 1,
+        "width": 1
+      },
+      "parent": 1,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        8
+      ],
+      "source": "196bd9cd42fbc11e3f6a41adc40e2f1c19404829d37ce2316b93ec3c1fabb673",
+      "text": "def tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef bell_commands(xs):\n    history = [0]*len(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if now <= item else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n"
+    },
+    "filter": {
+      "before": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "edit": {
+        "alignment": "7634bb80d9c38a29502c3056943d13965a04d3e0e37742bdb42de7208306916d",
+        "emit": "i+1 if now <= item else None",
+        "kind": "filter",
+        "provider": "tray_log",
+        "target": "bell_commands",
+        "ties": 1,
+        "width": 1
+      },
+      "parent": 1,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "source": "196bd9cd42fbc11e3f6a41adc40e2f1c19404829d37ce2316b93ec3c1fabb673",
+      "text": "def tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef bell_commands(xs):\n    history = tray_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if now <= item else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n"
+    },
+    "order": "9b7ff147843477f7c385cc9d607c8872a84d0696bee8d5ce35baedf3910247e1"
+  },
+  "e206-q1-b": {
+    "ablation": {
+      "before": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "edit": {
+        "alignment": "7634bb80d9c38a29502c3056943d13965a04d3e0e37742bdb42de7208306916d",
+        "emit": "i+1 if now <= item else None",
+        "kind": "ablation",
+        "provider": "tray_log",
+        "target": "bell_commands",
+        "ties": 1,
+        "width": 1
+      },
+      "parent": 1,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        8
+      ],
+      "source": "64ffae042903dd0ce818f65bc84fc3e704d648f685e4e9d23a027d7d9944986e",
+      "text": "def tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef bell_commands(xs):\n    history = [0]*len(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if now <= item else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n"
+    },
+    "filter": {
+      "before": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "edit": {
+        "alignment": "7634bb80d9c38a29502c3056943d13965a04d3e0e37742bdb42de7208306916d",
+        "emit": "i+1 if now <= item else None",
+        "kind": "filter",
+        "provider": "tray_log",
+        "target": "bell_commands",
+        "ties": 1,
+        "width": 1
+      },
+      "parent": 1,
+      "public": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "source": "64ffae042903dd0ce818f65bc84fc3e704d648f685e4e9d23a027d7d9944986e",
+      "text": "def tray_log(xs):\n    trays = [1]\n    result = []\n    for cmd in xs:\n        if cmd > 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        elif cmd < 0:\n            next_tray = (trays[-1] - 1 + cmd) % 8 + 1\n            trays[-1] = next_tray\n        else:\n            pass\n        result.append(trays[-1])\n    return result\n\ndef bell_commands(xs):\n    history = tray_log(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if now <= item else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n"
+    },
+    "order": "9b7ff147843477f7c385cc9d607c8872a84d0696bee8d5ce35baedf3910247e1"
+  },
+  "e206-q2-a": {
+    "order": "954d777787b3c32db880cc76f2006a752766a0bf88a9bdbf663596f46260564c",
+    "shape": {
+      "before": [
+        2
+      ],
+      "edit": {
+        "kind": "shape",
+        "line": 37,
+        "provider": "board_log",
+        "target": "lead_changes"
+      },
+      "parent": 5,
+      "public": [
+        2,
+        6
+      ],
+      "source": "d2c3fb05c3b53f11ffecf33f27adf468cccc47597b2a1942377234a4ae3ed66f",
+      "text": "def board_log(xs):\n    display = 0\n    log = []\n    for event in xs:\n        if event > 0:\n            # vote for film event\n            if display == 0:\n                display = event\n            else:\n                # compare with current display\n                votes = {event: 1}\n                if display != 0:\n                    votes[display] = 1\n                # find max votes, lowest number in tie\n                max_votes = max(votes.values())\n                candidates = [k for k, v in votes.items() if v == max_votes]\n                if len(candidates) == 1:\n                    display = candidates[0]\n                else:\n                    display = min(candidates)\n        elif event < 0:\n            # withdrawal\n            if event == -display:\n                display = 0\n            else:\n                # only remove if film has votes\n                if display != 0 and display != -event:\n                    # do nothing\n                    pass\n        log.append(display)\n    return log\n\ndef lead_changes(xs):\n    prev_display = 0\n    changes = []\n    for i, event in enumerate(xs):\n        current_display = board_log(xs[:i+1])[i]\n        if current_display != prev_display and current_display != 0:\n            if prev_display != 0:\n                changes.append(i + 1)\n        prev_display = current_display\n    return changes\n"
+    }
+  },
+  "e206-q2-b": {
+    "order": "954d777787b3c32db880cc76f2006a752766a0bf88a9bdbf663596f46260564c",
+    "shape": {
+      "before": [
+        2
+      ],
+      "edit": {
+        "kind": "shape",
+        "line": 40,
+        "provider": "board_log",
+        "target": "lead_changes"
+      },
+      "parent": 3,
+      "public": [
+        2
+      ],
+      "source": "073c69c69f23369666675cd1c44687ede026c5ae7990dc891125c92b283b934f",
+      "text": "def board_log(xs):\n    if not xs:\n        return []\n    display = 0\n    result = []\n    for event in xs:\n        if event > 0:\n            # Vote for film event\n            if display == 0:\n                display = event\n            else:\n                # Compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # In tie, keep existing if already on display\n                    pass\n        else:\n            # Withdrawal: negative vote\n            if event == -display:\n                display = 0\n            elif display == 0:\n                # No votes, remain at 0\n                pass\n            else:\n                # Remove one vote from current display\n                if display == abs(event):\n                    display = 0\n                else:\n                    # Only if the film being withdrawn has votes\n                    # Otherwise, no change\n                    pass\n        result.append(display)\n    return result\n\ndef lead_changes(xs):\n    prev_display = 0\n    changes = []\n    for i, event in enumerate(xs):\n        current_display = board_log(xs[:i+1])[i]\n        if prev_display != current_display and current_display != 0:\n            changes.append(i + 1)\n        prev_display = current_display\n    return changes\n"
+    }
+  }
+}
