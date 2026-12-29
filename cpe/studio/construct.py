@@ -488,6 +488,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
     investigated = set()
     previous_trial = None
     inspected,returning = False,None
+    retained = False
     if cell.mode=="omittrial":
         from .interventions import omit
         omit(cell, order, current(), current(), left, put, integrate)
@@ -503,6 +504,20 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
+        if getattr(cell,"style",None)=="adapt" and not retained and reinvest.fits(cell,[1600],2):
+            from . import blocks
+            option = next(blocks.propose(order,d),None)
+            if option and option[0]["retained"]:
+                retained = True
+                edit,text = option
+                ref = put("reduction",dict(base=d["number"],edit=edit,product=version(text)),
+                          d["candidate"],d["sources"][edit["target"]])
+                integrate(text,"salvage",parent=ref)
+                d = current()
+                if d["screen"]["verdict"]=="Pass":
+                    return "public examples met"
+                if not reinvest.fits(cell,[1600],1):
+                    return "reserve"
         task = frontier(order, d) if cell.mode not in ("retrywhole","omittrial","renewlong","recombine","comparelong") else None
         if (cell.mode=="tracepair" and task and not inspected and left>=3
                 and len(d["text"])+len(io.compact(order))<=6700
@@ -655,6 +670,20 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
                                   source=d["sources"][provider] if provider else None),
                 d["candidate"],*([d["sources"][provider]] if provider else []))
         msg["text"] = msg["text"].replace("<|", "< |")
+        if getattr(cell,"style",None)=="adapt" and name and not inspected:
+            from . import composition
+            offer = composition.apply(order,d,name,msg,put,infer)
+            if offer:
+                inspected = True
+                msg,trial,body = offer
+                if msg is None:
+                    left -= 1
+                    if body:
+                        proposal = integrate(content(body,order),cell.mode,name,parent=trial)
+                        previous_trial = d,proposal
+                        gained = set(current()["trace"]["passed"])-set(d["trace"]["passed"])
+                        stalled = 0 if gained else stalled+1
+                    continue
         edit = repair(order,d,name) if cell.mode=="keepunit" and name and not stalled else None
         if edit:
             msg = edit
