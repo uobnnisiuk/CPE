@@ -496,11 +496,15 @@ def check(era, private=None):
                            probe=["study_span209.py","probe",destination],
                            intervals=["study_interval209.py"],
                            lifetime=["study_lifetime209.py"],
+                           window=["cross_window209.py","check",destination/"window.json"],
+                           blocks=["study_blocks209.py"],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["interval-score"] = ["study_interval209.py",destination/"intervals.json",private]
                 scripts["lifetime-score"] = ["study_lifetime209.py",destination/"lifetime.json",private]
+                scripts["window-score"] = ["cross_window209.py","assess",destination/"window.json",private]
+                scripts["blocks-score"] = ["study_blocks209.py",destination/"blocks.json",private]
                 scripts["probe-score"] = ["study_span209.py","score",destination,*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e208":

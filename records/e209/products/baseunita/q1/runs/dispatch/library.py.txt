@@ -1,0 +1,40 @@
+def attendance(xs):
+    result = []
+    current = 0
+    for change in xs:
+        current += change
+        # Ensure we don't go below zero (as per studio.md: "The count never goes below zero")
+        if current < 0:
+            current = 0
+        result.append(current)
+    return result
+
+def table_hire(xs):
+    if not xs:
+        return []
+    
+    tables = []
+    current_attendance = 0
+    
+    for change in xs:
+        current_attendance += change
+        # The number of tables needed is the ceiling of current attendance / 6
+        # If negative or zero, we need 0 tables
+        if current_attendance <= 0:
+            tables.append(0)
+        else:
+            tables.append((current_attendance + 5) // 6)  # Ceiling division
+    
+    # We only need to return one value per hour, so group every 4 quarter-hours
+    result = []
+    for i in range(0, len(tables), 4):
+        hour_tables = tables[i]
+        if i + 1 < len(tables):
+            hour_tables = max(hour_tables, tables[i+1])
+        if i + 2 < len(tables):
+            hour_tables = max(hour_tables, tables[i+2])
+        if i + 3 < len(tables):
+            hour_tables = max(hour_tables, tables[i+3])
+        result.append(hour_tables)
+    
+    return result
