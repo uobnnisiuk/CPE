@@ -21,7 +21,7 @@ def run(root,saved=None,adapter=folding):
             def assemble(reply):
                 model = adapter.parse(order,reply)
                 models.append(model)
-                return adapter.render(order,model) or ""
+                return (bindings.render(order,model,lengths=False) if adapter is bindings else folding.render(order,model)) or ""
             row = trial(raw,key,(adapter.prompt(order),seed),record,maximum=1600,
                         arm="baseunit",assemble=assemble,record_unusable=True)
             if record is None:
