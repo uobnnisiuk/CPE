@@ -38,8 +38,8 @@ def guards(events):
                 yield mask,head+f"{a} {sign} {b}",{a,b}
 
 
-def match(job):
-    """Count ties at the first matching width. Neither examples nor simplicity prove a rule."""
+def match(job, *, alternatives=False):
+    """Count ties at the first matching width. Optionally expose a small complete set."""
     wanted = [e["needed"] for e in job["examples"]]
     events = list(rows(job))
     count = sum(map(len,wanted))
@@ -64,8 +64,11 @@ def match(job):
                     matches.append(column+" if "+" and ".join(g[1] for g in subset)+" else None")
         if matches:
             expr = matches[0]
-            return dict(kind="filter",provider=job["provider"],target=job["target"],
+            edit = dict(kind="filter",provider=job["provider"],target=job["target"],
                         alignment=version(job["examples"]),width=width,ties=len(matches),emit=expr)
+            if alternatives and len(matches)<=8:
+                edit["alternatives"] = matches
+            return edit
 
 
 def render(edit):
