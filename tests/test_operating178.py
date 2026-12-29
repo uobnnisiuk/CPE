@@ -12,7 +12,10 @@ from cpe.studio.runtime import adapter, allocation, produce, verify
 class OperatingTests(unittest.TestCase):
     def test_conditions(self):
         msg = dict(text="data",format="text",start="(assert (")
-        self.assertEqual(len(OPERATING),56)
+        # Preserve the prior arms and check both extensions by name and seed.
+        joins = {"basejoina":("base","join",71),"basejoinb":("base","join",83)}
+        self.assertEqual({k:v for k,v in OPERATING.items() if v[1]=="join"},joins)
+        self.assertEqual(len(OPERATING.keys()-joins.keys()),56)
         for arm, (_,style,seed) in OPERATING.items():
             self.assertIs(operating.condition(style,"draft",msg),msg)
             self.assertEqual(allocation(arm),allocation("basetrans"))
