@@ -152,7 +152,25 @@ def unshadow(order, draft):
         return
 
 
-def options(order,drafts):
+def rebind(order, base, donor):
+    """Test a consumer against the recipient's providers, regardless of its old score."""
+    ready = pool.complete(base)
+    if not ready:
+        return
+    names = {a["name"] for a in order["api"]}
+    for k in sorted(names-ready):
+        calls = set(donor["trace"]["calls"][k]["uses"])
+        # Direct dependencies only. Leave helper replacement to ordinary transfer.
+        if not calls or not calls<=ready or base["units"][k]==donor["units"][k]:
+            continue
+        keep = closure(base,names-{k})
+        if k in keep or all(base["units"][p]==donor["units"][p] for p in calls):
+            continue
+        yield dict(kind="rebind",roots=[k],providers=sorted(calls),retain=sorted(keep)),(
+            interventions.transfer(order,base,donor,[k]))
+
+
+def options(order,drafts,*,weave=False):
     active = drafts[drafts[-1]["selected"]-1]
     if order.get("linkage")!="dag/1" or active["screen"]["verdict"]=="Pass":
         return
@@ -175,12 +193,19 @@ def options(order,drafts):
                 yield dict(edit=edit,inputs=[d["number"] for d in parents],
                            active=active["number"],product=version(text)),text
 
+    if weave:
+        for a in roots:
+            for b in usable:
+                if a is not b:
+                    yield from submit([a,b],rebind(order,a,b))
     pairs = [(a,b) for a in roots for b in usable if a is not b
              and set(a["trace"]["passed"])|set(b["trace"]["passed"])>wanted]
     names = {a["name"] for a in order["api"]}
     pairs.sort(key=lambda pair:(pool.complete(pair[0])|pool.complete(pair[1]))!=names)
     for a,b in pairs:
         yield from submit([a,b],joins(order,a,b))
+    if weave:
+        return
     for d in roots:
         yield from submit([d],bindings(order,d))
     for d in reversed(drafts):
@@ -204,7 +229,7 @@ def finish(cell,order,drafts,current,put,integrate,limit):
     for _ in range(min(3,limit-len(drafts))):
         if not reinvest.fits(cell,[],1):
             break
-        choice = next(options(order,drafts),None)
+        choice = next(options(order,drafts,weave=getattr(cell,"style",None)=="weave"),None)
         if not choice:
             break
         plan,text = choice
