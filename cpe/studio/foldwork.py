@@ -1,6 +1,6 @@
 """Reuse a state model while there is evidence to revise it. G3 never grants acceptance."""
 from ..plant import Halt
-from . import bindings, construct, links, reinvest
+from . import bindings, construct, links, pool, reinvest
 from .instruments import compact
 from .work import content
 
@@ -49,9 +49,19 @@ def develop(cell,order,drafts,current,put,integrate,infer,observe,adapter=bindin
                               model=model,status=status),base["decision"])
         if status!="test":
             break
+        retained = current()
         proposal = integrate(source,"scan",parent=ref)
         if proposal["screen"]["verdict"]=="Pass":
             return "public examples met"
+        if adapter is pool and reinvest.fits(cell,[],1):
+            source = pool.combine(order,retained,proposal)
+            if source and len(source.encode())<=16000 and not any(source==d["text"] for d in drafts):
+                record = put("combination",dict(base=retained["number"],donor=proposal["number"]),
+                             retained["decision"],proposal["decision"])
+                combined = integrate(source,"combination",parent=record)
+                if combined["screen"]["verdict"]=="Pass":
+                    return "public examples met"
+                break
         if slot!="all":
             gained = set(proposal["trace"]["passed"])-set(base["trace"]["passed"])
             recovered = bool(proposal["units"]) and not base["units"]

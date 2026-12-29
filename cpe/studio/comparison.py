@@ -15,11 +15,11 @@ ARMS = {size + label: (size, method) for size in DEVICES
                               ("free", "atelier"), ("trans", "translate"))}
 OPERATING = {
     size+style+block: (size,style,seed)
-    for size,styles in (("base",("free","visible","plain","work","trait","phase","probe","scope","joint","reuse","forward","fresh","compact","clauses","contrast","unit","witness","predict","alone","guide","prep","fit","fold","emit")),
+    for size,styles in (("base",("free","visible","plain","work","trait","phase","probe","scope","joint","reuse","forward","fresh","compact","clauses","contrast","unit","witness","predict","alone","guide","prep","fit","fold","emit","pool")),
                         ("mid",("plain","phase")),("large",("plain",)))
     for style in styles for block,seed in (("a",71),("b",83))
 }
-PLANS = {"emit":"isolateunit","fold":"isolateunit","fit":"isolateunit","alone":"retrywhole","guide":"retrywhole","prep":"isolateunit","unit":"isolateunit","witness":"isolateunit","free":"atelier","visible":"atelier","compact":"compactcase"}
+PLANS = {"pool":"isolateunit","emit":"isolateunit","fold":"isolateunit","fit":"isolateunit","alone":"retrywhole","guide":"retrywhole","prep":"isolateunit","unit":"isolateunit","witness":"isolateunit","free":"atelier","visible":"atelier","compact":"compactcase"}
 ALL = dict(ARMS, **{key:(size,PLANS.get(style,"translate"))
                     for key,(size,style,_) in OPERATING.items()})
 

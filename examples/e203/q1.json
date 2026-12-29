@@ -1,0 +1,129 @@
+{
+  "api": [
+    {
+      "name": "bay_distances",
+      "purpose": "Return a list giving the distance travelled in metres on every dispatch, one nonnegative integer per dispatch including zeros.",
+      "tests": [
+        {
+          "args": [
+            [
+              4,
+              7,
+              2,
+              6
+            ]
+          ],
+          "expected": [
+            4,
+            3,
+            5,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              5
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              3,
+              7,
+              9
+            ]
+          ],
+          "expected": [
+            3,
+            0,
+            4,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              10,
+              5,
+              0
+            ]
+          ],
+          "expected": [
+            10,
+            5,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "direction_changes",
+      "purpose": "Return a list of the dispatch numbers when the crane reversed direction, one integer per reversal in time order. Number all dispatches from 1.",
+      "tests": [
+        {
+          "args": [
+            [
+              4,
+              7,
+              2,
+              6
+            ]
+          ],
+          "expected": [
+            3,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              5
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              3,
+              3,
+              7,
+              9
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              10,
+              5,
+              0
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "rail.md": "The crane starts at bay 0 on a straight rail. Bays 0 through 12 are one metre apart in numerical order. Each trip goes directly to its destination. A dispatch to the current bay involves no travel and leaves the previous direction unchanged. The first actual movement is never a reversal."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "We need a maintenance report for a warehouse crane. Both functions take the full list xs of 0 to 20 dispatches in time order. Each integer names the destination bay. Each report is a list of integers in dispatch order with at most one entry per dispatch. Return [] for a report with no entries."
+}
