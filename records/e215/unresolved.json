@@ -1,0 +1,124 @@
+{
+  "e205-q2-a-base": {
+    "edits": [
+      {
+        "emit": "now if now > item else None",
+        "kind": "filter"
+      },
+      {
+        "emit": "i+1 if now > item else None",
+        "kind": "filter"
+      }
+    ],
+    "pair": [
+      "def batch_scans(xs):\n    history = released_counts(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (now if now > item else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n\ndef released_counts(xs):\n    if not xs:\n        return []\n    \n    released = []\n    current_volume = 0\n    released_volumes = {}\n    \n    for scan in xs:\n        # If this volume is the next expected one, we can release it\n        if scan == current_volume + 1:\n            current_volume += 1\n            released_volumes[scan] = 1\n        else:\n            # Otherwise, we need to check if we can form a continuous sequence\n            # But since we're processing in order, we just track the count of volumes released\n            # at each scan point\n            pass\n    \n    # Instead, we simulate the release process: after each scan, we try to release as many volumes as possible\n    result = []\n    current = 0\n    \n    for volume in xs:\n        # We can only release volumes in order starting from 1\n        # So we check how many volumes we can release from 1 up to the current volume\n        # But we must not skip any volume\n        \n        # We keep track of the next expected volume\n        if volume >= current + 1:\n            # We can now release from current+1 to volume\n            # But we only release in order, so we release from current+1 to volume\n            # Actually, we should just count how many volumes have been released up to this point\n            # and then update the result with the total count of volumes released so far\n            \n            # Instead, let's simulate: after each scan, we try to fill in the gaps\n            # We keep a running count of how many volumes have been released\n            # But the problem says \"one integer after each scan including repeats\"\n            # and \"the total number of volumes published so far\"\n            \n            # So at each scan, we compute how many volumes have been published\n            # which is the maximum volume that has been reached in sequence\n            \n            # We can do this by tracking the current max volume released\n            # But we must not skip any volume\n            \n            # Actually, we can just simulate: we maintain a set of released volumes\n            # and after each scan, we try to extend the sequence from 1 upward\n            \n            pass\n    \n    # Correct approach:\n    # We maintain the next expected volume (starting at 1)\n    # For each scan, if the scan volume is >= next expected, then we can release from next expected to scan\n    # But actually, we just need to know how many volumes have been published so far\n    # which is simply the largest volume that has been released in sequence\n    \n    # Let's do it step by step:\n    released_count = 0\n    expected = 1\n    result = []\n    \n    for scan in xs:\n        # We can only release volumes in order, so if the current scan is >= expected,\n        # we can release from expected to scan (if scan >= expected)\n        # But actually, we must release in order without gaps\n        \n        # Instead, we maintain the current max volume that has been released\n        # and after each scan, we try to extend the sequence\n        \n        if scan >= expected:\n            # We can now release volumes from expected to scan\n            # But we only release one volume at a time? No — we release as many as possible\n            # So we release all volumes from 1 up to scan, but only if they are in order\n            \n            # Actually, the problem says: \"After each scan release as many volumes as possible without leaving a gap\"\n            # So after each scan, we release all volumes from 1 up to the current volume\n            # But only if the volume is in sequence\n            \n            # However, the example [2,3,1,4] gives [0,0,3,4]\n            # After scan 2: no volume released? But we have 2, so we should be able to release volume 1?\n            # But 1 is not scanned yet.\n            \n            # Let's re-read: \"We publish strictly in volume order starting with 1\"\n            # So we must have volume 1 before we can have volume 2\n            \n            # So after scan 2: we have volume 2, but no volume 1 → cannot release\n            # After scan 3: we have 2,3 → still missing 1 → cannot release\n            # After scan 1: we have 1 → now we can release volume 1 → total = 1\n            # But the expected is [0,0,3,4]\n            \n            # Wait, the input is [2,3,1,4] and output is [0,0,3,4]\n            # So after scan 2: 0\n            # after scan 3: 0\n            # after scan 1: 3? That doesn't make sense\n            \n            # Let's re-examine the example:\n            # Input: [2,3,1,4] → output: [0,0,3,4]\n            \n            # After scan 1 (which is at index 2): we have volumes 2,3,1,4\n            # But the order of scans is: 2,3,1,4\n            \n            # So:\n            # scan 1: volume 2 → no volume 1 → cannot release → count = 0\n            # scan 2: volume 3 → still missing 1 → count = 0\n            # scan 3: volume 1 → now we have 1,2,3 → can release 1,2,3 → count = 3\n            # scan 4: volume 4 → now we have 1,2,3,4 → count = 4\n            \n            # So the rule is: after each scan, we can release all volumes from 1 to the current maximum volume\n            # that has been scanned in order\n            \n            # But how do we know what volumes are available?\n            \n            # We maintain a set of volumes that have been scanned\n            # and we also maintain the current maximum volume that is consecutive from 1\n            \n            # Actually, we can simulate:\n            # We keep a set of scanned volumes\n            # After each scan, we check if the volumes from 1 to max_volume (where max_volume is the largest scanned) are all present?\n            \n            # But in [2,3,1,4]:\n            # after 2: {2} → missing 1 → so max consecutive = 0\n            # after 3: {2,3} → missing 1 → max consecutive = 0\n            # after 1: {1,2,3} → now 1,2,3 are all present → max consecutive = 3\n            # after 4: {1,2,3,4} → all present → max consecutive = 4\n            \n            # So the output is [0,0,3,4]\n            \n            # This matches.\n            \n            # Therefore, algorithm:\n            # Maintain a set of scanned volumes\n            # For each scan in xs:\n            #   add scan to the set\n            #   find the maximum consecutive volume from 1 upward that is present\n            #   append that count to result\n            \n            pass\n    \n    # So we do:\n    scanned = set()\n    result = []\n    \n    for scan in xs:\n        scanned.add(scan)\n        \n        # Find the longest sequence starting from 1\n        current = 1\n        while current in scanned:\n            current += 1\n        count = current - 1\n        result.append(count)\n    \n    return result\n",
+      "def batch_scans(xs):\n    history = released_counts(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if now > item else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n\ndef released_counts(xs):\n    if not xs:\n        return []\n    \n    released = []\n    current_volume = 0\n    released_volumes = {}\n    \n    for scan in xs:\n        # If this volume is the next expected one, we can release it\n        if scan == current_volume + 1:\n            current_volume += 1\n            released_volumes[scan] = 1\n        else:\n            # Otherwise, we need to check if we can form a continuous sequence\n            # But since we're processing in order, we just track the count of volumes released\n            # at each scan point\n            pass\n    \n    # Instead, we simulate the release process: after each scan, we try to release as many volumes as possible\n    result = []\n    current = 0\n    \n    for volume in xs:\n        # We can only release volumes in order starting from 1\n        # So we check how many volumes we can release from 1 up to the current volume\n        # But we must not skip any volume\n        \n        # We keep track of the next expected volume\n        if volume >= current + 1:\n            # We can now release from current+1 to volume\n            # But we only release in order, so we release from current+1 to volume\n            # Actually, we should just count how many volumes have been released up to this point\n            # and then update the result with the total count of volumes released so far\n            \n            # Instead, let's simulate: after each scan, we try to fill in the gaps\n            # We keep a running count of how many volumes have been released\n            # But the problem says \"one integer after each scan including repeats\"\n            # and \"the total number of volumes published so far\"\n            \n            # So at each scan, we compute how many volumes have been published\n            # which is the maximum volume that has been reached in sequence\n            \n            # We can do this by tracking the current max volume released\n            # But we must not skip any volume\n            \n            # Actually, we can just simulate: we maintain a set of released volumes\n            # and after each scan, we try to extend the sequence from 1 upward\n            \n            pass\n    \n    # Correct approach:\n    # We maintain the next expected volume (starting at 1)\n    # For each scan, if the scan volume is >= next expected, then we can release from next expected to scan\n    # But actually, we just need to know how many volumes have been published so far\n    # which is simply the largest volume that has been released in sequence\n    \n    # Let's do it step by step:\n    released_count = 0\n    expected = 1\n    result = []\n    \n    for scan in xs:\n        # We can only release volumes in order, so if the current scan is >= expected,\n        # we can release from expected to scan (if scan >= expected)\n        # But actually, we must release in order without gaps\n        \n        # Instead, we maintain the current max volume that has been released\n        # and after each scan, we try to extend the sequence\n        \n        if scan >= expected:\n            # We can now release volumes from expected to scan\n            # But we only release one volume at a time? No — we release as many as possible\n            # So we release all volumes from 1 up to scan, but only if they are in order\n            \n            # Actually, the problem says: \"After each scan release as many volumes as possible without leaving a gap\"\n            # So after each scan, we release all volumes from 1 up to the current volume\n            # But only if the volume is in sequence\n            \n            # However, the example [2,3,1,4] gives [0,0,3,4]\n            # After scan 2: no volume released? But we have 2, so we should be able to release volume 1?\n            # But 1 is not scanned yet.\n            \n            # Let's re-read: \"We publish strictly in volume order starting with 1\"\n            # So we must have volume 1 before we can have volume 2\n            \n            # So after scan 2: we have volume 2, but no volume 1 → cannot release\n            # After scan 3: we have 2,3 → still missing 1 → cannot release\n            # After scan 1: we have 1 → now we can release volume 1 → total = 1\n            # But the expected is [0,0,3,4]\n            \n            # Wait, the input is [2,3,1,4] and output is [0,0,3,4]\n            # So after scan 2: 0\n            # after scan 3: 0\n            # after scan 1: 3? That doesn't make sense\n            \n            # Let's re-examine the example:\n            # Input: [2,3,1,4] → output: [0,0,3,4]\n            \n            # After scan 1 (which is at index 2): we have volumes 2,3,1,4\n            # But the order of scans is: 2,3,1,4\n            \n            # So:\n            # scan 1: volume 2 → no volume 1 → cannot release → count = 0\n            # scan 2: volume 3 → still missing 1 → count = 0\n            # scan 3: volume 1 → now we have 1,2,3 → can release 1,2,3 → count = 3\n            # scan 4: volume 4 → now we have 1,2,3,4 → count = 4\n            \n            # So the rule is: after each scan, we can release all volumes from 1 to the current maximum volume\n            # that has been scanned in order\n            \n            # But how do we know what volumes are available?\n            \n            # We maintain a set of volumes that have been scanned\n            # and we also maintain the current maximum volume that is consecutive from 1\n            \n            # Actually, we can simulate:\n            # We keep a set of scanned volumes\n            # After each scan, we check if the volumes from 1 to max_volume (where max_volume is the largest scanned) are all present?\n            \n            # But in [2,3,1,4]:\n            # after 2: {2} → missing 1 → so max consecutive = 0\n            # after 3: {2,3} → missing 1 → max consecutive = 0\n            # after 1: {1,2,3} → now 1,2,3 are all present → max consecutive = 3\n            # after 4: {1,2,3,4} → all present → max consecutive = 4\n            \n            # So the output is [0,0,3,4]\n            \n            # This matches.\n            \n            # Therefore, algorithm:\n            # Maintain a set of scanned volumes\n            # For each scan in xs:\n            #   add scan to the set\n            #   find the maximum consecutive volume from 1 upward that is present\n            #   append that count to result\n            \n            pass\n    \n    # So we do:\n    scanned = set()\n    result = []\n    \n    for scan in xs:\n        scanned.add(scan)\n        \n        # Find the longest sequence starting from 1\n        current = 1\n        while current in scanned:\n            current += 1\n        count = current - 1\n        result.append(count)\n    \n    return result\n"
+    ],
+    "probes": [
+      {
+        "batches": 8,
+        "completed": 62,
+        "status": "hold",
+        "values": [
+          2,
+          3
+        ],
+        "witness": null
+      },
+      {
+        "batches": 2,
+        "completed": 16,
+        "status": "disagreement",
+        "values": [
+          1,
+          2
+        ],
+        "witness": {
+          "batch_scans": {
+            "A": [
+              2
+            ],
+            "B": [
+              3
+            ]
+          },
+          "released_counts": [
+            1,
+            2,
+            2
+          ],
+          "xs": [
+            1,
+            2,
+            1
+          ]
+        }
+      }
+    ],
+    "stop": "public pair"
+  },
+  "e205-q2-a-large": {
+    "stop": "no supplier"
+  },
+  "e205-q2-b-base": {
+    "stop": "no supplier"
+  },
+  "e205-q2-b-large": {
+    "edits": [
+      {
+        "emit": "now if now > item else None",
+        "kind": "filter"
+      },
+      {
+        "emit": "i+1 if now > item else None",
+        "kind": "filter"
+      }
+    ],
+    "pair": [
+      "def batch_scans(xs):\n    history = released_counts(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (now if now > item else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n\ndef released_counts(xs):\n    volumes = set()\n    result = []\n    for x in xs:\n        volumes.add(x)\n        count = 0\n        for i in range(1, max(volumes) + 1):\n            if i in volumes:\n                count += 1\n            else:\n                break\n        result.append(count)\n    return result\n",
+      "def batch_scans(xs):\n    history = released_counts(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i+1 if now > item else None)\n        if emit is not None:\n            out.append(emit)\n    return out\n\ndef released_counts(xs):\n    volumes = set()\n    result = []\n    for x in xs:\n        volumes.add(x)\n        count = 0\n        for i in range(1, max(volumes) + 1):\n            if i in volumes:\n                count += 1\n            else:\n                break\n        result.append(count)\n    return result\n"
+    ],
+    "probes": [
+      {
+        "batches": 8,
+        "completed": 62,
+        "status": "hold",
+        "values": [
+          2,
+          3
+        ],
+        "witness": null
+      },
+      {
+        "batches": 2,
+        "completed": 16,
+        "status": "disagreement",
+        "values": [
+          1,
+          2
+        ],
+        "witness": {
+          "batch_scans": {
+            "A": [
+              2
+            ],
+            "B": [
+              3
+            ]
+          },
+          "released_counts": [
+            1,
+            2,
+            2
+          ],
+          "xs": [
+            1,
+            2,
+            1
+          ]
+        }
+      }
+    ],
+    "stop": "public pair"
+  }
+}
