@@ -456,7 +456,12 @@ def check(era, private=None):
         if era=="e200":
             scripts = dict(capacity=["study_fold200.py",destination],
                            challenges=["challenge_revision.py",era])
+            scripts["length"] = ["study_length200.py"]
+            omit = destination/"omitted.json"
+            if execute("cross_unseen200.py","check",omit)!=omit.read_bytes():
+                raise ValueError("changed edit comparison")
             if private:
+                scripts["omit-check"] = ["cross_unseen200.py","assess",omit,*exams]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 if execute("calibrate_library.py","examples/"+era,*exams)!=Path(tmp,"examples",era,"calibration.json").read_bytes():
                     raise ValueError("calibration drift")
