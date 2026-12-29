@@ -13,9 +13,9 @@ class OperatingTests(unittest.TestCase):
     def test_conditions(self):
         msg = dict(text="data",format="text",start="(assert (")
         # Preserve the prior arms and check both extensions by name and seed.
-        joins = {"base"+style+suffix:("base",style,seed) for style in ("join","weave")
+        joins = {"base"+style+suffix:("base",style,seed) for style in ("join","weave","bridge")
                  for suffix,seed in (("a",71),("b",83))}
-        self.assertEqual({k:v for k,v in OPERATING.items() if v[1] in ("join","weave")},joins)
+        self.assertEqual({k:v for k,v in OPERATING.items() if v[1] in ("join","weave","bridge")},joins)
         self.assertEqual(len(OPERATING.keys()-joins.keys()),56)
         for arm, (_,style,seed) in OPERATING.items():
             self.assertIs(operating.condition(style,"draft",msg),msg)

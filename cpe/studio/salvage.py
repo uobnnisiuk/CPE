@@ -170,7 +170,21 @@ def rebind(order, base, donor):
             interventions.transfer(order,base,donor,[k]))
 
 
-def options(order,drafts,*,weave=False):
+def consumers(order,d):
+    """Preserve a usable producer, or test the shape of a failing call first."""
+    from . import bridge, projection, shape, workshop
+    fix = shape.flatten(order,d)
+    if fix:
+        edit,body = fix
+        yield dict(edit,kind="shape"),workshop.combine(d,edit["target"],body)
+    job = bridge.opportunity(order,d)
+    if job:
+        edit = projection.match(job)
+        if edit and edit["ties"]==1:
+            yield edit,workshop.combine(d,edit["target"],projection.render(edit))
+
+
+def options(order,drafts,*,weave=False,bridge=False):
     active = drafts[drafts[-1]["selected"]-1]
     if order.get("linkage")!="dag/1" or active["screen"]["verdict"]=="Pass":
         return
@@ -193,6 +207,10 @@ def options(order,drafts,*,weave=False):
                 yield dict(edit=edit,inputs=[d["number"] for d in parents],
                            active=active["number"],product=version(text)),text
 
+    if bridge:
+        for d in roots:
+            yield from submit([d],consumers(order,d))
+        weave = True
     if weave:
         for a in roots:
             for b in usable:
@@ -229,7 +247,8 @@ def finish(cell,order,drafts,current,put,integrate,limit):
     for _ in range(min(3,limit-len(drafts))):
         if not reinvest.fits(cell,[],1):
             break
-        choice = next(options(order,drafts,weave=getattr(cell,"style",None)=="weave"),None)
+        style = getattr(cell,"style",None)
+        choice = next(options(order,drafts,weave=style=="weave",bridge=style=="bridge"),None)
         if not choice:
             break
         plan,text = choice
