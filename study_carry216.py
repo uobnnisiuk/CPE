@@ -25,27 +25,36 @@ def variations(source):
             yield str(v.lineno), "".join(lines)
 
 
-def verify(text,name,target):
+def verify(text,name,target,*,extend=False):
     # Keep yesterday's loaves before today's. Count actual unsold objects by age.
     examples = []
     for start,demand in product(range(9),range(21)):
         seq = [8-start,demand,0]
         remainder = (["old"]*start + ["today"]*8)[demand:]
-        examples.append((seq,[0,remainder.count("old"),remainder.count("today")]))
-    same,following,both = 0,0,0
+        target_values = [0,remainder.count("old"),remainder.count("today")]
+        if extend:
+            seq.append(0)
+            target_values.append(8)
+        examples.append((seq,target_values))
+    same,following,both,delayed = 0,0,0,0
     first = None
     for group in batched(examples,8):
         actual = linked_worker.sample(text,dict(names=[name,target],probes=[seq for seq,_ in group]))
         require(actual and len(actual)==len(group),"incomplete probe")
         for (seq,ys),row in zip(group,actual,strict=True):
             values = row[name]
-            require(len(values)==3,"missing days")
+            require(len(values)==len(ys),"missing days")
             same += values[1]==ys[1]
             following += values[2]==ys[2]
+            if extend:
+                delayed += values[3]==ys[3]
             both += values==ys
             if values!=ys and first is None:
                 first = dict(xs=seq,expected=ys,actual=values)
-    return dict(checked=len(examples),today=same,tomorrow=following,whole=both,first=first)
+    result = dict(checked=len(examples),today=same,tomorrow=following,whole=both,first=first)
+    if extend:
+        result["following_day"] = delayed
+    return result
 
 
 def collect():
@@ -107,9 +116,18 @@ def assess(rows,private):
                for label,v in row["variants"].items()} for s,row in rows.items()}
 
 
+def longer(data):
+    rows = {}
+    for s,r in data.items():
+        entry = r["priority"]
+        rows[s] = {label:verify(v["cases"]["unchanged"]["text"],entry["provider"],entry["target"],extend=True)
+                   for label,v in r["variants"].items()}
+    return rows
+
+
 if __name__=="__main__":
     data = collect()
     if len(sys.argv)>1:
         require(data==decode(read(ROOT/"carry.json")),"changed diagnostics")
-        data = assess(data,Path(sys.argv[1]))
+        data = longer(data) if sys.argv[1]=="--extend" else assess(data,Path(sys.argv[1]))
     sys.stdout.buffer.write(encode(data))
