@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 from cpe.plant import decode, encode, read, require, save_new
-from cpe.studio import emission
+from cpe.studio import emission, links
 from cross_e108 import trial
 from study_outcome import receipts
 
@@ -26,7 +26,27 @@ def blocks(reply):
     return dict(init="\n".join(rows[:index]),event="\n".join(rows[index+1:]))
 
 
-def run(root,saved=None):
+def arrays(order):
+    msg = emission.prompt(order)
+    msg["text"] = msg["text"].replace("with spaces for indentation and escaped newlines.",
+        "as two arrays of lines. One Python line per array item. "
+        "Indent the body of each if or else by four spaces inside each string. "
+        "No surrounding for loop, i and x are already provided.")
+    msg["schema"] = links.format_object({k:dict(type="array",items=dict(type="string"),minItems=1)
+                                         for k in emission.KEYS})
+    return msg
+
+
+def joined(reply):
+    data = links.read_reply(reply,emission.KEYS)
+    if not data or any(type(group) is not list or not group or
+                       any(type(line) is not str or "\n" in line for line in group)
+                       for group in data.values()):
+        return None
+    return {k:"\n".join(v) for k,v in data.items()}
+
+
+def run(root,saved=None,*,build=prompt,parse=blocks):
     out = {}
     for key in ("q1","q2"):
         for suffix in ("a","b"):
@@ -41,8 +61,8 @@ def run(root,saved=None):
             old = saved[name] if saved is not None else decode(read(item)) if item.exists() else None
             require(type(old) is dict or (saved is None and not item.exists()),"missing receipt")
             def assemble(reply):
-                return emission.render(order,blocks(reply)) or ""
-            row = trial(encode(order),name,(prompt(order),call["seed"]),old,maximum=call["maximum"],
+                return emission.render(order,parse(reply)) or ""
+            row = trial(encode(order),name,(build(order),call["seed"]),old,maximum=call["maximum"],
                         assemble=assemble,arm="baseunit",record_unusable=True)
             if old is None:
                 save_new(item,encode(row))
@@ -72,10 +92,12 @@ def assess(rows,exam):
 if __name__=="__main__":
     op,place,*extra = sys.argv[1:]
     root = Path(place)
+    options = dict(build=arrays,parse=joined) if op.endswith("-array") else {}
+    op = op.removesuffix("-array")
     require(op in ("run","check","assess") and len(extra)==int(op=="assess"),"arguments")
     if op=="run":
         root.mkdir(mode=0o700,exist_ok=True)
-        save_new(root/"sessions.json",encode(run(root)))
+        save_new(root/"sessions.json",encode(run(root,**options)))
     else:
-        rows = run(root.parent,decode(read(root)))
+        rows = run(root.parent,decode(read(root)),**options)
         sys.stdout.buffer.write(encode(rows if op=="check" else assess(rows,Path(extra[0]))))

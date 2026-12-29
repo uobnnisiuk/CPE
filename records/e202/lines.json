@@ -1,0 +1,466 @@
+{
+  "q1-a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "b0fa4603b1db3e4dd235f25846959ed17ad6c4a07134dd25fd435fbda6fdbcaf"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "q1-a",
+          "inputs": "7132ea111196850201d304aad22a0d7dea050d2864cd548d3647340305518e45"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 661,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 9365331853,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "start": "# init\n",
+            "text": "Order data: {\"api\":[{\"emit_by_assigning\":\"send_1\",\"name\":\"net_grams\",\"purpose\":\"Return a list of net weights in grams in log order. Include one integer for each accepted gross reading and nothing for any other event.\",\"tests\":[{\"args\":[[-40,145,120]],\"expected\":[105,80]},{\"args\":[[90,-20,65,0,95]],\"expected\":[45]},{\"args\":[[-35,10,42,-10,33]],\"expected\":[7,23]},{\"args\":[[0,-80,0]],\"expected\":[]}]},{\"emit_by_assigning\":\"send_2\",\"name\":\"bad_readings\",\"purpose\":\"Return a list of the event numbers of rejected gross readings only, one integer per rejection in log order. Count all events from 1.\",\"tests\":[{\"args\":[[-40,145,120]],\"expected\":[]},{\"args\":[[90,-20,65,0,95]],\"expected\":[1,5]},{\"args\":[[-35,10,42,-10,33]],\"expected\":[2]},{\"args\":[[0,-80,0]],\"expected\":[]}]}],\"files\":{\"scales.md\":\"A negative number sets the empty tray weight to its magnitude in grams (1 to 500). It stays in effect until replaced or cleared by a zero. No weight is set initially. A positive number (1 to 3000) is the gross weight of one packed tray in grams. Reject that reading if the empty weight is unknown or the gross weight is less than the empty weight. Neither accepted nor rejected readings change the setting.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please check our packing scales log. Both functions take the entire list xs of 0 to 20 events in time order. Each report is a list of integers in that order, with at most one entry per event. Return [] for a report with no entries.\"}\nFill two Python blocks. The runner executes init ONCE before the input, then event once for each integer x at zero-based position i, in order. Design the state to remember and update. Each event starts with send_1, send_2 reset to None. For each API, assign its send variable ONE integer for this event, or leave it None to omit that event for this API. The runner collects the integers in order and returns a list for each API. Do not store output lists yourself. Never use API names as variables. Use integer and boolean state, lists if needed. No functions, return, xs, comments, strings or semicolons. Write two blocks of Python statements, in this order. Start the init block with # init on its own line and the event block with # event on its own line. Use real newlines, indent nested statements with spaces. No outer indentation or loop. i and x are supplied by the runner."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 661,
+            "limit": false,
+            "output": 43,
+            "prompt": "ab6d7092ffac911b4027703ddaa83b29e63336e950612f84843515d2090a3bc9",
+            "seed": 72,
+            "text": "empty_weight = 0\ngross_weight = 0\nempty_known = True\nsend_1 = None\nsend_2 = None\nnet_grams_list = []\nbad_readings_list = []\n"
+          },
+          "seed": 72,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "e60aa63fd966e5ff21250878e8363df00a55fd0a67ed7d4b1e2c7026d39e930e"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 6,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 7,
+        "to": "DB"
+      }
+    ],
+    "input": 661,
+    "output": 43,
+    "product": "",
+    "public": {
+      "checked": 0,
+      "errors": [
+        "ValueError missing public function"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 72,
+    "wall_ns": 14665161360
+  },
+  "q1-b": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "892cd605a3395b1935ae5a932eea7d8a757a2ec8253a5794ea86077952dd73c5"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "q1-b",
+          "inputs": "7132ea111196850201d304aad22a0d7dea050d2864cd548d3647340305518e45"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 661,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 8546449554,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "start": "# init\n",
+            "text": "Order data: {\"api\":[{\"emit_by_assigning\":\"send_1\",\"name\":\"net_grams\",\"purpose\":\"Return a list of net weights in grams in log order. Include one integer for each accepted gross reading and nothing for any other event.\",\"tests\":[{\"args\":[[-40,145,120]],\"expected\":[105,80]},{\"args\":[[90,-20,65,0,95]],\"expected\":[45]},{\"args\":[[-35,10,42,-10,33]],\"expected\":[7,23]},{\"args\":[[0,-80,0]],\"expected\":[]}]},{\"emit_by_assigning\":\"send_2\",\"name\":\"bad_readings\",\"purpose\":\"Return a list of the event numbers of rejected gross readings only, one integer per rejection in log order. Count all events from 1.\",\"tests\":[{\"args\":[[-40,145,120]],\"expected\":[]},{\"args\":[[90,-20,65,0,95]],\"expected\":[1,5]},{\"args\":[[-35,10,42,-10,33]],\"expected\":[2]},{\"args\":[[0,-80,0]],\"expected\":[]}]}],\"files\":{\"scales.md\":\"A negative number sets the empty tray weight to its magnitude in grams (1 to 500). It stays in effect until replaced or cleared by a zero. No weight is set initially. A positive number (1 to 3000) is the gross weight of one packed tray in grams. Reject that reading if the empty weight is unknown or the gross weight is less than the empty weight. Neither accepted nor rejected readings change the setting.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please check our packing scales log. Both functions take the entire list xs of 0 to 20 events in time order. Each report is a list of integers in that order, with at most one entry per event. Return [] for a report with no entries.\"}\nFill two Python blocks. The runner executes init ONCE before the input, then event once for each integer x at zero-based position i, in order. Design the state to remember and update. Each event starts with send_1, send_2 reset to None. For each API, assign its send variable ONE integer for this event, or leave it None to omit that event for this API. The runner collects the integers in order and returns a list for each API. Do not store output lists yourself. Never use API names as variables. Use integer and boolean state, lists if needed. No functions, return, xs, comments, strings or semicolons. Write two blocks of Python statements, in this order. Start the init block with # init on its own line and the event block with # event on its own line. Use real newlines, indent nested statements with spaces. No outer indentation or loop. i and x are supplied by the runner."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 661,
+            "limit": false,
+            "output": 26,
+            "prompt": "ab6d7092ffac911b4027703ddaa83b29e63336e950612f84843515d2090a3bc9",
+            "seed": 84,
+            "text": "empty_weight = None\ngross_readings = []\nnet_weights = []\nbad_events = []\nevent_index = 0\n"
+          },
+          "seed": 84,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "cf8e76a93615c7842e68b56c4a38fdec7ddeeb4ed2a06ed33b575f6d289fd2fe"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 6,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 7,
+        "to": "DB"
+      }
+    ],
+    "input": 661,
+    "output": 26,
+    "product": "",
+    "public": {
+      "checked": 0,
+      "errors": [
+        "ValueError missing public function"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 84,
+    "wall_ns": 13106020904
+  },
+  "q2-a": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "29a8ede805d627b7fece1113805510429132967225a66cfd28a0cecf87eb2a20"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "q2-a",
+          "inputs": "cae59ee94c1c19d69fb92eeb3ea428e46a04c2d3d129fd100eb95c228406ed1c"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 663,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 8636035679,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "start": "# init\n",
+            "text": "Order data: {\"api\":[{\"emit_by_assigning\":\"send_1\",\"name\":\"watch_display\",\"purpose\":\"Return a list showing the elapsed seconds on the watch at the end of every logged second, one integer per second in time order.\",\"tests\":[{\"args\":[[1,0,2,0,1,3]],\"expected\":[1,2,2,2,3,0]},{\"args\":[[0,1,1,0]],\"expected\":[0,1,2,3]},{\"args\":[[1,2,3,1,0,3]],\"expected\":[1,1,0,1,2,0]},{\"args\":[[2,0,1,2]],\"expected\":[0,0,1,1]}]},{\"emit_by_assigning\":\"send_2\",\"name\":\"saved_times\",\"purpose\":\"Return a list of saved durations in seconds, one integer per save in time order. Omit seconds when nothing was saved.\",\"tests\":[{\"args\":[[1,0,2,0,1,3]],\"expected\":[3]},{\"args\":[[0,1,1,0]],\"expected\":[]},{\"args\":[[1,2,3,1,0,3]],\"expected\":[1,2]},{\"args\":[[2,0,1,2]],\"expected\":[]}]}],\"files\":{\"watch.md\":\"The watch starts stopped at zero. Command 0 leaves it alone. Command 1 starts or resumes it. Command 2 pauses it. Repeating start while running or pause while stopped has no effect. Only seconds spent running count. Command 3 saves the time if positive, even while paused, and resets the watch to stopped at zero. Nothing is saved automatically at the end.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We need to replay a stopwatch log from music practice. Both functions take the full list xs of 0 to 20 consecutive seconds. Each integer is the command at the start of that second. Each report is a list of integers in time order, with at most one entry per second. Return [] if there are no entries.\"}\nFill two Python blocks. The runner executes init ONCE before the input, then event once for each integer x at zero-based position i, in order. Design the state to remember and update. Each event starts with send_1, send_2 reset to None. For each API, assign its send variable ONE integer for this event, or leave it None to omit that event for this API. The runner collects the integers in order and returns a list for each API. Do not store output lists yourself. Never use API names as variables. Use integer and boolean state, lists if needed. No functions, return, xs, comments, strings or semicolons. Write two blocks of Python statements, in this order. Start the init block with # init on its own line and the event block with # event on its own line. Use real newlines, indent nested statements with spaces. No outer indentation or loop. i and x are supplied by the runner."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 663,
+            "limit": false,
+            "output": 27,
+            "prompt": "5e29e01e67529466ce3b859616ffe3a5936e79f1cf2a1f1045b3ac25dbbe37a0",
+            "seed": 72,
+            "text": "running = False\nelapsed = 0\nsaved_times = []\nsend_1 = None\nsend_2 = None\n"
+          },
+          "seed": 72,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "5e6841adb582b21b587a4e924ca7caec66f284c3b83b5409854bc6965963f663"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 6,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 7,
+        "to": "DB"
+      }
+    ],
+    "input": 663,
+    "output": 27,
+    "product": "",
+    "public": {
+      "checked": 0,
+      "errors": [
+        "ValueError missing public function"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 72,
+    "wall_ns": 13175438666
+  },
+  "q2-b": {
+    "events": [
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "d84d73dfd0a426194af1cdc8915575876cb04572d03ddb9614697e9663a03171"
+        },
+        "event": "objective",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 1,
+        "to": "DB"
+      },
+      {
+        "channel": "governance",
+        "details": {
+          "action": "replay production context subset"
+        },
+        "event": "authorized",
+        "run": "probe",
+        "sender": "GOV",
+        "seq": 2,
+        "to": "L3"
+      },
+      {
+        "channel": "control",
+        "details": {
+          "condition": "q2-b",
+          "inputs": "cae59ee94c1c19d69fb92eeb3ea428e46a04c2d3d129fd100eb95c228406ed1c"
+        },
+        "event": "Execute",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 3,
+        "to": "L2"
+      },
+      {
+        "channel": "resource",
+        "details": {
+          "call": 1
+        },
+        "event": "generate",
+        "run": "probe",
+        "sender": "L1",
+        "seq": 4,
+        "to": "XRI"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 663,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 8012583629,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "start": "# init\n",
+            "text": "Order data: {\"api\":[{\"emit_by_assigning\":\"send_1\",\"name\":\"watch_display\",\"purpose\":\"Return a list showing the elapsed seconds on the watch at the end of every logged second, one integer per second in time order.\",\"tests\":[{\"args\":[[1,0,2,0,1,3]],\"expected\":[1,2,2,2,3,0]},{\"args\":[[0,1,1,0]],\"expected\":[0,1,2,3]},{\"args\":[[1,2,3,1,0,3]],\"expected\":[1,1,0,1,2,0]},{\"args\":[[2,0,1,2]],\"expected\":[0,0,1,1]}]},{\"emit_by_assigning\":\"send_2\",\"name\":\"saved_times\",\"purpose\":\"Return a list of saved durations in seconds, one integer per save in time order. Omit seconds when nothing was saved.\",\"tests\":[{\"args\":[[1,0,2,0,1,3]],\"expected\":[3]},{\"args\":[[0,1,1,0]],\"expected\":[]},{\"args\":[[1,2,3,1,0,3]],\"expected\":[1,2]},{\"args\":[[2,0,1,2]],\"expected\":[]}]}],\"files\":{\"watch.md\":\"The watch starts stopped at zero. Command 0 leaves it alone. Command 1 starts or resumes it. Command 2 pauses it. Repeating start while running or pause while stopped has no effect. Only seconds spent running count. Command 3 saves the time if positive, even while paused, and resets the watch to stopped at zero. Nothing is saved automatically at the end.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We need to replay a stopwatch log from music practice. Both functions take the full list xs of 0 to 20 consecutive seconds. Each integer is the command at the start of that second. Each report is a list of integers in time order, with at most one entry per second. Return [] if there are no entries.\"}\nFill two Python blocks. The runner executes init ONCE before the input, then event once for each integer x at zero-based position i, in order. Design the state to remember and update. Each event starts with send_1, send_2 reset to None. For each API, assign its send variable ONE integer for this event, or leave it None to omit that event for this API. The runner collects the integers in order and returns a list for each API. Do not store output lists yourself. Never use API names as variables. Use integer and boolean state, lists if needed. No functions, return, xs, comments, strings or semicolons. Write two blocks of Python statements, in this order. Start the init block with # init on its own line and the event block with # event on its own line. Use real newlines, indent nested statements with spaces. No outer indentation or loop. i and x are supplied by the runner."
+          },
+          "node": "diagnostic",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 663,
+            "limit": false,
+            "output": 17,
+            "prompt": "5e29e01e67529466ce3b859616ffe3a5936e79f1cf2a1f1045b3ac25dbbe37a0",
+            "seed": 84,
+            "text": "watch_state = 0\nsaved_times = []\ncurrent_save = None\n"
+          },
+          "seed": 84,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "probe",
+        "sender": "XRI",
+        "seq": 5,
+        "to": "L1"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "18ce47d8c08cdddf8bd20adf9eba151ff876e67de7cc3703e56b58c84276f2c8"
+        },
+        "event": "summary",
+        "run": "probe",
+        "sender": "L3",
+        "seq": 6,
+        "to": "DB"
+      },
+      {
+        "channel": "data",
+        "details": {
+          "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+        },
+        "event": "decision",
+        "run": "probe",
+        "sender": "L4",
+        "seq": 7,
+        "to": "DB"
+      }
+    ],
+    "input": 663,
+    "output": 17,
+    "product": "",
+    "public": {
+      "checked": 0,
+      "errors": [
+        "ValueError missing public function"
+      ],
+      "verdict": "Fail"
+    },
+    "seed": 84,
+    "wall_ns": 12558864486
+  }
+}
