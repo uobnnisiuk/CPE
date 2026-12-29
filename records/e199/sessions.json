@@ -1,0 +1,590 @@
+{
+  "e193-71": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "736164688ebcaa20921037a61d63ee7e3298e018ce86939efa58be4f4a82ce58"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e193-71",
+            "inputs": "8415dcac2a59712e4e2f55ebe033cba9145de153953a0521f34354ab4b6adadf"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 609,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 18896040402,
+            "maximum": 1600,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "event": {
+                    "type": "string"
+                  },
+                  "init": {
+                    "type": "string"
+                  },
+                  "out_clip_lengths": {
+                    "type": "string"
+                  },
+                  "out_recording": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "init",
+                  "event",
+                  "out_recording",
+                  "out_clip_lengths"
+                ],
+                "type": "object"
+              },
+              "text": "Supply the state and transition of ONE Python scan for all outputs as JSON strings. The system wraps your snippets inside a function and connects each output by name. init: Python statements before the scan, set up persistent state and result variables. event: Python statements inside 'for i, x in enumerate(xs):' executed once per input (i is zero-based, x the current integer). Decide when each update applies and which values survive. Use indented lines for branches. out_NAME: a single Python expression evaluated after the entire scan for API NAME, no return. Use ASCII, spaces, one statement per line, Python integers and lists. No functions, input loop, xs, imports, comments, strings or markdown. Avoid API names as variables. Use JSON escapes for newlines. Order data: {\"api\":[{\"name\":\"recording\",\"purpose\":\"Return a list with one integer for every second in the log, 1 if recorded and 0 otherwise.\",\"tests\":[{\"args\":[[0,1,0,0,0]],\"expected\":[0,1,1,1,0]},{\"args\":[[1,0,1,0,0,0,1]],\"expected\":[1,1,1,1,1,0,1]},{\"args\":[[2,0,3,0,1,0]],\"expected\":[1,1,0,0,1,1]},{\"args\":[[0,2,0,0,0,0,0]],\"expected\":[0,1,1,1,1,1,0]}]},{\"name\":\"clip_lengths\",\"purpose\":\"Return the lengths in seconds of the uninterrupted stretches of recorded footage, in order. Count only time within the log. Return [] if nothing was recorded.\",\"tests\":[{\"args\":[[0,1,0,0,0]],\"expected\":[3]},{\"args\":[[1,0,1,0,0,0,1]],\"expected\":[5,1]},{\"args\":[[2,0,3,0,1,0]],\"expected\":[2,2]},{\"args\":[[0,2,0,0,0,0,0]],\"expected\":[5]}]}],\"files\":{\"camera.md\":\"0 means no signal. Motion (1) requests recording for three seconds including this one. A close sighting (2) requests five seconds including this one. Record whenever any request is active. A privacy stop (3) cancels all active requests immediately and leaves this second blank. New requests can start from the next second.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We need a footage report from a wildlife camera log. Both functions take xs, a list of 0 to 20 consecutive seconds in time order. Each integer is the signal at the start of that second. The camera is idle before the log.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 609,
+              "limit": false,
+              "output": 215,
+              "prompt": "6a8385a1ef903de14129cddf1767e2f35a355fd8a8728ccd46585f254e7195c7",
+              "seed": 71,
+              "text": "{\n  \"init\": \"recording = [];\\nclip_lengths = [];\\nactive = False;\\nprev = None\",\n  \"event\": \"if x == 0:\\n    active = False\\nelif x == 1:\\n    active = True\\n    if not prev or prev != 1:\\n        recording.append(1)\\nelse:  # x == 2\\n    active = True\\n    if not prev or prev != 2:\\n        recording.append(1)\\nif x == 3:\\n    active = False\\n    recording.append(0)\\nprev = x\",\n  \"out_recording\": \"[1 if i < len(xs) and (xs[i] == 1 or xs[i] == 2) else 0 for i in range(len(xs))]\",\n  \"out_clip_lengths\": \"[len([j for j in range(i, len(recording)) if recording[j] == 1]) for i, v in enumerate(recording) if v == 1]\"\n}"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "19d69a06178d297b3597c33207d3d97c92f46e0cd8689e15f9e88bc61ff9e91d"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 609,
+      "output": 215,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "wall_ns": 26222389142
+    },
+    "model": {
+      "event": "if x == 0:\n    active = False\nelif x == 1:\n    active = True\n    if not prev or prev != 1:\n        recording.append(1)\nelse:  # x == 2\n    active = True\n    if not prev or prev != 2:\n        recording.append(1)\nif x == 3:\n    active = False\n    recording.append(0)\nprev = x",
+      "init": "recording = [];\nclip_lengths = [];\nactive = False;\nprev = None",
+      "out_clip_lengths": "[len([j for j in range(i, len(recording)) if recording[j] == 1]) for i, v in enumerate(recording) if v == 1]",
+      "out_recording": "[1 if i < len(xs) and (xs[i] == 1 or xs[i] == 2) else 0 for i in range(len(xs))]"
+    }
+  },
+  "e193-83": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "be292129de1bda5f334753221bf87cce2d064ba704778102e0cea5c033f0f353"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e193-83",
+            "inputs": "8415dcac2a59712e4e2f55ebe033cba9145de153953a0521f34354ab4b6adadf"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 609,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16939971236,
+            "maximum": 1600,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "event": {
+                    "type": "string"
+                  },
+                  "init": {
+                    "type": "string"
+                  },
+                  "out_clip_lengths": {
+                    "type": "string"
+                  },
+                  "out_recording": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "init",
+                  "event",
+                  "out_recording",
+                  "out_clip_lengths"
+                ],
+                "type": "object"
+              },
+              "text": "Supply the state and transition of ONE Python scan for all outputs as JSON strings. The system wraps your snippets inside a function and connects each output by name. init: Python statements before the scan, set up persistent state and result variables. event: Python statements inside 'for i, x in enumerate(xs):' executed once per input (i is zero-based, x the current integer). Decide when each update applies and which values survive. Use indented lines for branches. out_NAME: a single Python expression evaluated after the entire scan for API NAME, no return. Use ASCII, spaces, one statement per line, Python integers and lists. No functions, input loop, xs, imports, comments, strings or markdown. Avoid API names as variables. Use JSON escapes for newlines. Order data: {\"api\":[{\"name\":\"recording\",\"purpose\":\"Return a list with one integer for every second in the log, 1 if recorded and 0 otherwise.\",\"tests\":[{\"args\":[[0,1,0,0,0]],\"expected\":[0,1,1,1,0]},{\"args\":[[1,0,1,0,0,0,1]],\"expected\":[1,1,1,1,1,0,1]},{\"args\":[[2,0,3,0,1,0]],\"expected\":[1,1,0,0,1,1]},{\"args\":[[0,2,0,0,0,0,0]],\"expected\":[0,1,1,1,1,1,0]}]},{\"name\":\"clip_lengths\",\"purpose\":\"Return the lengths in seconds of the uninterrupted stretches of recorded footage, in order. Count only time within the log. Return [] if nothing was recorded.\",\"tests\":[{\"args\":[[0,1,0,0,0]],\"expected\":[3]},{\"args\":[[1,0,1,0,0,0,1]],\"expected\":[5,1]},{\"args\":[[2,0,3,0,1,0]],\"expected\":[2,2]},{\"args\":[[0,2,0,0,0,0,0]],\"expected\":[5]}]}],\"files\":{\"camera.md\":\"0 means no signal. Motion (1) requests recording for three seconds including this one. A close sighting (2) requests five seconds including this one. Record whenever any request is active. A privacy stop (3) cancels all active requests immediately and leaves this second blank. New requests can start from the next second.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We need a footage report from a wildlife camera log. Both functions take xs, a list of 0 to 20 consecutive seconds in time order. Each integer is the signal at the start of that second. The camera is idle before the log.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 609,
+              "limit": false,
+              "output": 182,
+              "prompt": "6a8385a1ef903de14129cddf1767e2f35a355fd8a8728ccd46585f254e7195c7",
+              "seed": 83,
+              "text": "{\n  \"init\": \"recording = [];\\nclip_lengths = [];\\nactive = False;\\nprev = None\",\n  \"event\": \"if x == 0:\\n    active = False\\nelif x == 1:\\n    active = True\\n    if prev != 1:\\n        clip_lengths.append(1)\\nelse:  # x == 2\\n    active = True\\n    if prev != 2:\\n        clip_lengths.append(1)\\nif x == 3:\\n    active = False\\nprev = x\",\n  \"out_recording\": \"[1 if x in [1,2] else 0 for x in xs]\",\n  \"out_clip_lengths\": \"[len([x for x in xs if x in [1,2]]) if x in [1,2] else 0 for x in xs]\"\n}"
+            },
+            "seed": 83,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ae3f50b7bc6a7cf1f0e4a04409d39f2d0f5c81325e79267fe0118fd92e43b963"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 609,
+      "output": 182,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 83,
+      "wall_ns": 21586719945
+    },
+    "model": {
+      "event": "if x == 0:\n    active = False\nelif x == 1:\n    active = True\n    if prev != 1:\n        clip_lengths.append(1)\nelse:  # x == 2\n    active = True\n    if prev != 2:\n        clip_lengths.append(1)\nif x == 3:\n    active = False\nprev = x",
+      "init": "recording = [];\nclip_lengths = [];\nactive = False;\nprev = None",
+      "out_clip_lengths": "[len([x for x in xs if x in [1,2]]) if x in [1,2] else 0 for x in xs]",
+      "out_recording": "[1 if x in [1,2] else 0 for x in xs]"
+    }
+  },
+  "e196-71": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "36e320f39adba2a4793d85a0e4ae21d6f1ff11efd70f82b4f0b3de41b02d0125"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e196-71",
+            "inputs": "5da5d50f967beac5f28291fc06326b4767cdd7ea245e1ecc7bd386a54a994f1e"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 564,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 19549378339,
+            "maximum": 1600,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "event": {
+                    "type": "string"
+                  },
+                  "init": {
+                    "type": "string"
+                  },
+                  "out_accepted_presses": {
+                    "type": "string"
+                  },
+                  "out_button_counts": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "init",
+                  "event",
+                  "out_accepted_presses",
+                  "out_button_counts"
+                ],
+                "type": "object"
+              },
+              "text": "Supply the state and transition of ONE Python scan for all outputs as JSON strings. The system wraps your snippets inside a function and connects each output by name. init: Python statements before the scan, set up persistent state and result variables. event: Python statements inside 'for i, x in enumerate(xs):' executed once per input (i is zero-based, x the current integer). Decide when each update applies and which values survive. Use indented lines for branches. out_NAME: a single Python expression evaluated after the entire scan for API NAME, no return. Use ASCII, spaces, one statement per line, Python integers and lists. No functions, input loop, xs, imports, comments, strings or markdown. Avoid API names as variables. Use JSON escapes for newlines. Order data: {\"api\":[{\"name\":\"accepted_presses\",\"purpose\":\"Return a list with one integer per second in time order. Give the button number for an accepted press and 0 otherwise.\",\"tests\":[{\"args\":[[1,1,0,0,1]],\"expected\":[1,0,0,0,1]},{\"args\":[[2,1,2,1]],\"expected\":[2,1,0,0]},{\"args\":[[0,4,0,4,3]],\"expected\":[0,4,0,0,3]},{\"args\":[[3,2,1,3]],\"expected\":[3,2,1,3]}]},{\"name\":\"button_counts\",\"purpose\":\"Return a list of four integers giving the number of accepted presses for buttons 1 to 4 in that order.\",\"tests\":[{\"args\":[[1,1,0,0,1]],\"expected\":[2,0,0,0]},{\"args\":[[2,1,2,1]],\"expected\":[1,1,0,0]},{\"args\":[[0,4,0,4,3]],\"expected\":[0,0,1,1]},{\"args\":[[3,2,1,3]],\"expected\":[1,1,2,0]}]}],\"files\":{\"panel.md\":\"All buttons start ready. After an accepted press, only that button is locked for the next two seconds. Other buttons keep their own timers. A press during a lock is ignored and does not extend it.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our museum's sound exhibit has four buttons numbered 1 through 4. We need a report of accepted presses. Both functions take xs, a log of 0 to 20 consecutive seconds. Each integer is the button pressed that second or 0 for no press.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 564,
+              "limit": false,
+              "output": 240,
+              "prompt": "ccb6ea65ce4fcc63aea6f8c691e24b26e46ece1c10a2ec45dd66842924161cf5",
+              "seed": 71,
+              "text": "{\n  \"init\": \"accepted_presses = []\\nbutton_counts = [0, 0, 0, 0]\\nbutton_locks = [0, 0, 0, 0]\\nlock_timer = [0, 0, 0, 0]\\nlock_expiry = [0, 0, 0, 0]\",\n  \"event\": \"button = x\\nif button == 0:\\n    pass\\nelse:\\n    if lock_timer[button-1] == 0:\\n        accepted_presses.append(button)\\n        button_counts[button-1] += 1\\n        lock_timer[button-1] = 2\\n        lock_expiry[button-1] = i + 2\\n    else:\\n        if i < lock_expiry[button-1]:\\n            pass\\n        else:\\n            lock_timer[button-1] = 0\\n            lock_expiry[button-1] = 0\",\n  \"out_accepted_presses\": \"[0,0,0,0]\",\n  \"out_button_counts\": \"[0,0,0,0]\"\n}"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "953e6e10cd039b28047246a57f51b4cb40bdd47fae2be43a41cac3f12a2aa2d5"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 564,
+      "output": 240,
+      "product": "def part_1(xs):\n    accepted_presses = []\n    button_counts = [0, 0, 0, 0]\n    button_locks = [0, 0, 0, 0]\n    lock_timer = [0, 0, 0, 0]\n    lock_expiry = [0, 0, 0, 0]\n    for i, x in enumerate(xs):\n        button = x\n        if button == 0:\n            pass\n        else:\n            if lock_timer[button-1] == 0:\n                accepted_presses.append(button)\n                button_counts[button-1] += 1\n                lock_timer[button-1] = 2\n                lock_expiry[button-1] = i + 2\n            else:\n                if i < lock_expiry[button-1]:\n                    pass\n                else:\n                    lock_timer[button-1] = 0\n                    lock_expiry[button-1] = 0\n    return (([0,0,0,0]), ([0,0,0,0]),)\n\ndef accepted_presses(xs):\n    return part_1(xs)[0]\n\ndef button_counts(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function reference"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "wall_ns": 23880592125
+    },
+    "model": {
+      "event": "button = x\nif button == 0:\n    pass\nelse:\n    if lock_timer[button-1] == 0:\n        accepted_presses.append(button)\n        button_counts[button-1] += 1\n        lock_timer[button-1] = 2\n        lock_expiry[button-1] = i + 2\n    else:\n        if i < lock_expiry[button-1]:\n            pass\n        else:\n            lock_timer[button-1] = 0\n            lock_expiry[button-1] = 0",
+      "init": "accepted_presses = []\nbutton_counts = [0, 0, 0, 0]\nbutton_locks = [0, 0, 0, 0]\nlock_timer = [0, 0, 0, 0]\nlock_expiry = [0, 0, 0, 0]",
+      "out_accepted_presses": "[0,0,0,0]",
+      "out_button_counts": "[0,0,0,0]"
+    }
+  },
+  "e196-83": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a7494d7d394f53e5fa27a4397ee4e3d625e1feed6a7d0072ac114837c22bbb88"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e196-83",
+            "inputs": "5da5d50f967beac5f28291fc06326b4767cdd7ea245e1ecc7bd386a54a994f1e"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 564,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 22310588528,
+            "maximum": 1600,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "event": {
+                    "type": "string"
+                  },
+                  "init": {
+                    "type": "string"
+                  },
+                  "out_accepted_presses": {
+                    "type": "string"
+                  },
+                  "out_button_counts": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "init",
+                  "event",
+                  "out_accepted_presses",
+                  "out_button_counts"
+                ],
+                "type": "object"
+              },
+              "text": "Supply the state and transition of ONE Python scan for all outputs as JSON strings. The system wraps your snippets inside a function and connects each output by name. init: Python statements before the scan, set up persistent state and result variables. event: Python statements inside 'for i, x in enumerate(xs):' executed once per input (i is zero-based, x the current integer). Decide when each update applies and which values survive. Use indented lines for branches. out_NAME: a single Python expression evaluated after the entire scan for API NAME, no return. Use ASCII, spaces, one statement per line, Python integers and lists. No functions, input loop, xs, imports, comments, strings or markdown. Avoid API names as variables. Use JSON escapes for newlines. Order data: {\"api\":[{\"name\":\"accepted_presses\",\"purpose\":\"Return a list with one integer per second in time order. Give the button number for an accepted press and 0 otherwise.\",\"tests\":[{\"args\":[[1,1,0,0,1]],\"expected\":[1,0,0,0,1]},{\"args\":[[2,1,2,1]],\"expected\":[2,1,0,0]},{\"args\":[[0,4,0,4,3]],\"expected\":[0,4,0,0,3]},{\"args\":[[3,2,1,3]],\"expected\":[3,2,1,3]}]},{\"name\":\"button_counts\",\"purpose\":\"Return a list of four integers giving the number of accepted presses for buttons 1 to 4 in that order.\",\"tests\":[{\"args\":[[1,1,0,0,1]],\"expected\":[2,0,0,0]},{\"args\":[[2,1,2,1]],\"expected\":[1,1,0,0]},{\"args\":[[0,4,0,4,3]],\"expected\":[0,0,1,1]},{\"args\":[[3,2,1,3]],\"expected\":[1,1,2,0]}]}],\"files\":{\"panel.md\":\"All buttons start ready. After an accepted press, only that button is locked for the next two seconds. Other buttons keep their own timers. A press during a lock is ignored and does not extend it.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our museum's sound exhibit has four buttons numbered 1 through 4. We need a report of accepted presses. Both functions take xs, a log of 0 to 20 consecutive seconds. Each integer is the button pressed that second or 0 for no press.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 564,
+              "limit": false,
+              "output": 284,
+              "prompt": "ccb6ea65ce4fcc63aea6f8c691e24b26e46ece1c10a2ec45dd66842924161cf5",
+              "seed": 83,
+              "text": "{\n  \"init\": \"accepted_presses = []\\nbutton_counts = [0, 0, 0, 0]\\nbutton_locks = [0, 0, 0, 0]\\nlock_expiry = [0, 0, 0, 0]\",\n  \"event\": \"button = x\\nif button == 0:\\n    accepted_presses.append(0)\\n    button_counts[button-1] += 1\\nelse:\\n    if button_locks[button-1] == 0:\\n        accepted_presses.append(button)\\n        button_counts[button-1] += 1\\n        button_locks[button-1] = 1\\n        lock_expiry[button-1] = i + 2\\n    else:\\n        if i < lock_expiry[button-1]:\\n            accepted_presses.append(0)\\n        else:\\n            accepted_presses.append(button)\\n            button_counts[button-1] += 1\\n            button_locks[button-1] = 1\\n            lock_expiry[button-1] = i + 2\",\n  \"out_accepted_presses\": \"[0 if x == 0 else x for x in accepted_presses]\",\n  \"out_button_counts\": \"[button_counts[i] for i in range(4)]\"\n}"
+            },
+            "seed": 83,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "466400c6fa79099c40e539743b5d4d91819394c02190f790010f48de882587e6"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 564,
+      "output": 284,
+      "product": "def part_1(xs):\n    accepted_presses = []\n    button_counts = [0, 0, 0, 0]\n    button_locks = [0, 0, 0, 0]\n    lock_expiry = [0, 0, 0, 0]\n    for i, x in enumerate(xs):\n        button = x\n        if button == 0:\n            accepted_presses.append(0)\n            button_counts[button-1] += 1\n        else:\n            if button_locks[button-1] == 0:\n                accepted_presses.append(button)\n                button_counts[button-1] += 1\n                button_locks[button-1] = 1\n                lock_expiry[button-1] = i + 2\n            else:\n                if i < lock_expiry[button-1]:\n                    accepted_presses.append(0)\n                else:\n                    accepted_presses.append(button)\n                    button_counts[button-1] += 1\n                    button_locks[button-1] = 1\n                    lock_expiry[button-1] = i + 2\n    return (([0 if x == 0 else x for x in accepted_presses]), ([button_counts[i] for i in range(4)]),)\n\ndef accepted_presses(xs):\n    return part_1(xs)[0]\n\ndef button_counts(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function reference"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 83,
+      "wall_ns": 26824223560
+    },
+    "model": {
+      "event": "button = x\nif button == 0:\n    accepted_presses.append(0)\n    button_counts[button-1] += 1\nelse:\n    if button_locks[button-1] == 0:\n        accepted_presses.append(button)\n        button_counts[button-1] += 1\n        button_locks[button-1] = 1\n        lock_expiry[button-1] = i + 2\n    else:\n        if i < lock_expiry[button-1]:\n            accepted_presses.append(0)\n        else:\n            accepted_presses.append(button)\n            button_counts[button-1] += 1\n            button_locks[button-1] = 1\n            lock_expiry[button-1] = i + 2",
+      "init": "accepted_presses = []\nbutton_counts = [0, 0, 0, 0]\nbutton_locks = [0, 0, 0, 0]\nlock_expiry = [0, 0, 0, 0]",
+      "out_accepted_presses": "[0 if x == 0 else x for x in accepted_presses]",
+      "out_button_counts": "[button_counts[i] for i in range(4)]"
+    }
+  }
+}
