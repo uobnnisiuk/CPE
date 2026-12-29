@@ -465,6 +465,7 @@ def check(era, private=None):
         if era=="e202":
             scripts = dict(capacity=["study_emission202.py",destination],
                            challenges=["challenge_revision.py",era])
+            scripts["link"] = ["study_link202.py"]
             lines = destination/"lines.json"
             if execute("cross_lines202.py","check",lines)!=lines.read_bytes():
                 raise ValueError("different transport diagnosis")
@@ -472,6 +473,7 @@ def check(era, private=None):
             if execute("cross_lines202.py","check-array",arrays)!=arrays.read_bytes():
                 raise ValueError("different line array diagnosis")
             if private:
+                scripts["linked"] = ["study_link202.py",*exams]
                 scripts["array-results"] = ["cross_lines202.py","assess-array",arrays,*exams]
                 scripts["line-results"] = ["cross_lines202.py","assess",lines,*exams]
                 scripts["history"] = ["study_history202.py",private/"e200"/"exam"]
