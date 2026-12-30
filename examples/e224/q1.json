@@ -1,0 +1,175 @@
+{
+  "api": [
+    {
+      "name": "power_levels",
+      "purpose": "Return the delivered power level at the end of every tick, one entry per request.",
+      "tests": [
+        {
+          "args": [
+            [
+              8,
+              8,
+              8,
+              4,
+              4,
+              4
+            ]
+          ],
+          "expected": [
+            3,
+            6,
+            8,
+            6,
+            4,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              6,
+              9,
+              1,
+              14,
+              10,
+              10
+            ]
+          ],
+          "expected": [
+            3,
+            6,
+            9,
+            7,
+            10,
+            10,
+            10
+          ]
+        },
+        {
+          "args": [
+            [
+              7,
+              10,
+              12,
+              0,
+              2,
+              8,
+              20
+            ]
+          ],
+          "expected": [
+            3,
+            6,
+            9,
+            0,
+            2,
+            5,
+            8
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              3,
+              2,
+              4,
+              7,
+              5,
+              5,
+              0
+            ]
+          ],
+          "expected": [
+            0,
+            3,
+            2,
+            4,
+            7,
+            5,
+            5,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "peak_errors",
+      "purpose": "For each episode, return its largest absolute difference between delivered and requested power on any one tick. Keep one entry per episode, including repeated values. Return an empty list if there are no episodes.",
+      "tests": [
+        {
+          "args": [
+            [
+              8,
+              8,
+              8,
+              4,
+              4,
+              4
+            ]
+          ],
+          "expected": [
+            5,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              6,
+              9,
+              1,
+              14,
+              10,
+              10
+            ]
+          ],
+          "expected": [
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              7,
+              10,
+              12,
+              0,
+              2,
+              8,
+              20
+            ]
+          ],
+          "expected": [
+            4,
+            12
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              3,
+              2,
+              4,
+              7,
+              5,
+              5,
+              0
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "controller.md": "The controller starts at level 0 before the first tick. A request of 0 cuts power to level 0 immediately. For any positive request, the power moves from the previous delivered level toward the request as far as possible in one tick, without going past it. It can rise by up to 3 levels or fall by up to 2 levels per tick. A new request takes effect on the same tick and replaces the old one.",
+    "report.md": "A tick is off target when the delivered level at the end of that tick differs from the request for that tick. Each maximal run of consecutive off-target ticks is one episode, even if the power switches from below target to above it or vice versa. A single off-target tick can be an episode. Include any episode still in progress when the recording ends."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our model railway club wants to preview a throttle recording before a demonstration. We need the power levels the controller will deliver and a report of how far it falls short of or exceeds the operator's requests. Both functions take xs, a list of 0 to 20 integers in time order. Each integer is a requested power level from 0 through 20 for one tick. Both functions return lists of integers in time order. For an empty recording each returns an empty list."
+}
