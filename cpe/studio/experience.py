@@ -115,3 +115,29 @@ def prepared(order):
 
 def advise(card, message):
     return dict(message, text=card["advice"]+"\n"+message["text"]) if card else message
+
+
+# Section B only. Reviewed synthesis, not a rule of any order (docs/e221-protocol.md).
+VERIFY = {
+    "method": "reference-check/1",
+    "origin": ["https://hypothesis.readthedocs.io/en/latest/stateful.html",
+               "https://hypothesis.readthedocs.io/en/latest/reference/api.html",
+               "https://lamport.azurewebsites.net/tla/tutorial/session11-2.html"],
+    "scope": "library/dag/1",
+    "advice": ("General method, if applicable. Choose one observable property that could "
+               "falsify the design. Work from the rules with a small independent model. "
+               "Begin at the specified initial state. Retain what can affect future answers. "
+               "For each event distinguish effects local to its target from changes that "
+               "apply even without direct action. Derive the observation at the required "
+               "instant. Interchanging identities is valid only if all relevant rules "
+               "respect that symmetry. Compare legal traces and reduce a disagreement "
+               "to a short failing sequence. Check the model too before blaming the product.")
+}
+VERIFY_REVIEW = "37506fd66f6eddbfed51b13f3a9405c19291d1d9aa94e47b3e061bfba9e50c02"
+
+
+def verification(order):
+    from ..plant import version
+    require(version(VERIFY) == VERIFY_REVIEW, "unapproved verification advice")
+    require(order["kind"] == "library" and order.get("linkage") == "dag/1", "method scope")
+    return dict(VERIFY, origin=list(VERIFY["origin"]), revision=VERIFY_REVIEW)
