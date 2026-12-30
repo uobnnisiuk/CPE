@@ -1,0 +1,202 @@
+{
+  "api": [
+    {
+      "name": "gate_log",
+      "purpose": "Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.",
+      "tests": [
+        {
+          "args": [
+            [
+              6,
+              6,
+              2,
+              6,
+              7,
+              2,
+              6
+            ]
+          ],
+          "expected": [
+            6,
+            -1,
+            2,
+            -1,
+            7,
+            2,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              0,
+              1,
+              2,
+              3,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            0,
+            -1,
+            -1,
+            3,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              8,
+              0,
+              0,
+              8,
+              4,
+              5,
+              8
+            ]
+          ],
+          "expected": [
+            0,
+            8,
+            0,
+            0,
+            -1,
+            4,
+            5,
+            8
+          ]
+        },
+        {
+          "args": [
+            [
+              20,
+              3,
+              20,
+              0,
+              20,
+              3,
+              3,
+              0,
+              4,
+              20,
+              4,
+              6,
+              20
+            ]
+          ],
+          "expected": [
+            20,
+            3,
+            -1,
+            0,
+            -1,
+            3,
+            -1,
+            0,
+            4,
+            20,
+            -1,
+            6,
+            20
+          ]
+        }
+      ]
+    },
+    {
+      "name": "interval_counts",
+      "purpose": "Return one integer per reporting interval giving the number of passes in it, including counts of zero.",
+      "tests": [
+        {
+          "args": [
+            [
+              6,
+              6,
+              2,
+              6,
+              7,
+              2,
+              6
+            ]
+          ],
+          "expected": [
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              0,
+              1,
+              2,
+              3,
+              0
+            ]
+          ],
+          "expected": [
+            2,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              8,
+              0,
+              0,
+              8,
+              4,
+              5,
+              8
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              20,
+              3,
+              20,
+              0,
+              20,
+              3,
+              3,
+              0,
+              4,
+              20,
+              4,
+              6,
+              20
+            ]
+          ],
+          "expected": [
+            2,
+            1,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "gate.md": "A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.",
+    "shift.md": "Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists."
+}
