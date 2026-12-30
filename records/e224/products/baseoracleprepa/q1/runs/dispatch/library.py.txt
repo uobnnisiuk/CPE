@@ -1,0 +1,106 @@
+def power_levels(xs):
+    if not xs:
+        return []
+    delivered = 0
+    result = []
+    for request in xs:
+        if request == 0:
+            delivered = 0
+        else:
+            diff = request - delivered
+            if diff > 3:
+                delivered += 3
+            elif diff < -2:
+                delivered -= 2
+            else:
+                delivered += diff
+        result.append(delivered)
+    return result
+
+def peak_errors(xs):
+    if not xs:
+        return []
+    
+    delivered = 0
+    episodes = []
+    prev_delivered = 0
+    
+    for request in xs:
+        # Update delivered level based on request
+        if request == 0:
+            delivered = 0
+        else:
+            # Move toward request: up to 3 levels up, down to 2 levels
+            if delivered < request:
+                # Can go up to 3 levels, but not beyond request
+                step = min(3, request - delivered)
+                delivered += step
+            else:
+                # Can go down to 2 levels, but not below 0
+                step = min(2, delivered - request)
+                delivered -= step
+        
+        # Check if this tick is off-target
+        diff = abs(delivered - request)
+        
+        # If we're in an episode (off-target), track the max error
+        if diff > 0:
+            if not episodes:
+                episodes.append(diff)
+            else:
+                # Track the maximum difference in current episode
+                current_max = max(episodes[-1], diff)
+                episodes[-1] = current_max
+        else:
+            # If we're on target, end the current episode (if any)
+            if episodes:
+                # The episode ends here, and we record its peak error
+                pass
+    
+    # After processing all ticks, if there's still an ongoing episode, record it
+    # But note: the problem says "each maximal run of consecutive off-target ticks"
+    # So we need to track when episodes start and end
+    
+    # Actually, re-interpret: we need to find each maximal run of consecutive off-target ticks,
+    # and for each such run, record the maximum absolute difference between delivered and requested.
+    
+    # Let's restart with correct episode tracking:
+    
+    if not xs:
+        return []
+    
+    delivered = 0
+    episodes = []
+    in_episode = False
+    max_diff_in_episode = 0
+    
+    for request in xs:
+        if request == 0:
+            delivered = 0
+        else:
+            if delivered < request:
+                step = min(3, request - delivered)
+                delivered += step
+            else:
+                step = min(2, delivered - request)
+                delivered -= step
+        
+        diff = abs(delivered - request)
+        
+        if diff > 0:
+            if not in_episode:
+                in_episode = True
+                max_diff_in_episode = diff
+            else:
+                max_diff_in_episode = max(max_diff_in_episode, diff)
+        else:
+            if in_episode:
+                episodes.append(max_diff_in_episode)
+                in_episode = False
+                max_diff_in_episode = 0
+    
+    # If we ended with an ongoing episode
+    if in_episode:
+        episodes.append(max_diff_in_episode)
+    
+    return episodes

@@ -592,8 +592,11 @@ def check(era, private=None):
         if era=="e224":
             scripts = dict(capacity=["study_components224.py",destination],
                            parts=["study_parts224.py",destination],
+                           slot=["study_slot224.py"],
+                           examples=["cross_examples224.py","check",destination/"examples.json"],
                            challenges=["challenge_revision.py",era])
             if private:
+                scripts["examples-score"] = ["cross_examples224.py","assess",destination/"examples.json",*exams]
                 scripts["parts-score"] = ["study_parts224.py",destination,*exams]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
