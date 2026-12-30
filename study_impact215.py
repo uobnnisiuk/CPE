@@ -33,6 +33,8 @@ def observations(root, mode, key, row, signature):
                          message=version(call["message"]), maximum=call.get("maximum"),
                          response=version(call.get("response"))))
     kinds = INTERVENTIONS + (("persistence","retest") if root.name=="e218" else ())
+    if root.name=="e220":
+        kinds += ("scope-test",)
     row.update(interventions={k: [] for k in kinds}, exposures=[], has_book=bool(book))
     if book:
         for trial, d in zip(row["trials"], book["attempts"], strict=True):
@@ -83,13 +85,17 @@ def pair(modes, rows, evidence):
     return result
 
 
-def report(root, *, targeted=False, intervention=False):
+def report(root, *, targeted=False, intervention=False, reapply=False):
     cohort = {"q1":"targeted"} if targeted else ORDERS
     styles = ("unit","compose") if targeted else STYLES
     if intervention:
         require(not targeted and root.name=="e218","wrong intervention cohort")
         cohort = {"q1":"stateful"}
         styles = ("unit","falsify")
+    if reapply:
+        require(not targeted and not intervention and root.name=="e220","wrong reapply cohort")
+        cohort = {"q1":"stateful"}
+        styles = ("unit","reapply")
     campaign = decode(read(root/"campaign.json"))
     results = decode(read(root/"results.json"))
     modes = campaign["modes"]
@@ -129,6 +135,6 @@ def report(root, *, targeted=False, intervention=False):
 
 
 if __name__ == "__main__":
-    require(sys.argv[2:] in ([],["--targeted"],["--intervention"]),"design")
+    require(sys.argv[2:] in ([],["--targeted"],["--intervention"],["--reapply"]),"design")
     sys.stdout.buffer.write(encode(report(Path(sys.argv[1]),targeted="--targeted" in sys.argv,
-                                       intervention="--intervention" in sys.argv)))
+                                       intervention="--intervention" in sys.argv, reapply="--reapply" in sys.argv)))
