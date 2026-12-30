@@ -10,7 +10,7 @@ from study_relations205 import material
 from study_salvage204 import screen
 
 
-def clock(body):
+def clock(body,expression="max(tick - 1, 0)"):
     # Keep existing state, actions and report untouched. Recognize only a single
     # literal vector in a simple loop. This intervention is not a production rule.
     root = ast.parse(body).body[0]
@@ -23,7 +23,7 @@ def clock(body):
         return
     var, = vectors
     loop, = loops
-    tick = ast.parse(f"{var} = [max(tick - 1, 0) for tick in {var}]").body[0]
+    tick = ast.parse(f"{var} = [({expression}) for tick in {var}]").body[0]
     loop.body.insert(0,tick)
     yield "before",ast.unparse(root)
     loop.body.append(loop.body.pop(0))

@@ -50,7 +50,7 @@ def collect(folder,archive=None):
     return result
 
 
-def contrast():
+def contrast(trials=None):
     # Scope is checked by the investigator against the order, never by a vote.
     o,_,_ = receipts(ROOT,"baseunita","q1")
     tests = {a["name"]:{tuple(t["args"][0]):t["expected"] for t in a["tests"]} for a in o["api"]}
@@ -62,7 +62,7 @@ def contrast():
         change = {i:j,j:i,-i:-j,-j:-i}
         probes = [[change.get(x,x) for x in seq] for seq in xs]
         groups.append(dict(pair=[i,j],inputs=probes))
-    data = decode(read(ROOT/"clock.json"))["trials"]
+    data = decode(read(ROOT/"clock.json"))["trials"] if trials is None else trials
     result = dict(contrasts=groups,blocks={})
     for block in "ab":
         rows = {}
