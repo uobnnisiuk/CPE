@@ -560,10 +560,13 @@ def check(era, private=None):
             scripts = dict(capacity=["study_impact215.py",destination,"--reapply"],
                            projection=["cross_project220.py","check",destination],
                            short=["cross_project220.py","check-short",destination],
+                           clock=["study_clock220.py"],swap=["cross_invariance220.py","contrast"],
+                           invariance=["cross_invariance220.py","check",destination],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["projection-score"] = ["cross_project220.py","assess",destination,private]
                 scripts["short-score"] = ["cross_project220.py","assess-short",destination,private]
+                scripts["clock-score"] = ["study_clock220.py",private]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e218":
