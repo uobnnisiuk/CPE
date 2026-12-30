@@ -32,7 +32,8 @@ def observations(root, mode, key, row, signature):
         logs.append(dict(node=call["node"], state=call["state"], seed=call["seed"],
                          message=version(call["message"]), maximum=call.get("maximum"),
                          response=version(call.get("response"))))
-    row.update(interventions={k: [] for k in INTERVENTIONS}, exposures=[], has_book=bool(book))
+    kinds = INTERVENTIONS + (("persistence","retest") if root.name=="e218" else ())
+    row.update(interventions={k: [] for k in kinds}, exposures=[], has_book=bool(book))
     if book:
         for trial, d in zip(row["trials"], book["attempts"], strict=True):
             source = version(d["text"])
@@ -48,7 +49,7 @@ def observations(root, mode, key, row, signature):
             if kind == "retention":
                 require(book["attempts"][completed]["decision"] == version(node), "retention order")
                 completed += 1
-            if kind in INTERVENTIONS:
+            if kind in kinds:
                 row["interventions"][kind].append(value)
                 event = dict(kind=kind, after_trial=completed, number=len(row["interventions"][kind]))
                 if kind == "handoff":
@@ -82,9 +83,13 @@ def pair(modes, rows, evidence):
     return result
 
 
-def report(root, *, targeted=False):
+def report(root, *, targeted=False, intervention=False):
     cohort = {"q1":"targeted"} if targeted else ORDERS
     styles = ("unit","compose") if targeted else STYLES
+    if intervention:
+        require(not targeted and root.name=="e218","wrong intervention cohort")
+        cohort = {"q1":"stateful"}
+        styles = ("unit","falsify")
     campaign = decode(read(root/"campaign.json"))
     results = decode(read(root/"results.json"))
     modes = campaign["modes"]
@@ -124,5 +129,6 @@ def report(root, *, targeted=False):
 
 
 if __name__ == "__main__":
-    require(sys.argv[2:] in ([],["--targeted"]),"design")
-    sys.stdout.buffer.write(encode(report(Path(sys.argv[1]),targeted=len(sys.argv)>2)))
+    require(sys.argv[2:] in ([],["--targeted"],["--intervention"]),"design")
+    sys.stdout.buffer.write(encode(report(Path(sys.argv[1]),targeted="--targeted" in sys.argv,
+                                       intervention="--intervention" in sys.argv)))
