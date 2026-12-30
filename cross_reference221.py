@@ -9,14 +9,18 @@ from cross_e108 import trial
 
 
 def collect(folder, archive=None):
-    raw = read(Path("examples/e220/q1.json"))
+    return paired(read(Path("examples/e220/q1.json")),0,(("base",71),("base",83),("large",71)),
+                  folder,archive)
+
+
+def paired(raw, index, blocks, folder, archive=None):
     o = decode(raw)
-    a = o["api"][0]
+    a = o["api"][index]
     question = reference.question(o, a["name"])
     if archive is not None:
-        require(type(archive) is dict and len(archive)==6,"incomplete comparison")
+        require(type(archive) is dict and len(archive)==2*len(blocks),"incomplete comparison")
     results = {}
-    for size, seed in (("base",71), ("base",83), ("large",71)):
+    for size, seed in blocks:
         for arm in ("AB" if seed==71 else "BA"):
             label = size+str(seed)+arm
             path = folder/label

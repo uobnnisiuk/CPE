@@ -76,7 +76,7 @@ def study(root,exam=None,*,first_only=False):
 if __name__=="__main__":
     root = Path(sys.argv[1])
     exam = Path(sys.argv[2]) if len(sys.argv)==3 else None
-    if root.name=="e193":
+    if root.name in ("e193","e222"):
         result = study(root,exam)
     else:
         require(root.name=="records","invalid archive")

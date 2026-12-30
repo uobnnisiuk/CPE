@@ -35,6 +35,8 @@ def observations(root, mode, key, row, signature):
     kinds = INTERVENTIONS + (("persistence","retest") if root.name=="e218" else ())
     if root.name=="e220":
         kinds += ("scope-test",)
+    if root.name=="e222":
+        kinds += ("preparation","check-spec","check-source","check-result","check-use")
     row.update(interventions={k: [] for k in kinds}, exposures=[], has_book=bool(book))
     if book:
         for trial, d in zip(row["trials"], book["attempts"], strict=True):
@@ -85,7 +87,7 @@ def pair(modes, rows, evidence):
     return result
 
 
-def report(root, *, targeted=False, intervention=False, reapply=False):
+def report(root, *, targeted=False, intervention=False, reapply=False, checks=False):
     cohort = {"q1":"targeted"} if targeted else ORDERS
     styles = ("unit","compose") if targeted else STYLES
     if intervention:
@@ -96,6 +98,10 @@ def report(root, *, targeted=False, intervention=False, reapply=False):
         require(not targeted and not intervention and root.name=="e220","wrong reapply cohort")
         cohort = {"q1":"stateful"}
         styles = ("unit","reapply")
+    if checks:
+        require(not (targeted or intervention or reapply) and root.name=="e222","wrong checks cohort")
+        cohort = {"q1":"stateful"}
+        styles = ("unit","modeltest","informedtest","informedunit")
     campaign = decode(read(root/"campaign.json"))
     results = decode(read(root/"results.json"))
     modes = campaign["modes"]
@@ -135,6 +141,6 @@ def report(root, *, targeted=False, intervention=False, reapply=False):
 
 
 if __name__ == "__main__":
-    require(sys.argv[2:] in ([],["--targeted"],["--intervention"],["--reapply"]),"design")
+    require(sys.argv[2:] in ([],["--targeted"],["--intervention"],["--reapply"],["--checks"]),"design")
     sys.stdout.buffer.write(encode(report(Path(sys.argv[1]),targeted="--targeted" in sys.argv,
-                                       intervention="--intervention" in sys.argv, reapply="--reapply" in sys.argv)))
+                                       intervention="--intervention" in sys.argv, reapply="--reapply" in sys.argv, checks="--checks" in sys.argv)))
