@@ -12,7 +12,7 @@ from study_outcome import receipts
 from study_relations205 import material
 
 
-def replay(block):
+def replay(block,*,products=False):
     o,old,calls = receipts(Path("records/e216"),"baseunit"+block,"q1")
     meter = Counter()
     cell = SimpleNamespace(style="falsify",mode="isolateunit",
@@ -37,6 +37,8 @@ def replay(block):
     require(meter["tools"]<cell.inference_limits["tools"] and len(book["attempts"])<=8,"budget")
     for i in range(meter["calls"]):
         require(book["attempts"][i]["text"]==old["attempts"][i]["text"],"different draft")
+    if products:
+        return [d['text'] for d in book['attempts']]
     return dict(stop=book["stop"],usage=dict(meter),previous_calls=len(calls),
                 events=[dict(kind=n["kind"],value=n["value"]) for n in book["trial_graph"]["nodes"].values()
                         if n["kind"] in ("persistence","retest","automatic","dependency-order")],
