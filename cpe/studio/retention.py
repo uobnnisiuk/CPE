@@ -102,7 +102,7 @@ def opportunity(order,d,name):
         return site,tests,outputs,i,j,list(passed.values())
 
 
-def experiment(job,d,name,measure):
+def experiment(job,d,name,measure,*,behavior=False):
     """One failed complete log, at most four interventions and two shorter comparisons."""
     site,tests,outputs,i,j,passed = job
     xs = tests[i]["args"][0]
@@ -153,19 +153,41 @@ def experiment(job,d,name,measure):
     report["prefix"] = dict(length=j,shared=a[0],original=a[1],intervened=b[1])
     report["outcome"] = "unconfirmed generalization"
     side = 1 if path[at-1]>origin else -1
-    support = False
+    sign = ">" if side>0 else "<"
+    proposal = rewrite(source,site,guard=sign)
+    edited = {"product.py":combine(d,name,proposal)}
+
+    def output(files,seq):
+        if lab_worker.valid(files,name,seq):
+            result = measure(files,name,seq)
+            if result.get("ok"):
+                return result.get("value")
+
+    support,challenge = False,None
     for index in passed[:4]:
         probe = run(tests[index]["args"][0])
         if not probe or probe[0]!=outputs[index]:
             return report,None
         report["controls"].append(dict(case=index+1,path=probe[1]))
-        if any((v-origin)*side>0 for v in probe[1]):
-            report["outcome"] = "counterexample to bound"
-            return report,None
-        support |= any(v!=origin for v in probe[1])
+        crossing = next((k+1 for k,v in enumerate(probe[1]) if (v-origin)*side>0),None)
+        if crossing:
+            if not behavior:
+                report["outcome"] = "counterexample to bound"
+                return report,None
+            control = tests[index]["args"][0]
+            retained = output(edited,control)
+            report["controls"][-1].update(crossing=crossing,preserved=exact(retained,outputs[index]))
+            if not exact(retained,outputs[index]):
+                report["outcome"] = "control lost" if retained is not None else "unavailable"
+                return report,None
+            if challenge is None:
+                challenge = control[:crossing]+xs[at:changed]
+        support |= any((v-origin)*side<0 for v in probe[1])
     if not support or len(passed)<2:
         return report,None
-    sign = ">" if side>0 else "<"
-    proposal = rewrite(source,site,guard=sign)
+    if challenge is not None:
+        # No new oracle. The transplanted suffix may have no meaning in this context.
+        report["challenge"] = dict(xs=challenge,actual=output({"product.py":d["text"]},challenge),
+                                   alternative=output(edited,challenge))
     report.update(outcome="try bound",guard=sign,body=version(proposal))
     return report,proposal
