@@ -490,7 +490,9 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
     inspected,returning = False,None
     retained = False
     falsify = getattr(cell,"style",None)=="falsify"
-    compose = falsify or getattr(cell,"style",None)=="compose"
+    reapply = getattr(cell,"style",None)=="reapply"
+    scoped_once = False
+    compose = reapply or falsify or getattr(cell,"style",None)=="compose"
     probed = False
     ranked = False
     if cell.mode=="omittrial":
@@ -508,9 +510,9 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
-        if falsify and not room():
+        if (falsify or reapply) and not room():
             return "version limit"
-        if getattr(cell,"style",None) in ("adapt","compose","falsify") and not retained and reinvest.fits(cell,[1600],2):
+        if getattr(cell,"style",None) in ("adapt","compose","falsify","reapply") and not retained and reinvest.fits(cell,[1600],2):
             from . import blocks
             option = next(blocks.propose(order,d),None)
             if option and option[0]["retained"]:
@@ -524,7 +526,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                     return "public examples met"
                 if not reinvest.fits(cell,[1600],1):
                     return "reserve"
-        if falsify and not room():
+        if (falsify or reapply) and not room():
             return "version limit"
         task = frontier(order, d) if cell.mode not in ("retrywhole","omittrial","renewlong","recombine","comparelong") else None
         if (cell.mode=="tracepair" and task and not inspected and left>=3
@@ -539,6 +541,18 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                 left -= 2
                 continue
         name = task[0] if task and stalled<2 else ""
+        if (reapply and name and not scoped_once and room()>left
+                and reinvest.fits(cell,[1600],12+room())):
+            from . import scoped
+            scope = scoped.try_scope(order,d,name,put,observe,integrate)
+            if scope:
+                scoped_once = True
+                adopted,redirect = scope
+                if adopted:
+                    stalled = 0
+                    continue
+                if redirect:
+                    name,ranked = redirect,True
         if compose and name and not ranked and not stalled:
             from . import composition
             evidence = composition.direction(order,d)
@@ -695,7 +709,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                                   source=d["sources"][provider] if provider else None),
                 d["candidate"],*([d["sources"][provider]] if provider else []))
         msg["text"] = msg["text"].replace("<|", "< |")
-        if getattr(cell,"style",None) in ("adapt","compose","falsify") and name and not inspected:
+        if getattr(cell,"style",None) in ("adapt","compose","falsify","reapply") and name and not inspected:
             from . import composition
             if compose and reinvest.fits(cell,[1600],2):
                 step = composition.confirmed(order,d,name)
