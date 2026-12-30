@@ -49,7 +49,9 @@ if __name__=="__main__":
         save_new(Path(path),encode(compare()))
     else:
         require(action in ("check","assess"),"mode")
-        result = compare(decode(read(Path(path))))
+        prior = decode(read(Path(path)))
+        require(type(prior) is dict and type(prior.get("call")) is dict,"recording")
+        result = compare(prior)
         if action=="assess":
             result = score(ROOT,result,Path(args[0]))
         sys.stdout.buffer.write(encode(result))
