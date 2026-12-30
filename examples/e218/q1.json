@@ -1,0 +1,226 @@
+{
+  "api": [
+    {
+      "name": "lap_log",
+      "purpose": "Return one integer for every scan. Give the runner's bib number if that scan earns a lap, or 0 otherwise.",
+      "tests": [
+        {
+          "args": [
+            [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              13,
+              13,
+              33,
+              23,
+              33,
+              33,
+              24,
+              14
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              12,
+              15,
+              22,
+              25,
+              35,
+              32,
+              22,
+              12,
+              15,
+              25,
+              32,
+              35
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0,
+            0,
+            5,
+            2,
+            0,
+            0,
+            0,
+            0,
+            2,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              24,
+              14,
+              14,
+              34,
+              21,
+              24,
+              31,
+              14,
+              34,
+              11,
+              21,
+              31,
+              14,
+              24,
+              34,
+              11,
+              21,
+              31
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            1,
+            0,
+            0,
+            4,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "badge_order",
+      "purpose": "Return the bib numbers of runners who earn a badge, in the order they earn it. Include each such runner just once.",
+      "tests": [
+        {
+          "args": [
+            [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              13,
+              13,
+              33,
+              23,
+              33,
+              33,
+              24,
+              14
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              12,
+              15,
+              22,
+              25,
+              35,
+              32,
+              22,
+              12,
+              15,
+              25,
+              32,
+              35
+            ]
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              24,
+              14,
+              14,
+              34,
+              21,
+              24,
+              31,
+              14,
+              34,
+              11,
+              21,
+              31,
+              14,
+              24,
+              34,
+              11,
+              21,
+              31
+            ]
+          ],
+          "expected": [
+            4,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "badges.md": "We give each runner one badge as soon as they complete their second credited lap. They can keep running and earning laps after that.",
+    "course.md": "Everyone starts with zero laps and no checkpoint visits. Each clubhouse scan earns that runner one lap if they have visited both the pond and the hill since their previous clubhouse scan or the start of the session. Either order is fine. Repeated visits to the same checkpoint count only once. Every clubhouse scan clears that runner's visits, even if they missed a checkpoint. Other runners keep their own visits."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our trail running club needs two reports from a training session for runners with bib numbers 1 through 5. Both functions take xs, a list of 0 to 20 scans in time order. Each scan is a two-digit integer. The tens digit identifies the station (1 for the pond, 2 for the hill, 3 for the clubhouse). The units digit is the runner's bib number. Return lists of integers in time order. Use [] for an empty report."
+}
