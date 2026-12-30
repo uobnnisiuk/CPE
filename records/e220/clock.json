@@ -1,0 +1,1930 @@
+{
+  "extended": [
+    {
+      "bounds": "first",
+      "column": "i+1",
+      "guard": "now == 3",
+      "kind": "interval"
+    }
+  ],
+  "original": [],
+  "raw": [],
+  "trials": {
+    "a1": {
+      "changes": {
+        "after": {
+          "public": [
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booked = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            result.append(booked[0] + booked[1] + booked[2])\n        else:\n            booth = action - 1\n            if action > 0:\n                new_time = min(5, booked[booth] + 3)\n                booked[booth] = new_time - 3\n            else:\n                booth = abs(action) - 1\n                if booked[booth] > 0:\n                    booked[booth] = 0\n            result.append(booked[0] + booked[1] + booked[2])\n        booked = [max(tick - 1, 0) for tick in booked]\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action == 0:\n            continue\n        elif action > 0:\n            booth = action - 1\n            new_time = min(5, booked[booth] + 3)\n            booked[booth] = new_time - 3\n        else:\n            booth = abs(action) - 1\n            if booked[booth] > 0:\n                booked[booth] = 0\n        if all(booked):\n            if not starts or starts[-1] != i + 1:\n                starts.append(i + 1)\n    return starts\n"
+        },
+        "before": {
+          "public": [
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booked = [0, 0, 0]\n    result = []\n    for action in xs:\n        booked = [max(tick - 1, 0) for tick in booked]\n        if action == 0:\n            result.append(booked[0] + booked[1] + booked[2])\n        else:\n            booth = action - 1\n            if action > 0:\n                new_time = min(5, booked[booth] + 3)\n                booked[booth] = new_time - 3\n            else:\n                booth = abs(action) - 1\n                if booked[booth] > 0:\n                    booked[booth] = 0\n            result.append(booked[0] + booked[1] + booked[2])\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action == 0:\n            continue\n        elif action > 0:\n            booth = action - 1\n            new_time = min(5, booked[booth] + 3)\n            booked[booth] = new_time - 3\n        else:\n            booth = abs(action) - 1\n            if booked[booth] > 0:\n                booked[booth] = 0\n        if all(booked):\n            if not starts or starts[-1] != i + 1:\n                starts.append(i + 1)\n    return starts\n"
+        }
+      },
+      "projection": {
+        "operations": 20,
+        "rows": [
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "xs": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "xs": [
+              2,
+              3,
+              1,
+              2,
+              3,
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "xs": [
+              2,
+              2,
+              1,
+              3,
+              -1,
+              1,
+              0,
+              2,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "xs": [
+              1,
+              3,
+              1,
+              3,
+              2,
+              0,
+              1,
+              -3,
+              3,
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "44f00c5138e74100ae7b95f5cd00f1058ebcc956521486000b5d485922d7959c"
+    },
+    "a2": {
+      "changes": {
+        "after": {
+          "public": [
+            5
+          ],
+          "text": "def booked_counts(xs):\n    if not xs:\n        return []\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 1, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if booth_time[0] > 0:\n                booth_time[0] = 0\n        elif action == -2:\n            if booth_time[1] > 0:\n                booth_time[1] = 0\n        elif action == -3:\n            if booth_time[2] > 0:\n                booth_time[2] = 0\n        booked_this_minute = sum(booth_time)\n        result.append(booked_this_minute)\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action == 0:\n            continue\n        elif action > 0:\n            booth = action - 1\n            new_time = min(5, booked[booth] + 3)\n            booked[booth] = new_time - 3\n        else:\n            booth = abs(action) - 1\n            if booked[booth] > 0:\n                booked[booth] = 0\n        if all(booked):\n            if not starts or starts[-1] != i + 1:\n                starts.append(i + 1)\n    return starts\n"
+        },
+        "before": {
+          "public": [
+            5
+          ],
+          "text": "def booked_counts(xs):\n    if not xs:\n        return []\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 1, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if booth_time[0] > 0:\n                booth_time[0] = 0\n        elif action == -2:\n            if booth_time[1] > 0:\n                booth_time[1] = 0\n        elif action == -3:\n            if booth_time[2] > 0:\n                booth_time[2] = 0\n        booked_this_minute = sum(booth_time)\n        result.append(booked_this_minute)\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action == 0:\n            continue\n        elif action > 0:\n            booth = action - 1\n            new_time = min(5, booked[booth] + 3)\n            booked[booth] = new_time - 3\n        else:\n            booth = abs(action) - 1\n            if booked[booth] > 0:\n                booked[booth] = 0\n        if all(booked):\n            if not starts or starts[-1] != i + 1:\n                starts.append(i + 1)\n    return starts\n"
+        }
+      },
+      "projection": {
+        "operations": 20,
+        "rows": [
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "xs": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              2,
+              2,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5,
+              4,
+              4
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5,
+              4,
+              4
+            ],
+            "xs": [
+              2,
+              3,
+              1,
+              2,
+              3,
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              2,
+              1,
+              1,
+              0,
+              1,
+              0,
+              3,
+              2,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              3,
+              4,
+              3,
+              4,
+              4,
+              5,
+              6,
+              6,
+              6
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              3,
+              4,
+              3,
+              4,
+              4,
+              5,
+              6,
+              6,
+              6
+            ],
+            "xs": [
+              2,
+              2,
+              1,
+              3,
+              -1,
+              1,
+              0,
+              2,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              2,
+              2,
+              1,
+              0,
+              3,
+              0,
+              1,
+              2,
+              4,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5,
+              6,
+              4,
+              5,
+              6,
+              7,
+              7,
+              7,
+              7
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5,
+              6,
+              4,
+              5,
+              6,
+              7,
+              7,
+              7,
+              7
+            ],
+            "xs": [
+              1,
+              3,
+              1,
+              3,
+              2,
+              0,
+              1,
+              -3,
+              3,
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "b5e0aaced590611f211d6ec09433d165fc12e69d7343c9f42e5805a3ce90786d"
+    },
+    "a3": {
+      "changes": {
+        "after": {
+          "combined": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            booth_idx = 0\n            booth_time[booth_idx] = 0\n        elif action == -2:\n            booth_idx = 1\n            booth_time[booth_idx] = 0\n        elif action == -3:\n            booth_idx = 2\n            booth_time[booth_idx] = 0\n        booked_count = sum((1 for t in booth_time if t > 0))\n        result.append(booked_count)\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n    return result\n\ndef full_starts(xs):\n    history = booked_counts(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now == 3 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+          },
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            booth_idx = 0\n            booth_time[booth_idx] = 0\n        elif action == -2:\n            booth_idx = 1\n            booth_time[booth_idx] = 0\n        elif action == -3:\n            booth_idx = 2\n            booth_time[booth_idx] = 0\n        booked_count = sum((1 for t in booth_time if t > 0))\n        result.append(booked_count)\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action == 0:\n            continue\n        elif action > 0:\n            booth = action - 1\n            new_time = min(5, booked[booth] + 3)\n            booked[booth] = new_time - 3\n        else:\n            booth = abs(action) - 1\n            if booked[booth] > 0:\n                booked[booth] = 0\n        if all(booked):\n            if not starts or starts[-1] != i + 1:\n                starts.append(i + 1)\n    return starts\n"
+        },
+        "before": {
+          "combined": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            booth_idx = 0\n            booth_time[booth_idx] = 0\n        elif action == -2:\n            booth_idx = 1\n            booth_time[booth_idx] = 0\n        elif action == -3:\n            booth_idx = 2\n            booth_time[booth_idx] = 0\n        booked_count = sum((1 for t in booth_time if t > 0))\n        result.append(booked_count)\n    return result\n\ndef full_starts(xs):\n    history = booked_counts(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now == 3 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+          },
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            booth_idx = 0\n            booth_time[booth_idx] = 0\n        elif action == -2:\n            booth_idx = 1\n            booth_time[booth_idx] = 0\n        elif action == -3:\n            booth_idx = 2\n            booth_time[booth_idx] = 0\n        booked_count = sum((1 for t in booth_time if t > 0))\n        result.append(booked_count)\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action == 0:\n            continue\n        elif action > 0:\n            booth = action - 1\n            new_time = min(5, booked[booth] + 3)\n            booked[booth] = new_time - 3\n        else:\n            booth = abs(action) - 1\n            if booked[booth] > 0:\n                booked[booth] = 0\n        if all(booked):\n            if not starts or starts[-1] != i + 1:\n                starts.append(i + 1)\n    return starts\n"
+        }
+      },
+      "projection": {
+        "operations": 20,
+        "rows": [
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "xs": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              3,
+              3,
+              3,
+              3,
+              2,
+              2
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              3,
+              3,
+              3,
+              3,
+              2,
+              2
+            ],
+            "xs": [
+              2,
+              3,
+              1,
+              2,
+              3,
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              1,
+              2,
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              1,
+              2,
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "xs": [
+              2,
+              2,
+              1,
+              3,
+              -1,
+              1,
+              0,
+              2,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              2,
+              2,
+              3,
+              3,
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              2,
+              2,
+              3,
+              3,
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "xs": [
+              1,
+              3,
+              1,
+              3,
+              2,
+              0,
+              1,
+              -3,
+              3,
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "2f7ceaf049ac083150ee3cb7d77d306be228dd228f5914abefca43e071db8670"
+    },
+    "a4": {
+      "changes": {
+        "after": {
+          "public": [
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booked = [0, 0, 0]\n    result = []\n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            remaining = 5 - booked[booth]\n            booked[booth] = min(remaining + 1, 5)\n        elif action < 0:\n            booth = -action - 1\n            booked[booth] = 0\n        result.append(booked[0] + booked[1] + booked[2])\n        booked = [max(tick - 1, 0) for tick in booked]\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            remaining = 5 - booked[booth]\n            booked[booth] = min(remaining + 1, 5)\n        elif action < 0:\n            booth = -action - 1\n            booked[booth] = 0\n        total_booked = sum(booked)\n        if total_booked == 3 and i > 0:\n            if not starts or starts[-1] != i:\n                starts.append(i + 1)\n    return starts\n"
+        },
+        "before": {
+          "public": [
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booked = [0, 0, 0]\n    result = []\n    for i, action in enumerate(xs):\n        booked = [max(tick - 1, 0) for tick in booked]\n        if action > 0:\n            booth = action - 1\n            remaining = 5 - booked[booth]\n            booked[booth] = min(remaining + 1, 5)\n        elif action < 0:\n            booth = -action - 1\n            booked[booth] = 0\n        result.append(booked[0] + booked[1] + booked[2])\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            remaining = 5 - booked[booth]\n            booked[booth] = min(remaining + 1, 5)\n        elif action < 0:\n            booth = -action - 1\n            booked[booth] = 0\n        total_booked = sum(booked)\n        if total_booked == 3 and i > 0:\n            if not starts or starts[-1] != i:\n                starts.append(i + 1)\n    return starts\n"
+        }
+      },
+      "projection": {
+        "operations": 20,
+        "rows": [
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              5,
+              0,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              0,
+              5,
+              5,
+              5,
+              5,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              5,
+              5,
+              5,
+              5,
+              0
+            ],
+            "xs": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              5,
+              5,
+              5,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              5,
+              10,
+              15,
+              11,
+              7,
+              7,
+              2,
+              2
+            ],
+            "passing": [],
+            "same_clock": [
+              5,
+              10,
+              15,
+              11,
+              7,
+              7,
+              2,
+              2
+            ],
+            "xs": [
+              2,
+              3,
+              1,
+              2,
+              3,
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              5,
+              1,
+              5,
+              5,
+              0,
+              5,
+              0,
+              5,
+              1,
+              0,
+              0
+            ],
+            "original": [
+              5,
+              1,
+              6,
+              11,
+              6,
+              11,
+              11,
+              15,
+              11,
+              11,
+              11
+            ],
+            "passing": [],
+            "same_clock": [
+              5,
+              1,
+              6,
+              11,
+              6,
+              11,
+              11,
+              15,
+              11,
+              11,
+              11
+            ],
+            "xs": [
+              2,
+              2,
+              1,
+              3,
+              -1,
+              1,
+              0,
+              2,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              5,
+              5,
+              1,
+              1,
+              5,
+              0,
+              5,
+              0,
+              5,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              5,
+              10,
+              6,
+              2,
+              7,
+              7,
+              11,
+              10,
+              15,
+              11,
+              7,
+              7,
+              7,
+              7
+            ],
+            "passing": [],
+            "same_clock": [
+              5,
+              10,
+              6,
+              2,
+              7,
+              7,
+              11,
+              10,
+              15,
+              11,
+              7,
+              7,
+              7,
+              7
+            ],
+            "xs": [
+              1,
+              3,
+              1,
+              3,
+              2,
+              0,
+              1,
+              -3,
+              3,
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "ea4129ace8c091b4e86c7f9f703362ea326c888d6aa9c0852a47252804153572"
+    },
+    "a5": {
+      "repeat": "a4"
+    },
+    "b1": {
+      "repeat": "a4"
+    },
+    "b2": {
+      "changes": {
+        "after": {
+          "combined": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if booth_time[0] > 0:\n                booth_time[0] = 0\n        elif action == -2:\n            if booth_time[1] > 0:\n                booth_time[1] = 0\n        elif action == -3:\n            if booth_time[2] > 0:\n                booth_time[2] = 0\n        booked_count = sum((1 for t in booth_time if t > 0))\n        result.append(booked_count)\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n    return result\n\ndef full_starts(xs):\n    history = booked_counts(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now == 3 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+          },
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if booth_time[0] > 0:\n                booth_time[0] = 0\n        elif action == -2:\n            if booth_time[1] > 0:\n                booth_time[1] = 0\n        elif action == -3:\n            if booth_time[2] > 0:\n                booth_time[2] = 0\n        booked_count = sum((1 for t in booth_time if t > 0))\n        result.append(booked_count)\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            remaining = 5 - booked[booth]\n            booked[booth] = min(remaining + 1, 5)\n        elif action < 0:\n            booth = -action - 1\n            booked[booth] = 0\n        total_booked = sum(booked)\n        if total_booked == 3 and i > 0:\n            if not starts or starts[-1] != i:\n                starts.append(i + 1)\n    return starts\n"
+        },
+        "before": {
+          "combined": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if booth_time[0] > 0:\n                booth_time[0] = 0\n        elif action == -2:\n            if booth_time[1] > 0:\n                booth_time[1] = 0\n        elif action == -3:\n            if booth_time[2] > 0:\n                booth_time[2] = 0\n        booked_count = sum((1 for t in booth_time if t > 0))\n        result.append(booked_count)\n    return result\n\ndef full_starts(xs):\n    history = booked_counts(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now == 3 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+          },
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if booth_time[0] > 0:\n                booth_time[0] = 0\n        elif action == -2:\n            if booth_time[1] > 0:\n                booth_time[1] = 0\n        elif action == -3:\n            if booth_time[2] > 0:\n                booth_time[2] = 0\n        booked_count = sum((1 for t in booth_time if t > 0))\n        result.append(booked_count)\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            remaining = 5 - booked[booth]\n            booked[booth] = min(remaining + 1, 5)\n        elif action < 0:\n            booth = -action - 1\n            booked[booth] = 0\n        total_booked = sum(booked)\n        if total_booked == 3 and i > 0:\n            if not starts or starts[-1] != i:\n                starts.append(i + 1)\n    return starts\n"
+        }
+      },
+      "projection": {
+        "operations": 20,
+        "rows": [
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "xs": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              3,
+              3,
+              3,
+              3,
+              2,
+              2
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              3,
+              3,
+              3,
+              3,
+              2,
+              2
+            ],
+            "xs": [
+              2,
+              3,
+              1,
+              2,
+              3,
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              1,
+              2,
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              1,
+              2,
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "xs": [
+              2,
+              2,
+              1,
+              3,
+              -1,
+              1,
+              0,
+              2,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              2,
+              2,
+              3,
+              3,
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              2,
+              2,
+              3,
+              3,
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "xs": [
+              1,
+              3,
+              1,
+              3,
+              2,
+              0,
+              1,
+              -3,
+              3,
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "b796258e7b9fbbb10e404feb32b2521f80d0b92fac5be6ce39d92789a4b0d44b"
+    },
+    "b3": {
+      "changes": {
+        "after": {
+          "combined": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            if booth_time[booth_idx] > 0:\n                new_time = min(booth_time[booth_idx] + 3, 5)\n            else:\n                new_time = 3\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if action == -1:\n                booth_idx = 0\n            elif action == -2:\n                booth_idx = 1\n            elif action == -3:\n                booth_idx = 2\n            booth_time[booth_idx] = 0\n        booked_minutes = sum((1 for t in booth_time if t > 0))\n        result.append(booked_minutes)\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n    return result\n\ndef full_starts(xs):\n    history = booked_counts(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now == 3 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+          },
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            if booth_time[booth_idx] > 0:\n                new_time = min(booth_time[booth_idx] + 3, 5)\n            else:\n                new_time = 3\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if action == -1:\n                booth_idx = 0\n            elif action == -2:\n                booth_idx = 1\n            elif action == -3:\n                booth_idx = 2\n            booth_time[booth_idx] = 0\n        booked_minutes = sum((1 for t in booth_time if t > 0))\n        result.append(booked_minutes)\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            remaining = 5 - booked[booth]\n            booked[booth] = min(remaining + 1, 5)\n        elif action < 0:\n            booth = -action - 1\n            booked[booth] = 0\n        total_booked = sum(booked)\n        if total_booked == 3 and i > 0:\n            if not starts or starts[-1] != i:\n                starts.append(i + 1)\n    return starts\n"
+        },
+        "before": {
+          "combined": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            if booth_time[booth_idx] > 0:\n                new_time = min(booth_time[booth_idx] + 3, 5)\n            else:\n                new_time = 3\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if action == -1:\n                booth_idx = 0\n            elif action == -2:\n                booth_idx = 1\n            elif action == -3:\n                booth_idx = 2\n            booth_time[booth_idx] = 0\n        booked_minutes = sum((1 for t in booth_time if t > 0))\n        result.append(booked_minutes)\n    return result\n\ndef full_starts(xs):\n    history = booked_counts(xs)\n    out = []\n    for i, item in enumerate(xs):\n        now = history[i]\n        prior = history[i-1] if i else None\n        emit = (i if now == 3 else None)\n        if emit is not None:\n            out.append(emit)\n    indices = out\n    out = []\n    for pos, end in enumerate(indices):\n        if not pos or end != indices[pos-1]+1:\n            start = end\n        if pos+1 == len(indices) or indices[pos+1] != end+1:\n            out.append(start+1)\n    return out\n"
+          },
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            if booth_time[booth_idx] > 0:\n                new_time = min(booth_time[booth_idx] + 3, 5)\n            else:\n                new_time = 3\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if action == -1:\n                booth_idx = 0\n            elif action == -2:\n                booth_idx = 1\n            elif action == -3:\n                booth_idx = 2\n            booth_time[booth_idx] = 0\n        booked_minutes = sum((1 for t in booth_time if t > 0))\n        result.append(booked_minutes)\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            remaining = 5 - booked[booth]\n            booked[booth] = min(remaining + 1, 5)\n        elif action < 0:\n            booth = -action - 1\n            booked[booth] = 0\n        total_booked = sum(booked)\n        if total_booked == 3 and i > 0:\n            if not starts or starts[-1] != i:\n                starts.append(i + 1)\n    return starts\n"
+        }
+      },
+      "projection": {
+        "operations": 20,
+        "rows": [
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            "xs": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              3,
+              3,
+              3,
+              3,
+              2,
+              2
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              3,
+              3,
+              3,
+              3,
+              2,
+              2
+            ],
+            "xs": [
+              2,
+              3,
+              1,
+              2,
+              3,
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              1,
+              2,
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              1,
+              2,
+              3,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "xs": [
+              2,
+              2,
+              1,
+              3,
+              -1,
+              1,
+              0,
+              2,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              2,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              2,
+              2,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "xs": [
+              1,
+              3,
+              1,
+              3,
+              2,
+              0,
+              1,
+              -3,
+              3,
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "d5765897058807ea7f9abda04f38a0636277dedaa8587d1a965e388981d6a1ed"
+    },
+    "b4": {
+      "changes": {
+        "after": {
+          "public": [
+            5
+          ],
+          "text": "def booked_counts(xs):\n    result = [0] * len(xs)\n    booth_time = [0, 0, 0]\n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            current_time = booth_time[booth]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth] = new_time\n            result[i] = booth_time[booth] - 1\n        elif action < 0:\n            booth = abs(action) - 1\n            if booth < 3:\n                booth_time[booth] = 0\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n    return result\ndef full_starts(xs):\n    result = []\n    booth_time = [0, 0, 0]\n    \n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            current_time = booth_time[booth]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth] = new_time\n        elif action < 0:\n            booth = abs(action) - 1\n            if booth < 3:\n                booth_time[booth] = 0\n        \n        # Check if all three booths are booked at this minute\n        if booth_time[0] > 0 and booth_time[1] > 0 and booth_time[2] > 0:\n            if not result:\n                result.append(i + 1)\n            else:\n                prev_start = result[-1]\n                if i + 1 != prev_start:\n                    result.append(i + 1)\n    \n    return result\n"
+        },
+        "before": {
+          "public": [
+            5
+          ],
+          "text": "def booked_counts(xs):\n    result = [0] * len(xs)\n    booth_time = [0, 0, 0]\n    for i, action in enumerate(xs):\n        booth_time = [max(tick - 1, 0) for tick in booth_time]\n        if action > 0:\n            booth = action - 1\n            current_time = booth_time[booth]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth] = new_time\n            result[i] = booth_time[booth] - 1\n        elif action < 0:\n            booth = abs(action) - 1\n            if booth < 3:\n                booth_time[booth] = 0\n    return result\ndef full_starts(xs):\n    result = []\n    booth_time = [0, 0, 0]\n    \n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            current_time = booth_time[booth]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth] = new_time\n        elif action < 0:\n            booth = abs(action) - 1\n            if booth < 3:\n                booth_time[booth] = 0\n        \n        # Check if all three booths are booked at this minute\n        if booth_time[0] > 0 and booth_time[1] > 0 and booth_time[2] > 0:\n            if not result:\n                result.append(i + 1)\n            else:\n                prev_start = result[-1]\n                if i + 1 != prev_start:\n                    result.append(i + 1)\n    \n    return result\n"
+        }
+      },
+      "projection": {
+        "operations": 20,
+        "rows": [
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            "xs": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              2,
+              2,
+              2,
+              4,
+              4,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              2,
+              2,
+              2,
+              4,
+              4,
+              0,
+              0,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              2,
+              2,
+              2,
+              4,
+              4,
+              0,
+              0,
+              0
+            ],
+            "xs": [
+              2,
+              3,
+              1,
+              2,
+              3,
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              2,
+              4,
+              2,
+              2,
+              0,
+              2,
+              0,
+              4,
+              4,
+              0,
+              0
+            ],
+            "original": [
+              2,
+              4,
+              2,
+              2,
+              0,
+              2,
+              0,
+              4,
+              4,
+              0,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              2,
+              4,
+              2,
+              2,
+              0,
+              2,
+              0,
+              4,
+              4,
+              0,
+              0
+            ],
+            "xs": [
+              2,
+              2,
+              1,
+              3,
+              -1,
+              1,
+              0,
+              2,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              2,
+              2,
+              4,
+              4,
+              2,
+              0,
+              4,
+              0,
+              2,
+              4,
+              4,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              2,
+              2,
+              4,
+              4,
+              2,
+              0,
+              4,
+              0,
+              2,
+              4,
+              4,
+              0,
+              0,
+              0
+            ],
+            "passing": [],
+            "same_clock": [
+              2,
+              2,
+              4,
+              4,
+              2,
+              0,
+              4,
+              0,
+              2,
+              4,
+              4,
+              0,
+              0,
+              0
+            ],
+            "xs": [
+              1,
+              3,
+              1,
+              3,
+              2,
+              0,
+              1,
+              -3,
+              3,
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "bc5570d728c0e1522bd000d2116862b7be10ea06fe0ec635a99b9c13b65d8c78"
+    },
+    "b5": {
+      "changes": {
+        "after": {
+          "public": [
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booked = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            result.append(booked[0] + booked[1] + booked[2])\n        elif 1 <= action <= 3:\n            booth = action - 1\n            old_time = booked[booth]\n            new_time = min(old_time + 1, 5)\n            booked[booth] = new_time\n            result.append(booked[0] + booked[1] + booked[2])\n        elif action == -1:\n            booth = action - 1\n            if booth >= 0 and booth < 3:\n                booked[booth] = 0\n            result.append(booked[0] + booked[1] + booked[2])\n        elif action in [-2, -3]:\n            booth = abs(action) - 1\n            if booth >= 0 and booth < 3:\n                booked[booth] = 0\n            result.append(booked[0] + booked[1] + booked[2])\n        booked = [max(tick - 1, 0) for tick in booked]\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    full_start = []\n    for i, action in enumerate(xs):\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth = action - 1\n            old_time = booked[booth]\n            new_time = min(old_time + 1, 5)\n            booked[booth] = new_time\n        elif action in [-1, -2, -3]:\n            booth = abs(action) - 1\n            if booth >= 0 and booth < 3:\n                booked[booth] = 0\n        if booked[0] > 0 and booked[1] > 0 and booked[2] > 0:\n            if not full_start or full_start[-1] != i + 1:\n                full_start.append(i + 1)\n    return full_start\n"
+        },
+        "before": {
+          "public": [
+            5
+          ],
+          "text": "def booked_counts(xs):\n    booked = [0, 0, 0]\n    result = []\n    for action in xs:\n        booked = [max(tick - 1, 0) for tick in booked]\n        if action == 0:\n            result.append(booked[0] + booked[1] + booked[2])\n        elif 1 <= action <= 3:\n            booth = action - 1\n            old_time = booked[booth]\n            new_time = min(old_time + 1, 5)\n            booked[booth] = new_time\n            result.append(booked[0] + booked[1] + booked[2])\n        elif action == -1:\n            booth = action - 1\n            if booth >= 0 and booth < 3:\n                booked[booth] = 0\n            result.append(booked[0] + booked[1] + booked[2])\n        elif action in [-2, -3]:\n            booth = abs(action) - 1\n            if booth >= 0 and booth < 3:\n                booked[booth] = 0\n            result.append(booked[0] + booked[1] + booked[2])\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    full_start = []\n    for i, action in enumerate(xs):\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth = action - 1\n            old_time = booked[booth]\n            new_time = min(old_time + 1, 5)\n            booked[booth] = new_time\n        elif action in [-1, -2, -3]:\n            booth = abs(action) - 1\n            if booth >= 0 and booth < 3:\n                booked[booth] = 0\n        if booked[0] > 0 and booked[1] > 0 and booked[2] > 0:\n            if not full_start or full_start[-1] != i + 1:\n                full_start.append(i + 1)\n    return full_start\n"
+        }
+      },
+      "projection": {
+        "operations": 20,
+        "rows": [
+          {
+            "agreement": true,
+            "compressed": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ],
+            "original": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "passing": [],
+            "same_clock": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "xs": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              1,
+              2,
+              2,
+              0,
+              1,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5,
+              5,
+              5
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5,
+              5,
+              5
+            ],
+            "xs": [
+              2,
+              3,
+              1,
+              2,
+              3,
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              2,
+              1,
+              1,
+              1,
+              2,
+              0,
+              3,
+              2,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              3,
+              4,
+              4,
+              5,
+              5,
+              6,
+              7,
+              7,
+              7
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              3,
+              4,
+              4,
+              5,
+              5,
+              6,
+              7,
+              7,
+              7
+            ],
+            "xs": [
+              2,
+              2,
+              1,
+              3,
+              -1,
+              1,
+              0,
+              2,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "agreement": true,
+            "compressed": [
+              1,
+              1,
+              2,
+              2,
+              1,
+              0,
+              3,
+              0,
+              1,
+              2,
+              4,
+              0,
+              0,
+              0
+            ],
+            "original": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5,
+              6,
+              4,
+              5,
+              6,
+              7,
+              7,
+              7,
+              7
+            ],
+            "passing": [],
+            "same_clock": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5,
+              6,
+              4,
+              5,
+              6,
+              7,
+              7,
+              7,
+              7
+            ],
+            "xs": [
+              1,
+              3,
+              1,
+              3,
+              2,
+              0,
+              1,
+              -3,
+              3,
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "3e8b118be6a93048d00446f52e6d8f2a5561a7fee3dcb2d2c0c61bbb02d97a58"
+    }
+  }
+}
