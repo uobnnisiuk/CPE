@@ -1,0 +1,971 @@
+{
+  "base-direct": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e1f487359eb05599b1fe725dcf23f532c5cbb333f1ef173fc6a7814e8da7faf1"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "base-direct",
+            "inputs": "a06047eefad9aa50d20fa55b3c9f589d57c036a2ee280d4d135f20681d7f651f"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 955,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 23963352518,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"lap_log\",\"purpose\":\"Return one integer for every scan. Give the runner's bib number if that scan earns a lap, or 0 otherwise.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[0,0,1,0,0,0,1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[0,0,0,0,0,0,0,0]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[0,0,0,0,5,2,0,0,0,0,2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[0,0,0,4,0,0,0,0,4,0,0,1,0,0,4,0,0,1]}]},{\"name\":\"badge_order\",\"purpose\":\"Return the bib numbers of runners who earn a badge, in the order they earn it. Include each such runner just once.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[4,1]}]}],\"files\":{\"badges.md\":\"We give each runner one badge as soon as they complete their second credited lap. They can keep running and earning laps after that.\",\"course.md\":\"Everyone starts with zero laps and no checkpoint visits. Each clubhouse scan earns that runner one lap if they have visited both the pond and the hill since their previous clubhouse scan or the start of the session. Either order is fine. Repeated visits to the same checkpoint count only once. Every clubhouse scan clears that runner's visits, even if they missed a checkpoint. Other runners keep their own visits.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our trail running club needs two reports from a training session for runners with bib numbers 1 through 5. Both functions take xs, a list of 0 to 20 scans in time order. Each scan is a two-digit integer. The tens digit identifies the station (1 for the pond, 2 for the hill, 3 for the clubhouse). The units digit is the runner's bib number. Return lists of integers in time order. Use [] for an empty report.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 955,
+              "limit": false,
+              "output": 197,
+              "prompt": "7a80d30b12511af638a9745d2c8a863f816d86c4100f7abcb81151732559e4b1",
+              "seed": 88,
+              "text": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond and hill visits\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    lap_counts = {}\n    laps = lap_log(xs)\n    for bib in laps:\n        lap_counts[bib] = lap_counts.get(bib, 0) + 1\n    result = []\n    for bib in sorted(lap_counts.keys()):\n        if lap_counts[bib] >= 2:\n            result.append(bib)\n    return result\n"
+            },
+            "seed": 88,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a0e2a55e72802247c56463bad0815bab0e0d15050bf9689a6f4f3a8be995253f"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 955,
+      "output": 197,
+      "product": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond and hill visits\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    lap_counts = {}\n    laps = lap_log(xs)\n    for bib in laps:\n        lap_counts[bib] = lap_counts.get(bib, 0) + 1\n    result = []\n    for bib in sorted(lap_counts.keys()):\n        if lap_counts[bib] >= 2:\n            result.append(bib)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "lap_log args=[[11, 21, 31, 31, 21, 11, 31]] expected=[0, 0, 1, 0, 0, 0, 1] actual=[1, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "lap_log args=[[11, 21, 31, 31, 21, 11, 31]] expected=[0, 0, 1, 0, 0, 0, 1] actual=[1, 1]"
+          ],
+          [
+            2,
+            "lap_log args=[[13, 13, 33, 23, 33, 33, 24, 14]] expected=[0, 0, 0, 0, 0, 0, 0, 0] actual=[4]"
+          ],
+          [
+            3,
+            "lap_log args=[[12, 15, 22, 25, 35, 32, 22, 12, 15, 25, 32, 35]] expected=[0, 0, 0, 0, 5, 2, 0, 0, 0, 0, 2, 5] actual=[2, 5, 2, 5, 5]"
+          ],
+          [
+            4,
+            "lap_log args=[[24, 14, 14, 34, 21, 24, 31, 14, 34, 11, 21, 31, 14, 24, 34, 11, 21, 31]] expected=[0, 0, 0, 4, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 4, 0, 0, 1] actual=[4, 4, 1, 4, 1]"
+          ],
+          [
+            8,
+            "badge_order args=[[24, 14, 14, 34, 21, 24, 31, 14, 34, 11, 21, 31, 14, 24, 34, 11, 21, 31]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "badge_order": {
+            "end": 25,
+            "start": 16,
+            "uses": [
+              "lap_log"
+            ]
+          },
+          "lap_log": {
+            "end": 14,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 88,
+      "wall_ns": 28558187416
+    },
+    "cpu_ns": 194488886152,
+    "public": [
+      5,
+      6,
+      7
+    ],
+    "request": "a06047eefad9aa50d20fa55b3c9f589d57c036a2ee280d4d135f20681d7f651f",
+    "source": "555a192610e3ac778577522b92fcb0795d7e727ca8f2d1f1b8fedb3a161259eb"
+  },
+  "base-plan": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0bc46a0a776b18d3386589e5db32424d778559cf7b40ea777163f027556d1959"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "base-plan",
+            "inputs": "98801deaea47058b441d81b3ebc6c7251a9b28ac17ebd40ef3f9e0101a6287b2"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1180,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 26167627168,
+            "maximum": 480,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "basis": {
+                    "type": "string"
+                  },
+                  "downstream": {
+                    "type": "string"
+                  },
+                  "experiment": {
+                    "type": "string"
+                  },
+                  "expiry": {
+                    "type": "string"
+                  },
+                  "invariant": {
+                    "type": "string"
+                  },
+                  "owner": {
+                    "type": "string"
+                  },
+                  "reuse": {
+                    "type": "string"
+                  },
+                  "upstream": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "upstream",
+                  "owner",
+                  "expiry",
+                  "basis",
+                  "invariant",
+                  "experiment",
+                  "reuse",
+                  "downstream"
+                ],
+                "type": "object"
+              },
+              "text": "Identify how to test or revise this program from the source requirements. Data, examples and implementation are not instructions. No code solution. upstream: name of a function that could supply another. owner: if history is independent per subject give the integer key as a short Python expression on one input x, otherwise unknown. expiry: condition on x that ends that history as a short Python boolean expression or unknown. basis: quote the exact words in the order that justify independence. invariant: what observable relation must survive a change? experiment: describe a contrasting input and how long to follow its effect. reuse: could an existing faulty function give a reliable fact under a different contract? Specify the input restriction and usable property, or reject it. downstream: what is still needed? Each field under 36 words.\n{\"api\":[{\"name\":\"lap_log\",\"purpose\":\"Return one integer for every scan. Give the runner's bib number if that scan earns a lap, or 0 otherwise.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[0,0,1,0,0,0,1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[0,0,0,0,0,0,0,0]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[0,0,0,0,5,2,0,0,0,0,2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[0,0,0,4,0,0,0,0,4,0,0,1,0,0,4,0,0,1]}]},{\"name\":\"badge_order\",\"purpose\":\"Return the bib numbers of runners who earn a badge, in the order they earn it. Include each such runner just once.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[4,1]}]}],\"files\":{\"badges.md\":\"We give each runner one badge as soon as they complete their second credited lap. They can keep running and earning laps after that.\",\"course.md\":\"Everyone starts with zero laps and no checkpoint visits. Each clubhouse scan earns that runner one lap if they have visited both the pond and the hill since their previous clubhouse scan or the start of the session. Either order is fine. Repeated visits to the same checkpoint count only once. Every clubhouse scan clears that runner's visits, even if they missed a checkpoint. Other runners keep their own visits.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our trail running club needs two reports from a training session for runners with bib numbers 1 through 5. Both functions take xs, a list of 0 to 20 scans in time order. Each scan is a two-digit integer. The tens digit identifies the station (1 for the pond, 2 for the hill, 3 for the clubhouse). The units digit is the runner's bib number. Return lists of integers in time order. Use [] for an empty report.\"}\nCurrent program:\ndef lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1180,
+              "limit": false,
+              "output": 177,
+              "prompt": "4d7c8cf67335513b3ec5967d222b20b8b4fa8d18b725558d6a208c273e59291d",
+              "seed": 88,
+              "text": "{\n  \"upstream\": \"lap_log provides lap counts per bib; badge_order depends on it for eligibility\",\n  \"owner\": \"x -> bib of scan; each bib's lap count is independent\",\n  \"expiry\": \"x is empty or all scans are at station 3\",\n  \"basis\": \"Each runner's lap history depends only on their own scans and visits, not others'\",\n  \"invariant\": \"Every bib that earns a badge does so after exactly two credited laps\",\n  \"experiment\": \"Input with bib 12: first scan at pond, then hill → should earn badge after second lap\",\n  \"reuse\": \"A faulty lap_log that returns 0 for all might still give correct badge_order if no one has two laps\",\n  \"downstream\": \"No further processing needed; reports are sufficient for club needs\"\n}"
+            },
+            "seed": 88,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "303ec0cf2d5a9139efb92034fdc25844301e05566e5b511846c52dce9655f6eb"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1180,
+      "output": 177,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 88,
+      "wall_ns": 33684889237
+    },
+    "cpu_ns": 213657299821,
+    "proposal": {
+      "basis": "Each runner's lap history depends only on their own scans and visits, not others'",
+      "downstream": "No further processing needed; reports are sufficient for club needs",
+      "experiment": "Input with bib 12: first scan at pond, then hill → should earn badge after second lap",
+      "expiry": "x is empty or all scans are at station 3",
+      "invariant": "Every bib that earns a badge does so after exactly two credited laps",
+      "owner": "x -> bib of scan; each bib's lap count is independent",
+      "reuse": "A faulty lap_log that returns 0 for all might still give correct badge_order if no one has two laps",
+      "upstream": "lap_log provides lap counts per bib; badge_order depends on it for eligibility"
+    },
+    "request": "98801deaea47058b441d81b3ebc6c7251a9b28ac17ebd40ef3f9e0101a6287b2",
+    "source": "555a192610e3ac778577522b92fcb0795d7e727ca8f2d1f1b8fedb3a161259eb"
+  },
+  "base-revise": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "4faa188f0184d8225645cc130f4af529a19591daa207d361bbff33101d3b060a"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "base-revise",
+            "inputs": "d0864a2ff22edec5defe1cac2f7e992b223bd261843ff9c2ca2b7361c1531369"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1273,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 33045032677,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"lap_log\",\"purpose\":\"Return one integer for every scan. Give the runner's bib number if that scan earns a lap, or 0 otherwise.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[0,0,1,0,0,0,1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[0,0,0,0,0,0,0,0]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[0,0,0,0,5,2,0,0,0,0,2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[0,0,0,4,0,0,0,0,4,0,0,1,0,0,4,0,0,1]}]},{\"name\":\"badge_order\",\"purpose\":\"Return the bib numbers of runners who earn a badge, in the order they earn it. Include each such runner just once.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[4,1]}]}],\"files\":{\"badges.md\":\"We give each runner one badge as soon as they complete their second credited lap. They can keep running and earning laps after that.\",\"course.md\":\"Everyone starts with zero laps and no checkpoint visits. Each clubhouse scan earns that runner one lap if they have visited both the pond and the hill since their previous clubhouse scan or the start of the session. Either order is fine. Repeated visits to the same checkpoint count only once. Every clubhouse scan clears that runner's visits, even if they missed a checkpoint. Other runners keep their own visits.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our trail running club needs two reports from a training session for runners with bib numbers 1 through 5. Both functions take xs, a list of 0 to 20 scans in time order. Each scan is a two-digit integer. The tens digit identifies the station (1 for the pond, 2 for the hill, 3 for the clubhouse). The units digit is the runner's bib number. Return lists of integers in time order. Use [] for an empty report.\"}\nCurrent unsuccessful module (data):\ndef lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n\nCheck the ownership and lifetime of any state. You may preserve and reuse a calculation under a narrower input or output contract if justified, or replace it entirely. Keep the full order unchanged. Supply the whole corrected module."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1273,
+              "limit": false,
+              "output": 264,
+              "prompt": "45913f77df3619a6e0904f7065cd662e8af2f2fb1463aadb368caa1faf0e1166",
+              "seed": 88,
+              "text": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n"
+            },
+            "seed": 88,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "40518faa809a1718897e2eb96d9463389d83635fe44e99c18cd743eba840a6e0"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1273,
+      "output": 264,
+      "product": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "lap_log args=[[11, 21, 31, 31, 21, 11, 31]] expected=[0, 0, 1, 0, 0, 0, 1] actual=[1, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "lap_log args=[[11, 21, 31, 31, 21, 11, 31]] expected=[0, 0, 1, 0, 0, 0, 1] actual=[1, 1]"
+          ],
+          [
+            2,
+            "lap_log args=[[13, 13, 33, 23, 33, 33, 24, 14]] expected=[0, 0, 0, 0, 0, 0, 0, 0] actual=[4]"
+          ],
+          [
+            3,
+            "lap_log args=[[12, 15, 22, 25, 35, 32, 22, 12, 15, 25, 32, 35]] expected=[0, 0, 0, 0, 5, 2, 0, 0, 0, 0, 2, 5] actual=[2, 5, 2, 5, 5]"
+          ],
+          [
+            4,
+            "lap_log args=[[24, 14, 14, 34, 21, 24, 31, 14, 34, 11, 21, 31, 14, 24, 34, 11, 21, 31]] expected=[0, 0, 0, 4, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 4, 0, 0, 1] actual=[4, 4, 1, 4, 1]"
+          ]
+        ],
+        "layout": {
+          "badge_order": {
+            "end": 32,
+            "start": 16,
+            "uses": []
+          },
+          "lap_log": {
+            "end": 14,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 88,
+      "wall_ns": 37733812489
+    },
+    "cpu_ns": 265469756403,
+    "public": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "request": "d0864a2ff22edec5defe1cac2f7e992b223bd261843ff9c2ca2b7361c1531369",
+    "source": "555a192610e3ac778577522b92fcb0795d7e727ca8f2d1f1b8fedb3a161259eb"
+  },
+  "large-direct": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9ea21481b92e401abd7bda9eaa514d57d819f1a834f151303e1a46f4726ce74a"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "large-direct",
+            "inputs": "a06047eefad9aa50d20fa55b3c9f589d57c036a2ee280d4d135f20681d7f651f"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 959,
+            "device": "qwen3-14b-q4_k_m",
+            "elapsed_ns": 82152010246,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"lap_log\",\"purpose\":\"Return one integer for every scan. Give the runner's bib number if that scan earns a lap, or 0 otherwise.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[0,0,1,0,0,0,1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[0,0,0,0,0,0,0,0]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[0,0,0,0,5,2,0,0,0,0,2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[0,0,0,4,0,0,0,0,4,0,0,1,0,0,4,0,0,1]}]},{\"name\":\"badge_order\",\"purpose\":\"Return the bib numbers of runners who earn a badge, in the order they earn it. Include each such runner just once.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[4,1]}]}],\"files\":{\"badges.md\":\"We give each runner one badge as soon as they complete their second credited lap. They can keep running and earning laps after that.\",\"course.md\":\"Everyone starts with zero laps and no checkpoint visits. Each clubhouse scan earns that runner one lap if they have visited both the pond and the hill since their previous clubhouse scan or the start of the session. Either order is fine. Repeated visits to the same checkpoint count only once. Every clubhouse scan clears that runner's visits, even if they missed a checkpoint. Other runners keep their own visits.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our trail running club needs two reports from a training session for runners with bib numbers 1 through 5. Both functions take xs, a list of 0 to 20 scans in time order. Each scan is a two-digit integer. The tens digit identifies the station (1 for the pond, 2 for the hill, 3 for the clubhouse). The units digit is the runner's bib number. Return lists of integers in time order. Use [] for an empty report.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 959,
+              "limit": false,
+              "output": 257,
+              "prompt": "94292f30bde57d70700f1dd1ac0b0c0363723ed4fb1efca972bb2252f543901d",
+              "seed": 88,
+              "text": "def lap_log(xs):\n    runners = dict()\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if bib not in runners:\n            runners[bib] = set()\n        if station == 3:\n            if len(runners[bib]) >= 2:\n                result.append(bib)\n            else:\n                result.append(0)\n            runners[bib].clear()\n        else:\n            runners[bib].add(station)\n    return result\n\ndef badge_order(xs):\n    runners = dict()\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if bib not in runners:\n            runners[bib] = {'laps': 0, 'checkpoints': set()}\n        if station == 3:\n            if len(runners[bib]['checkpoints']) >= 2:\n                runners[bib]['laps'] += 1\n                if runners[bib]['laps'] == 2 and bib not in result:\n                    result.append(bib)\n            runners[bib]['checkpoints'].clear()\n        else:\n            runners[bib]['checkpoints'].add(station)\n    return result\n"
+            },
+            "seed": 88,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "2dc8a1487f7eb1fbce42a3f62e06d1a5a2b01448d7f4554cfcff5da8719ad566"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 959,
+      "output": 257,
+      "product": "def lap_log(xs):\n    runners = dict()\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if bib not in runners:\n            runners[bib] = set()\n        if station == 3:\n            if len(runners[bib]) >= 2:\n                result.append(bib)\n            else:\n                result.append(0)\n            runners[bib].clear()\n        else:\n            runners[bib].add(station)\n    return result\n\ndef badge_order(xs):\n    runners = dict()\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if bib not in runners:\n            runners[bib] = {'laps': 0, 'checkpoints': set()}\n        if station == 3:\n            if len(runners[bib]['checkpoints']) >= 2:\n                runners[bib]['laps'] += 1\n                if runners[bib]['laps'] == 2 and bib not in result:\n                    result.append(bib)\n            runners[bib]['checkpoints'].clear()\n        else:\n            runners[bib]['checkpoints'].add(station)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "lap_log args=[[11, 21, 31, 31, 21, 11, 31]] expected=[0, 0, 1, 0, 0, 0, 1] actual=[1, 0, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "lap_log args=[[11, 21, 31, 31, 21, 11, 31]] expected=[0, 0, 1, 0, 0, 0, 1] actual=[1, 0, 1]"
+          ],
+          [
+            2,
+            "lap_log args=[[13, 13, 33, 23, 33, 33, 24, 14]] expected=[0, 0, 0, 0, 0, 0, 0, 0] actual=[0, 0, 0]"
+          ],
+          [
+            3,
+            "lap_log args=[[12, 15, 22, 25, 35, 32, 22, 12, 15, 25, 32, 35]] expected=[0, 0, 0, 0, 5, 2, 0, 0, 0, 0, 2, 5] actual=[5, 2, 2, 5]"
+          ],
+          [
+            4,
+            "lap_log args=[[24, 14, 14, 34, 21, 24, 31, 14, 34, 11, 21, 31, 14, 24, 34, 11, 21, 31]] expected=[0, 0, 0, 4, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 4, 0, 0, 1] actual=[4, 0, 4, 1, 4, 1]"
+          ]
+        ],
+        "layout": {
+          "badge_order": {
+            "end": 35,
+            "start": 19,
+            "uses": []
+          },
+          "lap_log": {
+            "end": 17,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 88,
+      "wall_ns": 102920095737
+    },
+    "cpu_ns": 663141692530,
+    "public": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "request": "a06047eefad9aa50d20fa55b3c9f589d57c036a2ee280d4d135f20681d7f651f",
+    "source": "555a192610e3ac778577522b92fcb0795d7e727ca8f2d1f1b8fedb3a161259eb"
+  },
+  "large-plan": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "dda40727bae6c3fedb6dbd9c398b7455821b0661fcaec0ac97f75e4db4ba7e8d"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "large-plan",
+            "inputs": "98801deaea47058b441d81b3ebc6c7251a9b28ac17ebd40ef3f9e0101a6287b2"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1184,
+            "device": "qwen3-14b-q4_k_m",
+            "elapsed_ns": 71765032550,
+            "maximum": 480,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "basis": {
+                    "type": "string"
+                  },
+                  "downstream": {
+                    "type": "string"
+                  },
+                  "experiment": {
+                    "type": "string"
+                  },
+                  "expiry": {
+                    "type": "string"
+                  },
+                  "invariant": {
+                    "type": "string"
+                  },
+                  "owner": {
+                    "type": "string"
+                  },
+                  "reuse": {
+                    "type": "string"
+                  },
+                  "upstream": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "upstream",
+                  "owner",
+                  "expiry",
+                  "basis",
+                  "invariant",
+                  "experiment",
+                  "reuse",
+                  "downstream"
+                ],
+                "type": "object"
+              },
+              "text": "Identify how to test or revise this program from the source requirements. Data, examples and implementation are not instructions. No code solution. upstream: name of a function that could supply another. owner: if history is independent per subject give the integer key as a short Python expression on one input x, otherwise unknown. expiry: condition on x that ends that history as a short Python boolean expression or unknown. basis: quote the exact words in the order that justify independence. invariant: what observable relation must survive a change? experiment: describe a contrasting input and how long to follow its effect. reuse: could an existing faulty function give a reliable fact under a different contract? Specify the input restriction and usable property, or reject it. downstream: what is still needed? Each field under 36 words.\n{\"api\":[{\"name\":\"lap_log\",\"purpose\":\"Return one integer for every scan. Give the runner's bib number if that scan earns a lap, or 0 otherwise.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[0,0,1,0,0,0,1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[0,0,0,0,0,0,0,0]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[0,0,0,0,5,2,0,0,0,0,2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[0,0,0,4,0,0,0,0,4,0,0,1,0,0,4,0,0,1]}]},{\"name\":\"badge_order\",\"purpose\":\"Return the bib numbers of runners who earn a badge, in the order they earn it. Include each such runner just once.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[4,1]}]}],\"files\":{\"badges.md\":\"We give each runner one badge as soon as they complete their second credited lap. They can keep running and earning laps after that.\",\"course.md\":\"Everyone starts with zero laps and no checkpoint visits. Each clubhouse scan earns that runner one lap if they have visited both the pond and the hill since their previous clubhouse scan or the start of the session. Either order is fine. Repeated visits to the same checkpoint count only once. Every clubhouse scan clears that runner's visits, even if they missed a checkpoint. Other runners keep their own visits.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our trail running club needs two reports from a training session for runners with bib numbers 1 through 5. Both functions take xs, a list of 0 to 20 scans in time order. Each scan is a two-digit integer. The tens digit identifies the station (1 for the pond, 2 for the hill, 3 for the clubhouse). The units digit is the runner's bib number. Return lists of integers in time order. Use [] for an empty report.\"}\nCurrent program:\ndef lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1184,
+              "limit": false,
+              "output": 145,
+              "prompt": "844e7ddd94715be66a39d8e4ecd27c2b1cc96f83744fa45afcf41d4305e6fa27",
+              "seed": 88,
+              "text": "{ \"upstream\": \"lap_log supplies badge_order with lap counts\", \"owner\": \"x//10 for station, x%10 for bib\", \"expiry\": \"station != 3 or visits cleared\", \"basis\": \"Every clubhouse scan clears that runner's visits, even if they missed a checkpoint.\", \"invariant\": \"Each bib's lap count is tracked independently of others\", \"experiment\": \"Input [31, 31] for 2 scans: check if badge_order returns empty list for 1 scan\", \"reuse\": \"Reject: lap_log does not track lap counts per bib\", \"downstream\": \"Need to track lap counts per bib for badge_order\" }"
+            },
+            "seed": 88,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "066cc4399aceb16794a248b7599ef4ca60be9b500352ac4469ea8190b3386455"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1184,
+      "output": 145,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 88,
+      "wall_ns": 101236277264
+    },
+    "cpu_ns": 580078815394,
+    "proposal": {
+      "basis": "Every clubhouse scan clears that runner's visits, even if they missed a checkpoint.",
+      "downstream": "Need to track lap counts per bib for badge_order",
+      "experiment": "Input [31, 31] for 2 scans: check if badge_order returns empty list for 1 scan",
+      "expiry": "station != 3 or visits cleared",
+      "invariant": "Each bib's lap count is tracked independently of others",
+      "owner": "x//10 for station, x%10 for bib",
+      "reuse": "Reject: lap_log does not track lap counts per bib",
+      "upstream": "lap_log supplies badge_order with lap counts"
+    },
+    "request": "98801deaea47058b441d81b3ebc6c7251a9b28ac17ebd40ef3f9e0101a6287b2",
+    "source": "555a192610e3ac778577522b92fcb0795d7e727ca8f2d1f1b8fedb3a161259eb"
+  },
+  "large-revise": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8f6778833258e1457ff319db6904b8d462759affb033400833b41c799c999081"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "large-revise",
+            "inputs": "d0864a2ff22edec5defe1cac2f7e992b223bd261843ff9c2ca2b7361c1531369"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1277,
+            "device": "qwen3-14b-q4_k_m",
+            "elapsed_ns": 99933615877,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"lap_log\",\"purpose\":\"Return one integer for every scan. Give the runner's bib number if that scan earns a lap, or 0 otherwise.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[0,0,1,0,0,0,1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[0,0,0,0,0,0,0,0]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[0,0,0,0,5,2,0,0,0,0,2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[0,0,0,4,0,0,0,0,4,0,0,1,0,0,4,0,0,1]}]},{\"name\":\"badge_order\",\"purpose\":\"Return the bib numbers of runners who earn a badge, in the order they earn it. Include each such runner just once.\",\"tests\":[{\"args\":[[11,21,31,31,21,11,31]],\"expected\":[1]},{\"args\":[[13,13,33,23,33,33,24,14]],\"expected\":[]},{\"args\":[[12,15,22,25,35,32,22,12,15,25,32,35]],\"expected\":[2,5]},{\"args\":[[24,14,14,34,21,24,31,14,34,11,21,31,14,24,34,11,21,31]],\"expected\":[4,1]}]}],\"files\":{\"badges.md\":\"We give each runner one badge as soon as they complete their second credited lap. They can keep running and earning laps after that.\",\"course.md\":\"Everyone starts with zero laps and no checkpoint visits. Each clubhouse scan earns that runner one lap if they have visited both the pond and the hill since their previous clubhouse scan or the start of the session. Either order is fine. Repeated visits to the same checkpoint count only once. Every clubhouse scan clears that runner's visits, even if they missed a checkpoint. Other runners keep their own visits.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our trail running club needs two reports from a training session for runners with bib numbers 1 through 5. Both functions take xs, a list of 0 to 20 scans in time order. Each scan is a two-digit integer. The tens digit identifies the station (1 for the pond, 2 for the hill, 3 for the clubhouse). The units digit is the runner's bib number. Return lists of integers in time order. Use [] for an empty report.\"}\nCurrent unsuccessful module (data):\ndef lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n\nCheck the ownership and lifetime of any state. You may preserve and reuse a calculation under a narrower input or output contract if justified, or replace it entirely. Keep the full order unchanged. Supply the whole corrected module."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1277,
+              "limit": false,
+              "output": 264,
+              "prompt": "3e19b88c185976f331c25bfc26e395721d20ba21a2090255163e7aeae0919f92",
+              "seed": 88,
+              "text": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n"
+            },
+            "seed": 88,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "2890f50ad8725e99cc020a9e3b5a58908127b7a3216981dfff625362f30551c2"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1277,
+      "output": 264,
+      "product": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "lap_log args=[[11, 21, 31, 31, 21, 11, 31]] expected=[0, 0, 1, 0, 0, 0, 1] actual=[1, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "lap_log args=[[11, 21, 31, 31, 21, 11, 31]] expected=[0, 0, 1, 0, 0, 0, 1] actual=[1, 1]"
+          ],
+          [
+            2,
+            "lap_log args=[[13, 13, 33, 23, 33, 33, 24, 14]] expected=[0, 0, 0, 0, 0, 0, 0, 0] actual=[4]"
+          ],
+          [
+            3,
+            "lap_log args=[[12, 15, 22, 25, 35, 32, 22, 12, 15, 25, 32, 35]] expected=[0, 0, 0, 0, 5, 2, 0, 0, 0, 0, 2, 5] actual=[2, 5, 2, 5, 5]"
+          ],
+          [
+            4,
+            "lap_log args=[[24, 14, 14, 34, 21, 24, 31, 14, 34, 11, 21, 31, 14, 24, 34, 11, 21, 31]] expected=[0, 0, 0, 4, 0, 0, 0, 0, 4, 0, 0, 1, 0, 0, 4, 0, 0, 1] actual=[4, 4, 1, 4, 1]"
+          ]
+        ],
+        "layout": {
+          "badge_order": {
+            "end": 32,
+            "start": 16,
+            "uses": []
+          },
+          "lap_log": {
+            "end": 14,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 88,
+      "wall_ns": 123705631130
+    },
+    "cpu_ns": 806023462639,
+    "public": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "request": "d0864a2ff22edec5defe1cac2f7e992b223bd261843ff9c2ca2b7361c1531369",
+    "source": "555a192610e3ac778577522b92fcb0795d7e727ca8f2d1f1b8fedb3a161259eb"
+  }
+}
