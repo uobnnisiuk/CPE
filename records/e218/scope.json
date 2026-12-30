@@ -1,0 +1,769 @@
+{
+  "a": {
+    "source": "b082168a9e66fa4e5b7805a101b277831a19245ba9c43b78a0acfa50651e1f9f",
+    "variants": {
+      "000": {
+        "public": [
+          5,
+          6
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond: 1, hill: 2\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:  # clubhouse\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib if bib != 0 else 0)\n                visits[1] = set()\n                visits[2] = set()\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = 0\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        size = len(part_1(entries))\n        entries.append(scan)\n        now = part_1(entries)\n        out.append(now[-1] if len(now) > size else 0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                visits[1] = set()\n                visits[2] = set()\n    for bib in sorted(lap_count.keys()):\n        if lap_count[bib] >= 2:\n            if bib not in result:\n                result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        ]
+      },
+      "001": {
+        "public": [
+          5,
+          6,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond: 1, hill: 2\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:  # clubhouse\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib if bib != 0 else 0)\n                visits[1] = set()\n                visits[2] = set()\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = 0\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        size = len(part_1(entries))\n        entries.append(scan)\n        now = part_1(entries)\n        out.append(now[-1] if len(now) > size else 0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    result = []\n    for bib in lap_log(xs):\n        if not bib: continue\n        lap_count[bib] = lap_count.get(bib, 0) + 1\n        if lap_count[bib] == 2 and bib not in result:\n            result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        ]
+      },
+      "010": {
+        "public": [
+          1,
+          2,
+          5,
+          6
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond: 1, hill: 2\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:  # clubhouse\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib if bib != 0 else 0)\n                visits[1] = set()\n                visits[2] = set()\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = 0\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        if scan // 10 == 3:\n            out.append(bib if part_1(entries) else 0)\n            windows[key] = []\n        else:\n            entries.append(scan)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                visits[1] = set()\n                visits[2] = set()\n    for bib in sorted(lap_count.keys()):\n        if lap_count[bib] >= 2:\n            if bib not in result:\n                result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "011": {
+        "public": [
+          1,
+          2,
+          5,
+          6,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond: 1, hill: 2\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:  # clubhouse\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib if bib != 0 else 0)\n                visits[1] = set()\n                visits[2] = set()\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = 0\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        if scan // 10 == 3:\n            out.append(bib if part_1(entries) else 0)\n            windows[key] = []\n        else:\n            entries.append(scan)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    result = []\n    for bib in lap_log(xs):\n        if not bib: continue\n        lap_count[bib] = lap_count.get(bib, 0) + 1\n        if lap_count[bib] == 2 and bib not in result:\n            result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "100": {
+        "public": [
+          5,
+          6
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond: 1, hill: 2\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:  # clubhouse\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib if bib != 0 else 0)\n                visits[1] = set()\n                visits[2] = set()\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = bib\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        size = len(part_1(entries))\n        entries.append(scan)\n        now = part_1(entries)\n        out.append(now[-1] if len(now) > size else 0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                visits[1] = set()\n                visits[2] = set()\n    for bib in sorted(lap_count.keys()):\n        if lap_count[bib] >= 2:\n            if bib not in result:\n                result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        ]
+      },
+      "101": {
+        "public": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond: 1, hill: 2\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:  # clubhouse\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib if bib != 0 else 0)\n                visits[1] = set()\n                visits[2] = set()\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = bib\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        size = len(part_1(entries))\n        entries.append(scan)\n        now = part_1(entries)\n        out.append(now[-1] if len(now) > size else 0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    result = []\n    for bib in lap_log(xs):\n        if not bib: continue\n        lap_count[bib] = lap_count.get(bib, 0) + 1\n        if lap_count[bib] == 2 and bib not in result:\n            result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        ]
+      },
+      "110": {
+        "public": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond: 1, hill: 2\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:  # clubhouse\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib if bib != 0 else 0)\n                visits[1] = set()\n                visits[2] = set()\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = bib\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        if scan // 10 == 3:\n            out.append(bib if part_1(entries) else 0)\n            windows[key] = []\n        else:\n            entries.append(scan)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                visits[1] = set()\n                visits[2] = set()\n    for bib in sorted(lap_count.keys()):\n        if lap_count[bib] >= 2:\n            if bib not in result:\n                result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "111": {
+        "public": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond: 1, hill: 2\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:  # clubhouse\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib if bib != 0 else 0)\n                visits[1] = set()\n                visits[2] = set()\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = bib\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        if scan // 10 == 3:\n            out.append(bib if part_1(entries) else 0)\n            windows[key] = []\n        else:\n            entries.append(scan)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    result = []\n    for bib in lap_log(xs):\n        if not bib: continue\n        lap_count[bib] = lap_count.get(bib, 0) + 1\n        if lap_count[bib] == 2 and bib not in result:\n            result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "witness": {
+      "after": 1,
+      "changed": 16,
+      "compared": 72,
+      "delay": 5,
+      "expected": [
+        1
+      ],
+      "extra": 22,
+      "modified": [
+        11,
+        22,
+        21,
+        31,
+        31,
+        21,
+        11,
+        31
+      ],
+      "original": [
+        11,
+        21,
+        31,
+        31,
+        21,
+        11,
+        31
+      ],
+      "pairs": [
+        [
+          [],
+          []
+        ],
+        [
+          [],
+          []
+        ],
+        [
+          [],
+          []
+        ],
+        [
+          [],
+          []
+        ],
+        [
+          [],
+          []
+        ],
+        [
+          [
+            1
+          ],
+          []
+        ],
+        [
+          [
+            1
+          ],
+          []
+        ]
+      ]
+    }
+  },
+  "b": {
+    "source": "555a192610e3ac778577522b92fcb0795d7e727ca8f2d1f1b8fedb3a161259eb",
+    "variants": {
+      "000": {
+        "public": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = 0\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        size = len(part_1(entries))\n        entries.append(scan)\n        now = part_1(entries)\n        out.append(now[-1] if len(now) > size else 0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        ]
+      },
+      "001": {
+        "public": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = 0\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        size = len(part_1(entries))\n        entries.append(scan)\n        now = part_1(entries)\n        out.append(now[-1] if len(now) > size else 0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    result = []\n    for bib in lap_log(xs):\n        if not bib: continue\n        lap_count[bib] = lap_count.get(bib, 0) + 1\n        if lap_count[bib] == 2 and bib not in result:\n            result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        ]
+      },
+      "010": {
+        "public": [
+          1,
+          2,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = 0\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        if scan // 10 == 3:\n            out.append(bib if part_1(entries) else 0)\n            windows[key] = []\n        else:\n            entries.append(scan)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "011": {
+        "public": [
+          1,
+          2,
+          5,
+          6,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = 0\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        if scan // 10 == 3:\n            out.append(bib if part_1(entries) else 0)\n            windows[key] = []\n        else:\n            entries.append(scan)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    result = []\n    for bib in lap_log(xs):\n        if not bib: continue\n        lap_count[bib] = lap_count.get(bib, 0) + 1\n        if lap_count[bib] == 2 and bib not in result:\n            result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "100": {
+        "public": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = bib\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        size = len(part_1(entries))\n        entries.append(scan)\n        now = part_1(entries)\n        out.append(now[-1] if len(now) > size else 0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        ]
+      },
+      "101": {
+        "public": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = bib\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        size = len(part_1(entries))\n        entries.append(scan)\n        now = part_1(entries)\n        out.append(now[-1] if len(now) > size else 0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    result = []\n    for bib in lap_log(xs):\n        if not bib: continue\n        lap_count[bib] = lap_count.get(bib, 0) + 1\n        if lap_count[bib] == 2 and bib not in result:\n            result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          }
+        ]
+      },
+      "110": {
+        "public": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = bib\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        if scan // 10 == 3:\n            out.append(bib if part_1(entries) else 0)\n            windows[key] = []\n        else:\n            entries.append(scan)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "badge_order": [],
+            "lap_log": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "111": {
+        "public": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    windows = {}\n    out = []\n    for scan in xs:\n        bib = scan % 10\n        key = bib\n        if key not in windows:\n            windows[key] = []\n        entries = windows[key]\n        if scan // 10 == 3:\n            out.append(bib if part_1(entries) else 0)\n            windows[key] = []\n        else:\n            entries.append(scan)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    result = []\n    for bib in lap_log(xs):\n        if not bib: continue\n        lap_count[bib] = lap_count.get(bib, 0) + 1\n        if lap_count[bib] == 2 and bib not in result:\n            result.append(bib)\n    return result\n",
+        "witness": [
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "badge_order": [
+              1
+            ],
+            "lap_log": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "witness": {
+      "after": 1,
+      "changed": 8,
+      "compared": 72,
+      "delay": 5,
+      "expected": [
+        1
+      ],
+      "extra": 32,
+      "modified": [
+        11,
+        32,
+        21,
+        31,
+        31,
+        21,
+        11,
+        31
+      ],
+      "original": [
+        11,
+        21,
+        31,
+        31,
+        21,
+        11,
+        31
+      ],
+      "pairs": [
+        [
+          [],
+          []
+        ],
+        [
+          [],
+          []
+        ],
+        [
+          [],
+          []
+        ],
+        [
+          [],
+          []
+        ],
+        [
+          [],
+          []
+        ],
+        [
+          [
+            1
+          ],
+          []
+        ],
+        [
+          [
+            1
+          ],
+          []
+        ]
+      ]
+    }
+  }
+}
