@@ -216,6 +216,9 @@ def proposals(job,d,body,rule):
 
 def vary(job,d,edit,rule,product,measure):
     """Compare complete outcomes. The projected relation is a hypothesis only."""
+    # Only attribute a change to rewiring when the old consumer is independent.
+    if d["trace"]["calls"][job["target"]]["uses"]:
+        return
     old = d["text"]
     if edit["mode"]!="segment" or rule.get("rank",1)<2 or rule["drop"]!=edit["default"]:
         return
@@ -240,11 +243,11 @@ def vary(job,d,edit,rule,product,measure):
         # suffix that leads to a real downstream report on the original input.
         other = xs[:1]+foreign[:1]+xs[1:]
         current = measure(old,name,xs)
-        if current!=row["needed"]:
+        if version(current)!=version(row["needed"]):
             continue
         contrast = measure(old,name,other)
         replacement = measure(product,name,other)
-        if type(contrast) is list and type(replacement) is list:
+        if all(type(v) is list and all(type(x) is int for x in v) for v in (contrast,replacement)):
             return dict(xs=xs,altered=other,original=current,observed=contrast,proposal=replacement,
                         conflict=contrast!=current and replacement==current)
 
@@ -301,7 +304,7 @@ def try_scope(order,d,prior,put,observe,integrate):
     rank = occurrence(job["examples"])
     redirect = bool(rank and prior!=name and info["tests"])
     ref = put("scope-test",dict(base=d["number"],prior=prior,measurements=refs,
-              product=version(body) if body else None,redirect=redirect,rank=rank,**info),
+              product=version(body) if body else None,fallback_target=name if redirect else None,rank=rank,**info),
               d["candidate"],d["sources"][name],*refs)
     if body:
         proposal = integrate(body,"salvage",parent=ref)
