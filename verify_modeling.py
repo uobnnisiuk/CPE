@@ -559,9 +559,11 @@ def check(era, private=None):
         if era=="e220":
             scripts = dict(capacity=["study_impact215.py",destination,"--reapply"],
                            projection=["cross_project220.py","check",destination],
+                           short=["cross_project220.py","check-short",destination],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["projection-score"] = ["cross_project220.py","assess",destination,private]
+                scripts["short-score"] = ["cross_project220.py","assess-short",destination,private]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e218":

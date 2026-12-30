@@ -88,10 +88,12 @@ def evaluate(o,idea,book):
                 improved=bool(candidate["units"] and set(after)>set(before)))
 
 
-def collect(root,folder,archive=None):
+def collect(root,folder,archive=None,*,brief=False):
     result = {}
     for n,q,kind in [(218,"q1","test"),(206,"q2","test"),(220,"q1","test"),
                      (220,"q1","base"),(220,"q1","large")]:
+        if brief and kind!="test":
+            continue
         name = str(n)+"-"+kind
         path = folder/name
         rec = archive[name] if archive else decode(read(path)) if path.is_file() else None
@@ -99,8 +101,10 @@ def collect(root,folder,archive=None):
         o,_,calls = receipts(source,"baseunita",q)
         probe = kind=="test"
         msg = question(o) if probe else calls[0]["message"]
+        if brief:
+            msg = dict(msg,text="Limit state and expiry to at most 12 words each. For basis copy exactly one short sentence. No extra prose.\n"+msg["text"])
         start = cpu()
-        r = trial(encode(o),name,(msg,88),rec and rec["call"],maximum=380 if probe else 1600,
+        r = trial(encode(o),name,(msg,88),rec and rec["call"],maximum=640 if brief else 380 if probe else 1600,
                   arm="largeunit" if kind=="large" else "baseunit",record_unusable=True,
                   assemble=(lambda _: "") if probe else None)
         row = dict(call=r,cpu_ns=rec["cpu_ns"] if rec else cpu()-start)
@@ -142,10 +146,13 @@ def grade(rows,private):
 if __name__=="__main__":
     mode,directory,*args = sys.argv[1:]
     folder = Path(directory)
+    brief = mode.endswith("-short")
+    mode = mode.removesuffix("-short")
+    file = folder/("short.json" if brief else "projection.json")
     if mode=="run":
         folder.mkdir(exist_ok=True)
-        save_new(folder/"projection.json",encode(collect(Path(args[0]),folder)))
+        save_new(file,encode(collect(Path(args[0]),folder,brief=brief)))
     else:
         require(mode in ("check","assess"),"unknown operation")
-        rows = collect(folder,folder,decode(read(folder/"projection.json")))
+        rows = collect(folder,folder,decode(read(file)),brief=brief)
         sys.stdout.buffer.write(encode(rows if mode=="check" else grade(rows,Path(args[0]))))
