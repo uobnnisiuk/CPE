@@ -1,0 +1,207 @@
+{
+  "api": [
+    {
+      "name": "booked_counts",
+      "purpose": "Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.",
+      "tests": [
+        {
+          "args": [
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              -1
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              1,
+              2,
+              3,
+              0,
+              -1,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              1,
+              3,
+              -1,
+              1,
+              0,
+              2,
+              3,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            3,
+            2,
+            3,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              3,
+              1,
+              3,
+              2,
+              0,
+              1,
+              -3,
+              3,
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            1,
+            2,
+            2,
+            3,
+            2,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "full_starts",
+      "purpose": "For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.",
+      "tests": [
+        {
+          "args": [
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              -1
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              2,
+              3,
+              1,
+              2,
+              3,
+              0,
+              -1,
+              0
+            ]
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              1,
+              3,
+              -1,
+              1,
+              0,
+              2,
+              3,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            4,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              3,
+              1,
+              3,
+              2,
+              0,
+              1,
+              -3,
+              3,
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            5,
+            11
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "kiosk.md": "0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report."
+}
