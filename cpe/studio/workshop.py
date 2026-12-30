@@ -148,8 +148,9 @@ def run(cell, order, infer, dispatch, exercise):
                 keep = keep or bool(before-after)
                 if route in ("construct","isolateunit","tracepair","comparetrial","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput") and target:
                     keep = keep or not parts or bool(set(changed)-{target})
-            if route=="conditional":
-                keep = keep or not (style=="falsify" and after>before and changed==[target]
+            if route in ("reference","conditional"):
+                allowed = ("modeltest","informedtest") if route=="reference" else ("falsify",)
+                keep = keep or not (style in allowed and parts and after>before and changed==[target]
                                     and all(r["result"]!="unobserved" and
                                             (r["name"]!=target or r["result"]=="passed")
                                             for r in view["conditions"]))
@@ -297,14 +298,16 @@ def run(cell, order, infer, dispatch, exercise):
 
     # The treatment changes only the working message. The objective and tests stay fixed.
     style = getattr(cell, "style", None)
-    if style in ("guide", "prep"):
+    if style in ("guide", "prep", "informedtest", "informedunit"):
         from . import experience
-        card = experience.prepared(order)
+        card = (experience.prepared(order) if style in ("guide","prep")
+                else experience.verification(order))
         put("preparation", card)
         generate = infer
 
         def infer(node, role, message, maximum):
-            require(role=="L1" and node in ("draft","retry"), "outside preparation scope")
+            require(role=="L1" and (node in ("draft","retry") or
+                    (style=="informedtest" and node=="properties")), "outside preparation scope")
             return generate(node,role,experience.advise(card,message),maximum)
 
     integrate(prepare("draft","",independent=True), "direct")

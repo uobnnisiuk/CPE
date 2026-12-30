@@ -51,4 +51,4 @@ if __name__=="__main__":
         save_new(dest/"sessions.json",encode(collect(dest)))
     else:
         require(mode=="check","mode")
-        collect(dest.parent,decode(read(dest)))
+        sys.stdout.buffer.write(encode(collect(dest.parent,decode(read(dest)))))

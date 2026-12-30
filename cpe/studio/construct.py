@@ -571,6 +571,19 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         if choice:
             name,provider = choice
         packet,trial,summary = "",None,None
+        if (getattr(cell,"style",None) in ("modeltest","informedtest") and name
+                and not inspected and left>=2 and room()>=left
+                and reinvest.fits(cell,[900,1600],len(next(a["tests"] for a in order["api"]
+                                                          if a["name"]==name))+left)):
+            from . import reference
+            inspected = True
+            adopted,packet,trial = reference.calibrate(order,d,name,put,infer,observe,integrate)
+            left -= 1
+            if adopted:
+                stalled = 0
+                continue
+            if not reinvest.fits(cell,[1600],1):
+                return "reserve"
         if falsify and not probed and name and room()>left and reinvest.fits(cell,[1600],12+room()):
             from . import retention
             result = retention.investigate(order,d,name,put,observe,integrate)
