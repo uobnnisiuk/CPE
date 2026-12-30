@@ -13,17 +13,22 @@ def collect(folder, archive=None):
     o = decode(raw)
     a = o["api"][0]
     question = reference.question(o, a["name"])
+    if archive is not None:
+        require(type(archive) is dict and len(archive)==6,"incomplete comparison")
     results = {}
     for size, seed in (("base",71), ("base",83), ("large",71)):
         for arm in ("AB" if seed==71 else "BA"):
             label = size+str(seed)+arm
             path = folder/label
-            old = archive[label] if archive else decode(read(path)) if path.exists() else None
+            old = None
+            if archive is not None or path.exists():
+                old = archive[label] if archive is not None else decode(read(path))
+                require(type(old) is dict and type(old.get("call")) is dict,"missing recording")
             advice = experience.verification(o) if arm=="B" else None
             msg = experience.advise(advice,question)
             start = cpu()
             # A standalone oracle does not implement the whole product.
-            call = trial(raw,label,(msg,seed),old and old["call"],arm=size+"unit",
+            call = trial(raw,label,(msg,seed),old["call"] if old is not None else None,arm=size+"unit",
                          maximum=900,assemble=lambda _: "")
             reply, = [e["details"]["response"]["text"] for e in call["events"] if e["event"]=="Inference"]
             spec = msg["start"]+reply
@@ -39,7 +44,7 @@ def collect(folder, archive=None):
                 print(label,call["input"],call["output"],call["wall_ns"],
                       sum(x["match"] for x in checks),flush=True)
             results[label] = row
-    require(archive is None or results==archive,"diagnostic drift")
+    require(archive is None or encode(results)==encode(archive),"diagnostic drift")
     return results
 
 
@@ -51,4 +56,6 @@ if __name__=="__main__":
         save_new(dest/"sessions.json",encode(collect(dest)))
     else:
         require(mode=="check","mode")
-        sys.stdout.buffer.write(encode(collect(dest.parent,decode(read(dest)))))
+        archive = decode(read(dest))
+        require(type(archive) is dict,"invalid archive")
+        sys.stdout.buffer.write(encode(collect(dest.parent,archive)))

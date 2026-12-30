@@ -1,0 +1,1183 @@
+{
+  "base71A": {
+    "advice": null,
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d046719c43a03cf6d08f06b2794e7b31de783d5ceb315f1ee3246f27fd97eeef"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "base71A",
+            "inputs": "01b15f143062a188272fa57bbc2b2b26395a661f1c2199ead30268c31b04a5ee"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 489,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 28316188150,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def booked_counts(xs):\n",
+              "text": "Build an independent executable reference for testing booked_counts. From the requirements alone derive a checkable property. State it in a short # comment inside the function. Compute the exact expected return value of booked_counts for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"booked_counts\",\"purpose\":\"Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.\"},{\"name\":\"full_starts\",\"purpose\":\"For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.\"}],\"files\":{\"kiosk.md\":\"0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 489,
+              "limit": false,
+              "output": 404,
+              "prompt": "9527fd005d7e6af886d9b4ca41fae21e97eb375ccf511320a7a389e8451bd463",
+              "seed": 71,
+              "text": "    # Returns a list of integers, one per minute, representing the number of booked booths at the start of each minute (after action)\n    # Exact expected return: for each minute i, count how many booths are booked at that minute (after processing xs[i])\n    # Initial state: all booths free; each action updates only one booth's booking time (max 5 minutes total)\n    # Booking: positive n (1-3) books booth n for 3 minutes (including this one), extends existing if already booked up to 5 total\n    # Release: negative n (-1,-2,-3) releases booth n immediately; no effect if free\n    # Each minute's action is processed in order; state is updated per minute\n    \n    # Initialize three booth times (0 = free, positive = minutes remaining)\n    booth_time = [0, 0, 0]\n    result = []\n    \n    for action in xs:\n        # Apply action to the corresponding booth\n        if action > 0:\n            # Book booth 'action' (1,2,3) for 3 minutes, but extend existing time up to total 5\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            # New time is min(current_time + 3, 5)\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action < 0:\n            # Release booth 'abs(action)' immediately\n            booth_idx = abs(action) - 1\n            if booth_time[booth_idx] > 0:\n                booth_time[booth_idx] = 0\n        \n        # At the end of this minute, count how many booths are booked (time > 0)\n        booked_count = sum(1 for t in booth_time if t > 0)\n        result.append(booked_count)\n    \n    return result\n"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "cc71fec464a72090d1db99a8d68a2eb9e302989d456da12982cce7054a5cc581"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 489,
+      "output": 404,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "wall_ns": 35713235932
+    },
+    "checks": [
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            2,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            1,
+            2,
+            3,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      }
+    ],
+    "cpu_ns": 233620727414,
+    "order": "ba7d59550981dd1cdbd82467d9355d5fabd6f304b03def694ad2b78cf7d6a32b",
+    "spec": "def booked_counts(xs):\n    # Returns a list of integers, one per minute, representing the number of booked booths at the start of each minute (after action)\n    # Exact expected return: for each minute i, count how many booths are booked at that minute (after processing xs[i])\n    # Initial state: all booths free; each action updates only one booth's booking time (max 5 minutes total)\n    # Booking: positive n (1-3) books booth n for 3 minutes (including this one), extends existing if already booked up to 5 total\n    # Release: negative n (-1,-2,-3) releases booth n immediately; no effect if free\n    # Each minute's action is processed in order; state is updated per minute\n    \n    # Initialize three booth times (0 = free, positive = minutes remaining)\n    booth_time = [0, 0, 0]\n    result = []\n    \n    for action in xs:\n        # Apply action to the corresponding booth\n        if action > 0:\n            # Book booth 'action' (1,2,3) for 3 minutes, but extend existing time up to total 5\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            # New time is min(current_time + 3, 5)\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action < 0:\n            # Release booth 'abs(action)' immediately\n            booth_idx = abs(action) - 1\n            if booth_time[booth_idx] > 0:\n                booth_time[booth_idx] = 0\n        \n        # At the end of this minute, count how many booths are booked (time > 0)\n        booked_count = sum(1 for t in booth_time if t > 0)\n        result.append(booked_count)\n    \n    return result\n"
+  },
+  "base71B": {
+    "advice": {
+      "advice": "General method, if applicable. Choose one observable property that could falsify the design. Work from the rules with a small independent model. Begin at the specified initial state. Retain what can affect future answers. For each event distinguish effects local to its target from changes that apply even without direct action. Derive the observation at the required instant. Interchanging identities is valid only if all relevant rules respect that symmetry. Compare legal traces and reduce a disagreement to a short failing sequence. Check the model too before blaming the product.",
+      "method": "reference-check/1",
+      "origin": [
+        "https://hypothesis.readthedocs.io/en/latest/stateful.html",
+        "https://hypothesis.readthedocs.io/en/latest/reference/api.html",
+        "https://lamport.azurewebsites.net/tla/tutorial/session11-2.html"
+      ],
+      "revision": "37506fd66f6eddbfed51b13f3a9405c19291d1d9aa94e47b3e061bfba9e50c02",
+      "scope": "library/dag/1"
+    },
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0a92ad0c384a6d30d61f58273b7ce04b8eb3f0c0c52d1fa9c1b894c460d64301"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "base71B",
+            "inputs": "11e84a48472927a357dd2252dbfc197a6484bc33742611521cb9f4e2b374247b"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 594,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 49148026141,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def booked_counts(xs):\n",
+              "text": "General method, if applicable. Choose one observable property that could falsify the design. Work from the rules with a small independent model. Begin at the specified initial state. Retain what can affect future answers. For each event distinguish effects local to its target from changes that apply even without direct action. Derive the observation at the required instant. Interchanging identities is valid only if all relevant rules respect that symmetry. Compare legal traces and reduce a disagreement to a short failing sequence. Check the model too before blaming the product.\nBuild an independent executable reference for testing booked_counts. From the requirements alone derive a checkable property. State it in a short # comment inside the function. Compute the exact expected return value of booked_counts for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"booked_counts\",\"purpose\":\"Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.\"},{\"name\":\"full_starts\",\"purpose\":\"For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.\"}],\"files\":{\"kiosk.md\":\"0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 594,
+              "limit": false,
+              "output": 704,
+              "prompt": "45f2013f9594abcfdc2ed6dfcc1d7eecd837e5d95124a7658e76b7fad7cc1008",
+              "seed": 71,
+              "text": "    # Property: At each minute, booked_counts[i] = number of minutes that booth was booked during minute i (including this one)\n    # Expected return: list of integers, one per minute in xs, representing total booked minutes at that minute (after action)\n    # Compute expected value: for each minute, track active bookings per booth; sum over booths for each minute\n    # Each action: +1 to the booth's current \"booked time\" (up to 5), or -1 to cancel if released\n    # But: booking is for 3 minutes (including this one), so if booked at minute t, it covers t, t+1, t+2\n    # However, if already booked, extend to max 5 minutes total (so time becomes min(5, current + 3))\n    # So we simulate per-minute state: for each booth, track remaining time (0 to 5)\n    # At minute i, action is xs[i], then:\n    #   if action > 0: add 3 minutes to that booth's time, capped at 5\n    #   if action < 0: release the corresponding booth (set to 0), only if booked; else no effect\n    # Then, for each minute i, the value is the sum of remaining times of all booths (each remaining time = minutes booked in that minute)\n    # But note: \"booked_counts\" returns the number of booths booked during each minute, after that minute's action\n    # So: at minute i, after applying xs[i], how many booths are booked?\n    # A booth is booked if its remaining time > 0\n    # So: booked_counts[i] = count of booths with remaining_time > 0 at minute i (after action)\n    \n    # Initialize state: 3 booths, each with 0 minutes booked (initially free)\n    # We'll simulate minute by minute\n    # State: list of 3 ints: [b1, b2, b3] = remaining time for each booth (0 to 5)\n    state = [0, 0, 0]\n    result = []\n    \n    for action in xs:\n        # Apply action at current minute\n        if action > 0:\n            # Book the booth (action is 1,2,3) -> book booth (action-1)\n            booth_idx = action - 1\n            # Current time on that booth: state[booth_idx]\n            # Add 3 minutes, but capped at 5 total\n            new_time = min(5, state[booth_idx] + 3)\n            state[booth_idx] = new_time\n        elif action < 0:\n            # Release the booth (action is -1, -2, -3) -> release booth (|action|-1)\n            booth_idx = abs(action) - 1\n            # Only if it's booked, release it\n            if state[booth_idx] > 0:\n                state[booth_idx] = 0\n        else:\n            # action is 0: no change\n            pass\n        \n        # After applying action, count how many booths are booked (time > 0)\n        booked_this_minute = sum(1 for t in state if t > 0)\n        result.append(booked_this_minute)\n    \n    return result\n"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "5090c90e488e172c6479d0de1f32aca092e35857f4a8ea8ed3948e263fce9d88"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 594,
+      "output": 704,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "wall_ns": 53785634592
+    },
+    "checks": [
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            2,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            1,
+            2,
+            3,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      }
+    ],
+    "cpu_ns": 397321476695,
+    "order": "ba7d59550981dd1cdbd82467d9355d5fabd6f304b03def694ad2b78cf7d6a32b",
+    "spec": "def booked_counts(xs):\n    # Property: At each minute, booked_counts[i] = number of minutes that booth was booked during minute i (including this one)\n    # Expected return: list of integers, one per minute in xs, representing total booked minutes at that minute (after action)\n    # Compute expected value: for each minute, track active bookings per booth; sum over booths for each minute\n    # Each action: +1 to the booth's current \"booked time\" (up to 5), or -1 to cancel if released\n    # But: booking is for 3 minutes (including this one), so if booked at minute t, it covers t, t+1, t+2\n    # However, if already booked, extend to max 5 minutes total (so time becomes min(5, current + 3))\n    # So we simulate per-minute state: for each booth, track remaining time (0 to 5)\n    # At minute i, action is xs[i], then:\n    #   if action > 0: add 3 minutes to that booth's time, capped at 5\n    #   if action < 0: release the corresponding booth (set to 0), only if booked; else no effect\n    # Then, for each minute i, the value is the sum of remaining times of all booths (each remaining time = minutes booked in that minute)\n    # But note: \"booked_counts\" returns the number of booths booked during each minute, after that minute's action\n    # So: at minute i, after applying xs[i], how many booths are booked?\n    # A booth is booked if its remaining time > 0\n    # So: booked_counts[i] = count of booths with remaining_time > 0 at minute i (after action)\n    \n    # Initialize state: 3 booths, each with 0 minutes booked (initially free)\n    # We'll simulate minute by minute\n    # State: list of 3 ints: [b1, b2, b3] = remaining time for each booth (0 to 5)\n    state = [0, 0, 0]\n    result = []\n    \n    for action in xs:\n        # Apply action at current minute\n        if action > 0:\n            # Book the booth (action is 1,2,3) -> book booth (action-1)\n            booth_idx = action - 1\n            # Current time on that booth: state[booth_idx]\n            # Add 3 minutes, but capped at 5 total\n            new_time = min(5, state[booth_idx] + 3)\n            state[booth_idx] = new_time\n        elif action < 0:\n            # Release the booth (action is -1, -2, -3) -> release booth (|action|-1)\n            booth_idx = abs(action) - 1\n            # Only if it's booked, release it\n            if state[booth_idx] > 0:\n                state[booth_idx] = 0\n        else:\n            # action is 0: no change\n            pass\n        \n        # After applying action, count how many booths are booked (time > 0)\n        booked_this_minute = sum(1 for t in state if t > 0)\n        result.append(booked_this_minute)\n    \n    return result\n"
+  },
+  "base83A": {
+    "advice": null,
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d0a340ae6336ab1aa846033ff4ba3bf4952cafaa75455595a18d2b8dc72de63d"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "base83A",
+            "inputs": "01b15f143062a188272fa57bbc2b2b26395a661f1c2199ead30268c31b04a5ee"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 489,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 22911728806,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def booked_counts(xs):\n",
+              "text": "Build an independent executable reference for testing booked_counts. From the requirements alone derive a checkable property. State it in a short # comment inside the function. Compute the exact expected return value of booked_counts for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"booked_counts\",\"purpose\":\"Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.\"},{\"name\":\"full_starts\",\"purpose\":\"For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.\"}],\"files\":{\"kiosk.md\":\"0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 489,
+              "limit": false,
+              "output": 316,
+              "prompt": "9527fd005d7e6af886d9b4ca41fae21e97eb375ccf511320a7a389e8451bd463",
+              "seed": 83,
+              "text": "    # Property: For each minute i, booked_counts[i] = number of booked booths at minute i+1 (after action at minute i)\n    # Expected return: list of integers, one per minute in xs, where value at index i is the total booked count (sum of active bookings) after action at minute i\n    booked = [0, 0, 0]  # current booking time left for booth 1, 2, 3\n    result = []\n    \n    for action in xs:\n        # Apply action to the corresponding booth\n        if action == 0:\n            # no action\n            pass\n        elif 1 <= action <= 3:\n            # book booth `action` for 3 minutes (up to total 5 minutes)\n            booth_idx = action - 1\n            current = booked[booth_idx]\n            # add 3 minutes, but cap at 5 total minutes including this minute\n            new_time = min(current + 3, 5)\n            booked[booth_idx] = new_time\n        elif -1 <= action <= -3:\n            # release booth `|action|`\n            booth_idx = abs(action) - 1\n            if booked[booth_idx] > 0:\n                booked[booth_idx] = 0\n        \n        # Count total booked booths at this minute (after action)\n        total_booked = sum(1 for b in booked if b > 0)\n        result.append(total_booked)\n    \n    return result\n"
+            },
+            "seed": 83,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "40195dce89e9c87e9bf2f880e273b4dddc2359b4e3bbc4bf53372c8513acfd72"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 489,
+      "output": 316,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 83,
+      "wall_ns": 27476974225
+    },
+    "checks": [
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            1,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      }
+    ],
+    "cpu_ns": 187928584856,
+    "order": "ba7d59550981dd1cdbd82467d9355d5fabd6f304b03def694ad2b78cf7d6a32b",
+    "spec": "def booked_counts(xs):\n    # Property: For each minute i, booked_counts[i] = number of booked booths at minute i+1 (after action at minute i)\n    # Expected return: list of integers, one per minute in xs, where value at index i is the total booked count (sum of active bookings) after action at minute i\n    booked = [0, 0, 0]  # current booking time left for booth 1, 2, 3\n    result = []\n    \n    for action in xs:\n        # Apply action to the corresponding booth\n        if action == 0:\n            # no action\n            pass\n        elif 1 <= action <= 3:\n            # book booth `action` for 3 minutes (up to total 5 minutes)\n            booth_idx = action - 1\n            current = booked[booth_idx]\n            # add 3 minutes, but cap at 5 total minutes including this minute\n            new_time = min(current + 3, 5)\n            booked[booth_idx] = new_time\n        elif -1 <= action <= -3:\n            # release booth `|action|`\n            booth_idx = abs(action) - 1\n            if booked[booth_idx] > 0:\n                booked[booth_idx] = 0\n        \n        # Count total booked booths at this minute (after action)\n        total_booked = sum(1 for b in booked if b > 0)\n        result.append(total_booked)\n    \n    return result\n"
+  },
+  "base83B": {
+    "advice": {
+      "advice": "General method, if applicable. Choose one observable property that could falsify the design. Work from the rules with a small independent model. Begin at the specified initial state. Retain what can affect future answers. For each event distinguish effects local to its target from changes that apply even without direct action. Derive the observation at the required instant. Interchanging identities is valid only if all relevant rules respect that symmetry. Compare legal traces and reduce a disagreement to a short failing sequence. Check the model too before blaming the product.",
+      "method": "reference-check/1",
+      "origin": [
+        "https://hypothesis.readthedocs.io/en/latest/stateful.html",
+        "https://hypothesis.readthedocs.io/en/latest/reference/api.html",
+        "https://lamport.azurewebsites.net/tla/tutorial/session11-2.html"
+      ],
+      "revision": "37506fd66f6eddbfed51b13f3a9405c19291d1d9aa94e47b3e061bfba9e50c02",
+      "scope": "library/dag/1"
+    },
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "fb0b2ecf41d9751a670b9397c6f54cf07b00fe1b32157e402975968cc9b3ab9b"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "base83B",
+            "inputs": "11e84a48472927a357dd2252dbfc197a6484bc33742611521cb9f4e2b374247b"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 594,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 62191292154,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def booked_counts(xs):\n",
+              "text": "General method, if applicable. Choose one observable property that could falsify the design. Work from the rules with a small independent model. Begin at the specified initial state. Retain what can affect future answers. For each event distinguish effects local to its target from changes that apply even without direct action. Derive the observation at the required instant. Interchanging identities is valid only if all relevant rules respect that symmetry. Compare legal traces and reduce a disagreement to a short failing sequence. Check the model too before blaming the product.\nBuild an independent executable reference for testing booked_counts. From the requirements alone derive a checkable property. State it in a short # comment inside the function. Compute the exact expected return value of booked_counts for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"booked_counts\",\"purpose\":\"Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.\"},{\"name\":\"full_starts\",\"purpose\":\"For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.\"}],\"files\":{\"kiosk.md\":\"0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 594,
+              "limit": true,
+              "output": 900,
+              "prompt": "45f2013f9594abcfdc2ed6dfcc1d7eecd837e5d95124a7658e76b7fad7cc1008",
+              "seed": 83,
+              "text": "    # Property: At each minute, booked_counts[i] = number of booked minutes for booth 1-3 at minute i (after action)\n    # Expected: For each minute, sum over booths of min(5, current_time + action) - but only if action is positive\n    #           if action is negative, that booth is released immediately; if 0, no change\n    # Compute per-minute booked count: total minutes across all booths that are booked at that minute\n    # Each booth starts free. A positive action (1,2,3) books that booth for 3 minutes (including this one), \n    # but if already booked, extends its time to max(5, old_time + 3) — but only up to total 5 minutes including this minute.\n    # Negative action: releases the corresponding booth immediately (cancels all remaining time)\n    \n    # Initialize state: each booth has 0 booked minutes at start\n    # We track per-minute state: for each minute, what is the current booked status of each booth?\n    # But we only need to compute the total booked minutes per minute (sum over booths)\n    \n    # Instead: simulate minute-by-minute\n    # For each minute, we have action = xs[i]\n    # We maintain a list of remaining time for each booth (initially 0)\n    # At minute i:\n    #   if action == 0: no change\n    #   if action > 0: book booth 'action' for 3 minutes, but extend existing time if already booked\n    #       new_time = min(5, old_time + 3)  → because total booked time including this minute must be <=5\n    #       so if old_time is t, after booking: new_time = min(5, t + 3)\n    #   if action < 0: release booth |action| (i.e., booth -action), set its remaining time to 0\n    #       only if it was booked; otherwise, no effect\n    \n    # But note: the problem says \"the number of booths booked during each minute\"\n    # So at minute i, we want: sum over booths of 1 if that booth is booked (i.e., has >0 remaining time) at minute i\n    # However, \"booked\" means it's in use — so if a booth has remaining time >0, it's booked\n    \n    # But wait: the action at minute i affects the state for minute i and future minutes\n    # The action at minute i is applied at the start of minute i, and then we count how many booths are booked at that minute\n    \n    # So: at minute i:\n    #   - apply action xs[i]\n    #   - compute current remaining time for each booth (after update)\n    #   - then, booked_count[i] = number of booths with remaining_time > 0\n    \n    # However, the problem says: \"Return the number of booths booked during each minute, after that minute's action\"\n    # So yes: after applying action at minute i, how many booths are currently booked?\n    \n    # But note: the action books for 3 minutes including this one — so we don't just check if >0, we must track time\n    \n    # However, the question is: \"number of booths booked during each minute\" — so it's the count of booths that are booked at that minute\n    \n    # So we need to simulate:\n    #   remaining_time[1], remaining_time[2], remaining_time[3] — initially 0\n    #   for i in range(len(xs)):\n    #       action = xs[i]\n    #       if action > 0:\n    #           booth = action\n    #           old_time = remaining_time[booth]\n    #           new_time = min(5, old_time + 3)\n    #           remaining_time[booth] = new_time\n    #       elif action < 0:\n    #           booth = -action\n    #           if remaining_time[booth] > 0:\n    #               remaining_time[booth] = 0\n    #       else: # action == 0\n    #           # no change\n    #       # after this, the number of booked booths is sum(1 for"
+            },
+            "seed": 83,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "353af01ec89ffb3b88418b33da0e3a317c81052ddf3b360502a1e641006048eb"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 594,
+      "output": 900,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 83,
+      "wall_ns": 66843073634
+    },
+    "checks": [
+      {
+        "match": false,
+        "outcome": {
+          "error": "model.py:59 IndentationError",
+          "executions": 2,
+          "ok": false
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "error": "model.py:59 IndentationError",
+          "executions": 2,
+          "ok": false
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "error": "model.py:59 IndentationError",
+          "executions": 2,
+          "ok": false
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "error": "model.py:59 IndentationError",
+          "executions": 2,
+          "ok": false
+        }
+      }
+    ],
+    "cpu_ns": 501894176830,
+    "order": "ba7d59550981dd1cdbd82467d9355d5fabd6f304b03def694ad2b78cf7d6a32b",
+    "spec": "def booked_counts(xs):\n    # Property: At each minute, booked_counts[i] = number of booked minutes for booth 1-3 at minute i (after action)\n    # Expected: For each minute, sum over booths of min(5, current_time + action) - but only if action is positive\n    #           if action is negative, that booth is released immediately; if 0, no change\n    # Compute per-minute booked count: total minutes across all booths that are booked at that minute\n    # Each booth starts free. A positive action (1,2,3) books that booth for 3 minutes (including this one), \n    # but if already booked, extends its time to max(5, old_time + 3) — but only up to total 5 minutes including this minute.\n    # Negative action: releases the corresponding booth immediately (cancels all remaining time)\n    \n    # Initialize state: each booth has 0 booked minutes at start\n    # We track per-minute state: for each minute, what is the current booked status of each booth?\n    # But we only need to compute the total booked minutes per minute (sum over booths)\n    \n    # Instead: simulate minute-by-minute\n    # For each minute, we have action = xs[i]\n    # We maintain a list of remaining time for each booth (initially 0)\n    # At minute i:\n    #   if action == 0: no change\n    #   if action > 0: book booth 'action' for 3 minutes, but extend existing time if already booked\n    #       new_time = min(5, old_time + 3)  → because total booked time including this minute must be <=5\n    #       so if old_time is t, after booking: new_time = min(5, t + 3)\n    #   if action < 0: release booth |action| (i.e., booth -action), set its remaining time to 0\n    #       only if it was booked; otherwise, no effect\n    \n    # But note: the problem says \"the number of booths booked during each minute\"\n    # So at minute i, we want: sum over booths of 1 if that booth is booked (i.e., has >0 remaining time) at minute i\n    # However, \"booked\" means it's in use — so if a booth has remaining time >0, it's booked\n    \n    # But wait: the action at minute i affects the state for minute i and future minutes\n    # The action at minute i is applied at the start of minute i, and then we count how many booths are booked at that minute\n    \n    # So: at minute i:\n    #   - apply action xs[i]\n    #   - compute current remaining time for each booth (after update)\n    #   - then, booked_count[i] = number of booths with remaining_time > 0\n    \n    # However, the problem says: \"Return the number of booths booked during each minute, after that minute's action\"\n    # So yes: after applying action at minute i, how many booths are currently booked?\n    \n    # But note: the action books for 3 minutes including this one — so we don't just check if >0, we must track time\n    \n    # However, the question is: \"number of booths booked during each minute\" — so it's the count of booths that are booked at that minute\n    \n    # So we need to simulate:\n    #   remaining_time[1], remaining_time[2], remaining_time[3] — initially 0\n    #   for i in range(len(xs)):\n    #       action = xs[i]\n    #       if action > 0:\n    #           booth = action\n    #           old_time = remaining_time[booth]\n    #           new_time = min(5, old_time + 3)\n    #           remaining_time[booth] = new_time\n    #       elif action < 0:\n    #           booth = -action\n    #           if remaining_time[booth] > 0:\n    #               remaining_time[booth] = 0\n    #       else: # action == 0\n    #           # no change\n    #       # after this, the number of booked booths is sum(1 for"
+  },
+  "large71A": {
+    "advice": null,
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ea4b1fa1e690be85af635d8bd0defaead49ad05bffd07681cef34375a174624f"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "large71A",
+            "inputs": "01b15f143062a188272fa57bbc2b2b26395a661f1c2199ead30268c31b04a5ee"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 493,
+            "device": "qwen3-14b-q4_k_m",
+            "elapsed_ns": 54251104410,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def booked_counts(xs):\n",
+              "text": "Build an independent executable reference for testing booked_counts. From the requirements alone derive a checkable property. State it in a short # comment inside the function. Compute the exact expected return value of booked_counts for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"booked_counts\",\"purpose\":\"Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.\"},{\"name\":\"full_starts\",\"purpose\":\"For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.\"}],\"files\":{\"kiosk.md\":\"0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 493,
+              "limit": false,
+              "output": 203,
+              "prompt": "c2f65947f11f28a31b5388f2b900ab1767b746c23d7a28c7e1f3f5a085e3896c",
+              "seed": 71,
+              "text": "    # For each minute, count how many booths are booked during that minute.\n    # The result is a list of integers, one per minute in xs, indicating the number of booked booths.\n    booths = [0, 0, 0]  # Track remaining time for each booth (index 0: booth 1, etc.)\n    result = []\n    for x in xs:\n        if x > 0:\n            idx = x - 1\n            if booths[idx] == 0:\n                booths[idx] = 3\n            else:\n                booths[idx] = min(booths[idx] + 3, 5)\n        elif x < 0:\n            idx = abs(x) - 1\n            if booths[idx] > 0:\n                booths[idx] = 0\n        # Count booked booths for this minute\n        count = sum(1 for t in booths if t > 0)\n        result.append(count)\n    return result\n"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "68b76690b6d6c4c50b9b250b7bc16d45bb24a503bc33bc75068d4dca466e7a2a"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 493,
+      "output": 203,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "wall_ns": 76528169001
+    },
+    "checks": [
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            2,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            1,
+            2,
+            3,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      }
+    ],
+    "cpu_ns": 449942003298,
+    "order": "ba7d59550981dd1cdbd82467d9355d5fabd6f304b03def694ad2b78cf7d6a32b",
+    "spec": "def booked_counts(xs):\n    # For each minute, count how many booths are booked during that minute.\n    # The result is a list of integers, one per minute in xs, indicating the number of booked booths.\n    booths = [0, 0, 0]  # Track remaining time for each booth (index 0: booth 1, etc.)\n    result = []\n    for x in xs:\n        if x > 0:\n            idx = x - 1\n            if booths[idx] == 0:\n                booths[idx] = 3\n            else:\n                booths[idx] = min(booths[idx] + 3, 5)\n        elif x < 0:\n            idx = abs(x) - 1\n            if booths[idx] > 0:\n                booths[idx] = 0\n        # Count booked booths for this minute\n        count = sum(1 for t in booths if t > 0)\n        result.append(count)\n    return result\n"
+  },
+  "large71B": {
+    "advice": {
+      "advice": "General method, if applicable. Choose one observable property that could falsify the design. Work from the rules with a small independent model. Begin at the specified initial state. Retain what can affect future answers. For each event distinguish effects local to its target from changes that apply even without direct action. Derive the observation at the required instant. Interchanging identities is valid only if all relevant rules respect that symmetry. Compare legal traces and reduce a disagreement to a short failing sequence. Check the model too before blaming the product.",
+      "method": "reference-check/1",
+      "origin": [
+        "https://hypothesis.readthedocs.io/en/latest/stateful.html",
+        "https://hypothesis.readthedocs.io/en/latest/reference/api.html",
+        "https://lamport.azurewebsites.net/tla/tutorial/session11-2.html"
+      ],
+      "revision": "37506fd66f6eddbfed51b13f3a9405c19291d1d9aa94e47b3e061bfba9e50c02",
+      "scope": "library/dag/1"
+    },
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d4548c111d52c4e890fc9fcf229b2df4bd763ee65a844bb4b4e5f0178ade5066"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "large71B",
+            "inputs": "11e84a48472927a357dd2252dbfc197a6484bc33742611521cb9f4e2b374247b"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 598,
+            "device": "qwen3-14b-q4_k_m",
+            "elapsed_ns": 81040872370,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def booked_counts(xs):\n",
+              "text": "General method, if applicable. Choose one observable property that could falsify the design. Work from the rules with a small independent model. Begin at the specified initial state. Retain what can affect future answers. For each event distinguish effects local to its target from changes that apply even without direct action. Derive the observation at the required instant. Interchanging identities is valid only if all relevant rules respect that symmetry. Compare legal traces and reduce a disagreement to a short failing sequence. Check the model too before blaming the product.\nBuild an independent executable reference for testing booked_counts. From the requirements alone derive a checkable property. State it in a short # comment inside the function. Compute the exact expected return value of booked_counts for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"booked_counts\",\"purpose\":\"Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.\"},{\"name\":\"full_starts\",\"purpose\":\"For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.\"}],\"files\":{\"kiosk.md\":\"0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 598,
+              "limit": false,
+              "output": 314,
+              "prompt": "f113a39ed0f907a937216ae61005f0aa5db5879adba1f135aa32f97e0e0cc48c",
+              "seed": 71,
+              "text": "    # Return the number of booths booked during each minute, after that minute's action.\n    # Each minute is numbered from 1 to len(xs).\n    # For each minute, count how many booths are booked (remaining time > 0).\n    # Return a list of integers, one per minute, even when zero.\n\n    booths = [0, 0, 0]  # Booths 1, 2, 3 (indexes 0, 1, 2)\n    result = []\n\n    for i in range(len(xs)):\n        action = xs[i]\n        if action == 0:\n            # No action\n            pass\n        elif 1 <= action <= 3:\n            # Book the booth for 3 minutes, up to a total of 5 including this minute\n            idx = action - 1\n            if booths[idx] > 0:\n                # Already booked, add 3 minutes but not exceeding 5\n                booths[idx] = min(booths[idx] + 3, 5)\n            else:\n                # Not booked, set to 3 minutes\n                booths[idx] = 3\n        elif -1 <= action <= -3:\n            # Release the booth immediately\n            idx = abs(action) - 1\n            booths[idx] = 0\n\n        # Count how many booths are booked (remaining time > 0)\n        count = sum(1 for t in booths if t > 0)\n        result.append(count)\n\n    return result\n"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "c73d75ed1114c9e7a47800f9ccc06ad41c4e5b033449d0d67ff5c191b0723bac"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 598,
+      "output": 314,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "wall_ns": 103850068388
+    },
+    "checks": [
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            1,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      {
+        "match": false,
+        "outcome": {
+          "executions": 2,
+          "ok": true,
+          "value": [
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      }
+    ],
+    "cpu_ns": 667207112644,
+    "order": "ba7d59550981dd1cdbd82467d9355d5fabd6f304b03def694ad2b78cf7d6a32b",
+    "spec": "def booked_counts(xs):\n    # Return the number of booths booked during each minute, after that minute's action.\n    # Each minute is numbered from 1 to len(xs).\n    # For each minute, count how many booths are booked (remaining time > 0).\n    # Return a list of integers, one per minute, even when zero.\n\n    booths = [0, 0, 0]  # Booths 1, 2, 3 (indexes 0, 1, 2)\n    result = []\n\n    for i in range(len(xs)):\n        action = xs[i]\n        if action == 0:\n            # No action\n            pass\n        elif 1 <= action <= 3:\n            # Book the booth for 3 minutes, up to a total of 5 including this minute\n            idx = action - 1\n            if booths[idx] > 0:\n                # Already booked, add 3 minutes but not exceeding 5\n                booths[idx] = min(booths[idx] + 3, 5)\n            else:\n                # Not booked, set to 3 minutes\n                booths[idx] = 3\n        elif -1 <= action <= -3:\n            # Release the booth immediately\n            idx = abs(action) - 1\n            booths[idx] = 0\n\n        # Count how many booths are booked (remaining time > 0)\n        count = sum(1 for t in booths if t > 0)\n        result.append(count)\n\n    return result\n"
+  }
+}
