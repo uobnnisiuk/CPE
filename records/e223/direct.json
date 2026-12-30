@@ -1,0 +1,763 @@
+{
+  "models": {
+    "gate_log": {
+      "base72A": {
+        "advice": null,
+        "call": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "6a05b7f7ab96326cedb10451cc667a939c8d39995f85a615e7e779568623c2c9"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "base72A",
+                "inputs": "3f4182b2c0c1a5789d9fbc1fc6e66a460716b6df34412c84b1ea886d79347173"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 512,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 16124374163,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def gate_log(xs):\n",
+                  "text": "Implement the product function gate_log. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of gate_log for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\"},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\"}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 512,
+                  "limit": false,
+                  "output": 183,
+                  "prompt": "a2cfe469596831bc02f556f2c83b83033cf2595ac6ce3be83d99a8cb47565bfe",
+                  "seed": 72,
+                  "text": "    # Process tag readings: keep original tag if not duplicate (same tag in immediate prev two readings), \n    # mark duplicates as -1, report marks as 0. Duplicate detection based on immediate prior two entries.\n    if not xs:\n        return []\n    \n    result = []\n    # Use a list to track the last two readings for duplicate checking\n    prev_two = []\n    \n    for x in xs:\n        # Check if current tag appears in the last two readings (immediately preceding)\n        if x in prev_two:\n            result.append(-1)\n        else:\n            result.append(x)\n        # Update the last two readings (shift window)\n        prev_two = [prev_two[0], x] if len(prev_two) == 1 else [x, prev_two[1]] if len(prev_two) == 2 else [x, x]\n    \n    return result\n"
+                },
+                "seed": 72,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "2e4bed442d9813872ff6239b1e466ed776b0597d47f642bab249f700bc24dd15"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 512,
+          "output": 183,
+          "product": "",
+          "public": {
+            "checked": 0,
+            "errors": [
+              "ValueError missing public function"
+            ],
+            "verdict": "Fail"
+          },
+          "seed": 72,
+          "wall_ns": 20773677703
+        },
+        "checks": [
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                6,
+                -1,
+                2,
+                -1,
+                7,
+                2,
+                -1
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                1,
+                2,
+                0,
+                -1,
+                2,
+                3,
+                0
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                0,
+                8,
+                -1,
+                -1,
+                8,
+                4,
+                5,
+                8
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                20,
+                3,
+                -1,
+                0,
+                -1,
+                3,
+                -1,
+                0,
+                4,
+                -1,
+                4,
+                6,
+                -1
+              ]
+            }
+          }
+        ],
+        "cpu_ns": 133524580051,
+        "order": "d2eeacf38643476218dad34e06b4cf33461e2948be075b4cdebcdaa88063e87b",
+        "spec": "def gate_log(xs):\n    # Process tag readings: keep original tag if not duplicate (same tag in immediate prev two readings), \n    # mark duplicates as -1, report marks as 0. Duplicate detection based on immediate prior two entries.\n    if not xs:\n        return []\n    \n    result = []\n    # Use a list to track the last two readings for duplicate checking\n    prev_two = []\n    \n    for x in xs:\n        # Check if current tag appears in the last two readings (immediately preceding)\n        if x in prev_two:\n            result.append(-1)\n        else:\n            result.append(x)\n        # Update the last two readings (shift window)\n        prev_two = [prev_two[0], x] if len(prev_two) == 1 else [x, prev_two[1]] if len(prev_two) == 2 else [x, x]\n    \n    return result\n"
+      },
+      "base72B": {
+        "advice": {
+          "advice": "General method, if applicable. Choose one observable property that could falsify the design. Work from the rules with a small independent model. Begin at the specified initial state. Retain what can affect future answers. For each event distinguish effects local to its target from changes that apply even without direct action. Derive the observation at the required instant. Interchanging identities is valid only if all relevant rules respect that symmetry. Compare legal traces and reduce a disagreement to a short failing sequence. Check the model too before blaming the product.",
+          "method": "reference-check/2",
+          "origin": [
+            "https://hypothesis.readthedocs.io/en/latest/stateful.html",
+            "https://hypothesis.readthedocs.io/en/latest/reference/api.html",
+            "https://tla.msr-inria.inria.fr/tlatoolbox/doc/model/model-values.html"
+          ],
+          "revision": "fddca505bc46ac84676099bf82d54c3566eac1fcd7637a662ab405e6900285ee",
+          "scope": "library/dag/1"
+        },
+        "call": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "11a7c1bcbf03320ab95c9b5de2e84d7219506f79bcbc4c8499e77b257250755f"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "base72B",
+                "inputs": "a4e7355b9df584d7aa7ce6cf590fccea3b0d453f27f816c8a4c06c5f57328fd7"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 617,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 23681612736,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def gate_log(xs):\n",
+                  "text": "General method, if applicable. Choose one observable property that could falsify the design. Work from the rules with a small independent model. Begin at the specified initial state. Retain what can affect future answers. For each event distinguish effects local to its target from changes that apply even without direct action. Derive the observation at the required instant. Interchanging identities is valid only if all relevant rules respect that symmetry. Compare legal traces and reduce a disagreement to a short failing sequence. Check the model too before blaming the product.\nImplement the product function gate_log. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of gate_log for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\"},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\"}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 617,
+                  "limit": false,
+                  "output": 288,
+                  "prompt": "14be342b1e6206c8901e1edb4bf86e3ed26b7621c35be1b0ed60c4b641019ece",
+                  "seed": 72,
+                  "text": "    # Rule: A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding readings.\n    #       Duplicates are marked with -1; all reporting marks (0) are treated as 0 regardless.\n    #       Each reporting mark (0) closes an interval; intervals start at log beginning and end at each 0.\n    #       If no marks, one partial interval. Output: one int per log entry, -1 for duplicates, 0 for reporting marks.\n    if not xs:\n        return []\n    \n    # We process in order, maintaining the last two tag readings to detect duplicates\n    result = []\n    # Keep track of the last two values (for duplicate check)\n    prev2 = None  # second most recent reading\n    prev1 = None  # most recent reading\n    \n    for x in xs:\n        if x == 0:  # reporting mark: treat as 0, and it closes interval\n            result.append(0)\n            prev2 = prev1\n            prev1 = None\n        else:\n            # Check if x appears in either of the two immediately preceding readings\n            if x == prev1 or x == prev2:\n                result.append(-1)\n            else:\n                result.append(x)\n                # Update the last two values\n                prev2 = prev1\n                prev1 = x\n    \n    return result\n"
+                },
+                "seed": 72,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "c2b648288f2bdd606ab5e1e3fe899fa9b80221defda377932e35f7d8c0fb3a96"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 617,
+          "output": 288,
+          "product": "",
+          "public": {
+            "checked": 0,
+            "errors": [
+              "ValueError missing public function"
+            ],
+            "verdict": "Fail"
+          },
+          "seed": 72,
+          "wall_ns": 31029745100
+        },
+        "checks": [
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                6,
+                -1,
+                2,
+                -1,
+                7,
+                -1,
+                6
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                1,
+                2,
+                0,
+                1,
+                2,
+                3,
+                0
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                0,
+                8,
+                0,
+                0,
+                8,
+                4,
+                5,
+                8
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                20,
+                3,
+                -1,
+                0,
+                20,
+                3,
+                -1,
+                0,
+                4,
+                20,
+                -1,
+                6,
+                -1
+              ]
+            }
+          }
+        ],
+        "cpu_ns": 196400819529,
+        "order": "d2eeacf38643476218dad34e06b4cf33461e2948be075b4cdebcdaa88063e87b",
+        "spec": "def gate_log(xs):\n    # Rule: A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding readings.\n    #       Duplicates are marked with -1; all reporting marks (0) are treated as 0 regardless.\n    #       Each reporting mark (0) closes an interval; intervals start at log beginning and end at each 0.\n    #       If no marks, one partial interval. Output: one int per log entry, -1 for duplicates, 0 for reporting marks.\n    if not xs:\n        return []\n    \n    # We process in order, maintaining the last two tag readings to detect duplicates\n    result = []\n    # Keep track of the last two values (for duplicate check)\n    prev2 = None  # second most recent reading\n    prev1 = None  # most recent reading\n    \n    for x in xs:\n        if x == 0:  # reporting mark: treat as 0, and it closes interval\n            result.append(0)\n            prev2 = prev1\n            prev1 = None\n        else:\n            # Check if x appears in either of the two immediately preceding readings\n            if x == prev1 or x == prev2:\n                result.append(-1)\n            else:\n                result.append(x)\n                # Update the last two values\n                prev2 = prev1\n                prev1 = x\n    \n    return result\n"
+      }
+    },
+    "interval_counts": {
+      "base73A": {
+        "advice": null,
+        "call": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "39bb31772326cd3c62fe3a480e70245923f032453277c2a78ba2b0c699e798c1"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "base73A",
+                "inputs": "e041273ed6c8eb2c196a21ceb0af160984db70c12dd010af1631a417949bd525"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 512,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 24762103895,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def interval_counts(xs):\n",
+                  "text": "Implement the product function interval_counts. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of interval_counts for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\"},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\"}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 512,
+                  "limit": false,
+                  "output": 328,
+                  "prompt": "dd255a055a790c2d3d0cac09e40984977396b308bdc436a413f2c01a87e3bd22",
+                  "seed": 73,
+                  "text": "    # Group readings by interval (defined by reporting marks 0), mark duplicates using prior readings,\n    # count valid passes per interval (including duplicates) and return list of pass counts per interval\n    if not xs:\n        return []\n    \n    intervals = []\n    current_interval = []\n    prev_tags = []  # Track last two tag readings to detect duplicates\n    \n    for x in xs:\n        # Check if this reading is a duplicate: same tag as either of the two immediately preceding readings\n        is_duplicate = False\n        if len(prev_tags) >= 2:\n            if x in prev_tags[-2:] and x != 0:  # Only check non-reporting marks for duplication\n                is_duplicate = True\n        \n        # If not a duplicate, add to current interval; otherwise, just record as pass (duplicate still counts)\n        # For reporting marks, close the current interval and start new one\n        if x == 0:\n            # Close current interval and record its count\n            if current_interval:\n                intervals.append(len(current_interval))\n                current_interval = []\n            # Start a new interval\n        else:\n            # Add to current interval (duplicates still count)\n            current_interval.append(x)\n        \n        # Update prev_tags for next iteration: keep last two non-zero tags\n        if x != 0:\n            prev_tags = [x] if len(prev_tags) == 1 else prev_tags[-2:] + [x]\n    \n    # Final interval after last mark (if any)\n    if current_interval:\n        intervals.append(len(current_interval))\n    \n    return intervals\n"
+                },
+                "seed": 73,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "83cba58af82afd4d34913abb7890b28c2d4dfac7998788c85a3b42d97a2b4b87"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 512,
+          "output": 328,
+          "product": "",
+          "public": {
+            "checked": 0,
+            "errors": [
+              "ValueError missing public function"
+            ],
+            "verdict": "Fail"
+          },
+          "seed": 73,
+          "wall_ns": 29307403258
+        },
+        "checks": [
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                7
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                1,
+                4
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                3,
+                3,
+                5
+              ]
+            }
+          }
+        ],
+        "cpu_ns": 202227583047,
+        "order": "d2eeacf38643476218dad34e06b4cf33461e2948be075b4cdebcdaa88063e87b",
+        "spec": "def interval_counts(xs):\n    # Group readings by interval (defined by reporting marks 0), mark duplicates using prior readings,\n    # count valid passes per interval (including duplicates) and return list of pass counts per interval\n    if not xs:\n        return []\n    \n    intervals = []\n    current_interval = []\n    prev_tags = []  # Track last two tag readings to detect duplicates\n    \n    for x in xs:\n        # Check if this reading is a duplicate: same tag as either of the two immediately preceding readings\n        is_duplicate = False\n        if len(prev_tags) >= 2:\n            if x in prev_tags[-2:] and x != 0:  # Only check non-reporting marks for duplication\n                is_duplicate = True\n        \n        # If not a duplicate, add to current interval; otherwise, just record as pass (duplicate still counts)\n        # For reporting marks, close the current interval and start new one\n        if x == 0:\n            # Close current interval and record its count\n            if current_interval:\n                intervals.append(len(current_interval))\n                current_interval = []\n            # Start a new interval\n        else:\n            # Add to current interval (duplicates still count)\n            current_interval.append(x)\n        \n        # Update prev_tags for next iteration: keep last two non-zero tags\n        if x != 0:\n            prev_tags = [x] if len(prev_tags) == 1 else prev_tags[-2:] + [x]\n    \n    # Final interval after last mark (if any)\n    if current_interval:\n        intervals.append(len(current_interval))\n    \n    return intervals\n"
+      },
+      "base73B": {
+        "advice": {
+          "advice": "General method, if applicable. Choose one observable property that could falsify the design. Work from the rules with a small independent model. Begin at the specified initial state. Retain what can affect future answers. For each event distinguish effects local to its target from changes that apply even without direct action. Derive the observation at the required instant. Interchanging identities is valid only if all relevant rules respect that symmetry. Compare legal traces and reduce a disagreement to a short failing sequence. Check the model too before blaming the product.",
+          "method": "reference-check/2",
+          "origin": [
+            "https://hypothesis.readthedocs.io/en/latest/stateful.html",
+            "https://hypothesis.readthedocs.io/en/latest/reference/api.html",
+            "https://tla.msr-inria.inria.fr/tlatoolbox/doc/model/model-values.html"
+          ],
+          "revision": "fddca505bc46ac84676099bf82d54c3566eac1fcd7637a662ab405e6900285ee",
+          "scope": "library/dag/1"
+        },
+        "call": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "d7845184c3224e9e2ce0746e1e9cf859cd5b8272dd6420d800320df50e93080a"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "base73B",
+                "inputs": "1f4d3113f421def9ead2b6c47360ff31ce0999ba0b523bd2b34f7b66221cdd64"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 617,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 43134259105,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def interval_counts(xs):\n",
+                  "text": "General method, if applicable. Choose one observable property that could falsify the design. Work from the rules with a small independent model. Begin at the specified initial state. Retain what can affect future answers. For each event distinguish effects local to its target from changes that apply even without direct action. Derive the observation at the required instant. Interchanging identities is valid only if all relevant rules respect that symmetry. Compare legal traces and reduce a disagreement to a short failing sequence. Check the model too before blaming the product.\nImplement the product function interval_counts. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of interval_counts for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\"},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\"}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 617,
+                  "limit": false,
+                  "output": 600,
+                  "prompt": "6bd941be30bc549773c8588b9a769f9d024f9561e33fbc48065ac860c31bf978",
+                  "seed": 73,
+                  "text": "    # Each reporting mark (0) closes an interval; intervals are defined by consecutive marks.\n    # A reading is a \"pass\" unless the same tag appeared in either of the two immediately preceding readings.\n    # Duplicates count as readings but do not contribute to interval counts beyond the pass they occur in.\n    # If no readings, return empty list. Otherwise, split log into intervals by reporting marks.\n    # For each interval, count valid passes (non-duplicate readings), including zero-passes.\n    # A reading is a duplicate if it matches either of the two immediately prior readings (by tag).\n    # Use sliding window: for each reading, check if it equals previous or previous-previous reading.\n    # Intervals are bounded by 0s; after last 0, include partial interval if any readings.\n    # If no 0s, one interval with all readings.\n    # Return list of counts per interval (including zero counts).\n    \n    if not xs:\n        return []\n    \n    # Group into intervals: each interval is from one mark to the next, or start to last mark\n    intervals = []\n    i = 0\n    while i < len(xs):\n        if xs[i] == 0:\n            intervals.append([])\n            i += 1\n            continue\n        # Find next 0 or end\n        j = i\n        while j < len(xs) and xs[j] != 0:\n            j += 1\n        # Extract interval from i to j-1\n        interval = xs[i:j]\n        intervals.append(interval)\n        i = j\n    \n    # If no 0s, one interval is the whole list\n    if not intervals:\n        intervals = [xs]\n    \n    # For each interval, count valid passes (non-duplicates)\n    result = []\n    for interval in intervals:\n        if not interval:\n            result.append(0)\n            continue\n        \n        # Track valid readings: a reading is valid unless it matches previous or previous-previous\n        valid_passes = 0\n        seen = []  # list of tags in order, for duplicate check\n        \n        for tag in interval:\n            # Check if tag appears in either of the two immediately preceding readings\n            if len(seen) >= 2:\n                if tag == seen[-1] or tag == seen[-2]:\n                    # This is a duplicate; still record as a reading (for pass count), but not new\n                    valid_passes += 1\n                else:\n                    valid_passes += 1\n            elif len(seen) == 1:\n                if tag == seen[0]:\n                    valid_passes += 1\n                else:\n                    valid_passes += 1\n            else:  # len(seen) == 0\n                valid_passes += 1\n            seen.append(tag)\n        \n        result.append(valid_passes)\n    \n    return result\n"
+                },
+                "seed": 73,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "ca6ea5a2a859ce5fbb4fa50d2c10cf672fea0b2fb7813e4e06e42a79838bc389"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 617,
+          "output": 600,
+          "product": "",
+          "public": {
+            "checked": 0,
+            "errors": [
+              "ValueError missing public function"
+            ],
+            "verdict": "Fail"
+          },
+          "seed": 73,
+          "wall_ns": 47794012345
+        },
+        "checks": [
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                7
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                2,
+                0,
+                3,
+                0
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                0,
+                1,
+                0,
+                0,
+                4
+              ]
+            }
+          },
+          {
+            "match": false,
+            "outcome": {
+              "executions": 2,
+              "ok": true,
+              "value": [
+                3,
+                0,
+                3,
+                0,
+                5
+              ]
+            }
+          }
+        ],
+        "cpu_ns": 349085303861,
+        "order": "d2eeacf38643476218dad34e06b4cf33461e2948be075b4cdebcdaa88063e87b",
+        "spec": "def interval_counts(xs):\n    # Each reporting mark (0) closes an interval; intervals are defined by consecutive marks.\n    # A reading is a \"pass\" unless the same tag appeared in either of the two immediately preceding readings.\n    # Duplicates count as readings but do not contribute to interval counts beyond the pass they occur in.\n    # If no readings, return empty list. Otherwise, split log into intervals by reporting marks.\n    # For each interval, count valid passes (non-duplicate readings), including zero-passes.\n    # A reading is a duplicate if it matches either of the two immediately prior readings (by tag).\n    # Use sliding window: for each reading, check if it equals previous or previous-previous reading.\n    # Intervals are bounded by 0s; after last 0, include partial interval if any readings.\n    # If no 0s, one interval with all readings.\n    # Return list of counts per interval (including zero counts).\n    \n    if not xs:\n        return []\n    \n    # Group into intervals: each interval is from one mark to the next, or start to last mark\n    intervals = []\n    i = 0\n    while i < len(xs):\n        if xs[i] == 0:\n            intervals.append([])\n            i += 1\n            continue\n        # Find next 0 or end\n        j = i\n        while j < len(xs) and xs[j] != 0:\n            j += 1\n        # Extract interval from i to j-1\n        interval = xs[i:j]\n        intervals.append(interval)\n        i = j\n    \n    # If no 0s, one interval is the whole list\n    if not intervals:\n        intervals = [xs]\n    \n    # For each interval, count valid passes (non-duplicates)\n    result = []\n    for interval in intervals:\n        if not interval:\n            result.append(0)\n            continue\n        \n        # Track valid readings: a reading is valid unless it matches previous or previous-previous\n        valid_passes = 0\n        seen = []  # list of tags in order, for duplicate check\n        \n        for tag in interval:\n            # Check if tag appears in either of the two immediately preceding readings\n            if len(seen) >= 2:\n                if tag == seen[-1] or tag == seen[-2]:\n                    # This is a duplicate; still record as a reading (for pass count), but not new\n                    valid_passes += 1\n                else:\n                    valid_passes += 1\n            elif len(seen) == 1:\n                if tag == seen[0]:\n                    valid_passes += 1\n                else:\n                    valid_passes += 1\n            else:  # len(seen) == 0\n                valid_passes += 1\n            seen.append(tag)\n        \n        result.append(valid_passes)\n    \n    return result\n"
+      }
+    }
+  },
+  "products": {},
+  "seed": 71
+}

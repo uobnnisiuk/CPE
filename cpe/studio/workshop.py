@@ -10,6 +10,7 @@ from ..resources import Device, Need
 from . import design as designs, links, modeling, reinvest
 from . import branching, inquiries, instruments as io, lab_worker, relay, revision, session
 from .lineage import Lineage
+from .comparison import COMPONENTS
 from .work import content
 
 MODES = ("openlab", "retrywhole","omittrial", "isolateunit","tracepair","comparetrial", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly")
@@ -135,7 +136,7 @@ def run(cell, order, infer, dispatch, exercise):
                 actual = dict(changed=changed, affected=sorted(affected))
             sources = {}
             for k, body in parts.items():
-                if target and k != target and prior.get(k) == body:
+                if (target or style in COMPONENTS) and k != target and prior.get(k) == body:
                     sources[k] = old["sources"][k]
                     cell.totals["reused"] += 1
                 else:
@@ -148,6 +149,18 @@ def run(cell, order, infer, dispatch, exercise):
                 keep = keep or bool(before-after)
                 if route in ("construct","isolateunit","tracepair","comparetrial","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput") and target:
                     keep = keep or not parts or bool(set(changed)-{target})
+            if old and style in COMPONENTS:
+                # Partial predictions are never grades. Protect observed successes and
+                # never replace an executable version with an invalid module.
+                if route in ("component","assemble","combine"):
+                    keep = keep or not parts or bool(before-after) or any(
+                        r["result"]=="unobserved" for r in view["conditions"])
+                    if target:
+                        keep = keep or changed!=[target] or not after>before
+                    if route=="combine":
+                        keep = keep or check["verdict"]!="Pass"
+                elif old["units"] and not parts:
+                    keep = True
             if route in ("reference","conditional"):
                 allowed = ("modeltest","informedtest") if route=="reference" else ("falsify",)
                 keep = keep or not (style in allowed and parts and after>before and changed==[target]
@@ -183,7 +196,7 @@ def run(cell, order, infer, dispatch, exercise):
             cell.totals["repairs"] += 1
         if getattr(cell, "times", None) is not None:
             cell.times.append(monotonic_ns())
-        if (style in ("fit","fold","emit","pool","adapt","compose","falsify","reapply") and check["errors"]==["ValueError unused helper"]
+        if (style in ("fit","fold","emit","pool","adapt","compose","falsify","reapply",*COMPONENTS) and check["errors"]==["ValueError unused helper"]
                 and not any(t["plan"]["route"]=="trim" for t in drafts)
                 and len(drafts)<LIMIT and reinvest.fits(cell,[],1)):
             from .interventions import trim_unused
@@ -310,7 +323,27 @@ def run(cell, order, infer, dispatch, exercise):
                     (style=="informedtest" and node=="properties")), "outside preparation scope")
             return generate(node,role,experience.advise(card,message),maximum)
 
-    integrate(prepare("draft","",independent=True), "direct")
+    if style in COMPONENTS:
+        from . import components
+        if style!="leadprep" or len(order["api"])!=2:
+            try:
+                integrate(prepare("draft","",independent=True),"direct")
+            except Halt as exc:
+                if str(exc)!="unusable draft":
+                    raise
+                put("discard",dict(reason=str(exc)))
+        # No fake candidate, no credit for the absence of a module.
+        anchor = cursor
+        def available():
+            if drafts:
+                return current()
+            return dict(candidate=anchor,screen=dict(verdict=None),units={},
+                        trace=dict(conditions=[],calls={}))
+        components.develop(cell,order,available,put,integrate,infer,observe,lambda: LIMIT-len(drafts))
+        if not drafts:
+            integrate(prepare("draft","",independent=True),"direct")
+    else:
+        integrate(prepare("draft","",independent=True), "direct")
     view = modeling.attachment_view(order) if cell.mode in ("catalog","modeling","relational","carry","composefacts","recompose","purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly") else None
     if cell.mode in ("modeling","relational","carry","composefacts","recompose","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly"):
         ref = modeling.model(cell, order, view, prepare, integrate, infer, dispatch, put,

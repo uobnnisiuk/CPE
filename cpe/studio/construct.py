@@ -481,7 +481,9 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
     stalled = 0
     proposed = current()["number"]
     extended = cell.mode in ("renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
-    left = session.allowance(cell)["calls"] if extended else 4
+    from .comparison import COMPONENTS
+    partial = getattr(cell,"style",None) in COMPONENTS
+    left = session.allowance(cell)["calls"] if extended or partial else 4
     last, memory, identical = None, [], 0
     measured = None
     previous = current()["text"]
@@ -510,7 +512,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
-        if (falsify or reapply) and not room():
+        if (falsify or reapply or partial) and not room():
             return "version limit"
         if getattr(cell,"style",None) in ("adapt","compose","falsify","reapply") and not retained and reinvest.fits(cell,[1600],2):
             from . import blocks
@@ -526,7 +528,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                     return "public examples met"
                 if not reinvest.fits(cell,[1600],1):
                     return "reserve"
-        if (falsify or reapply) and not room():
+        if (falsify or reapply or partial) and not room():
             return "version limit"
         task = frontier(order, d) if cell.mode not in ("retrywhole","omittrial","renewlong","recombine","comparelong") else None
         if (cell.mode=="tracepair" and task and not inspected and left>=3
@@ -541,6 +543,10 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                 left -= 2
                 continue
         name = task[0] if task and stalled<2 else ""
+        if partial and task and not name:
+            from .pool import complete
+            if complete(d):
+                name = task[0]  # a cold restart would replace a working sibling
         if (reapply and name and not scoped_once and room()>left
                 and reinvest.fits(cell,[1600],12+room())):
             from . import scoped

@@ -24,31 +24,13 @@ def question(order, name, *, direct=False):
 def calibrate(order, draft, name, put, infer, observe, integrate):
     """One blind prediction. Never infer an expected result for a shorter input."""
     from ..plant import Halt, version
-    from . import lab_worker
     tests = next(a["tests"] for a in order["api"] if a["name"]==name)
     msg = question(order,name)
     spec = put("check-spec",dict(order=version(order),target=name,instructions=msg),
                draft["candidate"])
     source = msg["start"]+infer("properties","L1",msg,900)
     node = put("check-source",dict(source=source,spec=spec),spec)
-    files = {"model.py":source}
-    refs, checked = [], []
-    result = "consistent"
-    # Cheapest fully labelled witness first. Preserve type distinctions (e.g. True vs 1).
-    for i, case in sorted(enumerate(tests,1),key=lambda v:len(v[1]["args"][0])):
-        xs, expected = case["args"][0], case["expected"]
-        if not lab_worker.valid(files,name,xs):
-            result = "unavailable"
-            break
-        actual, ref = observe(files,name,xs,private=True)
-        refs.append(ref)
-        if not actual["ok"]:
-            result = "unavailable"
-            break
-        checked.append(i)
-        if version(actual["value"])!=version(expected):
-            result = "contradiction"
-            break
+    result,checked,refs,witness = measure(source,name,tests,observe)
     record = dict(base=draft["number"],target=name,model=node,checked=checked,
                   outcome=result,measurements=refs)
     evidence = put("check-result",record,node,*refs)
@@ -66,7 +48,6 @@ def calibrate(order, draft, name, put, infer, observe, integrate):
                 evidence,attempt["decision"])
             return adopted,"",evidence
     if result=="contradiction":
-        witness = dict(input=xs,required=expected,model_returned=actual["value"])
         # Untrusted outputs are data. Bound the packet and keep the original contract.
         packet = ("\nA separate proposed reference failed this public case. "
                   "Reject it as a general oracle. Identify the invalid assumption, "
@@ -75,3 +56,30 @@ def calibrate(order, draft, name, put, infer, observe, integrate):
                   "\nFailed reference (excerpt):\n"+source[:1800])
         return False,packet,evidence
     return False,"",evidence
+
+
+def measure(source,name,tests,observe):
+    """Calibrate an untrusted part on labelled inputs, cheapest first."""
+    from ..plant import version
+    from . import lab_worker
+    files = {"model.py":source}
+    refs, checked = [], []
+    result = "consistent" if tests else "unavailable"
+    witness = None
+    # Cheapest fully labelled witness first. Preserve type distinctions (e.g. True vs 1).
+    for i, case in sorted(enumerate(tests,1),key=lambda v:len(v[1]["args"][0])):
+        xs, expected = case["args"][0], case["expected"]
+        if not lab_worker.valid(files,name,xs):
+            result = "unavailable"
+            break
+        actual, ref = observe(files,name,xs,private=True)
+        refs.append(ref)
+        if not actual["ok"]:
+            result = "unavailable"
+            break
+        checked.append(i)
+        if version(actual["value"])!=version(expected):
+            result = "contradiction"
+            witness = dict(input=xs,required=expected,model_returned=actual["value"])
+            break
+    return result,checked,refs,witness

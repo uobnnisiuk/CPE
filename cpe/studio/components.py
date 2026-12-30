@@ -1,0 +1,126 @@
+"""Commission missing public units from G1, even with no executable draft."""
+from ..plant import Halt, version
+from . import (branching, bridge, composition, experience, instruments, pool,
+               reference, reinvest, segments)
+
+
+def consumer(order, provider, target):
+    """Try a bounded existing family on aligned, labelled observations only."""
+    job = bridge.aligned(order,provider,target)
+    if not job or sum(len(e["xs"]) for e in job["examples"])>256:
+        return None
+    common = composition.matches(job,cross_check=True)
+    if common is None:
+        return None  # unresolved ambiguity in the earlier search
+    if common:
+        return common,composition.render(job,common[0])
+    # Counted events need not be the events that start or close a group.
+    options = list(segments.candidates(job))
+    if 0<len(options)<=composition.MAX_CHOICES:
+        return options,segments.render(job,options[0])
+
+
+def develop(cell,order,current,put,integrate,infer,observe,room):
+    """At most two blind commissions and one targeted rescue before ordinary local work."""
+    api = {a["name"]:a for a in order["api"]}
+    d = current()
+    if len(api)!=2 or d["screen"]["verdict"]=="Pass":
+        return
+    direct = cell.style in ("part","partprep")
+    complete = pool.complete(d)
+    bodies,parents = {},{}
+    attempted = set()
+    errors = {}
+
+    def submit(text,route,target,refs):
+        if not room() or not reinvest.fits(cell,[],1):
+            return
+        ref = put("assembly",dict(route=route,target=target,parts=refs,
+                                  product=version(text)),*refs.values())
+        try:
+            attempt = integrate(text,route,target,parent=ref)
+        except Halt as exc:
+            if str(exc)!="unusable draft":
+                raise
+            put("discard",dict(reason=str(exc)),ref)
+            return
+        put("piece-use",dict(proposal=attempt["number"],selected=attempt["selected"],
+                              installed=attempt["selected"]==attempt["number"]),
+            ref,attempt["decision"])
+
+    def join():
+        live = current()
+        if live["screen"]["verdict"]=="Pass" or not room():
+            return
+        ready = pool.complete(live)
+        if len(ready or complete)!=1:
+            return
+        provider, = ready or complete
+        target, = api.keys()-{provider}
+        installed = provider in ready
+        if installed and provider in branching.consequences(live["trace"]["calls"],[target]):
+            return
+        if provider in attempted:
+            return
+        attempted.add(provider)
+        option = consumer(order,provider,target)
+        source = live["sources"][provider] if installed else parents[provider]
+        evidence = put("composition",dict(provider=provider,target=target,source=source,
+                       candidates=option[0] if option else []),source)
+        if option:
+            body = option[1]
+            text = body if installed else bodies[provider]+"\n"+body
+            submit(text,"combine",target if installed else "",{provider:source,target:evidence})
+
+    join()
+    for name,a in api.items():
+        live = current()
+        if live["screen"]["verdict"]=="Pass":
+            return
+        if name in pool.complete(live) or name in complete:
+            continue
+        if not room() or not reinvest.fits(cell,[900],len(a["tests"])+1):
+            break
+        message = reference.question(order,name,direct=direct)
+        if cell.style.endswith("prep"):
+            card = experience.rechecked(order)
+            put("preparation",card)
+            message = experience.advise(card,message)
+        kind = "direct" if direct else "reference"
+        spec = put("piece-spec",dict(order=version(order),kind=kind,target=name,
+                                     instructions=message),live["candidate"])
+        body = message["start"]+infer("piece" if direct else "properties","L1",message,900)
+        node = put("piece-source",dict(target=name,kind=kind,source=body),spec)
+        outcome,checked,refs,witness = reference.measure(body,name,a["tests"],observe)
+        parents[name] = put("piece-result",dict(target=name,kind=kind,source=node,
+                   outcome=outcome,checked=checked,witness=witness),node,*refs)
+        bodies[name] = body
+        if outcome=="consistent":
+            complete.add(name)
+            if name in live["units"]:
+                submit(body,"component",name,{name:parents[name]})
+            join()
+        elif witness:
+            errors[name] = witness
+
+    # A contradicted piece can still be a repair target, never an oracle.
+    if current()["screen"]["verdict"]=="Pass":
+        return
+    if len(bodies)==2:
+        submit("\n".join(bodies.values()),"assemble","",parents)
+    if len(complete)==1 and not pool.complete(current()) and room() and reinvest.fits(cell,[1600],1):
+        provider, = complete
+        target, = api.keys()-complete
+        if provider not in bodies:
+            return
+        msg = branching.instructions(order,plan=dict(route="local",target=target))
+        context = dict(available=provider,implementation=bodies[provider],
+                       rejected_prediction=errors.get(target))
+        msg["text"] += ("\nOne provisional function passed its public examples. Reuse it if its "
+                        "meaning fits. Drop any contradicted prediction. Implement only the "
+                        "remaining function. Data:\n"+instruments.compact(context)[:2900])
+        msg["start"] = "def "+target+"(xs):\n"
+        reply = infer("retry","L1",msg,1600)
+        body = reply if reply.lstrip().startswith(msg["start"].rstrip()) else msg["start"]+reply
+        ref = put("piece-repair",dict(target=target,source=body),*parents.values())
+        submit(bodies[provider]+"\n"+body,"assemble","",{provider:parents[provider],target:ref})
