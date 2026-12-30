@@ -12,11 +12,11 @@ from study_outcome import receipts
 from study_relations205 import material
 
 
-def replay(block,*,products=False):
-    o,old,calls = receipts(Path("records/e216"),"baseunit"+block,"q1")
+def replay(block,*,products=False,era="e216",style="falsify"):
+    o,old,calls = receipts(Path("records")/era,"baseunit"+block,"q1")
     meter = Counter()
-    cell = SimpleNamespace(style="falsify",mode="isolateunit",
-        inference_limits=allocation("basefalsify"+block),totals=meter)
+    cell = SimpleNamespace(style=style,mode="isolateunit",
+        inference_limits=allocation("base"+style+block),totals=meter)
     def infer(node,role,msg,maximum):
         i = meter["calls"]
         c = calls[i]
@@ -41,7 +41,7 @@ def replay(block,*,products=False):
         return [d['text'] for d in book['attempts']]
     return dict(stop=book["stop"],usage=dict(meter),previous_calls=len(calls),
                 events=[dict(kind=n["kind"],value=n["value"]) for n in book["trial_graph"]["nodes"].values()
-                        if n["kind"] in ("persistence","retest","automatic","dependency-order")],
+                        if n["kind"] in ("persistence","retest","automatic","dependency-order","scope-test")],
                 trials=[dict(n=d["number"],source=version(d["text"]),plan=d["plan"],selected=d["selected"],
                              public=d["trace"]["passed"]) for d in book["attempts"]])
 

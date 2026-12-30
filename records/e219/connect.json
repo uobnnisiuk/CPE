@@ -1,0 +1,2876 @@
+{
+  "models": {
+    "base-direct": {
+      "align": [
+        {
+          "condition": 3,
+          "default": 0,
+          "field": "x // 10",
+          "public": [
+            6
+          ],
+          "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond and hill visits\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    part = part_1(xs)\n    i = 0\n    out = []\n    for x in xs:\n        if x // 10 == 3:\n            if i >= len(part): return []\n            out.append(part[i])\n            i += 1\n        else:\n            out.append(0)\n    if i != len(part): return []\n    return out\n\ndef badge_order(xs):\n    lap_counts = {}\n    laps = lap_log(xs)\n    for bib in laps:\n        lap_counts[bib] = lap_counts.get(bib, 0) + 1\n    result = []\n    for bib in sorted(lap_counts.keys()):\n        if lap_counts[bib] >= 2:\n            result.append(bib)\n    return result\n"
+        }
+      ],
+      "scope": {
+        "base": 1,
+        "observations": [
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "e27a93612bec2480c5b4af84621cc201e3f3f3af8f4be663b943794f00f379ef",
+            "value": [],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "3aa89a120b8e6e1be590945c6e45c91265afefa8050a3219f5f975cdd0531c4e",
+            "value": [
+              0,
+              0,
+              [
+                1
+              ],
+              [],
+              0,
+              0,
+              [
+                1
+              ]
+            ],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "3aa89a120b8e6e1be590945c6e45c91265afefa8050a3219f5f975cdd0531c4e",
+            "value": [
+              0,
+              0,
+              [],
+              0,
+              [],
+              [],
+              0,
+              0
+            ],
+            "xs": [
+              13,
+              13,
+              33,
+              23,
+              33,
+              33,
+              24,
+              14
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "3aa89a120b8e6e1be590945c6e45c91265afefa8050a3219f5f975cdd0531c4e",
+            "value": [
+              0,
+              0,
+              0,
+              0,
+              [
+                5
+              ],
+              [
+                2
+              ],
+              0,
+              0,
+              0,
+              0,
+              [
+                2
+              ],
+              [
+                5
+              ]
+            ],
+            "xs": [
+              12,
+              15,
+              22,
+              25,
+              35,
+              32,
+              22,
+              12,
+              15,
+              25,
+              32,
+              35
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "3aa89a120b8e6e1be590945c6e45c91265afefa8050a3219f5f975cdd0531c4e",
+            "value": [
+              0,
+              0,
+              0,
+              [
+                4,
+                4
+              ],
+              0,
+              0,
+              [],
+              0,
+              [
+                4
+              ],
+              0,
+              0,
+              [
+                1
+              ],
+              0,
+              0,
+              [
+                4
+              ],
+              0,
+              0,
+              [
+                1
+              ]
+            ],
+            "xs": [
+              24,
+              14,
+              14,
+              34,
+              21,
+              24,
+              31,
+              14,
+              34,
+              11,
+              21,
+              31,
+              14,
+              24,
+              34,
+              11,
+              21,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "f36521b5850c95b2a786f5dab150cabbef86aae94e8cd1a05e871fa19846b84b",
+            "value": [],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          }
+        ],
+        "prior": "lap_log",
+        "proposal": {
+          "aligned": "cab75f3b6b7ab132890e5c712696a60ecbce35f6ebc374ee8f4042d4ad4244cc",
+          "choice": "combined",
+          "matches": [
+            {
+              "action": "x // 10",
+              "boundary": 3,
+              "default": 0,
+              "mode": "segment",
+              "owner": "x % 10",
+              "reduce": "key if part else 0"
+            }
+          ],
+          "provider": "lap_log",
+          "receiver": {
+            "drop": 0,
+            "rank": 2
+          },
+          "target": "badge_order",
+          "tests": [
+            {
+              "boundary": 3,
+              "default": 0,
+              "field": "x // 10",
+              "observed": [
+                [
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  [],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  [],
+                  0,
+                  [],
+                  [],
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    5
+                  ],
+                  [
+                    2
+                  ],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    2
+                  ],
+                  [
+                    5
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  [
+                    4,
+                    4
+                  ],
+                  0,
+                  0,
+                  [],
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  0,
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ]
+              ],
+              "owner": "x % 10",
+              "split": null
+            },
+            {
+              "field": "x % 10",
+              "owner": "x // 10",
+              "split": null
+            }
+          ]
+        },
+        "source": "edeb6aea886fd5dd60d0b48165e0192e7d7b80ff35c510168fa3f3002cb6a353",
+        "variants": {
+          "combined": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond and hill visits\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    groups = {}\n    out = []\n    for x in xs:\n        key = x % 10\n        group = groups.setdefault(key, [])\n        if x // 10 == 3:\n            part = part_1(group)\n            out.append(key if part else 0)\n            groups[key] = []\n        else:\n            group.append(x)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    out = []\n    counts = {}\n    for value in lap_log(xs):\n        if value == 0: continue\n        counts[value] = counts.get(value, 0) + 1\n        if counts[value] == 2: out.append(value)\n    return out\n"
+          },
+          "consumer": {
+            "public": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond and hill visits\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    out = []\n    counts = {}\n    for value in lap_log(xs):\n        if value == 0: continue\n        counts[value] = counts.get(value, 0) + 1\n        if counts[value] == 2: out.append(value)\n    return out\n"
+          },
+          "provider": {
+            "public": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond and hill visits\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    groups = {}\n    out = []\n    for x in xs:\n        key = x % 10\n        group = groups.setdefault(key, [])\n        if x // 10 == 3:\n            part = part_1(group)\n            out.append(key if part else 0)\n            groups[key] = []\n        else:\n            group.append(x)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_counts = {}\n    laps = lap_log(xs)\n    for bib in laps:\n        lap_counts[bib] = lap_counts.get(bib, 0) + 1\n    result = []\n    for bib in sorted(lap_counts.keys()):\n        if lap_counts[bib] >= 2:\n            result.append(bib)\n    return result\n"
+          }
+        }
+      }
+    },
+    "base-revise": {
+      "align": [
+        {
+          "condition": 3,
+          "default": 0,
+          "field": "x // 10",
+          "public": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    part = part_1(xs)\n    i = 0\n    out = []\n    for x in xs:\n        if x // 10 == 3:\n            if i >= len(part): return []\n            out.append(part[i])\n            i += 1\n        else:\n            out.append(0)\n    if i != len(part): return []\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n"
+        }
+      ],
+      "scope": {
+        "base": 1,
+        "observations": [
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "b229368f58726d40ddcba6d30fa59c3241b3eb6d3e0c2fd2deb4b0a5ea6f58dd",
+            "value": [],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "62557b0ce8dbd92f3b60508cdb86ac0d5882d9053acc018df8db7ab4ce80fdb4",
+            "value": [
+              0,
+              0,
+              [
+                1
+              ],
+              [],
+              0,
+              0,
+              [
+                1
+              ]
+            ],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "62557b0ce8dbd92f3b60508cdb86ac0d5882d9053acc018df8db7ab4ce80fdb4",
+            "value": [
+              0,
+              0,
+              [],
+              0,
+              [],
+              [],
+              0,
+              0
+            ],
+            "xs": [
+              13,
+              13,
+              33,
+              23,
+              33,
+              33,
+              24,
+              14
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "62557b0ce8dbd92f3b60508cdb86ac0d5882d9053acc018df8db7ab4ce80fdb4",
+            "value": [
+              0,
+              0,
+              0,
+              0,
+              [
+                5
+              ],
+              [
+                2
+              ],
+              0,
+              0,
+              0,
+              0,
+              [
+                2
+              ],
+              [
+                5
+              ]
+            ],
+            "xs": [
+              12,
+              15,
+              22,
+              25,
+              35,
+              32,
+              22,
+              12,
+              15,
+              25,
+              32,
+              35
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "62557b0ce8dbd92f3b60508cdb86ac0d5882d9053acc018df8db7ab4ce80fdb4",
+            "value": [
+              0,
+              0,
+              0,
+              [
+                4,
+                4
+              ],
+              0,
+              0,
+              [],
+              0,
+              [
+                4
+              ],
+              0,
+              0,
+              [
+                1
+              ],
+              0,
+              0,
+              [
+                4
+              ],
+              0,
+              0,
+              [
+                1
+              ]
+            ],
+            "xs": [
+              24,
+              14,
+              14,
+              34,
+              21,
+              24,
+              31,
+              14,
+              34,
+              11,
+              21,
+              31,
+              14,
+              24,
+              34,
+              11,
+              21,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "bbeb343f215d467d58965c458d0a5af3004f9ed672c375b1eb769b2e808ff357",
+            "value": [],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "badge_order",
+            "ok": true,
+            "source": "7afd9355cc4f0a30b3b2101308b4fd1fa4caa848f64b2fca96dbb46591726481",
+            "value": [
+              1
+            ],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "badge_order",
+            "ok": true,
+            "source": "7afd9355cc4f0a30b3b2101308b4fd1fa4caa848f64b2fca96dbb46591726481",
+            "value": [],
+            "xs": [
+              11,
+              32,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "badge_order",
+            "ok": true,
+            "source": "9254b9e5af72f885e0332ac7761231050d0c6241f508bbb4f32217b84054caa3",
+            "value": [
+              1
+            ],
+            "xs": [
+              11,
+              32,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          }
+        ],
+        "prior": "lap_log",
+        "proposal": {
+          "aligned": "cab75f3b6b7ab132890e5c712696a60ecbce35f6ebc374ee8f4042d4ad4244cc",
+          "challenge": {
+            "altered": [
+              11,
+              32,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ],
+            "conflict": true,
+            "observed": [],
+            "original": [
+              1
+            ],
+            "proposal": [
+              1
+            ],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          "choice": "combined",
+          "matches": [
+            {
+              "action": "x // 10",
+              "boundary": 3,
+              "default": 0,
+              "mode": "segment",
+              "owner": "x % 10",
+              "reduce": "key if part else 0"
+            }
+          ],
+          "provider": "lap_log",
+          "receiver": {
+            "drop": 0,
+            "rank": 2
+          },
+          "target": "badge_order",
+          "tests": [
+            {
+              "boundary": 3,
+              "default": 0,
+              "field": "x // 10",
+              "observed": [
+                [
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  [],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  [],
+                  0,
+                  [],
+                  [],
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    5
+                  ],
+                  [
+                    2
+                  ],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    2
+                  ],
+                  [
+                    5
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  [
+                    4,
+                    4
+                  ],
+                  0,
+                  0,
+                  [],
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  0,
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ]
+              ],
+              "owner": "x % 10",
+              "split": null
+            },
+            {
+              "field": "x % 10",
+              "owner": "x // 10",
+              "split": null
+            }
+          ]
+        },
+        "source": "7afd9355cc4f0a30b3b2101308b4fd1fa4caa848f64b2fca96dbb46591726481",
+        "variants": {
+          "combined": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    groups = {}\n    out = []\n    for x in xs:\n        key = x % 10\n        group = groups.setdefault(key, [])\n        if x // 10 == 3:\n            part = part_1(group)\n            out.append(key if part else 0)\n            groups[key] = []\n        else:\n            group.append(x)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    out = []\n    counts = {}\n    for value in lap_log(xs):\n        if value == 0: continue\n        counts[value] = counts.get(value, 0) + 1\n        if counts[value] == 2: out.append(value)\n    return out\n"
+          },
+          "consumer": {
+            "public": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    out = []\n    counts = {}\n    for value in lap_log(xs):\n        if value == 0: continue\n        counts[value] = counts.get(value, 0) + 1\n        if counts[value] == 2: out.append(value)\n    return out\n"
+          },
+          "provider": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    groups = {}\n    out = []\n    for x in xs:\n        key = x % 10\n        group = groups.setdefault(key, [])\n        if x // 10 == 3:\n            part = part_1(group)\n            out.append(key if part else 0)\n            groups[key] = []\n        else:\n            group.append(x)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n"
+          }
+        }
+      }
+    },
+    "large-direct": {
+      "align": [
+        {
+          "condition": 3,
+          "default": 0,
+          "field": "x // 10",
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "text": "def part_1(xs):\n    runners = dict()\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if bib not in runners:\n            runners[bib] = set()\n        if station == 3:\n            if len(runners[bib]) >= 2:\n                result.append(bib)\n            else:\n                result.append(0)\n            runners[bib].clear()\n        else:\n            runners[bib].add(station)\n    return result\n\ndef lap_log(xs):\n    part = part_1(xs)\n    i = 0\n    out = []\n    for x in xs:\n        if x // 10 == 3:\n            if i >= len(part): return []\n            out.append(part[i])\n            i += 1\n        else:\n            out.append(0)\n    if i != len(part): return []\n    return out\n\ndef badge_order(xs):\n    runners = dict()\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if bib not in runners:\n            runners[bib] = {'laps': 0, 'checkpoints': set()}\n        if station == 3:\n            if len(runners[bib]['checkpoints']) >= 2:\n                runners[bib]['laps'] += 1\n                if runners[bib]['laps'] == 2 and bib not in result:\n                    result.append(bib)\n            runners[bib]['checkpoints'].clear()\n        else:\n            runners[bib]['checkpoints'].add(station)\n    return result\n"
+        }
+      ],
+      "scope": {
+        "base": 1,
+        "observations": [
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "228a37321c45941367fc75eeb91e19c872979bec464e89ab660ba20606fb0d4d",
+            "value": [],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "28b701b66a8e40ae9791f5db0a719b1c58d00104d9df7d02016923980fda8909",
+            "value": [
+              0,
+              0,
+              [],
+              [],
+              0,
+              0,
+              []
+            ],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "28b701b66a8e40ae9791f5db0a719b1c58d00104d9df7d02016923980fda8909",
+            "value": [
+              0,
+              0,
+              [],
+              0,
+              [],
+              [],
+              0,
+              0
+            ],
+            "xs": [
+              13,
+              13,
+              33,
+              23,
+              33,
+              33,
+              24,
+              14
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "28b701b66a8e40ae9791f5db0a719b1c58d00104d9df7d02016923980fda8909",
+            "value": [
+              0,
+              0,
+              0,
+              0,
+              [],
+              [],
+              0,
+              0,
+              0,
+              0,
+              [],
+              []
+            ],
+            "xs": [
+              12,
+              15,
+              22,
+              25,
+              35,
+              32,
+              22,
+              12,
+              15,
+              25,
+              32,
+              35
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "28b701b66a8e40ae9791f5db0a719b1c58d00104d9df7d02016923980fda8909",
+            "value": [
+              0,
+              0,
+              0,
+              [],
+              0,
+              0,
+              [],
+              0,
+              [],
+              0,
+              0,
+              [],
+              0,
+              0,
+              [],
+              0,
+              0,
+              []
+            ],
+            "xs": [
+              24,
+              14,
+              14,
+              34,
+              21,
+              24,
+              31,
+              14,
+              34,
+              11,
+              21,
+              31,
+              14,
+              24,
+              34,
+              11,
+              21,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "b2b50e86c3d7441e7df0e1e0796ce3020f7e1b88ec1e9a287650a0005277307a",
+            "value": [],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          }
+        ],
+        "prior": "lap_log",
+        "proposal": {
+          "aligned": "cab75f3b6b7ab132890e5c712696a60ecbce35f6ebc374ee8f4042d4ad4244cc",
+          "choice": "hold",
+          "matches": [],
+          "provider": "lap_log",
+          "target": "badge_order",
+          "tests": [
+            {
+              "boundary": 3,
+              "default": 0,
+              "field": "x // 10",
+              "observed": [
+                [
+                  0,
+                  0,
+                  [],
+                  [],
+                  0,
+                  0,
+                  []
+                ],
+                [
+                  0,
+                  0,
+                  [],
+                  0,
+                  [],
+                  [],
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  [],
+                  [],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [],
+                  []
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  [],
+                  0,
+                  0,
+                  [],
+                  0,
+                  [],
+                  0,
+                  0,
+                  [],
+                  0,
+                  0,
+                  [],
+                  0,
+                  0,
+                  []
+                ]
+              ],
+              "owner": "x % 10",
+              "split": null
+            },
+            {
+              "field": "x % 10",
+              "owner": "x // 10",
+              "split": null
+            }
+          ]
+        },
+        "source": "e74408a14d48fc322b02df1ac04859994a8fa9e7ec026d91797dd3d79f0e20de",
+        "variants": {}
+      }
+    },
+    "large-revise": {
+      "align": [
+        {
+          "condition": 3,
+          "default": 0,
+          "field": "x // 10",
+          "public": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    part = part_1(xs)\n    i = 0\n    out = []\n    for x in xs:\n        if x // 10 == 3:\n            if i >= len(part): return []\n            out.append(part[i])\n            i += 1\n        else:\n            out.append(0)\n    if i != len(part): return []\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n"
+        }
+      ],
+      "scope": {
+        "base": 1,
+        "observations": [
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "b229368f58726d40ddcba6d30fa59c3241b3eb6d3e0c2fd2deb4b0a5ea6f58dd",
+            "value": [],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "62557b0ce8dbd92f3b60508cdb86ac0d5882d9053acc018df8db7ab4ce80fdb4",
+            "value": [
+              0,
+              0,
+              [
+                1
+              ],
+              [],
+              0,
+              0,
+              [
+                1
+              ]
+            ],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "62557b0ce8dbd92f3b60508cdb86ac0d5882d9053acc018df8db7ab4ce80fdb4",
+            "value": [
+              0,
+              0,
+              [],
+              0,
+              [],
+              [],
+              0,
+              0
+            ],
+            "xs": [
+              13,
+              13,
+              33,
+              23,
+              33,
+              33,
+              24,
+              14
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "62557b0ce8dbd92f3b60508cdb86ac0d5882d9053acc018df8db7ab4ce80fdb4",
+            "value": [
+              0,
+              0,
+              0,
+              0,
+              [
+                5
+              ],
+              [
+                2
+              ],
+              0,
+              0,
+              0,
+              0,
+              [
+                2
+              ],
+              [
+                5
+              ]
+            ],
+            "xs": [
+              12,
+              15,
+              22,
+              25,
+              35,
+              32,
+              22,
+              12,
+              15,
+              25,
+              32,
+              35
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "62557b0ce8dbd92f3b60508cdb86ac0d5882d9053acc018df8db7ab4ce80fdb4",
+            "value": [
+              0,
+              0,
+              0,
+              [
+                4,
+                4
+              ],
+              0,
+              0,
+              [],
+              0,
+              [
+                4
+              ],
+              0,
+              0,
+              [
+                1
+              ],
+              0,
+              0,
+              [
+                4
+              ],
+              0,
+              0,
+              [
+                1
+              ]
+            ],
+            "xs": [
+              24,
+              14,
+              14,
+              34,
+              21,
+              24,
+              31,
+              14,
+              34,
+              11,
+              21,
+              31,
+              14,
+              24,
+              34,
+              11,
+              21,
+              31
+            ]
+          },
+          {
+            "name": "lap_log",
+            "ok": true,
+            "source": "bbeb343f215d467d58965c458d0a5af3004f9ed672c375b1eb769b2e808ff357",
+            "value": [],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "badge_order",
+            "ok": true,
+            "source": "7afd9355cc4f0a30b3b2101308b4fd1fa4caa848f64b2fca96dbb46591726481",
+            "value": [
+              1
+            ],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "badge_order",
+            "ok": true,
+            "source": "7afd9355cc4f0a30b3b2101308b4fd1fa4caa848f64b2fca96dbb46591726481",
+            "value": [],
+            "xs": [
+              11,
+              32,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          {
+            "name": "badge_order",
+            "ok": true,
+            "source": "9254b9e5af72f885e0332ac7761231050d0c6241f508bbb4f32217b84054caa3",
+            "value": [
+              1
+            ],
+            "xs": [
+              11,
+              32,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          }
+        ],
+        "prior": "lap_log",
+        "proposal": {
+          "aligned": "cab75f3b6b7ab132890e5c712696a60ecbce35f6ebc374ee8f4042d4ad4244cc",
+          "challenge": {
+            "altered": [
+              11,
+              32,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ],
+            "conflict": true,
+            "observed": [],
+            "original": [
+              1
+            ],
+            "proposal": [
+              1
+            ],
+            "xs": [
+              11,
+              21,
+              31,
+              31,
+              21,
+              11,
+              31
+            ]
+          },
+          "choice": "combined",
+          "matches": [
+            {
+              "action": "x // 10",
+              "boundary": 3,
+              "default": 0,
+              "mode": "segment",
+              "owner": "x % 10",
+              "reduce": "key if part else 0"
+            }
+          ],
+          "provider": "lap_log",
+          "receiver": {
+            "drop": 0,
+            "rank": 2
+          },
+          "target": "badge_order",
+          "tests": [
+            {
+              "boundary": 3,
+              "default": 0,
+              "field": "x // 10",
+              "observed": [
+                [
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  [],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  [],
+                  0,
+                  [],
+                  [],
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    5
+                  ],
+                  [
+                    2
+                  ],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    2
+                  ],
+                  [
+                    5
+                  ]
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  [
+                    4,
+                    4
+                  ],
+                  0,
+                  0,
+                  [],
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  0,
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ]
+              ],
+              "owner": "x % 10",
+              "split": null
+            },
+            {
+              "field": "x % 10",
+              "owner": "x // 10",
+              "split": null
+            }
+          ]
+        },
+        "source": "7afd9355cc4f0a30b3b2101308b4fd1fa4caa848f64b2fca96dbb46591726481",
+        "variants": {
+          "combined": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    groups = {}\n    out = []\n    for x in xs:\n        key = x % 10\n        group = groups.setdefault(key, [])\n        if x // 10 == 3:\n            part = part_1(group)\n            out.append(key if part else 0)\n            groups[key] = []\n        else:\n            group.append(x)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    out = []\n    counts = {}\n    for value in lap_log(xs):\n        if value == 0: continue\n        counts[value] = counts.get(value, 0) + 1\n        if counts[value] == 2: out.append(value)\n    return out\n"
+          },
+          "consumer": {
+            "public": [
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    out = []\n    counts = {}\n    for value in lap_log(xs):\n        if value == 0: continue\n        counts[value] = counts.get(value, 0) + 1\n        if counts[value] == 2: out.append(value)\n    return out\n"
+          },
+          "provider": {
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    groups = {}\n    out = []\n    for x in xs:\n        key = x % 10\n        group = groups.setdefault(key, [])\n        if x // 10 == 3:\n            part = part_1(group)\n            out.append(key if part else 0)\n            groups[key] = []\n        else:\n            group.append(x)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n"
+          }
+        }
+      }
+    }
+  },
+  "paired": {
+    "a": {
+      "history": [
+        {
+          "applied": true,
+          "donor": 4,
+          "experiment": {
+            "base": 4,
+            "observations": [
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "789438da70dc419c11b665dd96103550283fb8efe23e019cf384ebc4b9c15199",
+                "value": [],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "7751e5d22763b515f6aa99987f3868f23d7e36d989da06d3bbac4e5ed6a13873",
+                "value": [
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  [],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "7751e5d22763b515f6aa99987f3868f23d7e36d989da06d3bbac4e5ed6a13873",
+                "value": [
+                  0,
+                  0,
+                  [],
+                  0,
+                  [],
+                  [],
+                  0,
+                  0
+                ],
+                "xs": [
+                  13,
+                  13,
+                  33,
+                  23,
+                  33,
+                  33,
+                  24,
+                  14
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "7751e5d22763b515f6aa99987f3868f23d7e36d989da06d3bbac4e5ed6a13873",
+                "value": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    5
+                  ],
+                  [
+                    2
+                  ],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    2
+                  ],
+                  [
+                    5
+                  ]
+                ],
+                "xs": [
+                  12,
+                  15,
+                  22,
+                  25,
+                  35,
+                  32,
+                  22,
+                  12,
+                  15,
+                  25,
+                  32,
+                  35
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "7751e5d22763b515f6aa99987f3868f23d7e36d989da06d3bbac4e5ed6a13873",
+                "value": [
+                  0,
+                  0,
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [],
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  0,
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ],
+                "xs": [
+                  24,
+                  14,
+                  14,
+                  34,
+                  21,
+                  24,
+                  31,
+                  14,
+                  34,
+                  11,
+                  21,
+                  31,
+                  14,
+                  24,
+                  34,
+                  11,
+                  21,
+                  31
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "6f2878f5c2041c668fd5e794580ad8f16803f35b031b2780856cb357ab16ef5b",
+                "value": [],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              }
+            ],
+            "prior": "badge_order",
+            "proposal": {
+              "aligned": "cab75f3b6b7ab132890e5c712696a60ecbce35f6ebc374ee8f4042d4ad4244cc",
+              "choice": "hold",
+              "matches": [],
+              "provider": "lap_log",
+              "target": "badge_order",
+              "tests": [
+                {
+                  "boundary": 3,
+                  "default": 0,
+                  "field": "x // 10",
+                  "observed": [
+                    [
+                      0,
+                      0,
+                      [
+                        1
+                      ],
+                      [],
+                      0,
+                      0,
+                      [
+                        1
+                      ]
+                    ],
+                    [
+                      0,
+                      0,
+                      [],
+                      0,
+                      [],
+                      [],
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      0,
+                      0,
+                      [
+                        5
+                      ],
+                      [
+                        2
+                      ],
+                      0,
+                      0,
+                      0,
+                      0,
+                      [
+                        2
+                      ],
+                      [
+                        5
+                      ]
+                    ],
+                    [
+                      0,
+                      0,
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [],
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [
+                        1
+                      ],
+                      0,
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [
+                        1
+                      ]
+                    ]
+                  ],
+                  "owner": "x % 10",
+                  "split": null
+                },
+                {
+                  "field": "x % 10",
+                  "owner": "x // 10",
+                  "split": null
+                }
+              ]
+            },
+            "source": "b082168a9e66fa4e5b7805a101b277831a19245ba9c43b78a0acfa50651e1f9f",
+            "variants": {}
+          }
+        },
+        {
+          "applied": true,
+          "donor": 3,
+          "experiment": {
+            "base": 3,
+            "observations": [
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "7b173d38e1007b50cdedeb6d8ff4b05c00fe5e5b80381fda5f5d162bb2a7f6c2",
+                "value": [],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "1e978fc555c17afc174b9f024bbba94d63641b619942044f14622a9fe590ad22",
+                "value": [
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  [],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "1e978fc555c17afc174b9f024bbba94d63641b619942044f14622a9fe590ad22",
+                "value": [
+                  0,
+                  0,
+                  [],
+                  0,
+                  [],
+                  [],
+                  0,
+                  0
+                ],
+                "xs": [
+                  13,
+                  13,
+                  33,
+                  23,
+                  33,
+                  33,
+                  24,
+                  14
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "1e978fc555c17afc174b9f024bbba94d63641b619942044f14622a9fe590ad22",
+                "value": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    5
+                  ],
+                  [
+                    2
+                  ],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    2
+                  ],
+                  [
+                    5
+                  ]
+                ],
+                "xs": [
+                  12,
+                  15,
+                  22,
+                  25,
+                  35,
+                  32,
+                  22,
+                  12,
+                  15,
+                  25,
+                  32,
+                  35
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "1e978fc555c17afc174b9f024bbba94d63641b619942044f14622a9fe590ad22",
+                "value": [
+                  0,
+                  0,
+                  0,
+                  [
+                    4,
+                    4
+                  ],
+                  0,
+                  0,
+                  [],
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  0,
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ],
+                "xs": [
+                  24,
+                  14,
+                  14,
+                  34,
+                  21,
+                  24,
+                  31,
+                  14,
+                  34,
+                  11,
+                  21,
+                  31,
+                  14,
+                  24,
+                  34,
+                  11,
+                  21,
+                  31
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "468d2082be793661fa6c8b67ce0970c20f8c2102442fdb5ae66b77e79c11e803",
+                "value": [],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              }
+            ],
+            "prior": "badge_order",
+            "proposal": {
+              "aligned": "cab75f3b6b7ab132890e5c712696a60ecbce35f6ebc374ee8f4042d4ad4244cc",
+              "choice": "combined",
+              "matches": [
+                {
+                  "action": "x // 10",
+                  "boundary": 3,
+                  "default": 0,
+                  "mode": "segment",
+                  "owner": "x % 10",
+                  "reduce": "key if part else 0"
+                }
+              ],
+              "provider": "lap_log",
+              "receiver": {
+                "drop": 0,
+                "rank": 2
+              },
+              "target": "badge_order",
+              "tests": [
+                {
+                  "boundary": 3,
+                  "default": 0,
+                  "field": "x // 10",
+                  "observed": [
+                    [
+                      0,
+                      0,
+                      [
+                        1
+                      ],
+                      [],
+                      0,
+                      0,
+                      [
+                        1
+                      ]
+                    ],
+                    [
+                      0,
+                      0,
+                      [],
+                      0,
+                      [],
+                      [],
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      0,
+                      0,
+                      [
+                        5
+                      ],
+                      [
+                        2
+                      ],
+                      0,
+                      0,
+                      0,
+                      0,
+                      [
+                        2
+                      ],
+                      [
+                        5
+                      ]
+                    ],
+                    [
+                      0,
+                      0,
+                      0,
+                      [
+                        4,
+                        4
+                      ],
+                      0,
+                      0,
+                      [],
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [
+                        1
+                      ],
+                      0,
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [
+                        1
+                      ]
+                    ]
+                  ],
+                  "owner": "x % 10",
+                  "split": null
+                },
+                {
+                  "field": "x % 10",
+                  "owner": "x // 10",
+                  "split": null
+                }
+              ]
+            },
+            "source": "5a727a6e6a2d8eafeafa6ef32d7e634ecb13dd16f67aee407004afd8d7d4d0fd",
+            "variants": {
+              "combined": {
+                "public": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond and hill visits, per runner\n    current_visits = {1: set(), 2: set()}\n\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n\n        if station == 3:  # clubhouse\n            current_visits[1].clear()\n            current_visits[2].clear()\n        else:\n            current_visits[station].add(bib)\n\n        # Check if runner has visited both pond and hill since last clubhouse\n        if station in [1, 2]:\n            if (station == 1 and bib in current_visits[2]) or (station == 2 and bib in current_visits[1]):\n                if len(current_visits[1]) > 0 and len(current_visits[2]) > 0:\n                    laps.append(bib)\n                else:\n                    # Only count if both are visited\n                    if station == 1 and bib in current_visits[2]:\n                        laps.append(bib)\n                    elif station == 2 and bib in current_visits[1]:\n                        laps.append(bib)\n\n    return laps\n\ndef lap_log(xs):\n    groups = {}\n    out = []\n    for x in xs:\n        key = x % 10\n        group = groups.setdefault(key, [])\n        if x // 10 == 3:\n            part = part_1(group)\n            out.append(key if part else 0)\n            groups[key] = []\n        else:\n            group.append(x)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    out = []\n    counts = {}\n    for value in lap_log(xs):\n        if value == 0: continue\n        counts[value] = counts.get(value, 0) + 1\n        if counts[value] == 2: out.append(value)\n    return out\n"
+              },
+              "consumer": {
+                "public": [
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "text": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond and hill visits, per runner\n    current_visits = {1: set(), 2: set()}\n\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n\n        if station == 3:  # clubhouse\n            current_visits[1].clear()\n            current_visits[2].clear()\n        else:\n            current_visits[station].add(bib)\n\n        # Check if runner has visited both pond and hill since last clubhouse\n        if station in [1, 2]:\n            if (station == 1 and bib in current_visits[2]) or (station == 2 and bib in current_visits[1]):\n                if len(current_visits[1]) > 0 and len(current_visits[2]) > 0:\n                    laps.append(bib)\n                else:\n                    # Only count if both are visited\n                    if station == 1 and bib in current_visits[2]:\n                        laps.append(bib)\n                    elif station == 2 and bib in current_visits[1]:\n                        laps.append(bib)\n\n    return laps\n\ndef badge_order(xs):\n    out = []\n    counts = {}\n    for value in lap_log(xs):\n        if value == 0: continue\n        counts[value] = counts.get(value, 0) + 1\n        if counts[value] == 2: out.append(value)\n    return out\n"
+              },
+              "provider": {
+                "public": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond and hill visits, per runner\n    current_visits = {1: set(), 2: set()}\n\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n\n        if station == 3:  # clubhouse\n            current_visits[1].clear()\n            current_visits[2].clear()\n        else:\n            current_visits[station].add(bib)\n\n        # Check if runner has visited both pond and hill since last clubhouse\n        if station in [1, 2]:\n            if (station == 1 and bib in current_visits[2]) or (station == 2 and bib in current_visits[1]):\n                if len(current_visits[1]) > 0 and len(current_visits[2]) > 0:\n                    laps.append(bib)\n                else:\n                    # Only count if both are visited\n                    if station == 1 and bib in current_visits[2]:\n                        laps.append(bib)\n                    elif station == 2 and bib in current_visits[1]:\n                        laps.append(bib)\n\n    return laps\n\ndef lap_log(xs):\n    groups = {}\n    out = []\n    for x in xs:\n        key = x % 10\n        group = groups.setdefault(key, [])\n        if x // 10 == 3:\n            part = part_1(group)\n            out.append(key if part else 0)\n            groups[key] = []\n        else:\n            group.append(x)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1] = set()\n            visits[2] = set()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                visits[1] = set()\n                visits[2] = set()\n    for bib in sorted(lap_count.keys()):\n        if lap_count[bib] >= 2:\n            if bib not in result:\n                result.append(bib)\n    return result\n"
+              }
+            }
+          }
+        }
+      ],
+      "replay": {
+        "events": [
+          {
+            "kind": "scope-test",
+            "value": {
+              "aligned": "cab75f3b6b7ab132890e5c712696a60ecbce35f6ebc374ee8f4042d4ad4244cc",
+              "base": 1,
+              "choice": "combined",
+              "fallback_target": "lap_log",
+              "matches": [
+                {
+                  "action": "x // 10",
+                  "boundary": 3,
+                  "default": 0,
+                  "mode": "segment",
+                  "owner": "x % 10",
+                  "reduce": "key if part else 0"
+                }
+              ],
+              "measurements": [
+                "73c4397963b1b2905bd8e5d79d1f6d191540c450aa6f3ba0629277dd19e133ab",
+                "8f85796b61f061c77f156c351a2722325e26b9953d12e98c859e638cfa00486a",
+                "669f10ed45450b46f01e2928bf3e3572af88c39e8ca3c6a1220b17ef91cc0b9f",
+                "b3aafda37985cbd82593b6dee55d87a36867b8c47cd40dbceaf1ef1a7efbadea",
+                "905610a0731352aff1bcd0ae04588a6cd496d6b6f44a1228d3b46fdf612c21a3",
+                "b440e9cca148c730ce5441292993ef09a6781c5e4d6b2ca4ccfa2147a21aab79"
+              ],
+              "prior": "badge_order",
+              "product": "20c88bc7bebceeaa9123c873769c3a8d58178291de3e3a8863ad08dccb98287d",
+              "provider": "lap_log",
+              "rank": {
+                "drop": 0,
+                "rank": 2
+              },
+              "receiver": {
+                "drop": 0,
+                "rank": 2
+              },
+              "target": "badge_order",
+              "tests": [
+                {
+                  "boundary": 3,
+                  "default": 0,
+                  "field": "x // 10",
+                  "observed": [
+                    [
+                      0,
+                      0,
+                      [
+                        1
+                      ],
+                      [],
+                      0,
+                      0,
+                      [
+                        1
+                      ]
+                    ],
+                    [
+                      0,
+                      0,
+                      [],
+                      0,
+                      [],
+                      [],
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      0,
+                      0,
+                      [
+                        5
+                      ],
+                      [
+                        2
+                      ],
+                      0,
+                      0,
+                      0,
+                      0,
+                      [
+                        2
+                      ],
+                      [
+                        5
+                      ]
+                    ],
+                    [
+                      0,
+                      0,
+                      0,
+                      [
+                        4,
+                        4
+                      ],
+                      0,
+                      0,
+                      [],
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [
+                        1
+                      ],
+                      0,
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [
+                        1
+                      ]
+                    ]
+                  ],
+                  "owner": "x % 10",
+                  "split": null
+                },
+                {
+                  "field": "x % 10",
+                  "owner": "x // 10",
+                  "split": null
+                }
+              ]
+            }
+          }
+        ],
+        "previous_calls": 5,
+        "stop": "public examples met",
+        "trials": [
+          {
+            "n": 1,
+            "plan": {
+              "route": "direct",
+              "target": "all"
+            },
+            "public": [
+              6
+            ],
+            "selected": 1,
+            "source": "8a235370056add76db440cdf2d84f8ce60f88ecccce8be22059a960b1e6c3082"
+          },
+          {
+            "n": 2,
+            "plan": {
+              "route": "salvage",
+              "target": "all"
+            },
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "selected": 2,
+            "source": "20c88bc7bebceeaa9123c873769c3a8d58178291de3e3a8863ad08dccb98287d"
+          }
+        ],
+        "usage": {
+          "calls": 1,
+          "input_tokens": 955,
+          "output_tokens": 472,
+          "repairs": 1,
+          "tools": 8
+        }
+      }
+    },
+    "b": {
+      "history": [
+        {
+          "applied": true,
+          "donor": 5,
+          "experiment": {
+            "base": 5,
+            "observations": [
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "e177d736eb77a013a2036bc4d769fceb172c82e921a6d253f6f7284143b7b753",
+                "value": [],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "add8293623a73d205d5121d0e0972c76f021b3f77ee7d6bad11fb6e8c2f69a6f",
+                "value": [
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  [],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "add8293623a73d205d5121d0e0972c76f021b3f77ee7d6bad11fb6e8c2f69a6f",
+                "value": [
+                  0,
+                  0,
+                  [],
+                  0,
+                  [],
+                  [],
+                  0,
+                  0
+                ],
+                "xs": [
+                  13,
+                  13,
+                  33,
+                  23,
+                  33,
+                  33,
+                  24,
+                  14
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "add8293623a73d205d5121d0e0972c76f021b3f77ee7d6bad11fb6e8c2f69a6f",
+                "value": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    5
+                  ],
+                  [
+                    2
+                  ],
+                  0,
+                  0,
+                  0,
+                  0,
+                  [
+                    2
+                  ],
+                  [
+                    5
+                  ]
+                ],
+                "xs": [
+                  12,
+                  15,
+                  22,
+                  25,
+                  35,
+                  32,
+                  22,
+                  12,
+                  15,
+                  25,
+                  32,
+                  35
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "add8293623a73d205d5121d0e0972c76f021b3f77ee7d6bad11fb6e8c2f69a6f",
+                "value": [
+                  0,
+                  0,
+                  0,
+                  [
+                    4,
+                    4
+                  ],
+                  0,
+                  0,
+                  [],
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ],
+                  0,
+                  0,
+                  [
+                    4
+                  ],
+                  0,
+                  0,
+                  [
+                    1
+                  ]
+                ],
+                "xs": [
+                  24,
+                  14,
+                  14,
+                  34,
+                  21,
+                  24,
+                  31,
+                  14,
+                  34,
+                  11,
+                  21,
+                  31,
+                  14,
+                  24,
+                  34,
+                  11,
+                  21,
+                  31
+                ]
+              },
+              {
+                "name": "lap_log",
+                "ok": true,
+                "source": "da0faef3fa62f34977f2f9a71cc5dca00187f4f1551053192d152b3f52de456d",
+                "value": [],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              },
+              {
+                "name": "badge_order",
+                "ok": true,
+                "source": "555a192610e3ac778577522b92fcb0795d7e727ca8f2d1f1b8fedb3a161259eb",
+                "value": [
+                  1
+                ],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              },
+              {
+                "name": "badge_order",
+                "ok": true,
+                "source": "555a192610e3ac778577522b92fcb0795d7e727ca8f2d1f1b8fedb3a161259eb",
+                "value": [],
+                "xs": [
+                  11,
+                  32,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              },
+              {
+                "name": "badge_order",
+                "ok": true,
+                "source": "ea5c5807fee9dcc7b5acb956c4d090d015a09acf419f7bdd6eb9e86f105e964e",
+                "value": [
+                  1
+                ],
+                "xs": [
+                  11,
+                  32,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              }
+            ],
+            "prior": "lap_log",
+            "proposal": {
+              "aligned": "cab75f3b6b7ab132890e5c712696a60ecbce35f6ebc374ee8f4042d4ad4244cc",
+              "challenge": {
+                "altered": [
+                  11,
+                  32,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ],
+                "conflict": true,
+                "observed": [],
+                "original": [
+                  1
+                ],
+                "proposal": [
+                  1
+                ],
+                "xs": [
+                  11,
+                  21,
+                  31,
+                  31,
+                  21,
+                  11,
+                  31
+                ]
+              },
+              "choice": "combined",
+              "matches": [
+                {
+                  "action": "x // 10",
+                  "boundary": 3,
+                  "default": 0,
+                  "mode": "segment",
+                  "owner": "x % 10",
+                  "reduce": "key if part else 0"
+                }
+              ],
+              "provider": "lap_log",
+              "receiver": {
+                "drop": 0,
+                "rank": 2
+              },
+              "target": "badge_order",
+              "tests": [
+                {
+                  "boundary": 3,
+                  "default": 0,
+                  "field": "x // 10",
+                  "observed": [
+                    [
+                      0,
+                      0,
+                      [
+                        1
+                      ],
+                      [],
+                      0,
+                      0,
+                      [
+                        1
+                      ]
+                    ],
+                    [
+                      0,
+                      0,
+                      [],
+                      0,
+                      [],
+                      [],
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      0,
+                      0,
+                      [
+                        5
+                      ],
+                      [
+                        2
+                      ],
+                      0,
+                      0,
+                      0,
+                      0,
+                      [
+                        2
+                      ],
+                      [
+                        5
+                      ]
+                    ],
+                    [
+                      0,
+                      0,
+                      0,
+                      [
+                        4,
+                        4
+                      ],
+                      0,
+                      0,
+                      [],
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [
+                        1
+                      ],
+                      0,
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [
+                        1
+                      ]
+                    ]
+                  ],
+                  "owner": "x % 10",
+                  "split": null
+                },
+                {
+                  "field": "x % 10",
+                  "owner": "x // 10",
+                  "split": null
+                }
+              ]
+            },
+            "source": "555a192610e3ac778577522b92fcb0795d7e727ca8f2d1f1b8fedb3a161259eb",
+            "variants": {
+              "combined": {
+                "public": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    groups = {}\n    out = []\n    for x in xs:\n        key = x % 10\n        group = groups.setdefault(key, [])\n        if x // 10 == 3:\n            part = part_1(group)\n            out.append(key if part else 0)\n            groups[key] = []\n        else:\n            group.append(x)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    out = []\n    counts = {}\n    for value in lap_log(xs):\n        if value == 0: continue\n        counts[value] = counts.get(value, 0) + 1\n        if counts[value] == 2: out.append(value)\n    return out\n"
+              },
+              "consumer": {
+                "public": [
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "text": "def lap_log(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef badge_order(xs):\n    out = []\n    counts = {}\n    for value in lap_log(xs):\n        if value == 0: continue\n        counts[value] = counts.get(value, 0) + 1\n        if counts[value] == 2: out.append(value)\n    return out\n"
+              },
+              "provider": {
+                "public": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                "text": "def part_1(xs):\n    laps = []\n    visits = {1: set(), 2: set()}  # pond, hill\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                laps.append(bib)\n    return laps\n\ndef lap_log(xs):\n    groups = {}\n    out = []\n    for x in xs:\n        key = x % 10\n        group = groups.setdefault(key, [])\n        if x // 10 == 3:\n            part = part_1(group)\n            out.append(key if part else 0)\n            groups[key] = []\n        else:\n            group.append(x)\n            out.append(0)\n    return out\n\ndef badge_order(xs):\n    lap_count = {}\n    visits = {1: set(), 2: set()}\n    result = []\n    for scan in xs:\n        station = scan // 10\n        bib = scan % 10\n        if station == 3:\n            visits[1].clear()\n            visits[2].clear()\n        else:\n            visits[station].add(bib)\n            if len(visits[1]) > 0 and len(visits[2]) > 0:\n                lap_count[bib] = lap_count.get(bib, 0) + 1\n                if lap_count[bib] == 2 and bib not in result:\n                    result.append(bib)\n    return result\n"
+              }
+            }
+          }
+        }
+      ],
+      "replay": {
+        "events": [
+          {
+            "kind": "scope-test",
+            "value": {
+              "aligned": "cab75f3b6b7ab132890e5c712696a60ecbce35f6ebc374ee8f4042d4ad4244cc",
+              "base": 1,
+              "choice": "combined",
+              "fallback_target": "lap_log",
+              "matches": [
+                {
+                  "action": "x // 10",
+                  "boundary": 3,
+                  "default": 0,
+                  "mode": "segment",
+                  "owner": "x % 10",
+                  "reduce": "key if part else 0"
+                }
+              ],
+              "measurements": [
+                "21dd3a1bd11dc1132e027d87eb50dfdfa40d67b807e318c24f952e2e6ff32e0f",
+                "bb8996a8402bd7fa1376eb48ec241f9fa17a1c132d0073efdbba3b51aa0fede9",
+                "bdaba8b243ce582a5650433d8764a7aa490131585828e36e7ce5cc687a97ba10",
+                "1a736c55acc6e6499702fb5dc152f044571e904af988172dfbdf99f88b7c17b4",
+                "23912b5725ee423435594e436eb7198ddaac91c2352f2aa28db6c9d7e8bcd203",
+                "7013139bc256974e628376414fdb489c9ec9d1cbc8c265cde042e65ae5b5698b"
+              ],
+              "prior": "badge_order",
+              "product": "b01e9d183d032ad2d8ef8329b6c11729289bfa3b312bca05f76b358030dc3a6f",
+              "provider": "lap_log",
+              "rank": {
+                "drop": 0,
+                "rank": 2
+              },
+              "receiver": {
+                "drop": 0,
+                "rank": 2
+              },
+              "target": "badge_order",
+              "tests": [
+                {
+                  "boundary": 3,
+                  "default": 0,
+                  "field": "x // 10",
+                  "observed": [
+                    [
+                      0,
+                      0,
+                      [
+                        1
+                      ],
+                      [],
+                      0,
+                      0,
+                      [
+                        1
+                      ]
+                    ],
+                    [
+                      0,
+                      0,
+                      [],
+                      0,
+                      [],
+                      [],
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      0,
+                      0,
+                      0,
+                      [
+                        5
+                      ],
+                      [
+                        2
+                      ],
+                      0,
+                      0,
+                      0,
+                      0,
+                      [
+                        2
+                      ],
+                      [
+                        5
+                      ]
+                    ],
+                    [
+                      0,
+                      0,
+                      0,
+                      [
+                        4,
+                        4
+                      ],
+                      0,
+                      0,
+                      [],
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [
+                        1
+                      ],
+                      0,
+                      0,
+                      [
+                        4
+                      ],
+                      0,
+                      0,
+                      [
+                        1
+                      ]
+                    ]
+                  ],
+                  "owner": "x % 10",
+                  "split": null
+                },
+                {
+                  "field": "x % 10",
+                  "owner": "x // 10",
+                  "split": null
+                }
+              ]
+            }
+          }
+        ],
+        "previous_calls": 5,
+        "stop": "public examples met",
+        "trials": [
+          {
+            "n": 1,
+            "plan": {
+              "route": "direct",
+              "target": "all"
+            },
+            "public": [],
+            "selected": 1,
+            "source": "668d8f19262fe976e7323991a767152f8c5801d41da3dec682cc6ff3c2e212cb"
+          },
+          {
+            "n": 2,
+            "plan": {
+              "route": "salvage",
+              "target": "all"
+            },
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "selected": 2,
+            "source": "b01e9d183d032ad2d8ef8329b6c11729289bfa3b312bca05f76b358030dc3a6f"
+          }
+        ],
+        "usage": {
+          "calls": 1,
+          "input_tokens": 955,
+          "output_tokens": 268,
+          "repairs": 1,
+          "tools": 8
+        }
+      }
+    }
+  }
+}
