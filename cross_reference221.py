@@ -13,10 +13,10 @@ def collect(folder, archive=None):
                   folder,archive)
 
 
-def paired(raw, index, blocks, folder, archive=None):
+def paired(raw, index, blocks, folder, archive=None, *, direct=False):
     o = decode(raw)
     a = o["api"][index]
-    question = reference.question(o, a["name"])
+    question = reference.question(o, a["name"],direct=direct)
     if archive is not None:
         require(type(archive) is dict and len(archive)==2*len(blocks),"incomplete comparison")
     results = {}
@@ -28,7 +28,7 @@ def paired(raw, index, blocks, folder, archive=None):
             if archive is not None or path.exists():
                 old = archive[label] if archive is not None else decode(read(path))
                 require(type(old) is dict and type(old.get("call")) is dict,"missing recording")
-            advice = experience.verification(o) if arm=="B" else None
+            advice = (experience.rechecked(o) if direct else experience.verification(o)) if arm=="B" else None
             msg = experience.advise(advice,question)
             start = cpu()
             # A standalone oracle does not implement the whole product.

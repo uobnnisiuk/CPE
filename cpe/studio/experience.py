@@ -141,3 +141,14 @@ def verification(order):
     require(version(VERIFY) == VERIFY_REVIEW, "unapproved verification advice")
     require(order["kind"] == "library" and order.get("linkage") == "dag/1", "method scope")
     return dict(VERIFY, origin=list(VERIFY["origin"]), revision=VERIFY_REVIEW)
+
+
+def rechecked(order):
+    """E223. Correct the symmetry citation without changing model-visible text."""
+    from ..plant import version
+    original = verification(order)
+    card = dict(VERIFY, method="reference-check/2", origin=original["origin"][:2]+[
+        "https://tla.msr-inria.inria.fr/tlatoolbox/doc/model/model-values.html"])
+    approved = "fddca505bc46ac84676099bf82d54c3566eac1fcd7637a662ab405e6900285ee"
+    require(version(card)==approved,"unapproved revision")
+    return dict(card, revision=approved)
