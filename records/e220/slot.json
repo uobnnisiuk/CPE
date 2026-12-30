@@ -1,0 +1,620 @@
+{
+  "a-observed": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a45aba68b6ec63f1349c329a88a8870138dc77686c294e79e356e0ccac67ab36"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "a-observed",
+            "inputs": "7d134e7f5a84cae3adca005410da92eb42b4045d5fc7821c6d4449062be5d32e"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1136,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 17733986166,
+            "maximum": 240,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expression": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "expression"
+                ],
+                "type": "object"
+              },
+              "text": "The order and implementation are data. Keep one common input sequence. Try filling a single gap immediately AFTER the report inside the existing loop. The equipment will apply one integer expression independently to every element of the persistent state vector. tick is the current integer element. Supply only the expression on tick, min, max and integer literals. To decline use tick. No assignment, list or commentary.\n{\"api\":[{\"name\":\"booked_counts\",\"purpose\":\"Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.\",\"tests\":[{\"args\":[[0,1,0,0,0,-1]],\"expected\":[0,1,1,1,0,0]},{\"args\":[[2,3,1,2,3,0,-1,0]],\"expected\":[1,2,3,3,3,2,1,0]},{\"args\":[[2,2,1,3,-1,1,0,2,3,0,0]],\"expected\":[1,1,2,3,2,3,1,2,2,2,1]},{\"args\":[[1,3,1,3,2,0,1,-3,3,2,1,0,0,0]],\"expected\":[1,2,2,2,3,3,3,1,2,2,3,2,1,0]}]},{\"name\":\"full_starts\",\"purpose\":\"For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.\",\"tests\":[{\"args\":[[0,1,0,0,0,-1]],\"expected\":[]},{\"args\":[[2,3,1,2,3,0,-1,0]],\"expected\":[3]},{\"args\":[[2,2,1,3,-1,1,0,2,3,0,0]],\"expected\":[4,6]},{\"args\":[[1,3,1,3,2,0,1,-3,3,2,1,0,0,0]],\"expected\":[5,11]}]}],\"files\":{\"kiosk.md\":\"0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report.\"}\ndef booked_counts(xs):\n    # Initialize the state for three booths, all free at start\n    booth_time = [0, 0, 0]  # time left for each booth (0 means free)\n    result = []\n    \n    for action in xs:\n        if action == 0:\n            # No action, no change\n            pass\n        elif 1 <= action <= 3:\n            # Book a booth: add 3 minutes to that booth's time, capped at 5 total minutes including this minute\n            booth_idx = action - 1  # booth 1 -> index 0, etc.\n            current_time = booth_time[booth_idx]\n            # The action books for 3 minutes, but if already booked, extend up to 5 minutes total\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            # Release booth 1\n            booth_idx = 0\n            booth_time[booth_idx] = 0\n        elif action == -2:\n            # Release booth 2\n            booth_idx = 1\n            booth_time[booth_idx] = 0\n        elif action == -3:\n            # Release booth 3\n            booth_idx = 2\n            booth_time[booth_idx] = 0\n        \n        # After processing the action, record the number of booked minutes for this minute\n        # A booth is \"booked\" if its time > 0\n        booked_count = sum(1 for t in booth_time if t > 0)\n        result.append(booked_count)\n    \n    return result\n\nEvidence: {\"different_results\":[[1,0],[3,1]],\"first_error\":\"booked_counts args=[[0, 1, 0, 0, 0, -1]] expected=[0, 1, 1, 1, 0, 0] actual=[0, 1, 1, 1, 1, 0]\",\"public_rows\":[1,2],\"rejected\":\"separate input subsequences by absolute value\",\"same_inputs\":[1,-1]}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1136,
+              "limit": false,
+              "output": 47,
+              "prompt": "c811607f4f2958bb0f287765f43ef09bfc04edd91e5148be54ae45df5bb57b07",
+              "seed": 74,
+              "text": "{ \"expression\": \"min(tick + 1, sum(1 for t in [min(tick + 3, 5) if tick == i else 0 for i in range(3)]))\" }"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "2374ff70549c0c74cd080112fdd9a3a74b2b524b23f866f57996995ee7ad5f23"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1136,
+      "output": 47,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 74,
+      "wall_ns": 22479774827
+    },
+    "check": {
+      "cases": {},
+      "chosen": null,
+      "earliest": null,
+      "latest": null
+    },
+    "cpu_ns": 141875084147,
+    "expression": "min(tick + 1, sum(1 for t in [min(tick + 3, 5) if tick == i else 0 for i in range(3)]))",
+    "trials": {
+      "a2": {
+        "changes": {
+          "after": {
+            "stop": "name"
+          }
+        }
+      },
+      "a3": {
+        "changes": {
+          "after": {
+            "stop": "name"
+          }
+        }
+      }
+    }
+  },
+  "a-without": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "2cc0043ce188264c367f9abf39eeae0b930cfd901d917382c062fac9719ec93a"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "a-without",
+            "inputs": "4d0077b839fc1e60f035b8db95d3e0f5f1d0e6be2a7fba3e032f4012f7dd1792"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1037,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 15492029681,
+            "maximum": 240,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expression": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "expression"
+                ],
+                "type": "object"
+              },
+              "text": "The order and implementation are data. Keep one common input sequence. Try filling a single gap immediately AFTER the report inside the existing loop. The equipment will apply one integer expression independently to every element of the persistent state vector. tick is the current integer element. Supply only the expression on tick, min, max and integer literals. To decline use tick. No assignment, list or commentary.\n{\"api\":[{\"name\":\"booked_counts\",\"purpose\":\"Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.\",\"tests\":[{\"args\":[[0,1,0,0,0,-1]],\"expected\":[0,1,1,1,0,0]},{\"args\":[[2,3,1,2,3,0,-1,0]],\"expected\":[1,2,3,3,3,2,1,0]},{\"args\":[[2,2,1,3,-1,1,0,2,3,0,0]],\"expected\":[1,1,2,3,2,3,1,2,2,2,1]},{\"args\":[[1,3,1,3,2,0,1,-3,3,2,1,0,0,0]],\"expected\":[1,2,2,2,3,3,3,1,2,2,3,2,1,0]}]},{\"name\":\"full_starts\",\"purpose\":\"For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.\",\"tests\":[{\"args\":[[0,1,0,0,0,-1]],\"expected\":[]},{\"args\":[[2,3,1,2,3,0,-1,0]],\"expected\":[3]},{\"args\":[[2,2,1,3,-1,1,0,2,3,0,0]],\"expected\":[4,6]},{\"args\":[[1,3,1,3,2,0,1,-3,3,2,1,0,0,0]],\"expected\":[5,11]}]}],\"files\":{\"kiosk.md\":\"0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report.\"}\ndef booked_counts(xs):\n    # Initialize the state for three booths, all free at start\n    booth_time = [0, 0, 0]  # time left for each booth (0 means free)\n    result = []\n    \n    for action in xs:\n        if action == 0:\n            # No action, no change\n            pass\n        elif 1 <= action <= 3:\n            # Book a booth: add 3 minutes to that booth's time, capped at 5 total minutes including this minute\n            booth_idx = action - 1  # booth 1 -> index 0, etc.\n            current_time = booth_time[booth_idx]\n            # The action books for 3 minutes, but if already booked, extend up to 5 minutes total\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            # Release booth 1\n            booth_idx = 0\n            booth_time[booth_idx] = 0\n        elif action == -2:\n            # Release booth 2\n            booth_idx = 1\n            booth_time[booth_idx] = 0\n        elif action == -3:\n            # Release booth 3\n            booth_idx = 2\n            booth_time[booth_idx] = 0\n        \n        # After processing the action, record the number of booked minutes for this minute\n        # A booth is \"booked\" if its time > 0\n        booked_count = sum(1 for t in booth_time if t > 0)\n        result.append(booked_count)\n    \n    return result\n\nEvidence: \"withheld\""
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1037,
+              "limit": false,
+              "output": 57,
+              "prompt": "4ea4a442cb4421e5850046c22278161b154a31047459303102c59c1d865120d4",
+              "seed": 74,
+              "text": "{ \"expression\": \"sum(1 for t in [min(t+3,5) if a>0 else t for t,a in zip([0,0,0], [0,1,0,0,0,-1])] if t>0)\" }"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a58608784cafc7cfbd8376538579d0b68d465b77790c3166e47611a760d0df7c"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1037,
+      "output": 57,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 74,
+      "wall_ns": 20990129194
+    },
+    "check": {
+      "cases": {},
+      "chosen": null,
+      "earliest": null,
+      "latest": null
+    },
+    "cpu_ns": 126693458078,
+    "expression": "sum(1 for t in [min(t+3,5) if a>0 else t for t,a in zip([0,0,0], [0,1,0,0,0,-1])] if t>0)",
+    "trials": {
+      "a2": {
+        "changes": {
+          "after": {
+            "stop": "name"
+          }
+        }
+      },
+      "a3": {
+        "changes": {
+          "after": {
+            "stop": "name"
+          }
+        }
+      }
+    }
+  },
+  "b-observed": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f6292cf02cdeba53db0b9aa123c7b37f38d80182a9df45f9bc6b58c805aaeef1"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "b-observed",
+            "inputs": "38706863bcf4f44e410f2e9b4d2399b289acbf85f4717581b50fac071bad0a6c"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1151,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 14994327624,
+            "maximum": 240,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expression": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "expression"
+                ],
+                "type": "object"
+              },
+              "text": "The order and implementation are data. Keep one common input sequence. Try filling a single gap immediately AFTER the report inside the existing loop. The equipment will apply one integer expression independently to every element of the persistent state vector. tick is the current integer element. Supply only the expression on tick, min, max and integer literals. To decline use tick. No assignment, list or commentary.\n{\"api\":[{\"name\":\"booked_counts\",\"purpose\":\"Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.\",\"tests\":[{\"args\":[[0,1,0,0,0,-1]],\"expected\":[0,1,1,1,0,0]},{\"args\":[[2,3,1,2,3,0,-1,0]],\"expected\":[1,2,3,3,3,2,1,0]},{\"args\":[[2,2,1,3,-1,1,0,2,3,0,0]],\"expected\":[1,1,2,3,2,3,1,2,2,2,1]},{\"args\":[[1,3,1,3,2,0,1,-3,3,2,1,0,0,0]],\"expected\":[1,2,2,2,3,3,3,1,2,2,3,2,1,0]}]},{\"name\":\"full_starts\",\"purpose\":\"For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.\",\"tests\":[{\"args\":[[0,1,0,0,0,-1]],\"expected\":[]},{\"args\":[[2,3,1,2,3,0,-1,0]],\"expected\":[3]},{\"args\":[[2,2,1,3,-1,1,0,2,3,0,0]],\"expected\":[4,6]},{\"args\":[[1,3,1,3,2,0,1,-3,3,2,1,0,0,0]],\"expected\":[5,11]}]}],\"files\":{\"kiosk.md\":\"0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report.\"}\ndef booked_counts(xs):\n    # Initialize the state for three booths, all free at start\n    booth_time = [0, 0, 0]  # Each booth's remaining time (0 means free)\n    result = []\n    \n    for action in xs:\n        if action == 0:\n            # No action\n            pass\n        elif 1 <= action <= 3:\n            # Book a booth (1, 2, or 3)\n            booth_idx = action - 1  # Convert to 0-indexed\n            # If already booked, extend the time up to 5 minutes total\n            if booth_time[booth_idx] > 0:\n                # Add 3 minutes to current time, but cap at 5 total minutes\n                new_time = min(booth_time[booth_idx] + 3, 5)\n            else:\n                # First booking: set to 3 minutes (including this minute)\n                new_time = 3\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            # Release the corresponding booth immediately\n            if action == -1:\n                booth_idx = 0\n            elif action == -2:\n                booth_idx = 1\n            elif action == -3:\n                booth_idx = 2\n            # Release the booth, reset its time to 0\n            booth_time[booth_idx] = 0\n        \n        # After processing this minute's action, record the number of booked minutes\n        # For each booth, if it has time > 0, it's booked; otherwise not\n        booked_minutes = sum(1 for t in booth_time if t > 0)\n        result.append(booked_minutes)\n    \n    return result\n\nEvidence: {\"different_results\":[[1,0],[3,1]],\"first_error\":\"booked_counts args=[[0, 1, 0, 0, 0, -1]] expected=[0, 1, 1, 1, 0, 0] actual=[0, 1, 1, 1, 1, 0]\",\"public_rows\":[1,2],\"rejected\":\"separate input subsequences by absolute value\",\"same_inputs\":[1,-1]}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1151,
+              "limit": false,
+              "output": 21,
+              "prompt": "0872675435c67071f8fe72c04969c37c41cfbef3746c0b52ac7ebf682e7abf6f",
+              "seed": 86,
+              "text": "{ \"expression\": \"min(tick + 1, 5) - 3\" }"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "b2a6aed26d3f15f010797b4b46433094fe0f8d36eb6a15d0b96a88bd480011e6"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1151,
+      "output": 21,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 19507974651
+    },
+    "check": {
+      "cases": {},
+      "chosen": null,
+      "earliest": null,
+      "latest": null
+    },
+    "cpu_ns": 121563108544,
+    "expression": "min(tick + 1, 5) - 3",
+    "trials": {
+      "b2": {
+        "changes": {
+          "after": {
+            "public": [
+              5
+            ],
+            "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            current_time = booth_time[booth_idx]\n            new_time = min(current_time + 3, 5)\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if booth_time[0] > 0:\n                booth_time[0] = 0\n        elif action == -2:\n            if booth_time[1] > 0:\n                booth_time[1] = 0\n        elif action == -3:\n            if booth_time[2] > 0:\n                booth_time[2] = 0\n        booked_count = sum((1 for t in booth_time if t > 0))\n        result.append(booked_count)\n        booth_time = [min(tick + 1, 5) - 3 for tick in booth_time]\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            remaining = 5 - booked[booth]\n            booked[booth] = min(remaining + 1, 5)\n        elif action < 0:\n            booth = -action - 1\n            booked[booth] = 0\n        total_booked = sum(booked)\n        if total_booked == 3 and i > 0:\n            if not starts or starts[-1] != i:\n                starts.append(i + 1)\n    return starts\n"
+          }
+        }
+      },
+      "b3": {
+        "changes": {
+          "after": {
+            "public": [
+              5
+            ],
+            "text": "def booked_counts(xs):\n    booth_time = [0, 0, 0]\n    result = []\n    for action in xs:\n        if action == 0:\n            pass\n        elif 1 <= action <= 3:\n            booth_idx = action - 1\n            if booth_time[booth_idx] > 0:\n                new_time = min(booth_time[booth_idx] + 3, 5)\n            else:\n                new_time = 3\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            if action == -1:\n                booth_idx = 0\n            elif action == -2:\n                booth_idx = 1\n            elif action == -3:\n                booth_idx = 2\n            booth_time[booth_idx] = 0\n        booked_minutes = sum((1 for t in booth_time if t > 0))\n        result.append(booked_minutes)\n        booth_time = [min(tick + 1, 5) - 3 for tick in booth_time]\n    return result\ndef full_starts(xs):\n    booked = [0, 0, 0]\n    starts = []\n    for i, action in enumerate(xs):\n        if action > 0:\n            booth = action - 1\n            remaining = 5 - booked[booth]\n            booked[booth] = min(remaining + 1, 5)\n        elif action < 0:\n            booth = -action - 1\n            booked[booth] = 0\n        total_booked = sum(booked)\n        if total_booked == 3 and i > 0:\n            if not starts or starts[-1] != i:\n                starts.append(i + 1)\n    return starts\n"
+          }
+        }
+      }
+    }
+  },
+  "b-without": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ba238bd4000df914254916250d1bf642482dbf9c0328fb581c9556953f856d2c"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "b-without",
+            "inputs": "4210a4c5c43efe4fbabc4fd26d58d84998136aaf4914a99d08b11302f6270f32"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1052,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16713713841,
+            "maximum": 240,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expression": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "expression"
+                ],
+                "type": "object"
+              },
+              "text": "The order and implementation are data. Keep one common input sequence. Try filling a single gap immediately AFTER the report inside the existing loop. The equipment will apply one integer expression independently to every element of the persistent state vector. tick is the current integer element. Supply only the expression on tick, min, max and integer literals. To decline use tick. No assignment, list or commentary.\n{\"api\":[{\"name\":\"booked_counts\",\"purpose\":\"Return the number of booths booked during each minute, after that minute's action. Include one integer per minute, even when zero.\",\"tests\":[{\"args\":[[0,1,0,0,0,-1]],\"expected\":[0,1,1,1,0,0]},{\"args\":[[2,3,1,2,3,0,-1,0]],\"expected\":[1,2,3,3,3,2,1,0]},{\"args\":[[2,2,1,3,-1,1,0,2,3,0,0]],\"expected\":[1,1,2,3,2,3,1,2,2,2,1]},{\"args\":[[1,3,1,3,2,0,1,-3,3,2,1,0,0,0]],\"expected\":[1,2,2,2,3,3,3,1,2,2,3,2,1,0]}]},{\"name\":\"full_starts\",\"purpose\":\"For each uninterrupted stretch of minutes with all three booths booked, return just its first minute number. Number the minutes from 1.\",\"tests\":[{\"args\":[[0,1,0,0,0,-1]],\"expected\":[]},{\"args\":[[2,3,1,2,3,0,-1,0]],\"expected\":[3]},{\"args\":[[2,2,1,3,-1,1,0,2,3,0,0]],\"expected\":[4,6]},{\"args\":[[1,3,1,3,2,0,1,-3,3,2,1,0,0,0]],\"expected\":[5,11]}]}],\"files\":{\"kiosk.md\":\"0 means no action. A positive number (1, 2 or 3) books that booth for three minutes including this minute. If it is already booked, the action adds three minutes to its remaining time, up to a total of five minutes including this minute. A negative number (-1, -2 or -3) releases the corresponding booth immediately, cancelling all its remaining time. Releasing a free booth does nothing. Each action affects only the specified booth. Each booked minute uses one minute of that booth's time.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our library has three phone booths numbered 1 to 3. We need two reports from the booking kiosk. Both functions take xs, a list of 0 to 20 consecutive minutes in time order. Each integer gives the action at the start of that minute. The booths start free. Report only the minutes in the log, in order. Use [] for an empty report.\"}\ndef booked_counts(xs):\n    # Initialize the state for three booths, all free at start\n    booth_time = [0, 0, 0]  # Each booth's remaining time (0 means free)\n    result = []\n    \n    for action in xs:\n        if action == 0:\n            # No action\n            pass\n        elif 1 <= action <= 3:\n            # Book a booth (1, 2, or 3)\n            booth_idx = action - 1  # Convert to 0-indexed\n            # If already booked, extend the time up to 5 minutes total\n            if booth_time[booth_idx] > 0:\n                # Add 3 minutes to current time, but cap at 5 total minutes\n                new_time = min(booth_time[booth_idx] + 3, 5)\n            else:\n                # First booking: set to 3 minutes (including this minute)\n                new_time = 3\n            booth_time[booth_idx] = new_time\n        elif action == -1:\n            # Release the corresponding booth immediately\n            if action == -1:\n                booth_idx = 0\n            elif action == -2:\n                booth_idx = 1\n            elif action == -3:\n                booth_idx = 2\n            # Release the booth, reset its time to 0\n            booth_time[booth_idx] = 0\n        \n        # After processing this minute's action, record the number of booked minutes\n        # For each booth, if it has time > 0, it's booked; otherwise not\n        booked_minutes = sum(1 for t in booth_time if t > 0)\n        result.append(booked_minutes)\n    \n    return result\n\nEvidence: \"withheld\""
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1052,
+              "limit": false,
+              "output": 70,
+              "prompt": "6eb9540f0021541e01121a1ea1cfe48b30c36a49544a7ee51104636bad9d64ed",
+              "seed": 86,
+              "text": "{ \"expression\": \"sum(1 for t in [min(t+3,5) if t>0 else 3, min(t+3,5) if t>0 else 3, min(t+3,5) if t>0 else 3] for t in [0,0,0])\" }"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9395fc782576ed136663d4e367a8368666312bd5f38c1fd4697d81ef89908c16"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1052,
+      "output": 70,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 21238140940
+    },
+    "check": {
+      "cases": {},
+      "chosen": null,
+      "earliest": null,
+      "latest": null
+    },
+    "cpu_ns": 135393638719,
+    "expression": "sum(1 for t in [min(t+3,5) if t>0 else 3, min(t+3,5) if t>0 else 3, min(t+3,5) if t>0 else 3] for t in [0,0,0])",
+    "trials": {
+      "b2": {
+        "changes": {
+          "after": {
+            "stop": "name"
+          }
+        }
+      },
+      "b3": {
+        "changes": {
+          "after": {
+            "stop": "name"
+          }
+        }
+      }
+    }
+  }
+}
