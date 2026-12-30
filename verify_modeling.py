@@ -26,11 +26,12 @@ def check(era, private=None):
             scripts = dict(state=["study_retention217.py","state"],
                            behavior=["study_retention217.py","behavior"],
                            replay=["study_delay217.py"],suffix=["study_suffix217.py"],
-                           pairs=["cross_delay217.py","check",pairs])
+                           bounds=["study_bounds217.py"],pairs=["cross_delay217.py","check",pairs])
             if private:
                 for test in ("state","behavior"):
                     scripts[test+"-score"] = ["study_retention217.py",test,private]
                 scripts["replay-score"] = ["study_suffix217.py",private]
+                scripts["bounds-score"] = ["study_bounds217.py",private]
                 scripts["pairs-score"] = ["cross_delay217.py","assess",pairs,private]
             for name,args in scripts.items():
                 if execute(*args)!=(destination/(name+".json")).read_bytes():
