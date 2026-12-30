@@ -573,11 +573,15 @@ def check(era, private=None):
             pairs = destination/"pairs.json"
             scripts = dict(capacity=["study_impact215.py",destination,"--checks"],
                            early=["cross_early222.py","check",destination,destination/"early.json"],
+                           partition=["study_partition222.py"],
+                           bind=["cross_bind222.py","check",destination/"bind.json"],
                            reach=["study_orphans193.py",destination],
                            pairs=["cross_withhold222.py","check",destination,pairs],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["early-score"] = ["cross_early222.py","assess",destination,destination/"early.json",*exams]
+                scripts["partition-score"] = ["study_partition222.py",*exams]
+                scripts["bind-score"] = ["cross_bind222.py","assess",destination/"bind.json",*exams]
                 scripts["reach-score"] = ["study_orphans193.py",destination,*exams]
                 scripts["pairs-score"] = ["cross_withhold222.py","assess",destination,pairs,*exams]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
