@@ -1,0 +1,370 @@
+{
+  "e190-q2-b-2": {
+    "options": {
+      "<": {
+        "passed": [
+          1,
+          2,
+          5
+        ],
+        "text": "def paid_cycles(xs):\n    if not xs:\n        return []\n    result = []\n    stamps = 0\n    for day in xs:\n        paid = day - (day // 6) * 50  # This is not correct per the logic\n        # Correct logic: each paid cycle earns a stamp, free cycles don't\n        # But free cycles happen when we have 4 or more stamps\n        # We need to simulate daily stamp accumulation and free cycles\n        total_paid = 0\n        # First, determine how many paid cycles this day\n        # Free cycles occur only when we have at least 4 stamps\n        free_cycles = 0\n        if stamps >= 4:\n            free_cycles = 1\n            stamps -= 4\n        # Paid cycles = total washes - free cycles\n        paid_cycles_today = day - free_cycles\n        total_paid = paid_cycles_today\n        # Add the stamps from this day (paid cycles earn one stamp each)\n        stamps += paid_cycles_today\n        result.append(total_paid)\n        if stamps < 0: stamps = 0\n    return result\n\ndef bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        paid = 0\n        if day_washes == 0:\n            paid = 0\n        else:\n            if paid_cycles([day_washes])[0] >= 4:\n                paid = 0\n            else:\n                paid = day_washes\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    free_days = 0\n    for day_washes in xs:\n        if day_washes > 0:\n            paid = paid_cycles([day_washes])[0]\n            if paid >= 6:\n                free_days += 1\n    discount = 50 * free_days\n    return total - discount\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          1,
+          5
+        ],
+        "text": "def paid_cycles(xs):\n    if not xs:\n        return []\n    result = []\n    stamps = 0\n    for day in xs:\n        paid = day - (day // 6) * 50  # This is not correct per the logic\n        # Correct logic: each paid cycle earns a stamp, free cycles don't\n        # But free cycles happen when we have 4 or more stamps\n        # We need to simulate daily stamp accumulation and free cycles\n        total_paid = 0\n        # First, determine how many paid cycles this day\n        # Free cycles occur only when we have at least 4 stamps\n        free_cycles = 0\n        if stamps >= 4:\n            free_cycles = 1\n            stamps -= 4\n        # Paid cycles = total washes - free cycles\n        paid_cycles_today = day - free_cycles\n        total_paid = paid_cycles_today\n        # Add the stamps from this day (paid cycles earn one stamp each)\n        stamps += paid_cycles_today\n        result.append(total_paid)\n        if stamps > 0: stamps = 0\n    return result\n\ndef bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        paid = 0\n        if day_washes == 0:\n            paid = 0\n        else:\n            if paid_cycles([day_washes])[0] >= 4:\n                paid = 0\n            else:\n                paid = day_washes\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    free_days = 0\n    for day_washes in xs:\n        if day_washes > 0:\n            paid = paid_cycles([day_washes])[0]\n            if paid >= 6:\n                free_days += 1\n    discount = 50 * free_days\n    return total - discount\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "3c3d8314bd581a0b411f43f8947f7e800ef1ffeaf1711e588b4ffc5a7be0da67",
+    "selected": null
+  },
+  "e190-q2-b-3": {
+    "options": {
+      "<": {
+        "passed": [
+          1,
+          2,
+          5
+        ],
+        "text": "def paid_cycles(xs):\n    if not xs:\n        return []\n    result = []\n    stamps = 0\n    for day in xs:\n        paid = day - (day // 6) * 50  # This is not correct per the problem\n        # Correct logic: each paid cycle earns one stamp, free cycles don't\n        # But free cycles only happen when we have 4 stamps\n        # We need to simulate daily stamp accumulation and free cycle logic\n        paid_today = day\n        # Determine how many of these are paid (i.e., not free)\n        if stamps >= 4:\n            free_cycles = 4 // 4  # Only one free cycle per 4 stamps\n            paid_today = day - free_cycles\n            stamps -= 4\n        else:\n            paid_today = day\n            stamps += day\n        result.append(paid_today)\n        stamps += day - paid_today\n        if stamps < 0: stamps = 0\n    return result\n\ndef bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        paid = 0\n        if day_washes == 0:\n            paid = 0\n        else:\n            if paid_cycles([day_washes])[0] >= 4:\n                paid = 0\n            else:\n                paid = day_washes\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    free_days = 0\n    for day_washes in xs:\n        if day_washes > 0:\n            paid = paid_cycles([day_washes])[0]\n            if paid >= 6:\n                free_days += 1\n    discount = 50 * free_days\n    return total - discount\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          1,
+          5
+        ],
+        "text": "def paid_cycles(xs):\n    if not xs:\n        return []\n    result = []\n    stamps = 0\n    for day in xs:\n        paid = day - (day // 6) * 50  # This is not correct per the problem\n        # Correct logic: each paid cycle earns one stamp, free cycles don't\n        # But free cycles only happen when we have 4 stamps\n        # We need to simulate daily stamp accumulation and free cycle logic\n        paid_today = day\n        # Determine how many of these are paid (i.e., not free)\n        if stamps >= 4:\n            free_cycles = 4 // 4  # Only one free cycle per 4 stamps\n            paid_today = day - free_cycles\n            stamps -= 4\n        else:\n            paid_today = day\n            stamps += day\n        result.append(paid_today)\n        stamps += day - paid_today\n        if stamps > 0: stamps = 0\n    return result\n\ndef bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        paid = 0\n        if day_washes == 0:\n            paid = 0\n        else:\n            if paid_cycles([day_washes])[0] >= 4:\n                paid = 0\n            else:\n                paid = day_washes\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    free_days = 0\n    for day_washes in xs:\n        if day_washes > 0:\n            paid = paid_cycles([day_washes])[0]\n            if paid >= 6:\n                free_days += 1\n    discount = 50 * free_days\n    return total - discount\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "06cd5d123423f8264d3d16645a40f52ced892befb64a01bb7702c9f00e404332",
+    "selected": null
+  },
+  "e196-q3-b-2": {
+    "options": {
+      "<": {
+        "passed": [
+          5,
+          8
+        ],
+        "text": "def poster_minutes(xs):\n    result = []\n    current_time = 0\n    for color in xs:\n        if color == 0:\n            continue\n        if not result or result[-1] != color:\n            current_time += 5\n        current_time += 1\n        result.append(current_time)\n    return result\n\ndef finish_times(xs):\n    if not xs:\n        return []\n    times = []\n    current_time = 0\n    for color in xs:\n        if current_time == 0:\n            # First poster: load ink and print\n            current_time += 3  # loading time\n        else:\n            # Check if color changed\n            if color != xs[0]:\n                current_time += 5  # color change time\n        # Print the poster\n        current_time += 1\n        times.append(current_time)\n        if current_time < 0: current_time = 0\n    return times\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          8
+        ],
+        "text": "def poster_minutes(xs):\n    result = []\n    current_time = 0\n    for color in xs:\n        if color == 0:\n            continue\n        if not result or result[-1] != color:\n            current_time += 5\n        current_time += 1\n        result.append(current_time)\n    return result\n\ndef finish_times(xs):\n    if not xs:\n        return []\n    times = []\n    current_time = 0\n    for color in xs:\n        if current_time == 0:\n            # First poster: load ink and print\n            current_time += 3  # loading time\n        else:\n            # Check if color changed\n            if color != xs[0]:\n                current_time += 5  # color change time\n        # Print the poster\n        current_time += 1\n        times.append(current_time)\n        if current_time > 0: current_time = 0\n    return times\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "3c043315267b54640bd64b6d77c8f2306a13c4f8103d8651fcb80c9438d81396",
+    "selected": null
+  },
+  "e196-q3-b-3": {
+    "options": {
+      "<": {
+        "passed": [
+          5,
+          8
+        ],
+        "text": "def poster_minutes(xs):\n    result = []\n    current_time = 0\n    for color in xs:\n        if color == 0:\n            continue\n        if not result or result[-1] != color:\n            current_time += 5\n        current_time += 1\n        result.append(current_time)\n    return result\n\ndef finish_times(xs):\n    if not xs:\n        return []\n    times = []\n    current_time = 0\n    for color in xs:\n        if current_time == 0:\n            # First poster: load ink and print\n            current_time += 3  # loading time\n        else:\n            # Check if color changed\n            if color != xs[0]:\n                current_time += 5  # color change time\n        # Print the poster\n        current_time += 1\n        times.append(current_time)\n        if current_time < 0: current_time = 0\n    return times\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          8
+        ],
+        "text": "def poster_minutes(xs):\n    result = []\n    current_time = 0\n    for color in xs:\n        if color == 0:\n            continue\n        if not result or result[-1] != color:\n            current_time += 5\n        current_time += 1\n        result.append(current_time)\n    return result\n\ndef finish_times(xs):\n    if not xs:\n        return []\n    times = []\n    current_time = 0\n    for color in xs:\n        if current_time == 0:\n            # First poster: load ink and print\n            current_time += 3  # loading time\n        else:\n            # Check if color changed\n            if color != xs[0]:\n                current_time += 5  # color change time\n        # Print the poster\n        current_time += 1\n        times.append(current_time)\n        if current_time > 0: current_time = 0\n    return times\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "3c043315267b54640bd64b6d77c8f2306a13c4f8103d8651fcb80c9438d81396",
+    "selected": null
+  },
+  "e196-q3-b-4": {
+    "options": {
+      "<": {
+        "passed": [
+          5,
+          7,
+          8
+        ],
+        "text": "def poster_minutes(xs):\n    result = []\n    current_time = 0\n    for color in xs:\n        if color == 0:\n            continue\n        if not result or result[-1] != color:\n            current_time += 5\n        current_time += 1\n        result.append(current_time)\n    return result\n\ndef finish_times(xs):\n    if not xs:\n        return []\n    times = []\n    current_time = 0\n    for i, colour in enumerate(xs):\n        if i == 0:\n            # First poster: load ink (3 minutes) + print (1 minute)\n            current_time += 3  # loading time\n            current_time += 1  # printing time\n        else:\n            # Check if colour changed\n            if colour != xs[i-1]:\n                current_time += 5  # colour change time\n            # Print the poster\n            current_time += 1\n        times.append(current_time)\n        if current_time < 0: current_time = 0\n    return times\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          8
+        ],
+        "text": "def poster_minutes(xs):\n    result = []\n    current_time = 0\n    for color in xs:\n        if color == 0:\n            continue\n        if not result or result[-1] != color:\n            current_time += 5\n        current_time += 1\n        result.append(current_time)\n    return result\n\ndef finish_times(xs):\n    if not xs:\n        return []\n    times = []\n    current_time = 0\n    for i, colour in enumerate(xs):\n        if i == 0:\n            # First poster: load ink (3 minutes) + print (1 minute)\n            current_time += 3  # loading time\n            current_time += 1  # printing time\n        else:\n            # Check if colour changed\n            if colour != xs[i-1]:\n                current_time += 5  # colour change time\n            # Print the poster\n            current_time += 1\n        times.append(current_time)\n        if current_time > 0: current_time = 0\n    return times\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "4fad65f7f98deaac7612f17d20abdd7e3144713b5ee40f97135b12f04d1eb6ea",
+    "selected": null
+  },
+  "e196-q3-b-5": {
+    "options": {
+      "<": {
+        "passed": [
+          5,
+          8
+        ],
+        "text": "def poster_minutes(xs):\n    result = []\n    current_time = 0\n    for color in xs:\n        if color == 0:\n            continue\n        if not result or result[-1] != color:\n            current_time += 5\n        current_time += 1\n        result.append(current_time)\n    return result\n\ndef finish_times(xs):\n    if not xs:\n        return []\n    times = []\n    current_time = 0\n    for color in xs:\n        if current_time == 0:\n            # First poster: loading time\n            current_time += 3\n        else:\n            # Check if color change is needed\n            if color != xs[0]:\n                current_time += 5\n        # Printing time\n        current_time += 1\n        times.append(current_time)\n        if current_time < 0: current_time = 0\n    return times\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          8
+        ],
+        "text": "def poster_minutes(xs):\n    result = []\n    current_time = 0\n    for color in xs:\n        if color == 0:\n            continue\n        if not result or result[-1] != color:\n            current_time += 5\n        current_time += 1\n        result.append(current_time)\n    return result\n\ndef finish_times(xs):\n    if not xs:\n        return []\n    times = []\n    current_time = 0\n    for color in xs:\n        if current_time == 0:\n            # First poster: loading time\n            current_time += 3\n        else:\n            # Check if color change is needed\n            if color != xs[0]:\n                current_time += 5\n        # Printing time\n        current_time += 1\n        times.append(current_time)\n        if current_time > 0: current_time = 0\n    return times\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "dcaaf60d1dda2953e3fb01a31ef9bd4681fc50f6ae1dff2a0dbf1e15a030239b",
+    "selected": null
+  },
+  "e206-q2-a-1": {
+    "options": {
+      "<": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    display = 0\n    log = []\n    for event in xs:\n        if event > 0:\n            # vote for film event\n            if display == 0:\n                display = event\n            else:\n                # compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # tie, keep existing if already on display\n                    pass\n                else:\n                    # event is less, no change\n                    pass\n        else:\n            # withdrawal: remove one vote from film -event\n            film = -event\n            if film == display:\n                display = 0\n            elif film > 0:\n                # only if film had votes\n                # we don't track per-film votes, so just simulate\n                # if film was tied or leading, and we remove one vote\n                # we need to check if it's still tied or not\n                pass\n        log.append(display)\n        if display < 0: display = 0\n    return log\n\ndef lead_changes(xs):\n    changes = []\n    prev_display = 0\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if current_display != prev_display and current_display != 0:\n            if prev_display != 0 and prev_display != current_display:\n                changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    display = 0\n    log = []\n    for event in xs:\n        if event > 0:\n            # vote for film event\n            if display == 0:\n                display = event\n            else:\n                # compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # tie, keep existing if already on display\n                    pass\n                else:\n                    # event is less, no change\n                    pass\n        else:\n            # withdrawal: remove one vote from film -event\n            film = -event\n            if film == display:\n                display = 0\n            elif film > 0:\n                # only if film had votes\n                # we don't track per-film votes, so just simulate\n                # if film was tied or leading, and we remove one vote\n                # we need to check if it's still tied or not\n                pass\n        log.append(display)\n        if display > 0: display = 0\n    return log\n\ndef lead_changes(xs):\n    changes = []\n    prev_display = 0\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if current_display != prev_display and current_display != 0:\n            if prev_display != 0 and prev_display != current_display:\n                changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "e98ac1af0651cf749a8bca14a6674036986ec560070666821eef25c6312f5c83",
+    "selected": null
+  },
+  "e206-q2-a-3": {
+    "options": {
+      "<": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    if not xs:\n        return []\n    display = 0\n    result = []\n    for event in xs:\n        if event > 0:\n            # Vote for film event\n            if display == 0:\n                display = event\n            else:\n                # Compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # Tie, keep existing if tied\n                    pass\n        elif event < 0:\n            # Withdrawal for film -event\n            if event == -display:\n                display = 0\n            else:\n                # Only remove if it was the highest\n                if display == 0:\n                    pass\n                else:\n                    # Check if -event is currently on display\n                    if event == -display:\n                        display = 0\n                    else:\n                        # If not, just keep current display\n                        pass\n        result.append(display)\n        if display < 0: display = 0\n    return result\n\ndef lead_changes(xs):\n    changes = []\n    prev_display = 0\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if current_display != prev_display and current_display != 0:\n            if prev_display != 0 and prev_display != current_display:\n                changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    if not xs:\n        return []\n    display = 0\n    result = []\n    for event in xs:\n        if event > 0:\n            # Vote for film event\n            if display == 0:\n                display = event\n            else:\n                # Compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # Tie, keep existing if tied\n                    pass\n        elif event < 0:\n            # Withdrawal for film -event\n            if event == -display:\n                display = 0\n            else:\n                # Only remove if it was the highest\n                if display == 0:\n                    pass\n                else:\n                    # Check if -event is currently on display\n                    if event == -display:\n                        display = 0\n                    else:\n                        # If not, just keep current display\n                        pass\n        result.append(display)\n        if display > 0: display = 0\n    return result\n\ndef lead_changes(xs):\n    changes = []\n    prev_display = 0\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if current_display != prev_display and current_display != 0:\n            if prev_display != 0 and prev_display != current_display:\n                changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "22ff912ede8301762b84ea4e2a4b65c147d75f4d560c6ac6f4e45d55290c02d3",
+    "selected": null
+  },
+  "e206-q2-a-5": {
+    "options": {
+      "<": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    display = 0\n    log = []\n    for event in xs:\n        if event > 0:\n            # vote for film event\n            if display == 0:\n                display = event\n            else:\n                # compare with current display\n                votes = {event: 1}\n                if display != 0:\n                    votes[display] = 1\n                # find max votes, lowest number in tie\n                max_votes = max(votes.values())\n                candidates = [k for k, v in votes.items() if v == max_votes]\n                if len(candidates) == 1:\n                    display = candidates[0]\n                else:\n                    display = min(candidates)\n        elif event < 0:\n            # withdrawal\n            if event == -display:\n                display = 0\n            else:\n                # only remove if film has votes\n                if display != 0 and display != -event:\n                    # do nothing\n                    pass\n        log.append(display)\n        if display < 0: display = 0\n    return log\n\ndef lead_changes(xs):\n    prev_display = 0\n    changes = []\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if current_display != prev_display and current_display != 0:\n            if prev_display != 0:\n                changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    display = 0\n    log = []\n    for event in xs:\n        if event > 0:\n            # vote for film event\n            if display == 0:\n                display = event\n            else:\n                # compare with current display\n                votes = {event: 1}\n                if display != 0:\n                    votes[display] = 1\n                # find max votes, lowest number in tie\n                max_votes = max(votes.values())\n                candidates = [k for k, v in votes.items() if v == max_votes]\n                if len(candidates) == 1:\n                    display = candidates[0]\n                else:\n                    display = min(candidates)\n        elif event < 0:\n            # withdrawal\n            if event == -display:\n                display = 0\n            else:\n                # only remove if film has votes\n                if display != 0 and display != -event:\n                    # do nothing\n                    pass\n        log.append(display)\n        if display > 0: display = 0\n    return log\n\ndef lead_changes(xs):\n    prev_display = 0\n    changes = []\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if current_display != prev_display and current_display != 0:\n            if prev_display != 0:\n                changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "d2c3fb05c3b53f11ffecf33f27adf468cccc47597b2a1942377234a4ae3ed66f",
+    "selected": null
+  },
+  "e206-q2-b-1": {
+    "options": {
+      "<": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    display = 0\n    log = []\n    for event in xs:\n        if event > 0:\n            # vote for film event\n            if display == 0:\n                display = event\n            else:\n                # compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # tie, keep existing if tied\n                    pass\n                else:\n                    # less than current, no change\n                    pass\n        else:\n            # withdrawal: remove one vote from film -event\n            film = -event\n            if film == display:\n                display = 0\n            elif film > 0:\n                # only if film had votes\n                # we don't track individual votes, so we assume film had at least one\n                # and we remove one vote; if it drops to zero, it's removed\n                # but we don't track vote counts, so we can't simulate this\n                # instead, we assume that only the display film matters\n                pass\n        log.append(display)\n        if display < 0: display = 0\n    return log\n\ndef lead_changes(xs):\n    prev_display = 0\n    changes = []\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if prev_display != current_display and current_display != 0:\n            changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    display = 0\n    log = []\n    for event in xs:\n        if event > 0:\n            # vote for film event\n            if display == 0:\n                display = event\n            else:\n                # compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # tie, keep existing if tied\n                    pass\n                else:\n                    # less than current, no change\n                    pass\n        else:\n            # withdrawal: remove one vote from film -event\n            film = -event\n            if film == display:\n                display = 0\n            elif film > 0:\n                # only if film had votes\n                # we don't track individual votes, so we assume film had at least one\n                # and we remove one vote; if it drops to zero, it's removed\n                # but we don't track vote counts, so we can't simulate this\n                # instead, we assume that only the display film matters\n                pass\n        log.append(display)\n        if display > 0: display = 0\n    return log\n\ndef lead_changes(xs):\n    prev_display = 0\n    changes = []\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if prev_display != current_display and current_display != 0:\n            changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "94ea9569e94d03ebbcc1e5984ba02881ea12772f4e60d66f713e36160d01c646",
+    "selected": null
+  },
+  "e206-q2-b-2": {
+    "options": {
+      "<": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    if not xs:\n        return []\n    display = 0\n    result = []\n    for event in xs:\n        if event > 0:\n            # Vote for film event\n            if display == 0:\n                display = event\n            else:\n                # Compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # Tie, keep existing if already on display\n                    pass\n                else:\n                    # Lower than current, no change\n                    pass\n        else:\n            # Withdrawal: negative vote\n            if event == -display:\n                display = 0\n            elif display == 0:\n                # No votes, remains 0\n                pass\n            else:\n                # Remove one vote from display film\n                if event == -display:\n                    display = 0\n                else:\n                    # Only if film has votes\n                    # We need to track vote counts per film\n                    pass\n        result.append(display)\n        if display < 0: display = 0\n    return result\n\ndef lead_changes(xs):\n    prev_display = 0\n    changes = []\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if prev_display != current_display and current_display != 0:\n            changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    if not xs:\n        return []\n    display = 0\n    result = []\n    for event in xs:\n        if event > 0:\n            # Vote for film event\n            if display == 0:\n                display = event\n            else:\n                # Compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # Tie, keep existing if already on display\n                    pass\n                else:\n                    # Lower than current, no change\n                    pass\n        else:\n            # Withdrawal: negative vote\n            if event == -display:\n                display = 0\n            elif display == 0:\n                # No votes, remains 0\n                pass\n            else:\n                # Remove one vote from display film\n                if event == -display:\n                    display = 0\n                else:\n                    # Only if film has votes\n                    # We need to track vote counts per film\n                    pass\n        result.append(display)\n        if display > 0: display = 0\n    return result\n\ndef lead_changes(xs):\n    prev_display = 0\n    changes = []\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if prev_display != current_display and current_display != 0:\n            changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "84ec4e039a72eb27f297890908f38cdbdcee1079a5aeebf5bfb4ab8eec0e2e14",
+    "selected": null
+  },
+  "e206-q2-b-3": {
+    "options": {
+      "<": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    if not xs:\n        return []\n    display = 0\n    result = []\n    for event in xs:\n        if event > 0:\n            # Vote for film event\n            if display == 0:\n                display = event\n            else:\n                # Compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # In tie, keep existing if already on display\n                    pass\n        else:\n            # Withdrawal: negative vote\n            if event == -display:\n                display = 0\n            elif display == 0:\n                # No votes, remain at 0\n                pass\n            else:\n                # Remove one vote from current display\n                if display == abs(event):\n                    display = 0\n                else:\n                    # Only if the film being withdrawn has votes\n                    # Otherwise, no change\n                    pass\n        result.append(display)\n        if display < 0: display = 0\n    return result\n\ndef lead_changes(xs):\n    prev_display = 0\n    changes = []\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if prev_display != current_display and current_display != 0:\n            changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          2
+        ],
+        "text": "def board_log(xs):\n    if not xs:\n        return []\n    display = 0\n    result = []\n    for event in xs:\n        if event > 0:\n            # Vote for film event\n            if display == 0:\n                display = event\n            else:\n                # Compare with current display\n                if event > display:\n                    display = event\n                elif event == display:\n                    # In tie, keep existing if already on display\n                    pass\n        else:\n            # Withdrawal: negative vote\n            if event == -display:\n                display = 0\n            elif display == 0:\n                # No votes, remain at 0\n                pass\n            else:\n                # Remove one vote from current display\n                if display == abs(event):\n                    display = 0\n                else:\n                    # Only if the film being withdrawn has votes\n                    # Otherwise, no change\n                    pass\n        result.append(display)\n        if display > 0: display = 0\n    return result\n\ndef lead_changes(xs):\n    prev_display = 0\n    changes = []\n    for i, event in enumerate(xs):\n        current_display = board_log([xs[:i+1]])[i]\n        if prev_display != current_display and current_display != 0:\n            changes.append(i + 1)\n        prev_display = current_display\n    return changes\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "073c69c69f23369666675cd1c44687ede026c5ae7990dc891125c92b283b934f",
+    "selected": null
+  },
+  "e208-q2-b-2": {
+    "options": {
+      "<": {
+        "passed": [
+          4,
+          8
+        ],
+        "text": "def volume_log(xs):\n    if not xs:\n        return []\n    levels = [0] * len(xs)\n    current = 0\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        else:\n            if current + 2 >= target:\n                current = target\n            elif current - 3 <= target:\n                current = target\n            else:\n                if current + 2 > target:\n                    current = target\n                else:\n                    current = current - 3\n        levels[i] = current\n        if current < 0: current = 0\n    return levels\n\ndef lag_starts(xs):\n    levels = volume_log(xs)\n    starts = []\n    for i in range(len(xs)):\n        if levels[i] < xs[i]:\n            if not starts or starts[-1] != i + 1:\n                starts.append(i + 1)\n    return starts\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          4,
+          8
+        ],
+        "text": "def volume_log(xs):\n    if not xs:\n        return []\n    levels = [0] * len(xs)\n    current = 0\n    for i, target in enumerate(xs):\n        if target == -1:\n            current = 0\n        else:\n            if current + 2 >= target:\n                current = target\n            elif current - 3 <= target:\n                current = target\n            else:\n                if current + 2 > target:\n                    current = target\n                else:\n                    current = current - 3\n        levels[i] = current\n        if current > 0: current = 0\n    return levels\n\ndef lag_starts(xs):\n    levels = volume_log(xs)\n    starts = []\n    for i in range(len(xs)):\n        if levels[i] < xs[i]:\n            if not starts or starts[-1] != i + 1:\n                starts.append(i + 1)\n    return starts\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "4e12bb455efe038ce5be51cb52b849099b7c0a6277ccda256fd909cd59b4ff1a",
+    "selected": null
+  },
+  "e208-q3-a-4": {
+    "options": {
+      "<": {
+        "passed": [
+          3,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def rack_intake(xs):\n    rack = 0\n    result = []\n    for day_signs in xs:\n        # Add new signs to rack\n        new_on_rack = min(day_signs, 6 - rack)\n        rack += new_on_rack\n        # Track how many signs are added today\n        result.append(new_on_rack)\n        if rack < 0: rack = 0\n    return result\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    rack_capacity = 6\n    rack = 0\n    loads = []\n    daily_signs = xs[:]\n    \n    for day, signs in enumerate(daily_signs):\n        # Add new signs to rack\n        rack += signs\n        \n        # Signs stay on rack for their day and next two days\n        # We simulate the sign lifecycle: each sign from day i stays until day i+2\n        # So we need to track how many signs are currently on rack and when they leave\n        # Instead, we can simulate by tracking how many signs are due to be removed each day\n        \n        # For each day, signs that were added on day d stay until day d+2\n        # So we can compute the number of signs that will be removed today\n        # But we already have rack state, so we can just compute excess\n        \n        # Instead, let's simulate the sign lifecycle properly:\n        # We maintain a list of signs by their arrival day (they stay for 3 days)\n        # Each sign added on day d will be on rack on days d, d+1, d+2\n        # So we can track how many signs are currently on rack and remove them when they expire\n        \n        # But since we need to compute loads (excess signs removed), we do:\n        # For each day, we add new signs, then remove signs that have expired\n        # Signs expire at the end of day d+2\n        \n        # We'll maintain a list of sign arrival days\n        # But we can also just simulate the rack state per day\n        \n        # Actually, let's reframe: we know the rack capacity is 6\n        # Each day, we add signs, and if rack exceeds 6, excess is taken by courier\n        # Excess = max(0, rack - 6)\n        \n        # But signs don't just vanish — they stay for 3 days\n        # So the rack state is not just current signs, but signs from previous days\n        \n        # We must simulate the sign lifecycle:\n        # Signs added on day d are on rack on days d, d+1, d+2\n        # So we can maintain a list of \"active\" signs (by arrival day)\n        \n        # Let's maintain a list of signs that are currently on rack\n        # We'll use a list to track when signs leave\n        \n        # Instead, we'll simulate the rack state properly:\n        # We maintain a list of signs by arrival day, and each sign stays until day +2\n        # So at the start of day, we remove signs that have expired (arrival day < current_day - 2)\n        \n        # But we already have the daily signs, so we can just compute rack state per day\n        \n        # We'll maintain a list of signs that are currently on rack (by arrival day)\n        # At each day, we:\n        # 1. Remove signs that arrived more than 2 days ago (i.e., arrived at day <= current_day - 3)\n        # 2. Add new signs\n        # 3. If rack > 6, excess is taken by courier\n        \n        # We need to do this per day, so we maintain a list of signs on rack\n        pass\n    \n    # Instead, let's do it correctly with a simple simulation:\n    # We maintain a list of signs that are currently on the rack (by arrival day)\n    # Each sign added on day d stays until day d+2 (inclusive), then leaves\n    # So at day d, signs that arrived on day d-3 or earlier leave\n    \n    # We'll simulate day by day\n    rack_signs = []  # list of arrival days of signs currently on rack\n    loads = []\n    \n    for day in range(len(xs)):\n        # Remove signs that have expired: arrived more than 2 days ago\n        while rack_signs and rack_signs[0] <= day - 3:\n            rack_signs.pop(0)\n        \n        # Add new signs\n        new_signs = xs[day]\n        for _ in range(new_signs):\n            rack_signs.append(day)\n        \n        # If rack exceeds capacity, excess is taken by courier\n        if len(rack_signs) > 6:\n            excess = len(rack_signs) - 6\n            loads.append(excess)\n            # Remove the excess signs (they are taken)\n            # We remove the most recent ones (since they arrived latest)\n            # But actually, the problem says: \"a courier takes all excess signs to an outside dryer that same day\"\n            # So we remove the excess from the end of the list (most recent)\n            rack_signs = rack_signs[:-excess]\n    \n    return loads\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          2,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def rack_intake(xs):\n    rack = 0\n    result = []\n    for day_signs in xs:\n        # Add new signs to rack\n        new_on_rack = min(day_signs, 6 - rack)\n        rack += new_on_rack\n        # Track how many signs are added today\n        result.append(new_on_rack)\n        if rack > 0: rack = 0\n    return result\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    rack_capacity = 6\n    rack = 0\n    loads = []\n    daily_signs = xs[:]\n    \n    for day, signs in enumerate(daily_signs):\n        # Add new signs to rack\n        rack += signs\n        \n        # Signs stay on rack for their day and next two days\n        # We simulate the sign lifecycle: each sign from day i stays until day i+2\n        # So we need to track how many signs are currently on rack and when they leave\n        # Instead, we can simulate by tracking how many signs are due to be removed each day\n        \n        # For each day, signs that were added on day d stay until day d+2\n        # So we can compute the number of signs that will be removed today\n        # But we already have rack state, so we can just compute excess\n        \n        # Instead, let's simulate the sign lifecycle properly:\n        # We maintain a list of signs by their arrival day (they stay for 3 days)\n        # Each sign added on day d will be on rack on days d, d+1, d+2\n        # So we can track how many signs are currently on rack and remove them when they expire\n        \n        # But since we need to compute loads (excess signs removed), we do:\n        # For each day, we add new signs, then remove signs that have expired\n        # Signs expire at the end of day d+2\n        \n        # We'll maintain a list of sign arrival days\n        # But we can also just simulate the rack state per day\n        \n        # Actually, let's reframe: we know the rack capacity is 6\n        # Each day, we add signs, and if rack exceeds 6, excess is taken by courier\n        # Excess = max(0, rack - 6)\n        \n        # But signs don't just vanish — they stay for 3 days\n        # So the rack state is not just current signs, but signs from previous days\n        \n        # We must simulate the sign lifecycle:\n        # Signs added on day d are on rack on days d, d+1, d+2\n        # So we can maintain a list of \"active\" signs (by arrival day)\n        \n        # Let's maintain a list of signs that are currently on rack\n        # We'll use a list to track when signs leave\n        \n        # Instead, we'll simulate the rack state properly:\n        # We maintain a list of signs by arrival day, and each sign stays until day +2\n        # So at the start of day, we remove signs that have expired (arrival day < current_day - 2)\n        \n        # But we already have the daily signs, so we can just compute rack state per day\n        \n        # We'll maintain a list of signs that are currently on rack (by arrival day)\n        # At each day, we:\n        # 1. Remove signs that arrived more than 2 days ago (i.e., arrived at day <= current_day - 3)\n        # 2. Add new signs\n        # 3. If rack > 6, excess is taken by courier\n        \n        # We need to do this per day, so we maintain a list of signs on rack\n        pass\n    \n    # Instead, let's do it correctly with a simple simulation:\n    # We maintain a list of signs that are currently on the rack (by arrival day)\n    # Each sign added on day d stays until day d+2 (inclusive), then leaves\n    # So at day d, signs that arrived on day d-3 or earlier leave\n    \n    # We'll simulate day by day\n    rack_signs = []  # list of arrival days of signs currently on rack\n    loads = []\n    \n    for day in range(len(xs)):\n        # Remove signs that have expired: arrived more than 2 days ago\n        while rack_signs and rack_signs[0] <= day - 3:\n            rack_signs.pop(0)\n        \n        # Add new signs\n        new_signs = xs[day]\n        for _ in range(new_signs):\n            rack_signs.append(day)\n        \n        # If rack exceeds capacity, excess is taken by courier\n        if len(rack_signs) > 6:\n            excess = len(rack_signs) - 6\n            loads.append(excess)\n            # Remove the excess signs (they are taken)\n            # We remove the most recent ones (since they arrived latest)\n            # But actually, the problem says: \"a courier takes all excess signs to an outside dryer that same day\"\n            # So we remove the excess from the end of the list (most recent)\n            rack_signs = rack_signs[:-excess]\n    \n    return loads\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "545d6b4635afec33ea90fea862d8eea719ba1dcf50d96a6ef35281985e641c1e",
+    "selected": null
+  },
+  "e208-q3-a-5": {
+    "options": {
+      "<": {
+        "passed": [
+          3,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def rack_intake(xs):\n    rack_capacity = 6\n    daily_signs = []\n    current_rack = 0\n    \n    for day_signs in xs:\n        # Add new signs to rack, up to capacity\n        new_signs_to_add = min(day_signs, rack_capacity - current_rack)\n        daily_signs.append(new_signs_to_add)\n        current_rack += new_signs_to_add\n        if current_rack < 0: current_rack = 0\n        \n        # Remove signs that have left the rack (after 3 days: day of arrival + 2 days)\n        # Signs stay for their day of arrival and next two days\n        # So we need to remove signs from previous days\n        # But since we're processing day by day, we just track how many signs are on rack\n        # and only add new ones each day\n        \n    return daily_signs\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    rack_capacity = 6\n    rack = 0\n    loads = []\n    daily_signs = xs[:]\n    \n    for day, signs in enumerate(daily_signs):\n        # Add new signs to rack\n        rack += signs\n        \n        # Signs stay on rack for their day and next two days\n        # We simulate the sign lifecycle: each sign from day i stays until day i+2\n        # So we need to track how many signs are currently on rack and when they leave\n        # Instead, we can simulate by tracking how many signs are due to be removed each day\n        \n        # For each day, signs that were added on day d stay until day d+2\n        # So we can compute the number of signs that will be removed today\n        # But we already have rack state, so we can just compute excess\n        \n        # Instead, let's simulate the sign lifecycle properly:\n        # We maintain a list of signs by their arrival day (they stay for 3 days)\n        # Each sign added on day d will be on rack on days d, d+1, d+2\n        # So we can track how many signs are currently on rack and remove them when they expire\n        \n        # But since we need to compute loads (excess signs removed), we do:\n        # For each day, we add new signs, then remove signs that have expired\n        # Signs expire at the end of day d+2\n        \n        # We'll maintain a list of sign arrival days\n        # But we can also just simulate the rack state per day\n        \n        # Actually, let's reframe: we know the rack capacity is 6\n        # Each day, we add signs, and if rack exceeds 6, excess is taken by courier\n        # Excess = max(0, rack - 6)\n        \n        # But signs don't just vanish — they stay for 3 days\n        # So the rack state is not just current signs, but signs from previous days\n        \n        # We must simulate the sign lifecycle:\n        # Signs added on day d are on rack on days d, d+1, d+2\n        # So we can maintain a list of \"active\" signs (by arrival day)\n        \n        # Let's maintain a list of signs that are currently on rack\n        # We'll use a list to track when signs leave\n        \n        # Instead, we'll simulate the rack state properly:\n        # We maintain a list of signs by arrival day, and each sign stays until day +2\n        # So at the start of day, we remove signs that have expired (arrival day < current_day - 2)\n        \n        # But we already have the daily signs, so we can just compute rack state per day\n        \n        # We'll maintain a list of signs that are currently on rack (by arrival day)\n        # At each day, we:\n        # 1. Remove signs that arrived more than 2 days ago (i.e., arrived at day <= current_day - 3)\n        # 2. Add new signs\n        # 3. If rack > 6, excess is taken by courier\n        \n        # We need to do this per day, so we maintain a list of signs on rack\n        pass\n    \n    # Instead, let's do it correctly with a simple simulation:\n    # We maintain a list of signs that are currently on the rack (by arrival day)\n    # Each sign added on day d stays until day d+2 (inclusive), then leaves\n    # So at day d, signs that arrived on day d-3 or earlier leave\n    \n    # We'll simulate day by day\n    rack_signs = []  # list of arrival days of signs currently on rack\n    loads = []\n    \n    for day in range(len(xs)):\n        # Remove signs that have expired: arrived more than 2 days ago\n        while rack_signs and rack_signs[0] <= day - 3:\n            rack_signs.pop(0)\n        \n        # Add new signs\n        new_signs = xs[day]\n        for _ in range(new_signs):\n            rack_signs.append(day)\n        \n        # If rack exceeds capacity, excess is taken by courier\n        if len(rack_signs) > 6:\n            excess = len(rack_signs) - 6\n            loads.append(excess)\n            # Remove the excess signs (they are taken)\n            # We remove the most recent ones (since they arrived latest)\n            # But actually, the problem says: \"a courier takes all excess signs to an outside dryer that same day\"\n            # So we remove the excess from the end of the list (most recent)\n            rack_signs = rack_signs[:-excess]\n    \n    return loads\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          2,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def rack_intake(xs):\n    rack_capacity = 6\n    daily_signs = []\n    current_rack = 0\n    \n    for day_signs in xs:\n        # Add new signs to rack, up to capacity\n        new_signs_to_add = min(day_signs, rack_capacity - current_rack)\n        daily_signs.append(new_signs_to_add)\n        current_rack += new_signs_to_add\n        if current_rack > 0: current_rack = 0\n        \n        # Remove signs that have left the rack (after 3 days: day of arrival + 2 days)\n        # Signs stay for their day of arrival and next two days\n        # So we need to remove signs from previous days\n        # But since we're processing day by day, we just track how many signs are on rack\n        # and only add new ones each day\n        \n    return daily_signs\n\ndef courier_loads(xs):\n    if not xs:\n        return []\n    rack_capacity = 6\n    rack = 0\n    loads = []\n    daily_signs = xs[:]\n    \n    for day, signs in enumerate(daily_signs):\n        # Add new signs to rack\n        rack += signs\n        \n        # Signs stay on rack for their day and next two days\n        # We simulate the sign lifecycle: each sign from day i stays until day i+2\n        # So we need to track how many signs are currently on rack and when they leave\n        # Instead, we can simulate by tracking how many signs are due to be removed each day\n        \n        # For each day, signs that were added on day d stay until day d+2\n        # So we can compute the number of signs that will be removed today\n        # But we already have rack state, so we can just compute excess\n        \n        # Instead, let's simulate the sign lifecycle properly:\n        # We maintain a list of signs by their arrival day (they stay for 3 days)\n        # Each sign added on day d will be on rack on days d, d+1, d+2\n        # So we can track how many signs are currently on rack and remove them when they expire\n        \n        # But since we need to compute loads (excess signs removed), we do:\n        # For each day, we add new signs, then remove signs that have expired\n        # Signs expire at the end of day d+2\n        \n        # We'll maintain a list of sign arrival days\n        # But we can also just simulate the rack state per day\n        \n        # Actually, let's reframe: we know the rack capacity is 6\n        # Each day, we add signs, and if rack exceeds 6, excess is taken by courier\n        # Excess = max(0, rack - 6)\n        \n        # But signs don't just vanish — they stay for 3 days\n        # So the rack state is not just current signs, but signs from previous days\n        \n        # We must simulate the sign lifecycle:\n        # Signs added on day d are on rack on days d, d+1, d+2\n        # So we can maintain a list of \"active\" signs (by arrival day)\n        \n        # Let's maintain a list of signs that are currently on rack\n        # We'll use a list to track when signs leave\n        \n        # Instead, we'll simulate the rack state properly:\n        # We maintain a list of signs by arrival day, and each sign stays until day +2\n        # So at the start of day, we remove signs that have expired (arrival day < current_day - 2)\n        \n        # But we already have the daily signs, so we can just compute rack state per day\n        \n        # We'll maintain a list of signs that are currently on rack (by arrival day)\n        # At each day, we:\n        # 1. Remove signs that arrived more than 2 days ago (i.e., arrived at day <= current_day - 3)\n        # 2. Add new signs\n        # 3. If rack > 6, excess is taken by courier\n        \n        # We need to do this per day, so we maintain a list of signs on rack\n        pass\n    \n    # Instead, let's do it correctly with a simple simulation:\n    # We maintain a list of signs that are currently on the rack (by arrival day)\n    # Each sign added on day d stays until day d+2 (inclusive), then leaves\n    # So at day d, signs that arrived on day d-3 or earlier leave\n    \n    # We'll simulate day by day\n    rack_signs = []  # list of arrival days of signs currently on rack\n    loads = []\n    \n    for day in range(len(xs)):\n        # Remove signs that have expired: arrived more than 2 days ago\n        while rack_signs and rack_signs[0] <= day - 3:\n            rack_signs.pop(0)\n        \n        # Add new signs\n        new_signs = xs[day]\n        for _ in range(new_signs):\n            rack_signs.append(day)\n        \n        # If rack exceeds capacity, excess is taken by courier\n        if len(rack_signs) > 6:\n            excess = len(rack_signs) - 6\n            loads.append(excess)\n            # Remove the excess signs (they are taken)\n            # We remove the most recent ones (since they arrived latest)\n            # But actually, the problem says: \"a courier takes all excess signs to an outside dryer that same day\"\n            # So we remove the excess from the end of the list (most recent)\n            rack_signs = rack_signs[:-excess]\n    \n    return loads\n",
+        "verdict": "Fail"
+      }
+    },
+    "original": "1d6c50c640cae8888fca7cf0d56ab52f19d47449bb35b66ff082657e915466f6",
+    "selected": null
+  },
+  "e216-q1-a-3": {
+    "options": {
+      "<": {
+        "passed": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def weekly_spread(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n        if prev_day_stock < 0: prev_day_stock = 0\n    \n    return donations\n",
+        "verdict": "Fail"
+      },
+      ">": {
+        "passed": [
+          6
+        ],
+        "text": "def weekly_spread(xs):\n    if not xs:\n        return []\n    daily = []\n    for day in xs:\n        if day == 0:\n            daily.append(0)\n        else:\n            daily.append(day)\n    weekly = []\n    for i in range(0, len(daily), 7):\n        week = daily[i:i+7]\n        if not week:\n            continue\n        max_val = max(week)\n        min_val = min(week)\n        weekly.append(max_val - min_val)\n    return weekly\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n        if prev_day_stock > 0: prev_day_stock = 0\n    \n    return donations\n",
+        "verdict": "Fail"
+      },
+      "assembly": {
+        "passed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "text": "def weekly_spread(xs):\n    feed = daily_donations(xs)\n    out = []\n    for i in range(0,len(feed),7):\n        part = feed[i:i+7]\n        out.append(max(part)-min(part))\n    return out\n\ndef daily_donations(xs):\n    if not xs:\n        return []\n    \n    donations = []\n    current_baked = 0\n    daily_stock = 0\n    \n    for demand in xs:\n        # Start with 8 loaves baked each morning\n        available_loaves = 8\n        # Sell oldest loaves first (available from previous day's stock)\n        sold = min(demand, daily_stock)\n        remaining_stock = daily_stock - sold\n        \n        # If demand exceeds what's available, sell as much as possible\n        if sold < demand:\n            # The rest of the demand is not met, so it expires\n            # We only keep what was sold from previous day's stock\n            pass\n        \n        # The amount of loaves baked today (8) minus what was sold\n        today_baked = 8 - sold\n        daily_stock = today_baked\n        \n        # At closing, donate all remaining loaves baked the day before\n        # That is, the amount from the previous day's stock that wasn't sold\n        if len(donations) > 0:\n            donations.append(donations[-1])\n        else:\n            # On first day, we don't have a prior day to donate from\n            # But according to the problem: \"donate all remaining loaves baked the day before\"\n            # So if no prior day, then 0\n            donations.append(0)\n    \n    # Correction: The problem says \"at closing the bakery donates all remaining loaves baked the day before\"\n    # So we need to track the daily stock and donate what was left from the previous day\n    \n    # Let's re-implement correctly:\n    donations = []\n    prev_day_stock = 0\n    \n    for demand in xs:\n        # Available from previous day's stock\n        sold_from_prev = min(demand, prev_day_stock)\n        remaining_from_prev = prev_day_stock - sold_from_prev\n        \n        # Bake 8 loaves today\n        today_baked = 8\n        # Sell as much as possible from today's stock (from previous day's stock first)\n        # After selling, the rest of today's stock is kept for tomorrow\n        remaining_today = today_baked - (demand - sold_from_prev)\n        \n        # The donation at closing is the amount left from the previous day\n        # i.e., the amount not sold from the previous day\n        donation = remaining_from_prev\n        \n        donations.append(donation)\n        prev_day_stock = remaining_today\n        if prev_day_stock < 0: prev_day_stock = 0\n    \n    return donations\n",
+        "verdict": "Pass"
+      }
+    },
+    "original": "a36dc4b845a8ce0910a43f5ddfa5cf143766d147c86203597d1f758726518db7",
+    "selected": "<"
+  }
+}
