@@ -191,3 +191,46 @@ def experiment(job,d,name,measure,*,behavior=False):
                                    alternative=output(edited,challenge))
     report.update(outcome="try bound",guard=sign,body=version(proposal))
     return report,proposal
+
+
+def investigate(order,d,name,put,observe,integrate):
+    """Short probes are hypotheses. Only a normally screened, permanent edit can survive."""
+    job = opportunity(order,d,name)
+    if not job:
+        return
+    refs = []
+
+    def measure(files,entry,xs):
+        if len(refs)>=12:
+            return {"ok":False}
+        reading,ref = observe(files,entry,xs,private=True)
+        refs.append(ref)
+        return reading
+
+    report,body = experiment(job,d,name,measure,behavior=True)
+    ref = put("persistence",dict(base=d["number"],measurements=refs,**report),
+              d["candidate"],d["sources"][name],*refs)
+    if body:
+        trial = integrate(body,"conditional",name,parent=ref)
+        put("retest",dict(base=d["number"],proposal=trial["number"],unit=name,
+                          added=trial["added"],lost=trial["lost"],kept=trial["selected"]==trial["number"]),
+            ref,trial["decision"])
+        if trial["selected"]==trial["number"]:
+            return True,"",ref
+    # Never tell the editor a fabricated expected value for an invented input.
+    tests = [r for r in report["attempts"] if r["first"] and r["first"]>r["after"]]
+    note = ""
+    if tests and report["outcome"]!="unavailable":
+        from .instruments import compact
+        from .relay import clip
+        sample = dict(input=report["xs"],expected=report["required"],actual=report["actual"],
+                      variable=report["site"]["state"],initial=report["site"]["initial"],
+                      after_updates=report["path"],reset_once=tests[-1])
+        note = ("\nPrevious "+name+" (provisional):\n"+clip(d["units"][name],1550)+
+                "\nOn a complete public input we separately reset one variable to its initial "
+                "value once after iteration 'after'. 'first' is the first changed output "
+                "position (both one-based). This intervention is not a rule. Use the original "
+                "requirements to decide what must survive or expire. Repair the update, "
+                "preserving valid behavior. No example-specific changes. Body only.\n"+
+                clip(compact(sample),1250))
+    return False,note,ref

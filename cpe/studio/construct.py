@@ -476,7 +476,7 @@ def comparison_prompt(live, base, proposal):
     return packet
 
 
-def replicate(cell, order, current, put, integrate, infer, observe=None):
+def replicate(cell, order, current, put, integrate, infer, observe=None, *, room=None):
     """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
     proposed = current()["number"]
@@ -489,7 +489,9 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
     previous_trial = None
     inspected,returning = False,None
     retained = False
-    compose = getattr(cell,"style",None)=="compose"
+    falsify = getattr(cell,"style",None)=="falsify"
+    compose = falsify or getattr(cell,"style",None)=="compose"
+    probed = False
     ranked = False
     if cell.mode=="omittrial":
         from .interventions import omit
@@ -506,7 +508,9 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
-        if getattr(cell,"style",None) in ("adapt","compose") and not retained and reinvest.fits(cell,[1600],2):
+        if falsify and not room():
+            return "version limit"
+        if getattr(cell,"style",None) in ("adapt","compose","falsify") and not retained and reinvest.fits(cell,[1600],2):
             from . import blocks
             option = next(blocks.propose(order,d),None)
             if option and option[0]["retained"]:
@@ -520,6 +524,8 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
                     return "public examples met"
                 if not reinvest.fits(cell,[1600],1):
                     return "reserve"
+        if falsify and not room():
+            return "version limit"
         task = frontier(order, d) if cell.mode not in ("retrywhole","omittrial","renewlong","recombine","comparelong") else None
         if (cell.mode=="tracepair" and task and not inspected and left>=3
                 and len(d["text"])+len(io.compact(order))<=6700
@@ -551,6 +557,15 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
         if choice:
             name,provider = choice
         packet,trial,summary = "",None,None
+        if falsify and not probed and name and room()>left and reinvest.fits(cell,[1600],12+room()):
+            from . import retention
+            result = retention.investigate(order,d,name,put,observe,integrate)
+            if result:
+                probed = True
+                adopted,packet,trial = result
+                if adopted:
+                    stalled = 0
+                    continue
         if returning:
             packet,trial,observed_unit = returning
             returning = None
@@ -680,7 +695,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None):
                                   source=d["sources"][provider] if provider else None),
                 d["candidate"],*([d["sources"][provider]] if provider else []))
         msg["text"] = msg["text"].replace("<|", "< |")
-        if getattr(cell,"style",None) in ("adapt","compose") and name and not inspected:
+        if getattr(cell,"style",None) in ("adapt","compose","falsify") and name and not inspected:
             from . import composition
             if compose and reinvest.fits(cell,[1600],2):
                 step = composition.confirmed(order,d,name)

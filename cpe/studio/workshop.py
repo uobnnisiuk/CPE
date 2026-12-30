@@ -148,6 +148,11 @@ def run(cell, order, infer, dispatch, exercise):
                 keep = keep or bool(before-after)
                 if route in ("construct","isolateunit","tracepair","comparetrial","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput") and target:
                     keep = keep or not parts or bool(set(changed)-{target})
+            if route=="conditional":
+                keep = keep or not (style=="falsify" and after>before and changed==[target]
+                                    and all(r["result"]!="unobserved" and
+                                            (r["name"]!=target or r["result"]=="passed")
+                                            for r in view["conditions"]))
             if route=="factorial":
                 keep = keep or not (cell.mode=="tracepair" and after>before and parts
                                     and all(r["result"]!="unobserved" for r in view["conditions"]))
@@ -156,7 +161,7 @@ def run(cell, order, infer, dispatch, exercise):
                                     and all(r["result"]!="unobserved" for r in view["conditions"]))
             if route=="salvage":
                 # A rejected proposal can still supply a component to a later one.
-                keep = keep or not (style in ("join","weave","bridge","span","block","adapt","compose") and after>before and parts
+                keep = keep or not (style in ("join","weave","bridge","span","block","adapt","compose","falsify") and after>before and parts
                                     and all(r["result"]!="unobserved" for r in view["conditions"]))
             if route=="partial":
                 keep = keep or not (cell.mode=="recombine" and after>before
@@ -177,7 +182,7 @@ def run(cell, order, infer, dispatch, exercise):
             cell.totals["repairs"] += 1
         if getattr(cell, "times", None) is not None:
             cell.times.append(monotonic_ns())
-        if (style in ("fit","fold","emit","pool","adapt","compose") and check["errors"]==["ValueError unused helper"]
+        if (style in ("fit","fold","emit","pool","adapt","compose","falsify") and check["errors"]==["ValueError unused helper"]
                 and not any(t["plan"]["route"]=="trim" for t in drafts)
                 and len(drafts)<LIMIT and reinvest.fits(cell,[],1)):
             from .interventions import trim_unused
@@ -374,7 +379,8 @@ def run(cell, order, infer, dispatch, exercise):
                                          {"emit":emission,"pool":pool,"fold":bindings}[style])
     elif cell.mode in ("retrywhole","omittrial","isolateunit","tracepair","comparetrial","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
         from . import construct
-        outcome = construct.replicate(cell,order,current,put,integrate,infer,observe)
+        outcome = construct.replicate(cell,order,current,put,integrate,infer,observe,
+                                          room=lambda: LIMIT-len(drafts))
         if style in ("join","weave","bridge","span","block") and code and current()["screen"]["verdict"]!="Pass":
             from . import salvage
             outcome = salvage.finish(cell,order,drafts,current,put,integrate,LIMIT) or outcome
