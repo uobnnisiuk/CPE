@@ -1,0 +1,182 @@
+{
+  "api": [
+    {
+      "name": "water_used",
+      "purpose": "For each day return the total litres used over the interval ending on that day, or -1 if no interval ends there. Include one entry per diary row.",
+      "tests": [
+        {
+          "args": [
+            [
+              10,
+              19,
+              32,
+              44,
+              44,
+              59
+            ]
+          ],
+          "expected": [
+            -1,
+            9,
+            13,
+            12,
+            0,
+            15
+          ]
+        },
+        {
+          "args": [
+            [
+              96,
+              5,
+              -1,
+              30,
+              -1,
+              54,
+              3
+            ]
+          ],
+          "expected": [
+            -1,
+            9,
+            -1,
+            25,
+            -1,
+            24,
+            49
+          ]
+        },
+        {
+          "args": [
+            [
+              -1,
+              3,
+              20,
+              -2,
+              83,
+              90,
+              -1,
+              -1,
+              28
+            ]
+          ],
+          "expected": [
+            -1,
+            -1,
+            17,
+            -1,
+            -1,
+            7,
+            -1,
+            -1,
+            38
+          ]
+        },
+        {
+          "args": [
+            [
+              74,
+              -1,
+              -2,
+              -1,
+              2,
+              2,
+              9,
+              -2
+            ]
+          ],
+          "expected": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            0,
+            7,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "alert_days",
+      "purpose": "Return the day numbers on which flagged intervals end. Number the first diary row 1 and count every row. If there are no alerts, return an empty list.",
+      "tests": [
+        {
+          "args": [
+            [
+              10,
+              19,
+              32,
+              44,
+              44,
+              59
+            ]
+          ],
+          "expected": [
+            3,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              96,
+              5,
+              -1,
+              30,
+              -1,
+              54,
+              3
+            ]
+          ],
+          "expected": [
+            4,
+            7
+          ]
+        },
+        {
+          "args": [
+            [
+              -1,
+              3,
+              20,
+              -2,
+              83,
+              90,
+              -1,
+              -1,
+              28
+            ]
+          ],
+          "expected": [
+            3,
+            9
+          ]
+        },
+        {
+          "args": [
+            [
+              74,
+              -1,
+              -2,
+              -1,
+              2,
+              2,
+              9,
+              -2
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "alerts.md": "An interval runs from one reading to the next reading on that same meter. It lasts as many days as the difference between the two day numbers. The first reading in the diary and the first reading after each replacement cannot end an interval. Flag an interval only if its average use is strictly above 12 litres per day, without rounding.",
+    "meter.md": "A meter counts whole litres, rolling from 99 to 0 after one more litre. Between successive readings of the same meter the usage is always less than 100 litres, even across missed days. A missed day has no reading. On a replacement day there is no reading and the old meter is retired. The new meter may start at any value."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Please update the water meter import for our seedling house. We now use small two-digit meters and our new diary keeps a row for every day, including gaps and equipment changes. Keep the two reports in chronological order. Both functions take xs, the entire diary, a list of 0 to 20 integers, one per day. Each entry is either a reading from 0 to 99 litres inclusive, -1 for a missed reading or -2 for a meter replacement. Both functions return lists of integers. An empty diary gives two empty lists."
+}
