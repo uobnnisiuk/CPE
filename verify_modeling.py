@@ -7,7 +7,7 @@ import sys
 
 
 def check(era, private=None):
-    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e178","e179","e180","e181","e182","e183","e184","e185","e186","e187","e188","e189","e190","e191","e192","e193","e194","e195","e196","e197","e198","e199","e200","e201","e202","e203","e204","e205","e206","e207","e208","e209","e210","e211","e212","e213","e214","e215","e216","e217","e218","e219","e220","e221","e222","e223","e224","e225","e226","e227","e228","e229","e230","e231","e232","e233","e234","e235","e236","e237","e238","e239","e240","e241"):
+    if era not in ("e121","e122","e123","e124","e125","e126","e127","e128","e129","e130","e131","e132","e133","e134","e135","e136","e137","e138","e139","e140","e141","e142","e143","e144","e145","e146","e147","e148","e149","e150","e151","e152","e153","e154","e155","e156","e157","e158","e159","e160","e161","e162","e163","e164","e165","e166","e167","e168","e169","e170","e171","e172","e173","e174","e175","e176","e177","e178","e179","e180","e181","e182","e183","e184","e185","e186","e187","e188","e189","e190","e191","e192","e193","e194","e195","e196","e197","e198","e199","e200","e201","e202","e203","e204","e205","e206","e207","e208","e209","e210","e211","e212","e213","e214","e215","e216","e217","e218","e219","e220","e221","e222","e223","e224","e225","e226","e227","e228","e229","e230","e231","e232","e233","e234","e235","e236","e237","e238","e239","e240","e241","e242"):
         raise ValueError(era)
     tag = "cpe-"+era+"-v1"
     print(tag,flush=True)
@@ -34,6 +34,21 @@ def check(era, private=None):
         destination = Path(tmp)/"records"/era
         controls = [private/era] if private else []
         exams = [private/era/"exam"] if private else []
+        if era=="e242":
+            for name,script in (("trials","cross_conditions242.py"),("ready","cross_ready242.py")):
+                inputs = destination/(name+".json")
+                if execute(script,"check",inputs)!=inputs.read_bytes():
+                    raise ValueError("changed commissions or processing conditions")
+            if private and execute("cross_ready242.py","assess",destination,private)!=(
+                    destination/"scores.json").read_bytes():
+                raise ValueError("changed independent scores")
+            if execute("study_routes242.py")!=(destination/"routes.json").read_bytes():
+                raise ValueError("changed choices or selection")
+            for v in ("312","314"):
+                if not (destination/("python"+v+".txt")).read_text().rstrip().endswith("\nOK"):
+                    raise ValueError("missing regression")
+            print("Verified E242 search, selection, follow-up and matched bookings.",flush=True)
+            return
         if era=="e240":
             inputs = destination/"questions.json"
             if execute("cross_question240.py","check",inputs)!=inputs.read_bytes():
