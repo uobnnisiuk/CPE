@@ -22,7 +22,7 @@ def live(history):
 
 def study(root):
     report,material = {},{}
-    for key in ("q1","q2"):
+    for key in decode(read(root/"production.json"))["orders"]:
         published,products,arms = {},{},{}
         report[key] = dict(arms=arms,proposals=published)
         for block in "ab":
@@ -30,7 +30,7 @@ def study(root):
             for method in ("unit","alone","reclaim"):
                 name = "base"+method+block
                 order,book,_ = receipts(root,name,key)
-                require(order==decode(read(Path("examples/e238")/(key+".json"))),"different order")
+                require(order==decode(read(Path("examples")/root.name/(key+".json"))),"different order")
                 all_data[method] = book["attempts"] if book else []
             jobs = m.aligned(order)
             for method,history in all_data.items():
@@ -97,7 +97,9 @@ def score(root,material,private):
 
 
 if __name__=="__main__":
-    root = Path("records/e238")
+    root = Path("records/e239" if "--e239" in sys.argv else "records/e238")
+    if "--e239" in sys.argv:
+        sys.argv.remove("--e239")
     report,material = study(root)
     if sys.argv[1:]:
         require(read(root/"source.json")==encode(report),"unfrozen proposals")
