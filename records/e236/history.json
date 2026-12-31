@@ -1,0 +1,1164 @@
+{
+  "calls": {
+    "a-direct": {
+      "cpu_ns": 161115928410,
+      "order": "2c10b92e62d622ece9b3a8ef3d8108fb02c4d3795ebffe34e2a99cd70ffe18e0",
+      "record": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "39df9dae68e2b3e79cbe7c7476bb34e8f085e6c1b0477e4c9090a28aff2c83ba"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "a-direct",
+              "inputs": "a26b9895e47e915e0b1713a50f249d3d174f9f5a6ca3bd8166650ea75a0a2a1d"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 727,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 19514503272,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"preview_widths\",\"purpose\":\"Return the number of pixels shown for each scan, excluding both margins.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[45,95,49,64]},{\"args\":[[191,193,200,287]],\"expected\":[96,65,67,96]},{\"args\":[[701,121,701]],\"expected\":[88,61,88]},{\"args\":[[1100,289,2,369]],\"expected\":[92,73,2,93]}]},{\"name\":\"left_margins\",\"purpose\":\"Return the size in pixels of the left margin for each scan.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[25,0,23,16]},{\"args\":[[191,193,200,287]],\"expected\":[0,15,14,0]},{\"args\":[[701,121,701]],\"expected\":[4,17,4]},{\"args\":[[1100,289,2,369]],\"expected\":[2,11,47,1]}]}],\"files\":{\"layout.md\":\"Centre the sampled pixels on the display line. Split the unused pixels between the left and right margins. If one extra pixel is needed, put it on the right.\",\"sampler.md\":\"Each scan has a separate 96-pixel display line. Source pixels are numbered from zero. With a positive integer sampling step s, show pixels 0, s, 2s and so on while the pixel number is below the scan width. Each shown pixel occupies one display pixel. For each scan use the smallest step that fits the sampled pixels on its line.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please update the preview layout for our handheld line scanner. Both functions take xs, a list of 0 to 20 scan widths in display order. Each is an integer from 1 to 2048 pixels. Return one integer per scan, in the same order. An empty batch gives two empty lists.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 727,
+                "limit": false,
+                "output": 195,
+                "prompt": "b992466d873fbc95599ac018a551936058e3d4fe6845d9ac6c41a881c69a9db7",
+                "seed": 76,
+                "text": "def preview_widths(xs):\n    result = []\n    for w in xs:\n        if w <= 96:\n            result.append(w)\n        else:\n            step = 1\n            while step * (w // step) < w:\n                step += 1\n            step = min(step, w)\n            count = w // step\n            result.append(count)\n    return result\n\ndef left_margins(xs):\n    result = []\n    for w in xs:\n        if w <= 96:\n            result.append(0)\n        else:\n            step = 1\n            while step * (w // step) < w:\n                step += 1\n            step = min(step, w)\n            count = w // step\n            margin = (w - count) // 2\n            if (w - count) % 2 == 1:\n                margin += 1\n            result.append(margin)\n    return result\n"
+              },
+              "seed": 76,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "cb49ca250c9e9bc99d4a321b9d410410e4b59180164134d0706c0e986c64f510"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 727,
+        "output": 195,
+        "product": "def preview_widths(xs):\n    result = []\n    for w in xs:\n        if w <= 96:\n            result.append(w)\n        else:\n            step = 1\n            while step * (w // step) < w:\n                step += 1\n            step = min(step, w)\n            count = w // step\n            result.append(count)\n    return result\n\ndef left_margins(xs):\n    result = []\n    for w in xs:\n        if w <= 96:\n            result.append(0)\n        else:\n            step = 1\n            while step * (w // step) < w:\n                step += 1\n            step = min(step, w)\n            count = w // step\n            margin = (w - count) // 2\n            if (w - count) % 2 == 1:\n                margin += 1\n            result.append(margin)\n    return result\n",
+        "public": {
+          "checked": 8,
+          "errors": [
+            "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 97, 128]"
+          ],
+          "failures": [
+            [
+              1,
+              "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 97, 128]"
+            ],
+            [
+              2,
+              "preview_widths args=[[191, 193, 200, 287]] expected=[96, 65, 67, 96] actual=[191, 193, 200, 287]"
+            ],
+            [
+              3,
+              "preview_widths args=[[701, 121, 701]] expected=[88, 61, 88] actual=[701, 121, 701]"
+            ],
+            [
+              4,
+              "preview_widths args=[[1100, 289, 2, 369]] expected=[92, 73, 2, 93] actual=[1100, 289, 2, 369]"
+            ],
+            [
+              5,
+              "left_margins args=[[45, 95, 97, 128]] expected=[25, 0, 23, 16] actual=[0, 0, 0, 0]"
+            ],
+            [
+              6,
+              "left_margins args=[[191, 193, 200, 287]] expected=[0, 15, 14, 0] actual=[0, 0, 0, 0]"
+            ],
+            [
+              7,
+              "left_margins args=[[701, 121, 701]] expected=[4, 17, 4] actual=[0, 0, 0]"
+            ],
+            [
+              8,
+              "left_margins args=[[1100, 289, 2, 369]] expected=[2, 11, 47, 1] actual=[0, 0, 0, 0]"
+            ]
+          ],
+          "layout": {
+            "left_margins": {
+              "end": 30,
+              "start": 15,
+              "uses": []
+            },
+            "preview_widths": {
+              "end": 13,
+              "start": 1,
+              "uses": []
+            }
+          },
+          "verdict": "Fail"
+        },
+        "seed": 76,
+        "wall_ns": 25073033845
+      }
+    },
+    "a-history": {
+      "cpu_ns": 247478408473,
+      "order": "2c10b92e62d622ece9b3a8ef3d8108fb02c4d3795ebffe34e2a99cd70ffe18e0",
+      "record": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "fe161dcf2286db6eb0a0dc9cde8e15963ee49f685a959c92ac42940a09a2ee89"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "a-history",
+              "inputs": "6f39a55eab5dda9bfdf766fede25c339dbaae7cb7b308e9588445ee5a01c7f09"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 1356,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 30915405006,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"preview_widths\",\"purpose\":\"Return the number of pixels shown for each scan, excluding both margins.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[45,95,49,64]},{\"args\":[[191,193,200,287]],\"expected\":[96,65,67,96]},{\"args\":[[701,121,701]],\"expected\":[88,61,88]},{\"args\":[[1100,289,2,369]],\"expected\":[92,73,2,93]}]},{\"name\":\"left_margins\",\"purpose\":\"Return the size in pixels of the left margin for each scan.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[25,0,23,16]},{\"args\":[[191,193,200,287]],\"expected\":[0,15,14,0]},{\"args\":[[701,121,701]],\"expected\":[4,17,4]},{\"args\":[[1100,289,2,369]],\"expected\":[2,11,47,1]}]}],\"files\":{\"layout.md\":\"Centre the sampled pixels on the display line. Split the unused pixels between the left and right margins. If one extra pixel is needed, put it on the right.\",\"sampler.md\":\"Each scan has a separate 96-pixel display line. Source pixels are numbered from zero. With a positive integer sampling step s, show pixels 0, s, 2s and so on while the pixel number is below the scan width. Each shown pixel occupies one display pixel. For each scan use the smallest step that fits the sampled pixels on its line.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please update the preview layout for our handheld line scanner. Both functions take xs, a list of 0 to 20 scan widths in display order. Each is an integer from 1 to 2048 pixels. Return one integer per scan, in the same order. An empty batch gives two empty lists.\"}\nUntrusted alternatives from prior unsuccessful work (unique definitions, not a single module):\ndef preview_widths(xs):\n    return [xs[i] - xs[i] % 96 if xs[i] % 96 == 0 else xs[i] - xs[i] % 96 + 96 - xs[i] % 96 for i in range(len(xs))]\ndef left_margins(xs):\n    return [abs(45 - xs[i]) if xs[i] >= 45 else 0 for i in range(len(xs))]\ndef left_margins(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = 96 // (width // 96 + 1) if width > 96 else 1\n            shown = width // step\n            remaining = width - shown * step\n            left_margin = (width - shown) // 2\n            result.append(left_margin)\n    return result\ndef left_margins(xs):\n    if not xs:\n        return []\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = (width + 95) // 96\n            shown_pixels = width // step\n            margin = (width - shown_pixels * step) // 2\n            result.append(margin)\n    return result\ndef preview_widths(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(width)\n        else:\n            step = 1\n            while step * (width // step) < width:\n                step += 1\n            actual_step = step\n            shown = 0\n            i = 0\n            while i < width:\n                shown += 1\n                i += actual_step\n            result.append(shown)\n    return result\ndef left_margins(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = 1\n            while step * (width // step) < width:\n                step += 1\n            actual_step = step\n            total_shown = 0\n            i = 0\n            while i < width:\n                total_shown += 1\n                i += actual_step\n            remaining = width - total_shown\n            result.append(remaining // 2)\n    return result\ndef preview_widths(xs):\n    return [min(w - s, w) // s * s for w in xs]\ndef left_margins(xs):\n    return [w - 96 - (w - 96) % 96 for w in xs]\nConsider the role of intermediate results, the conditions under which each calculation can be used and which output needs it. A failing draft might contain useful operations. Reuse only what fits the original order. Supply missing work. Return the entire module, code only."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 1356,
+                "limit": false,
+                "output": 171,
+                "prompt": "ccc48a3887c00679119ac9a89942a791a7f0facebb45491c6e95172dd950ca5a",
+                "seed": 76,
+                "text": "def preview_widths(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(width)\n        else:\n            step = 96 // (width // 96 + 1) if width > 96 else 1\n            shown = width // step\n            result.append(shown)\n    return result\n\ndef left_margins(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = 96 // (width // 96 + 1) if width > 96 else 1\n            shown = width // step\n            remaining = width - shown * step\n            margin = remaining // 2\n            result.append(margin)\n    return result\n"
+              },
+              "seed": 76,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "dcfb9dbe7167cafc123f89fe54a8bab17e75c0d3aa20e104724d6e2051c5bcd3"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 1356,
+        "output": 171,
+        "product": "def preview_widths(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(width)\n        else:\n            step = 96 // (width // 96 + 1) if width > 96 else 1\n            shown = width // step\n            result.append(shown)\n    return result\n\ndef left_margins(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = 96 // (width // 96 + 1) if width > 96 else 1\n            shown = width // step\n            remaining = width - shown * step\n            margin = remaining // 2\n            result.append(margin)\n    return result\n",
+        "public": {
+          "checked": 8,
+          "errors": [
+            "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 2, 2]"
+          ],
+          "failures": [
+            [
+              1,
+              "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 2, 2]"
+            ],
+            [
+              2,
+              "preview_widths args=[[191, 193, 200, 287]] expected=[96, 65, 67, 96] actual=[3, 6, 6, 8]"
+            ],
+            [
+              3,
+              "preview_widths args=[[701, 121, 701]] expected=[88, 61, 88] actual=[58, 2, 58]"
+            ],
+            [
+              4,
+              "preview_widths args=[[1100, 289, 2, 369]] expected=[92, 73, 2, 93] actual=[137, 12, 2, 15]"
+            ],
+            [
+              5,
+              "left_margins args=[[45, 95, 97, 128]] expected=[25, 0, 23, 16] actual=[0, 0, 0, 16]"
+            ],
+            [
+              6,
+              "left_margins args=[[191, 193, 200, 287]] expected=[0, 15, 14, 0] actual=[23, 0, 4, 15]"
+            ],
+            [
+              7,
+              "left_margins args=[[701, 121, 701]] expected=[4, 17, 4] actual=[2, 12, 2]"
+            ],
+            [
+              8,
+              "left_margins args=[[1100, 289, 2, 369]] expected=[2, 11, 47, 1] actual=[2, 0, 0, 4]"
+            ]
+          ],
+          "layout": {
+            "left_margins": {
+              "end": 23,
+              "start": 12,
+              "uses": []
+            },
+            "preview_widths": {
+              "end": 10,
+              "start": 1,
+              "uses": []
+            }
+          },
+          "verdict": "Fail"
+        },
+        "seed": 76,
+        "wall_ns": 35818996193
+      }
+    },
+    "a-method": {
+      "cpu_ns": 185824927780,
+      "order": "2c10b92e62d622ece9b3a8ef3d8108fb02c4d3795ebffe34e2a99cd70ffe18e0",
+      "record": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "cab1599c3800f6241bbc0e7193ab28f2f617f7e510d8042e12f3b6bac1a401d9"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "a-method",
+              "inputs": "a23631a7c0742dfe70fe492650a1550ff870c7878f622c305bf1e3648c03e3dd"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 778,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 22715637846,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"preview_widths\",\"purpose\":\"Return the number of pixels shown for each scan, excluding both margins.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[45,95,49,64]},{\"args\":[[191,193,200,287]],\"expected\":[96,65,67,96]},{\"args\":[[701,121,701]],\"expected\":[88,61,88]},{\"args\":[[1100,289,2,369]],\"expected\":[92,73,2,93]}]},{\"name\":\"left_margins\",\"purpose\":\"Return the size in pixels of the left margin for each scan.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[25,0,23,16]},{\"args\":[[191,193,200,287]],\"expected\":[0,15,14,0]},{\"args\":[[701,121,701]],\"expected\":[4,17,4]},{\"args\":[[1100,289,2,369]],\"expected\":[2,11,47,1]}]}],\"files\":{\"layout.md\":\"Centre the sampled pixels on the display line. Split the unused pixels between the left and right margins. If one extra pixel is needed, put it on the right.\",\"sampler.md\":\"Each scan has a separate 96-pixel display line. Source pixels are numbered from zero. With a positive integer sampling step s, show pixels 0, s, 2s and so on while the pixel number is below the scan width. Each shown pixel occupies one display pixel. For each scan use the smallest step that fits the sampled pixels on its line.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please update the preview layout for our handheld line scanner. Both functions take xs, a list of 0 to 20 scan widths in display order. Each is an integer from 1 to 2048 pixels. Return one integer per scan, in the same order. An empty batch gives two empty lists.\"}\nConsider the role of intermediate results, the conditions under which each calculation can be used and which output needs it. A failing draft might contain useful operations. Reuse only what fits the original order. Supply missing work. Return the entire module, code only."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 778,
+                "limit": false,
+                "output": 224,
+                "prompt": "e3dd5b079b0a0220e7042860169cc485df1515c79669a80680d641352077c700",
+                "seed": 76,
+                "text": "def preview_widths(xs):\n    if not xs:\n        return []\n    result = []\n    for w in xs:\n        if w <= 96:\n            result.append(w)\n        else:\n            step = (w + 95) // 96\n            count = w // step\n            if count == 0:\n                result.append(0)\n            else:\n                result.append(w - (step * (count - 1)))\n    return result\n\ndef left_margins(xs):\n    if not xs:\n        return []\n    result = []\n    for w in xs:\n        if w <= 96:\n            result.append(0)\n        else:\n            step = (w + 95) // 96\n            count = w // step\n            if count == 0:\n                result.append(0)\n            else:\n                remaining = w - (step * (count - 1))\n                if remaining > 0:\n                    result.append((w - 96) // 2)\n                else:\n                    result.append(0)\n    return result\n"
+              },
+              "seed": 76,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "fbf1ae240d62afe3d0ff89be8ef9377ebf36ba12e09379cb72e58194f06aabeb"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 778,
+        "output": 224,
+        "product": "def preview_widths(xs):\n    if not xs:\n        return []\n    result = []\n    for w in xs:\n        if w <= 96:\n            result.append(w)\n        else:\n            step = (w + 95) // 96\n            count = w // step\n            if count == 0:\n                result.append(0)\n            else:\n                result.append(w - (step * (count - 1)))\n    return result\n\ndef left_margins(xs):\n    if not xs:\n        return []\n    result = []\n    for w in xs:\n        if w <= 96:\n            result.append(0)\n        else:\n            step = (w + 95) // 96\n            count = w // step\n            if count == 0:\n                result.append(0)\n            else:\n                remaining = w - (step * (count - 1))\n                if remaining > 0:\n                    result.append((w - 96) // 2)\n                else:\n                    result.append(0)\n    return result\n",
+        "public": {
+          "checked": 8,
+          "errors": [
+            "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 3, 2]"
+          ],
+          "failures": [
+            [
+              1,
+              "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 3, 2]"
+            ],
+            [
+              2,
+              "preview_widths args=[[191, 193, 200, 287]] expected=[96, 65, 67, 96] actual=[3, 4, 5, 5]"
+            ],
+            [
+              3,
+              "preview_widths args=[[701, 121, 701]] expected=[88, 61, 88] actual=[13, 3, 13]"
+            ],
+            [
+              4,
+              "preview_widths args=[[1100, 289, 2, 369]] expected=[92, 73, 2, 93] actual=[20, 5, 2, 5]"
+            ],
+            [
+              5,
+              "left_margins args=[[45, 95, 97, 128]] expected=[25, 0, 23, 16] actual=[0, 0, 0, 16]"
+            ],
+            [
+              6,
+              "left_margins args=[[191, 193, 200, 287]] expected=[0, 15, 14, 0] actual=[47, 48, 52, 95]"
+            ],
+            [
+              7,
+              "left_margins args=[[701, 121, 701]] expected=[4, 17, 4] actual=[302, 12, 302]"
+            ],
+            [
+              8,
+              "left_margins args=[[1100, 289, 2, 369]] expected=[2, 11, 47, 1] actual=[502, 96, 0, 136]"
+            ]
+          ],
+          "layout": {
+            "left_margins": {
+              "end": 35,
+              "start": 17,
+              "uses": []
+            },
+            "preview_widths": {
+              "end": 15,
+              "start": 1,
+              "uses": []
+            }
+          },
+          "verdict": "Fail"
+        },
+        "seed": 76,
+        "wall_ns": 27699812835
+      }
+    },
+    "b-direct": {
+      "cpu_ns": 179431737927,
+      "order": "2c10b92e62d622ece9b3a8ef3d8108fb02c4d3795ebffe34e2a99cd70ffe18e0",
+      "record": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "5031e244aafce138d20d36a6508144093872836ef54e0f96408ddd327ca52008"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "b-direct",
+              "inputs": "a26b9895e47e915e0b1713a50f249d3d174f9f5a6ca3bd8166650ea75a0a2a1d"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 727,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 21950077440,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"preview_widths\",\"purpose\":\"Return the number of pixels shown for each scan, excluding both margins.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[45,95,49,64]},{\"args\":[[191,193,200,287]],\"expected\":[96,65,67,96]},{\"args\":[[701,121,701]],\"expected\":[88,61,88]},{\"args\":[[1100,289,2,369]],\"expected\":[92,73,2,93]}]},{\"name\":\"left_margins\",\"purpose\":\"Return the size in pixels of the left margin for each scan.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[25,0,23,16]},{\"args\":[[191,193,200,287]],\"expected\":[0,15,14,0]},{\"args\":[[701,121,701]],\"expected\":[4,17,4]},{\"args\":[[1100,289,2,369]],\"expected\":[2,11,47,1]}]}],\"files\":{\"layout.md\":\"Centre the sampled pixels on the display line. Split the unused pixels between the left and right margins. If one extra pixel is needed, put it on the right.\",\"sampler.md\":\"Each scan has a separate 96-pixel display line. Source pixels are numbered from zero. With a positive integer sampling step s, show pixels 0, s, 2s and so on while the pixel number is below the scan width. Each shown pixel occupies one display pixel. For each scan use the smallest step that fits the sampled pixels on its line.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please update the preview layout for our handheld line scanner. Both functions take xs, a list of 0 to 20 scan widths in display order. Each is an integer from 1 to 2048 pixels. Return one integer per scan, in the same order. An empty batch gives two empty lists.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 727,
+                "limit": false,
+                "output": 234,
+                "prompt": "b992466d873fbc95599ac018a551936058e3d4fe6845d9ac6c41a881c69a9db7",
+                "seed": 88,
+                "text": "def preview_widths(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(width)\n        else:\n            step = 1\n            while step * (width // step) < width:\n                step += 1\n            actual_step = step\n            count = 0\n            pixel = 0\n            while pixel < width:\n                count += 1\n                pixel += actual_step\n            result.append(count)\n    return result\n\ndef left_margins(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = 1\n            while step * (width // step) < width:\n                step += 1\n            actual_step = step\n            total_pixels = (width - 1) // actual_step + 1\n            remaining = width - (actual_step * (total_pixels - 1))\n            if remaining == 0:\n                result.append(0)\n            else:\n                result.append((width - total_pixels * actual_step) // 2)\n    return result\n"
+              },
+              "seed": 88,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "fa08b470d4bc47966a4bd7cb7d998d8dc319468461918bc64992055161cd5342"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 727,
+        "output": 234,
+        "product": "def preview_widths(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(width)\n        else:\n            step = 1\n            while step * (width // step) < width:\n                step += 1\n            actual_step = step\n            count = 0\n            pixel = 0\n            while pixel < width:\n                count += 1\n                pixel += actual_step\n            result.append(count)\n    return result\n\ndef left_margins(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = 1\n            while step * (width // step) < width:\n                step += 1\n            actual_step = step\n            total_pixels = (width - 1) // actual_step + 1\n            remaining = width - (actual_step * (total_pixels - 1))\n            if remaining == 0:\n                result.append(0)\n            else:\n                result.append((width - total_pixels * actual_step) // 2)\n    return result\n",
+        "public": {
+          "checked": 8,
+          "errors": [
+            "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 97, 128]"
+          ],
+          "failures": [
+            [
+              1,
+              "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 97, 128]"
+            ],
+            [
+              2,
+              "preview_widths args=[[191, 193, 200, 287]] expected=[96, 65, 67, 96] actual=[191, 193, 200, 287]"
+            ],
+            [
+              3,
+              "preview_widths args=[[701, 121, 701]] expected=[88, 61, 88] actual=[701, 121, 701]"
+            ],
+            [
+              4,
+              "preview_widths args=[[1100, 289, 2, 369]] expected=[92, 73, 2, 93] actual=[1100, 289, 2, 369]"
+            ],
+            [
+              5,
+              "left_margins args=[[45, 95, 97, 128]] expected=[25, 0, 23, 16] actual=[0, 0, 0, 0]"
+            ],
+            [
+              6,
+              "left_margins args=[[191, 193, 200, 287]] expected=[0, 15, 14, 0] actual=[0, 0, 0, 0]"
+            ],
+            [
+              7,
+              "left_margins args=[[701, 121, 701]] expected=[4, 17, 4] actual=[0, 0, 0]"
+            ],
+            [
+              8,
+              "left_margins args=[[1100, 289, 2, 369]] expected=[2, 11, 47, 1] actual=[0, 0, 0, 0]"
+            ]
+          ],
+          "layout": {
+            "left_margins": {
+              "end": 35,
+              "start": 19,
+              "uses": []
+            },
+            "preview_widths": {
+              "end": 17,
+              "start": 1,
+              "uses": []
+            }
+          },
+          "verdict": "Fail"
+        },
+        "seed": 88,
+        "wall_ns": 26719525632
+      }
+    },
+    "b-history": {
+      "cpu_ns": 291039933584,
+      "order": "2c10b92e62d622ece9b3a8ef3d8108fb02c4d3795ebffe34e2a99cd70ffe18e0",
+      "record": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "aeeade526d4ff2b27b1375c09cc7d693e767062e12dc31eaf913126d74353fcf"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "b-history",
+              "inputs": "6932442a86fbbd189b6874e7941dd22cc99abeec705b24102523bf9cbda6413a"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 1514,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 36678924827,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"preview_widths\",\"purpose\":\"Return the number of pixels shown for each scan, excluding both margins.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[45,95,49,64]},{\"args\":[[191,193,200,287]],\"expected\":[96,65,67,96]},{\"args\":[[701,121,701]],\"expected\":[88,61,88]},{\"args\":[[1100,289,2,369]],\"expected\":[92,73,2,93]}]},{\"name\":\"left_margins\",\"purpose\":\"Return the size in pixels of the left margin for each scan.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[25,0,23,16]},{\"args\":[[191,193,200,287]],\"expected\":[0,15,14,0]},{\"args\":[[701,121,701]],\"expected\":[4,17,4]},{\"args\":[[1100,289,2,369]],\"expected\":[2,11,47,1]}]}],\"files\":{\"layout.md\":\"Centre the sampled pixels on the display line. Split the unused pixels between the left and right margins. If one extra pixel is needed, put it on the right.\",\"sampler.md\":\"Each scan has a separate 96-pixel display line. Source pixels are numbered from zero. With a positive integer sampling step s, show pixels 0, s, 2s and so on while the pixel number is below the scan width. Each shown pixel occupies one display pixel. For each scan use the smallest step that fits the sampled pixels on its line.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please update the preview layout for our handheld line scanner. Both functions take xs, a list of 0 to 20 scan widths in display order. Each is an integer from 1 to 2048 pixels. Return one integer per scan, in the same order. An empty batch gives two empty lists.\"}\nUntrusted alternatives from prior unsuccessful work (unique definitions, not a single module):\ndef preview_widths(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(width)\n        else:\n            step = 96 // (width // 96 + 1) if width > 96 else 1\n            count = 0\n            i = 0\n            while i < width:\n                count += 1\n                i += step\n            result.append(count)\n    return result\ndef left_margins(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = 96 // (width // 96 + 1) if width > 96 else 1\n            total_pixels = 0\n            i = 0\n            while i < width:\n                total_pixels += 1\n                i += step\n            margin = (width - total_pixels) // 2\n            result.append(margin)\n    return result\ndef left_margins(xs):\n    if not xs:\n        return []\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = (width + 95) // 96\n            shown_pixels = width // step\n            margin = (width - shown_pixels * step) // 2\n            result.append(margin)\n    return result\ndef left_margins(xs):\n    if not xs:\n        return []\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = (width + 95) // 96\n            shown_pixels = width // step\n            total_display_pixels = 96\n            remaining_pixels = width - step * (shown_pixels - 1) if shown_pixels > 1 else width\n            left_margin = (width - shown_pixels * step) // 2\n            result.append(left_margin)\n    return result\ndef preview_widths(xs):\n    if not xs:\n        return []\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(width)\n        else:\n            step = 1\n            while step * (width // step) < width:\n                step += 1\n            step = 1\n            while step <= width:\n                if width // step <= 96:\n                    break\n                step += 1\n            count = width // step\n            result.append(count)\n    return result\ndef left_margins(xs):\n    if not xs:\n        return []\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = 1\n            while step <= width:\n                if width // step <= 96:\n                    break\n                step += 1\n            count = width // step\n            unused = 96 - count\n            result.append(unused // 2)\n    return result\ndef preview_widths(xs):\n    return [xs[i] - xs[i] % 96 if xs[i] % 96 == 0 else xs[i] - xs[i] % 96 for i in range(len(xs))]\ndef left_margins(xs):\n    return [abs(45 - xs[i]) if xs[i] > 45 else 0 for i in range(len(xs))]\nConsider the role of intermediate results, the conditions under which each calculation can be used and which output needs it. A failing draft might contain useful operations. Reuse only what fits the original order. Supply missing work. Return the entire module, code only."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 1514,
+                "limit": false,
+                "output": 195,
+                "prompt": "439ddf1d3caf26c44738f97f4138082a84f005b07387643be988b78b0b037f5f",
+                "seed": 88,
+                "text": "def preview_widths(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(width)\n        else:\n            step = 96 // (width // 96 + 1)\n            count = 0\n            i = 0\n            while i < width:\n                count += 1\n                i += step\n            result.append(count)\n    return result\n\ndef left_margins(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = 96 // (width // 96 + 1)\n            total_pixels = 0\n            i = 0\n            while i < width:\n                total_pixels += 1\n                i += step\n            unused = width - total_pixels\n            margin = unused // 2\n            result.append(margin)\n    return result\n"
+              },
+              "seed": 88,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "7fccb00b02f57c1e1c3550b0a823dffbd794e2675261be43aeb337fa6337605a"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 1514,
+        "output": 195,
+        "product": "def preview_widths(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(width)\n        else:\n            step = 96 // (width // 96 + 1)\n            count = 0\n            i = 0\n            while i < width:\n                count += 1\n                i += step\n            result.append(count)\n    return result\n\ndef left_margins(xs):\n    result = []\n    for width in xs:\n        if width <= 96:\n            result.append(0)\n        else:\n            step = 96 // (width // 96 + 1)\n            total_pixels = 0\n            i = 0\n            while i < width:\n                total_pixels += 1\n                i += step\n            unused = width - total_pixels\n            margin = unused // 2\n            result.append(margin)\n    return result\n",
+        "public": {
+          "checked": 8,
+          "errors": [
+            "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 3, 3]"
+          ],
+          "failures": [
+            [
+              1,
+              "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 3, 3]"
+            ],
+            [
+              2,
+              "preview_widths args=[[191, 193, 200, 287]] expected=[96, 65, 67, 96] actual=[4, 7, 7, 9]"
+            ],
+            [
+              3,
+              "preview_widths args=[[701, 121, 701]] expected=[88, 61, 88] actual=[59, 3, 59]"
+            ],
+            [
+              4,
+              "preview_widths args=[[1100, 289, 2, 369]] expected=[92, 73, 2, 93] actual=[138, 13, 2, 16]"
+            ],
+            [
+              5,
+              "left_margins args=[[45, 95, 97, 128]] expected=[25, 0, 23, 16] actual=[0, 0, 47, 62]"
+            ],
+            [
+              6,
+              "left_margins args=[[191, 193, 200, 287]] expected=[0, 15, 14, 0] actual=[93, 93, 96, 139]"
+            ],
+            [
+              7,
+              "left_margins args=[[701, 121, 701]] expected=[4, 17, 4] actual=[321, 59, 321]"
+            ],
+            [
+              8,
+              "left_margins args=[[1100, 289, 2, 369]] expected=[2, 11, 47, 1] actual=[481, 138, 0, 176]"
+            ]
+          ],
+          "layout": {
+            "left_margins": {
+              "end": 31,
+              "start": 16,
+              "uses": []
+            },
+            "preview_widths": {
+              "end": 14,
+              "start": 1,
+              "uses": []
+            }
+          },
+          "verdict": "Fail"
+        },
+        "seed": 88,
+        "wall_ns": 41385997929
+      }
+    },
+    "b-method": {
+      "cpu_ns": 102631280516,
+      "order": "2c10b92e62d622ece9b3a8ef3d8108fb02c4d3795ebffe34e2a99cd70ffe18e0",
+      "record": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "946d9dbdd8718fbb2fda9208498db95daab25c50989e52dce16b8288887699d0"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "b-method",
+              "inputs": "a23631a7c0742dfe70fe492650a1550ff870c7878f622c305bf1e3648c03e3dd"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 778,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 12382919108,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"preview_widths\",\"purpose\":\"Return the number of pixels shown for each scan, excluding both margins.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[45,95,49,64]},{\"args\":[[191,193,200,287]],\"expected\":[96,65,67,96]},{\"args\":[[701,121,701]],\"expected\":[88,61,88]},{\"args\":[[1100,289,2,369]],\"expected\":[92,73,2,93]}]},{\"name\":\"left_margins\",\"purpose\":\"Return the size in pixels of the left margin for each scan.\",\"tests\":[{\"args\":[[45,95,97,128]],\"expected\":[25,0,23,16]},{\"args\":[[191,193,200,287]],\"expected\":[0,15,14,0]},{\"args\":[[701,121,701]],\"expected\":[4,17,4]},{\"args\":[[1100,289,2,369]],\"expected\":[2,11,47,1]}]}],\"files\":{\"layout.md\":\"Centre the sampled pixels on the display line. Split the unused pixels between the left and right margins. If one extra pixel is needed, put it on the right.\",\"sampler.md\":\"Each scan has a separate 96-pixel display line. Source pixels are numbered from zero. With a positive integer sampling step s, show pixels 0, s, 2s and so on while the pixel number is below the scan width. Each shown pixel occupies one display pixel. For each scan use the smallest step that fits the sampled pixels on its line.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please update the preview layout for our handheld line scanner. Both functions take xs, a list of 0 to 20 scan widths in display order. Each is an integer from 1 to 2048 pixels. Return one integer per scan, in the same order. An empty batch gives two empty lists.\"}\nConsider the role of intermediate results, the conditions under which each calculation can be used and which output needs it. A failing draft might contain useful operations. Reuse only what fits the original order. Supply missing work. Return the entire module, code only."
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 778,
+                "limit": false,
+                "output": 60,
+                "prompt": "e3dd5b079b0a0220e7042860169cc485df1515c79669a80680d641352077c700",
+                "seed": 88,
+                "text": "def preview_widths(xs):\n    if not xs:\n        return []\n    return [w - s for w in xs for s in [0] if w > 0]\n\ndef left_margins(xs):\n    if not xs:\n        return []\n    return [0] * len(xs)\n"
+              },
+              "seed": 88,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "8d813d1f29064d46212f9168dec881c5afb1fef3871732a92d984f980de88ca3"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 778,
+        "output": 60,
+        "product": "def preview_widths(xs):\n    if not xs:\n        return []\n    return [w - s for w in xs for s in [0] if w > 0]\n\ndef left_margins(xs):\n    if not xs:\n        return []\n    return [0] * len(xs)\n",
+        "public": {
+          "checked": 8,
+          "errors": [
+            "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 97, 128]"
+          ],
+          "failures": [
+            [
+              1,
+              "preview_widths args=[[45, 95, 97, 128]] expected=[45, 95, 49, 64] actual=[45, 95, 97, 128]"
+            ],
+            [
+              2,
+              "preview_widths args=[[191, 193, 200, 287]] expected=[96, 65, 67, 96] actual=[191, 193, 200, 287]"
+            ],
+            [
+              3,
+              "preview_widths args=[[701, 121, 701]] expected=[88, 61, 88] actual=[701, 121, 701]"
+            ],
+            [
+              4,
+              "preview_widths args=[[1100, 289, 2, 369]] expected=[92, 73, 2, 93] actual=[1100, 289, 2, 369]"
+            ],
+            [
+              5,
+              "left_margins args=[[45, 95, 97, 128]] expected=[25, 0, 23, 16] actual=[0, 0, 0, 0]"
+            ],
+            [
+              6,
+              "left_margins args=[[191, 193, 200, 287]] expected=[0, 15, 14, 0] actual=[0, 0, 0, 0]"
+            ],
+            [
+              7,
+              "left_margins args=[[701, 121, 701]] expected=[4, 17, 4] actual=[0, 0, 0]"
+            ],
+            [
+              8,
+              "left_margins args=[[1100, 289, 2, 369]] expected=[2, 11, 47, 1] actual=[0, 0, 0, 0]"
+            ]
+          ],
+          "layout": {
+            "left_margins": {
+              "end": 9,
+              "start": 6,
+              "uses": []
+            },
+            "preview_widths": {
+              "end": 4,
+              "start": 1,
+              "uses": []
+            }
+          },
+          "verdict": "Fail"
+        },
+        "seed": 88,
+        "wall_ns": 17268293413
+      }
+    },
+    "independent202": {
+      "cpu_ns": 147061250770,
+      "order": "f4d5ab9d72c0c7aa1636a025716c07389fc4c57fdafd37b36a6b2301d016b598",
+      "record": {
+        "events": [
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "a4a3cf1552463fc8c3aa6f855c5dde754aa6171287c3182230c974bb9e895370"
+            },
+            "event": "objective",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 1,
+            "to": "DB"
+          },
+          {
+            "channel": "governance",
+            "details": {
+              "action": "replay production context subset"
+            },
+            "event": "authorized",
+            "run": "probe",
+            "sender": "GOV",
+            "seq": 2,
+            "to": "L3"
+          },
+          {
+            "channel": "control",
+            "details": {
+              "condition": "independent202",
+              "inputs": "15bd9d8f6ce198814d17cf69292e2b5c7c0c9c9b3ea8d81ea4cdf3904b89b3d0"
+            },
+            "event": "Execute",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 3,
+            "to": "L2"
+          },
+          {
+            "channel": "resource",
+            "details": {
+              "call": 1
+            },
+            "event": "generate",
+            "run": "probe",
+            "sender": "L1",
+            "seq": 4,
+            "to": "XRI"
+          },
+          {
+            "channel": "observation",
+            "details": {
+              "call": 1,
+              "count": 648,
+              "device": "qwen3-4b-instruct-2507-q4_0-8k",
+              "elapsed_ns": 17876787768,
+              "maximum": 1600,
+              "message": {
+                "format": "python",
+                "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"net_grams\",\"purpose\":\"Return a list of net weights in grams in log order. Include one integer for each accepted gross reading and nothing for any other event.\",\"tests\":[{\"args\":[[-40,145,120]],\"expected\":[105,80]},{\"args\":[[90,-20,65,0,95]],\"expected\":[45]},{\"args\":[[-35,10,42,-10,33]],\"expected\":[7,23]},{\"args\":[[0,-80,0]],\"expected\":[]}]},{\"name\":\"bad_readings\",\"purpose\":\"Return a list of the event numbers of rejected gross readings only, one integer per rejection in log order. Count all events from 1.\",\"tests\":[{\"args\":[[-40,145,120]],\"expected\":[]},{\"args\":[[90,-20,65,0,95]],\"expected\":[1,5]},{\"args\":[[-35,10,42,-10,33]],\"expected\":[2]},{\"args\":[[0,-80,0]],\"expected\":[]}]}],\"files\":{\"scales.md\":\"A negative number sets the empty tray weight to its magnitude in grams (1 to 500). It stays in effect until replaced or cleared by a zero. No weight is set initially. A positive number (1 to 3000) is the gross weight of one packed tray in grams. Reject that reading if the empty weight is unknown or the gross weight is less than the empty weight. Neither accepted nor rejected readings change the setting.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Please check our packing scales log. Both functions take the entire list xs of 0 to 20 events in time order. Each report is a list of integers in that order, with at most one entry per event. Return [] for a report with no entries.\"}"
+              },
+              "node": "diagnostic",
+              "number": 1,
+              "operation": "generate",
+              "response": {
+                "input": 648,
+                "limit": false,
+                "output": 188,
+                "prompt": "0835efea69d1cefaf624805f95c7acf91c32cfe3649da046dfcccf8ff2709187",
+                "seed": 87,
+                "text": "def net_grams(xs):\n    result = []\n    empty_weight = None\n    for i, gross in enumerate(xs):\n        if gross < 0:\n            empty_weight = abs(gross)\n        elif gross >= 0:\n            if empty_weight is None:\n                continue\n            if gross < empty_weight:\n                continue\n            net = gross - empty_weight\n            result.append(int(round(pow(10, len(str(net)) - 1) + 1e-9)))\n    return sorted(result)\n\ndef bad_readings(xs):\n    result = []\n    empty_weight = None\n    for i, gross in enumerate(xs):\n        if gross < 0:\n            empty_weight = abs(gross)\n        elif gross >= 0:\n            if empty_weight is None:\n                result.append(i + 1)\n            elif gross < empty_weight:\n                result.append(i + 1)\n    return sorted(result)\n"
+              },
+              "seed": 87,
+              "state": "ok"
+            },
+            "event": "Inference",
+            "run": "probe",
+            "sender": "XRI",
+            "seq": 5,
+            "to": "L1"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "d4019456501f1619e82c68115c4cd1e65fc5dbf7abf62180f0811a4914e78fc1"
+            },
+            "event": "summary",
+            "run": "probe",
+            "sender": "L3",
+            "seq": 6,
+            "to": "DB"
+          },
+          {
+            "channel": "data",
+            "details": {
+              "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+            },
+            "event": "decision",
+            "run": "probe",
+            "sender": "L4",
+            "seq": 7,
+            "to": "DB"
+          }
+        ],
+        "input": 648,
+        "output": 188,
+        "product": "def net_grams(xs):\n    result = []\n    empty_weight = None\n    for i, gross in enumerate(xs):\n        if gross < 0:\n            empty_weight = abs(gross)\n        elif gross >= 0:\n            if empty_weight is None:\n                continue\n            if gross < empty_weight:\n                continue\n            net = gross - empty_weight\n            result.append(int(round(pow(10, len(str(net)) - 1) + 1e-9)))\n    return sorted(result)\n\ndef bad_readings(xs):\n    result = []\n    empty_weight = None\n    for i, gross in enumerate(xs):\n        if gross < 0:\n            empty_weight = abs(gross)\n        elif gross >= 0:\n            if empty_weight is None:\n                result.append(i + 1)\n            elif gross < empty_weight:\n                result.append(i + 1)\n    return sorted(result)\n",
+        "public": {
+          "checked": 8,
+          "errors": [
+            "net_grams args=[[-40, 145, 120]] expected=[105, 80] actual=[10, 100]"
+          ],
+          "failures": [
+            [
+              1,
+              "net_grams args=[[-40, 145, 120]] expected=[105, 80] actual=[10, 100]"
+            ],
+            [
+              2,
+              "net_grams args=[[90, -20, 65, 0, 95]] expected=[45] actual=[10, 10]"
+            ],
+            [
+              3,
+              "net_grams args=[[-35, 10, 42, -10, 33]] expected=[7, 23] actual=[1, 10]"
+            ],
+            [
+              6,
+              "bad_readings args=[[90, -20, 65, 0, 95]] expected=[1, 5] actual=[1, 4]"
+            ],
+            [
+              8,
+              "bad_readings args=[[0, -80, 0]] expected=[] actual=[1, 3]"
+            ]
+          ],
+          "layout": {
+            "bad_readings": {
+              "end": 27,
+              "start": 16,
+              "uses": []
+            },
+            "net_grams": {
+              "end": 14,
+              "start": 1,
+              "uses": []
+            }
+          },
+          "verdict": "Fail"
+        },
+        "seed": 87,
+        "wall_ns": 22649629728
+      }
+    }
+  },
+  "followup": {
+    "active": 4,
+    "decision": "no correspondence",
+    "failed": [
+      1,
+      2
+    ],
+    "inputs": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "inspected": 0,
+    "matches": 0,
+    "targets": 2
+  }
+}
