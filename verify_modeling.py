@@ -657,10 +657,14 @@ def check(era, private=None):
         if era=="e230":
             scripts = dict(capacity=["study_components224.py",destination],
                            choices=["study_accumulate230.py",destination],
+                           recovery=["study_recovery230.py",destination],
+                           continuation=["cross_recovery230.py","check",destination/"continuation.json"],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["choices-score"] = ["study_accumulate230.py",destination,*exams]
+                scripts["recovery-score"] = ["study_recovery230.py",destination,*exams]
+                scripts["continuation-score"] = ["cross_recovery230.py","assess",destination/"continuation.json",*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e228":
             scripts = dict(capacity=["study_components224.py",destination],
