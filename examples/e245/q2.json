@@ -1,0 +1,135 @@
+{
+  "api": [
+    {
+      "name": "graph_levels",
+      "purpose": "List all the light levels to plot, one for each minute.",
+      "tests": [
+        {
+          "args": [
+            [
+              12,
+              99,
+              15,
+              14
+            ]
+          ],
+          "expected": [
+            12,
+            15,
+            15,
+            14
+          ]
+        },
+        {
+          "args": [
+            [
+              99,
+              20,
+              41,
+              41,
+              99
+            ]
+          ],
+          "expected": [
+            99,
+            41,
+            41,
+            41,
+            99
+          ]
+        },
+        {
+          "args": [
+            [
+              7,
+              9,
+              10,
+              50
+            ]
+          ],
+          "expected": [
+            7,
+            9,
+            10,
+            50
+          ]
+        },
+        {
+          "args": [
+            [
+              99,
+              99
+            ]
+          ],
+          "expected": [
+            99,
+            99
+          ]
+        }
+      ]
+    },
+    {
+      "name": "limit_minutes",
+      "purpose": "List the minute numbers where the original reading hit the upper limit. Return an empty list if it never did.",
+      "tests": [
+        {
+          "args": [
+            [
+              12,
+              99,
+              15,
+              14
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              99,
+              20,
+              41,
+              41,
+              99
+            ]
+          ],
+          "expected": [
+            1,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              7,
+              9,
+              10,
+              50
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              99,
+              99
+            ]
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "meter.md": "The graph shows the first and last readings unchanged. At every other minute it shows the median of three original readings, the previous, current and next. The median is the middle value when sorted. The meter's upper limit is 99."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our gallery logs the light level once a minute. We want a smoother graph and a list of minutes when the meter hit its upper limit. Both functions take xs, a list of 0 to 20 readings in time order. Each reading is an integer from 0 through 99. Minutes are numbered from 1. Return lists of integers in time order. An empty log gives two empty lists."
+}
