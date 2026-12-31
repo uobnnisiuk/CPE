@@ -331,3 +331,72 @@ def unresolved(order, drafts, live, installed):
     msg["text"] = msg["text"].replace("<|","< |")
     if len(msg["text"].encode())<=6100:
         return target,msg,[r["id"] for r in rows]
+
+
+def alternative(order, item, extended):
+    """A screen failure is a reason to try one separate proposal, never a waiver."""
+    from . import fragments
+    check = item["screen"]
+    if check["checked"] or check["verdict"]!="Fail":
+        return
+    if check["errors"]==["ValueError function reference"]:
+        old = next(unshadow(order,item),None)
+        if old:
+            return old
+        if extended:
+            from . import binding
+            return next(binding.separate(order,item),None)
+    if check["errors"]==["ValueError unused helper"]:
+        body = interventions.trim_unused(order,item["text"],check)
+        if body:
+            return dict(kind="trim"),body
+    if check["errors"]==["ValueError function set mismatch"]:
+        body = fragments.first(order,item["text"],check)
+        if body:
+            return dict(kind="extract"),body
+
+
+def revisit(cell,order,drafts,current,put,integrate,limit):
+    """One recovery and one complementary transfer. No change to pending requests."""
+    from .session import allowance
+    if order.get("linkage")!="dag/1":
+        return
+    def submit(route, sources, edit, raw, refs=()):
+        left = allowance(cell)["calls"]
+        if len(drafts)+left>=limit or not reinvest.fits(cell,[1600]*left,1+left):
+            return
+        try:
+            text = content(raw,order)
+        except Halt as exc:
+            if str(exc)!="unusable draft":
+                raise
+            return
+        if any(d["text"]==text for d in drafts):
+            return
+        plan = dict(edit=edit,inputs=[d["number"] for d in sources],active=current()["number"],
+                    product=version(text),reserved=left)
+        proof = put(route,plan,current()["decision"],*(d["decision"] for d in sources),*refs)
+        return integrate(text,route,parent=proof)
+
+    fresh = drafts[-1]
+    used = {d["plan"]["route"] for d in drafts}
+    if not observed(fresh) and "reclaim" not in used:
+        proposal = alternative(order,fresh,cell.style=="reclaim")
+        if not proposal:
+            return
+        fresh = submit("reclaim",[fresh],*proposal)
+        if not fresh or current()["screen"]["verdict"]=="Pass":
+            return
+    if "reuse" in used or not observed(fresh) or not pool.complete(fresh):
+        return
+    # Compare each pair only when its second member becomes observable.
+    names = {a["name"] for a in order["api"]}
+    for prior in sorted(reversed(drafts[:-1]),key=lambda d:d is not current()):
+        if not observed(prior) or pool.complete(prior)|pool.complete(fresh)!=names:
+            continue
+        base,donor = (fresh,prior) if fresh is current() else (prior,fresh)
+        for edit,raw in joins(order,base,donor):
+            refs = [donor["sources"][k] for k in edit["take"]]
+            refs.extend(base["sources"][k] for k in edit["retain"])
+            if submit("reuse",[base,donor],edit,raw,refs):
+                return

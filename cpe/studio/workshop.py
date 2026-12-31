@@ -196,6 +196,10 @@ def run(cell, order, infer, dispatch, exercise):
             if route=="graft":
                 keep = keep or not after>before or not any(t["candidate"]==parent and
                         t["text"]==text and t["screen"]==check for t in drafts)
+            if route in ("reclaim","reuse"):
+                from . import salvage
+                keep = keep or not (style in ("legacy","reclaim") and after>before
+                                    and check["verdict"]=="Pass" and salvage.observed(item))
             if style in ("watch","refocus"):
                 from . import resolution, salvage
                 if route=="fragment":
@@ -225,6 +229,10 @@ def run(cell, order, infer, dispatch, exercise):
             cell.totals["repairs"] += 1
         if getattr(cell, "times", None) is not None:
             cell.times.append(monotonic_ns())
+        if (code and style in ("legacy","reclaim") and route not in ("reclaim","reuse")
+                and current()["screen"]["verdict"]!="Pass"):
+            from . import salvage
+            salvage.revisit(cell,order,drafts,current,put,integrate,LIMIT)
         if (style in ("watch","refocus") and not target and not current()["units"]
                 and not any(d["plan"]["route"]=="fragment" for d in drafts)):
             from . import fragments
