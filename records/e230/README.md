@@ -24,3 +24,32 @@ git diff --exit-code cpe-e229-v1 cpe-e230-v1 -- cpe tests
 * [各組をもう一度検査した公開結果](recovery.json)・[独立集計](recovery-score.json)。first は前の組、last は後の組、both は両方を出現順で検査したもの。どの方法でも出荷はしない。
 * [一関数ずつ制作を続行した判断と現物](continuation.json)・[独立集計](continuation-score.json)。操作の固定は8791e87。plain はG1、history は同じ発注に前半3本で共通した公開失敗の実測も添えた。new_over_prefix は最初の前半3本の和にない成立、new_over_all は元の5稿を分離した全10案の和にもない成立。gained と lost は変更前の保持に対する増減。
 * 続行の再取得は同じ設備で `python3 -B cross_recovery230.py run "$OTHER"` を別の未使用の出力先で実行する。通常の操業と混ぜない。検算は上記の入口に含まれる。
+
+### 追加の実測
+
+事後診断の71の第5枠について、片面資料だけ、両面資料だけ、両方の順に原要求から小例を構成した。独立採点の入力や判定を利用せず、既存の隔離設備で比較する。操業にも採点にも戻さない。
+
+```sh
+python3 -B - <<'PY'
+from cpe.studio import linked_worker
+from pathlib import Path
+from cpe.plant import decode, read
+from study_outcome import receipts
+from study_recovery230 import split
+root = Path("records/e230")
+order, book, _ = receipts(root, "basealonea", "q1")
+checks = decode(read(root/"continuation.json"))
+before = next(split(order, book["attempts"][2]))[1]
+spec = dict(names=[a["name"] for a in order["api"]], probes=[[-1], [1], [2], [2,-1]])
+for label, text in [("before", before)] + [
+    (k, checks[k]["call"]["product"]) for k in ("a-plain-5", "a-history-5")
+]:
+    print(label, [v["blank_backs"] for v in linked_worker.sample(text, spec)])
+PY
+```
+
+|第5枠|片面1ページ|両面1ページ|両面2ページ|両面2ページの後に片面1ページ|
+|---|---|---|---|---|
+|変更前|[]|[]|[]|[]|
+|G1のみ|[2]|[]|[]|[6]|
+|実測併記|[]|[]|[2]|[2]|
