@@ -1,0 +1,250 @@
+{
+  "basealonea": {
+    "prior": "3fb0bcd78c8ffc00d8dc0873cb23220079c13cae32749261754ac6e1ffb25134",
+    "proposals": {
+      "nested": [
+        {
+          "action": "local",
+          "body": "def places(xs):\n    if not xs:\n        return []\n    times = []\n    for i, t in enumerate(xs):\n        if t == 0:\n            times.append(0)\n        else:\n            times.append(t)\n    sorted_times = sorted([(t, i) for i, t in enumerate(xs) if t > 0])\n    local_places = [0] * len(xs)\n    rank = 1\n    for time, idx in sorted_times:\n        local_places[idx] = rank\n        rank += 1\n    for i, t in enumerate(xs):\n        if t == 0:\n            local_places[i] = 0\n    return [p if p > 0 else 0 for p in local_places]\n\ndef finalists(xs):\n    if not xs:\n        return []\n    times = []\n    for i, t in enumerate(xs):\n        if t > 0:\n            times.append((t, i + 1))\n    if not times:\n        return []\n    times.sort()\n    qualifying = []\n    for time, boat in times:\n        if boat <= 3:\n            qualifying.append(boat)\n    return qualifying\n",
+          "edit": {
+            "kind": "local",
+            "names": [
+              {
+                "function": "places",
+                "new": "local_places",
+                "old": "places"
+              }
+            ]
+          },
+          "observed": true,
+          "public": [
+            1,
+            4
+          ],
+          "source": 2,
+          "take": false
+        }
+      ],
+      "original": [],
+      "single": []
+    }
+  },
+  "basealoneb": {
+    "prior": "c1354bf9e661f0b3bc15a4ad12888794a5122cb10fd201701573662e286f07c1",
+    "proposals": {
+      "nested": [
+        {
+          "action": "local",
+          "body": "def places(xs):\n    if not xs:\n        return []\n    times = []\n    for i, time in enumerate(xs):\n        if time == 0:\n            times.append(0)\n        else:\n            times.append(time)\n    sorted_times = sorted([(time, i) for i, time in enumerate(xs) if time != 0])\n    local_places = [0] * len(xs)\n    rank = 1\n    for time, orig_idx in sorted_times:\n        local_places[orig_idx] = rank\n        rank += 1\n    for i, time in enumerate(xs):\n        if time == 0:\n            local_places[i] = 0\n    return local_places\n\ndef finalists(xs):\n    if not xs:\n        return []\n    times = []\n    for i, time in enumerate(xs):\n        if time != 0:\n            times.append((time, i + 1))\n    if not times:\n        return []\n    sorted_times = sorted(times)\n    qualified = []\n    for time, boat in sorted_times:\n        if len(qualified) < 3:\n            qualified.append(boat)\n        else:\n            break\n    return qualified\n",
+          "edit": {
+            "kind": "local",
+            "names": [
+              {
+                "function": "places",
+                "new": "local_places",
+                "old": "places"
+              }
+            ]
+          },
+          "observed": true,
+          "public": [
+            1,
+            4,
+            5,
+            7,
+            8
+          ],
+          "source": 4,
+          "take": false
+        },
+        {
+          "action": "transfer",
+          "body": "def finalists(xs):\n    if not xs:\n        return []\n    times = [t for t in xs if t > 0]\n    if not times:\n        return []\n    sorted_times = sorted(times)\n    time_to_place = {}\n    for i, t in enumerate(sorted_times):\n        place = i + 1\n        time_to_place[t] = place\n    finishers = [(t, i) for i, t in enumerate(xs) if t > 0]\n    finishers.sort(key=lambda x: (x[0], x[1]))\n    qualifying_places = []\n    for i in range(len(finishers)):\n        time, idx = finishers[i]\n        place = time_to_place[time]\n        if place <= 3:\n            qualifying_places.append(idx + 1)\n    return qualifying_places\n\ndef places(xs):\n    if not xs:\n        return []\n    times = [t for t in xs if t > 0]\n    sorted_times = sorted(times)\n    time_to_place = {}\n    for i, t in enumerate(sorted_times):\n        place = i + 1\n        for j, t2 in enumerate(xs):\n            if t2 > 0 and t2 == t:\n                if t2 not in time_to_place:\n                    time_to_place[t2] = place\n    result = []\n    for boat in xs:\n        if boat > 0:\n            result.append(time_to_place[boat])\n        else:\n            result.append(0)\n    return result\n",
+          "edit": {
+            "kind": "transfer",
+            "retain": [
+              "places"
+            ],
+            "roots": [
+              "finalists"
+            ],
+            "take": [
+              "finalists"
+            ]
+          },
+          "observed": true,
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            8
+          ],
+          "source": 2,
+          "take": true
+        }
+      ],
+      "original": [
+        {
+          "action": "transfer",
+          "body": "def finalists(xs):\n    if not xs:\n        return []\n    times = [t for t in xs if t > 0]\n    if not times:\n        return []\n    sorted_times = sorted(times)\n    time_to_place = {}\n    for i, t in enumerate(sorted_times):\n        place = i + 1\n        time_to_place[t] = place\n    finishers = [(t, i) for i, t in enumerate(xs) if t > 0]\n    finishers.sort(key=lambda x: (x[0], x[1]))\n    qualifying_places = []\n    for i in range(len(finishers)):\n        time, idx = finishers[i]\n        place = time_to_place[time]\n        if place <= 3:\n            qualifying_places.append(idx + 1)\n    return qualifying_places\n\ndef places(xs):\n    if not xs:\n        return []\n    times = [t for t in xs if t > 0]\n    sorted_times = sorted(times)\n    time_to_place = {}\n    for i, t in enumerate(sorted_times):\n        place = i + 1\n        for j, t2 in enumerate(xs):\n            if t2 > 0 and t2 == t:\n                if t2 not in time_to_place:\n                    time_to_place[t2] = place\n    result = []\n    for boat in xs:\n        if boat > 0:\n            result.append(time_to_place[boat])\n        else:\n            result.append(0)\n    return result\n",
+          "edit": {
+            "kind": "transfer",
+            "retain": [
+              "places"
+            ],
+            "roots": [
+              "finalists"
+            ],
+            "take": [
+              "finalists"
+            ]
+          },
+          "observed": true,
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            8
+          ],
+          "source": 2,
+          "take": true
+        }
+      ],
+      "single": [
+        {
+          "action": "transfer",
+          "body": "def finalists(xs):\n    if not xs:\n        return []\n    times = [t for t in xs if t > 0]\n    if not times:\n        return []\n    sorted_times = sorted(times)\n    time_to_place = {}\n    for i, t in enumerate(sorted_times):\n        place = i + 1\n        time_to_place[t] = place\n    finishers = [(t, i) for i, t in enumerate(xs) if t > 0]\n    finishers.sort(key=lambda x: (x[0], x[1]))\n    qualifying_places = []\n    for i in range(len(finishers)):\n        time, idx = finishers[i]\n        place = time_to_place[time]\n        if place <= 3:\n            qualifying_places.append(idx + 1)\n    return qualifying_places\n\ndef places(xs):\n    if not xs:\n        return []\n    times = [t for t in xs if t > 0]\n    sorted_times = sorted(times)\n    time_to_place = {}\n    for i, t in enumerate(sorted_times):\n        place = i + 1\n        for j, t2 in enumerate(xs):\n            if t2 > 0 and t2 == t:\n                if t2 not in time_to_place:\n                    time_to_place[t2] = place\n    result = []\n    for boat in xs:\n        if boat > 0:\n            result.append(time_to_place[boat])\n        else:\n            result.append(0)\n    return result\n",
+          "edit": {
+            "kind": "transfer",
+            "retain": [
+              "places"
+            ],
+            "roots": [
+              "finalists"
+            ],
+            "take": [
+              "finalists"
+            ]
+          },
+          "observed": true,
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            8
+          ],
+          "source": 2,
+          "take": true
+        }
+      ]
+    }
+  },
+  "baseunita": {
+    "prior": "3fb0bcd78c8ffc00d8dc0873cb23220079c13cae32749261754ac6e1ffb25134",
+    "proposals": {
+      "nested": [
+        {
+          "action": "local",
+          "body": "def places(xs):\n    if not xs:\n        return []\n    times = [t for t in xs if t > 0]\n    if not times:\n        return [0] * len(xs)\n    sorted_times = sorted(times)\n    time_to_place = {}\n    for i, t in enumerate(sorted_times):\n        place = i + 1\n        for j, time in enumerate(xs):\n            if time == t:\n                time_to_place[time] = place\n    result = []\n    for boat in xs:\n        if boat > 0:\n            result.append(time_to_place[boat])\n        else:\n            result.append(0)\n    return result\n\ndef finalists(xs):\n    if not xs:\n        return []\n    times = []\n    for i, time in enumerate(xs):\n        if time > 0:\n            times.append((time, i + 1))\n    times.sort()\n    local_places = []\n    for i, (time, boat) in enumerate(times):\n        faster_count = sum((1 for t, _ in times[:i] if t < time))\n        place = faster_count + 1\n        local_places.append((place, boat))\n    qualifiers = []\n    for place, boat in local_places:\n        if place <= 3:\n            qualifiers.append(boat)\n    return [q for q in qualifiers]\n",
+          "edit": {
+            "kind": "local",
+            "names": [
+              {
+                "function": "finalists",
+                "new": "local_places",
+                "old": "places"
+              }
+            ]
+          },
+          "observed": true,
+          "public": [
+            1,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "source": 2,
+          "take": false
+        },
+        {
+          "action": "transfer",
+          "body": "def finalists(xs):\n    if not xs:\n        return []\n    times = []\n    for i, time in enumerate(xs):\n        if time > 0:\n            times.append((time, i + 1))\n    times.sort()\n    local_places = []\n    for i, (time, boat) in enumerate(times):\n        faster_count = sum((1 for t, _ in times[:i] if t < time))\n        place = faster_count + 1\n        local_places.append((place, boat))\n    qualifiers = []\n    for place, boat in local_places:\n        if place <= 3:\n            qualifiers.append(boat)\n    return [q for q in qualifiers]\n\ndef places(xs):\n    if not xs:\n        return []\n    times = [t for t in xs if t > 0]\n    if not times:\n        return [0] * len(xs)\n    sorted_times = sorted(times)\n    time_to_place = {}\n    for i, t in enumerate(sorted_times):\n        place = i + 1\n        for j, t2 in enumerate(xs):\n            if t2 > 0 and t2 == t:\n                if t not in time_to_place:\n                    time_to_place[t] = []\n                time_to_place[t].append(j + 1)\n    result = [0] * len(xs)\n    for i, t in enumerate(xs):\n        if t > 0:\n            place = 1\n            for t2 in xs:\n                if t2 > 0 and t2 < t:\n                    place += 1\n            result[i] = place\n        else:\n            result[i] = 0\n    return result\n",
+          "edit": {
+            "kind": "transfer",
+            "retain": [
+              "places"
+            ],
+            "roots": [
+              "finalists"
+            ],
+            "take": [
+              "finalists"
+            ]
+          },
+          "observed": true,
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "source": 2,
+          "take": true
+        }
+      ],
+      "original": [],
+      "single": []
+    }
+  },
+  "baseunitb": {
+    "prior": "c1354bf9e661f0b3bc15a4ad12888794a5122cb10fd201701573662e286f07c1",
+    "proposals": {
+      "nested": [
+        {
+          "action": "local",
+          "body": "def places(xs):\n    if not xs:\n        return []\n    times = [t for t in xs if t > 0]\n    sorted_times = sorted(times)\n    time_to_place = {}\n    for i, t in enumerate(sorted_times):\n        place = i + 1\n        for j, t2 in enumerate(xs):\n            if t2 > 0 and t2 == t:\n                if t2 not in time_to_place:\n                    time_to_place[t2] = place\n    result = []\n    for boat in xs:\n        if boat > 0:\n            result.append(time_to_place[boat])\n        else:\n            result.append(0)\n    return result\n\ndef finalists(xs):\n    if not xs:\n        return []\n    times = []\n    for i, time in enumerate(xs):\n        if time > 0:\n            times.append((time, i + 1))\n    times.sort()\n    local_places = []\n    for i, (time, boat) in enumerate(times):\n        faster_count = sum((1 for t, _ in times[:i] if t < time))\n        place = faster_count + 1\n        local_places.append((place, boat))\n    qualifiers = []\n    for place, boat in local_places:\n        if place <= 3:\n            qualifiers.append(boat)\n    return [q for p, q in sorted([(p, q) for p, q in local_places if p <= 3], key=lambda x: (x[0], x[1]))]\n",
+          "edit": {
+            "kind": "local",
+            "names": [
+              {
+                "function": "finalists",
+                "new": "local_places",
+                "old": "places"
+              }
+            ]
+          },
+          "observed": true,
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "source": 2,
+          "take": true
+        }
+      ],
+      "original": [],
+      "single": []
+    }
+  }
+}
