@@ -24,10 +24,15 @@ def check(era, private=None):
         if era=="e227":
             known = destination/"known.json"
             root = destination.parent/"e226"
+            continuation = destination/"continuation.json"
             scripts = dict(known=["cross_subject227.py","check",known],
+                           opportunity=["study_opportunity227.py"],
+                           use=["study_use227.py"],
+                           continuation=["cross_continue227.py","check",continuation],
                            transfer=["study_transfer227.py",root])
             if private:
                 exam = private/"e226"/"exam"
+                scripts["continuation-score"] = ["cross_continue227.py","assess",continuation,private]
                 scripts["known-score"] = ["cross_subject227.py","assess",known,exam]
                 scripts["transfer-score"] = ["study_transfer227.py",root,exam]
             for name,argv in scripts.items():
