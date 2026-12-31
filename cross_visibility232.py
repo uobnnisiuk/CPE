@@ -31,7 +31,11 @@ def run(folder, saved=None, exams=None):
         require(version(holding["current"])==r["watch"]["product"],"watch changed")
         label = k.replace("/","-")
         path = folder/label
-        prior = saved[label] if saved is not None else decode(read(path)) if path.exists() else None
+        prior = None
+        if saved is not None or path.exists():
+            prior = saved[label] if saved is not None else decode(read(path))
+            require(type(prior) is dict and type(prior.get("run")) is dict and
+                    type(prior["run"].get("events")) is list,"missing transcript")
         active = "baserefocus"+mode[-1]
         record,book = branch(active,order,calls,prior["run"] if prior else None)
         issued = [e["details"] for e in record["events"] if e["event"]=="Inference"]
@@ -75,4 +79,6 @@ if __name__=="__main__":
         save_new(path/"continued.json",encode(run(path)))
     else:
         require(task in ("check","assess") and len(args)==int(task=="assess"),"input")
-        sys.stdout.buffer.write(encode(run(path.parent,decode(read(path)),*map(Path,args))))
+        saved = decode(read(path))
+        require(type(saved) is dict,"missing trials")
+        sys.stdout.buffer.write(encode(run(path.parent,saved,*map(Path,args))))
