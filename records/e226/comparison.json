@@ -1,0 +1,344 @@
+{
+  "baseunita": {
+    "active_code": true,
+    "base": 2,
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "085c9602cc99472a802d0c50d0bf251fe90046ba292bc4f732dc52742538ac31"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "baseunita",
+            "inputs": "ce84667954ed97b8f60fb88aeb37e0284099bb1ad42e6c98ee67fd82d17a7231"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 2020,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 42804581396,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def cut_mm(xs):\n",
+              "text": "Return ONLY the full replacement function def cut_mm(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"preview_mm\",\"purpose\":\"Return the current unfinished row's length immediately after each command, including 0 after every -2 and an entry even for a command that changes nothing.\",\"tests\":[{\"args\":[[3,5,0,-1,-2,4,1]],\"expected\":[3,8,3,8,0,4,5]},{\"args\":[[6,1,4,0,0,-1,7,-1,-2]],\"expected\":[6,7,11,7,6,7,14,14,0]},{\"args\":[[-1,0,-2,8,0,-2,-1,7,-2,7,-2]],\"expected\":[0,0,0,8,0,0,0,7,0,7,0]},{\"args\":[[5,5,1,0,0,-1,-2,-1,0,3]],\"expected\":[5,10,11,10,5,10,0,0,0,3]}]},{\"name\":\"cut_mm\",\"purpose\":\"Return the lengths of all finished rows in order of completion, with one entry per finished row even if lengths repeat. Skip empty rows. If no row was finished, return an empty list.\",\"tests\":[{\"args\":[[3,5,0,-1,-2,4,1]],\"expected\":[8]},{\"args\":[[6,1,4,0,0,-1,7,-1,-2]],\"expected\":[14]},{\"args\":[[-1,0,-2,8,0,-2,-1,7,-2,7,-2]],\"expected\":[7,7]},{\"args\":[[5,5,1,0,0,-1,-2,-1,0,3]],\"expected\":[10]}]}],\"files\":{\"cutting.md\":\"A -2 finishes the current row if it has any beads. It always starts a fresh empty row with no redos, even if the previous row was empty. Finished rows cannot be edited. The length of a row is the sum of the widths of its present beads. The log may end mid-edit. Do not finish a row just because the log ends.\",\"editor.md\":\"Start with an empty current row and nothing to redo. A positive number adds one new bead of that width in millimetres at the right end. Adding a new bead discards every pending redo. A 0 undoes the rightmost bead in the current row. A -1 restores the most recently undone bead still available for redo, putting it back at the right end. Several undos and redos in a row are allowed. If there is nothing to undo or nothing to redo, that command changes nothing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our beadwork studio needs to replay a designer's edits before cutting backing strips for rows of beads. We want the changing preview length and a cutting list for the finished rows. Both functions take xs, the complete edit log in time order, a list of 0 to 20 integers from -2 through 8. Both return lists of integer lengths in millimetres. An empty log gives two empty lists.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":2,\"base\":2,\"examples\":[{\"before\":\"cut_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[8] actual=[3, 5]\",\"example\":1,\"function\":\"cut_mm\",\"proposed\":\"passed\"},{\"before\":\"cut_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[14] actual=[13]\",\"example\":2,\"function\":\"cut_mm\",\"proposed\":\"passed\"},{\"before\":\"passed\",\"example\":3,\"function\":\"cut_mm\",\"proposed\":\"cut_mm args=[[-1, 0, -2, 8, 0, -2, -1, 7, -2, 7, -2]] expected=[7, 7] actual=[15, 7]\"},{\"before\":\"cut_mm args=[[5, 5, 1, 0, 0, -1, -2, -1, 0, 3]] expected=[10] actual=[5, 3]\",\"example\":4,\"function\":\"cut_mm\",\"proposed\":\"passed\"},{\"before\":\"preview_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[3, 8, 3, 8, 0, 4, 5] actual=[3, 8, 8, 0, 0, 0, 4, 5]\",\"example\":1,\"function\":\"preview_mm\",\"proposed\":\"preview_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[3, 8, 3, 8, 0, 4, 5] actual=[3, 8, 8, 0, 0, 0, 4, 5]\"},{\"before\":\"preview_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[6, 7, 11, 7, 6, 7, 14, 14, 0] actual=[6, 7, 11, 11, 11, 0, 7, 0, 0, 0]\",\"example\":2,\"function\":\"preview_mm\",\"proposed\":\"preview_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[6, 7, 11, 7, 6, 7, 14, 14, 0] actual=[6, 7, 11, 11, 11, 0, 7, 0, 0, 0]\"}],\"passed_before\":[7],\"passed_proposed\":[5,6,8],\"proposal\":3}\nActive code:\ndef preview_mm(xs):\n    current = 0\n    preview = []\n    redo_stack = []\n    for cmd in xs:\n        if cmd > 0:\n            current += cmd\n        elif cmd == 0:\n            if current > 0:\n                current -= cmd\n            else:\n                current = 0\n        elif cmd == -1:\n            if redo_stack:\n                current += redo_stack.pop()\n            else:\n                current = 0\n        elif cmd == -2:\n            preview.append(current)\n            current = 0\n        else:\n            pass\n        preview.append(current)\n    return preview\n\ndef cut_mm(xs):\n    if not xs:\n        return []\n    \n    current_row = []\n    redo_stack = []\n    finished_rows = []\n    \n    for cmd in xs:\n        if cmd == -2:\n            # Finish the current row if it has any beads\n            if current_row:\n                finished_rows.append(sum(current_row))\n            # Start a new empty row\n            current_row = []\n        elif cmd > 0:\n            # Add a new bead of specified width\n            current_row.append(cmd)\n            redo_stack = []  # Reset redo stack when adding a new bead\n        elif cmd == 0:\n            # Undo the rightmost bead\n            if current_row:\n                current_row.pop()\n            # No change to redo stack\n        elif cmd == -1:\n            # Restore the most recently undone bead\n            if redo_stack:\n                # Take the last undone bead from redo stack and add it\n                last_redo = redo_stack.pop()\n                current_row.append(last_redo)\n            # If no redo available, do nothing\n        # Note: The problem says -1 restores the most recently undone bead\n        # and puts it back at the right end. We maintain redo_stack as a stack of\n        # beads that were undone but not yet removed from the row.\n    \n    # After processing all commands, finish any remaining row\n    if current_row:\n        finished_rows.append(sum(current_row))\n    \n    return finished_rows\n\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 2020,
+              "limit": false,
+              "output": 141,
+              "prompt": "f906af8570c41d40d32a7e3238a8a0ecae620451ce0a05724e34bd1be033cf51",
+              "seed": 74,
+              "text": "    if not xs:\n        return []\n    \n    current_row = []\n    redo_stack = []\n    finished_rows = []\n    \n    for cmd in xs:\n        if cmd == -2:\n            if current_row:\n                finished_rows.append(sum(current_row))\n            current_row = []\n        elif cmd > 0:\n            current_row.append(cmd)\n            redo_stack = []\n        elif cmd == 0:\n            if current_row:\n                current_row.pop()\n        elif cmd == -1:\n            if redo_stack:\n                last_redo = redo_stack.pop()\n                current_row.append(last_redo)\n    \n    if current_row:\n        finished_rows.append(sum(current_row))\n    \n    return finished_rows\n"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6976a0ab0e5c53f749a0950a0212ec5f7b95eb33618ed9fc4a516484e1fbf566"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 2020,
+      "output": 141,
+      "product": "def preview_mm(xs):\n    current = 0\n    preview = []\n    redo_stack = []\n    for cmd in xs:\n        if cmd > 0:\n            current += cmd\n        elif cmd == 0:\n            if current > 0:\n                current -= cmd\n            else:\n                current = 0\n        elif cmd == -1:\n            if redo_stack:\n                current += redo_stack.pop()\n            else:\n                current = 0\n        elif cmd == -2:\n            preview.append(current)\n            current = 0\n        else:\n            pass\n        preview.append(current)\n    return preview\n\ndef cut_mm(xs):\n    if not xs:\n        return []\n    \n    current_row = []\n    redo_stack = []\n    finished_rows = []\n    \n    for cmd in xs:\n        if cmd == -2:\n            if current_row:\n                finished_rows.append(sum(current_row))\n            current_row = []\n        elif cmd > 0:\n            current_row.append(cmd)\n            redo_stack = []\n        elif cmd == 0:\n            if current_row:\n                current_row.pop()\n        elif cmd == -1:\n            if redo_stack:\n                last_redo = redo_stack.pop()\n                current_row.append(last_redo)\n    \n    if current_row:\n        finished_rows.append(sum(current_row))\n    \n    return finished_rows\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "preview_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[3, 8, 3, 8, 0, 4, 5] actual=[3, 8, 8, 0, 0, 0, 4, 5]"
+        ],
+        "failures": [
+          [
+            1,
+            "preview_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[3, 8, 3, 8, 0, 4, 5] actual=[3, 8, 8, 0, 0, 0, 4, 5]"
+          ],
+          [
+            2,
+            "preview_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[6, 7, 11, 7, 6, 7, 14, 14, 0] actual=[6, 7, 11, 11, 11, 0, 7, 0, 0, 0]"
+          ],
+          [
+            3,
+            "preview_mm args=[[-1, 0, -2, 8, 0, -2, -1, 7, -2, 7, -2]] expected=[0, 0, 0, 8, 0, 0, 0, 7, 0, 7, 0] actual=[0, 0, 0, 0, 8, 8, 8, 0, 0, 7, 7, 0, 7, 7, 0]"
+          ],
+          [
+            4,
+            "preview_mm args=[[5, 5, 1, 0, 0, -1, -2, -1, 0, 3]] expected=[5, 10, 11, 10, 5, 10, 0, 0, 0, 3] actual=[5, 10, 11, 11, 11, 0, 0, 0, 0, 0, 3]"
+          ],
+          [
+            5,
+            "cut_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[8] actual=[3, 5]"
+          ],
+          [
+            6,
+            "cut_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[14] actual=[13]"
+          ],
+          [
+            8,
+            "cut_mm args=[[5, 5, 1, 0, 0, -1, -2, -1, 0, 3]] expected=[10] actual=[5, 3]"
+          ]
+        ],
+        "layout": {
+          "cut_mm": {
+            "end": 53,
+            "start": 26,
+            "uses": []
+          },
+          "preview_mm": {
+            "end": 24,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 74,
+      "wall_ns": 48200030472
+    },
+    "ordinary": "bec45593cf650071e843908626e9cc89529c81da1fb5ff8d9220b4b20e438ff7",
+    "patch": false,
+    "prior": "0d4c994a10c7d89d6b490d0ff96fd93b6b299ee92c19d2280a05e3ca9bbfb0d2",
+    "public": [
+      7
+    ],
+    "same": false,
+    "slot": 4,
+    "target": "cut_mm"
+  },
+  "baseunitb": {
+    "active_code": false,
+    "base": 2,
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "49c31851342937e782b36f3c30aff0ca96a49e5efc87013eb1a7f70f548ab5f0"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "baseunitb",
+            "inputs": "0661a64024abf000bb2b826770b89f614da0a9aeea2c07a320d8289af1b1fab6"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 1735,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 43676075924,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def cut_mm(xs):\n",
+              "text": "Return ONLY the full replacement function def cut_mm(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"preview_mm\",\"purpose\":\"Return the current unfinished row's length immediately after each command, including 0 after every -2 and an entry even for a command that changes nothing.\",\"tests\":[{\"args\":[[3,5,0,-1,-2,4,1]],\"expected\":[3,8,3,8,0,4,5]},{\"args\":[[6,1,4,0,0,-1,7,-1,-2]],\"expected\":[6,7,11,7,6,7,14,14,0]},{\"args\":[[-1,0,-2,8,0,-2,-1,7,-2,7,-2]],\"expected\":[0,0,0,8,0,0,0,7,0,7,0]},{\"args\":[[5,5,1,0,0,-1,-2,-1,0,3]],\"expected\":[5,10,11,10,5,10,0,0,0,3]}]},{\"name\":\"cut_mm\",\"purpose\":\"Return the lengths of all finished rows in order of completion, with one entry per finished row even if lengths repeat. Skip empty rows. If no row was finished, return an empty list.\",\"tests\":[{\"args\":[[3,5,0,-1,-2,4,1]],\"expected\":[8]},{\"args\":[[6,1,4,0,0,-1,7,-1,-2]],\"expected\":[14]},{\"args\":[[-1,0,-2,8,0,-2,-1,7,-2,7,-2]],\"expected\":[7,7]},{\"args\":[[5,5,1,0,0,-1,-2,-1,0,3]],\"expected\":[10]}]}],\"files\":{\"cutting.md\":\"A -2 finishes the current row if it has any beads. It always starts a fresh empty row with no redos, even if the previous row was empty. Finished rows cannot be edited. The length of a row is the sum of the widths of its present beads. The log may end mid-edit. Do not finish a row just because the log ends.\",\"editor.md\":\"Start with an empty current row and nothing to redo. A positive number adds one new bead of that width in millimetres at the right end. Adding a new bead discards every pending redo. A 0 undoes the rightmost bead in the current row. A -1 restores the most recently undone bead still available for redo, putting it back at the right end. Several undos and redos in a row are allowed. If there is nothing to undo or nothing to redo, that command changes nothing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our beadwork studio needs to replay a designer's edits before cutting backing strips for rows of beads. We want the changing preview length and a cutting list for the finished rows. Both functions take xs, the complete edit log in time order, a list of 0 to 20 integers from -2 through 8. Both return lists of integer lengths in millimetres. An empty log gives two empty lists.\"}\nCompare the last change against the order. Example numbers within each function start at 1. Pass lists use global order. Only the active version is installed. Unobserved means unknown. A proposal can fix one case and break another. Keep the effective rule if valid, avoid changes that failed, and rethink the first wrong operation. Do not hard-code examples.\n{\"active\":2,\"base\":2,\"examples\":[{\"before\":\"passed\",\"example\":1,\"function\":\"cut_mm\",\"proposed\":\"cut_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[8] actual=[7]\"},{\"before\":\"passed\",\"example\":2,\"function\":\"cut_mm\",\"proposed\":\"cut_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[14] actual=[16]\"},{\"before\":\"passed\",\"example\":4,\"function\":\"cut_mm\",\"proposed\":\"cut_mm args=[[5, 5, 1, 0, 0, -1, -2, -1, 0, 3]] expected=[10] actual=[9]\"},{\"before\":\"cut_mm args=[[-1, 0, -2, 8, 0, -2, -1, 7, -2, 7, -2]] expected=[7, 7] actual=[15, 7]\",\"example\":3,\"function\":\"cut_mm\",\"proposed\":\"cut_mm args=[[-1, 0, -2, 8, 0, -2, -1, 7, -2, 7, -2]] expected=[7, 7] actual=[7, 7, 7]\"},{\"before\":\"preview_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[3, 8, 3, 8, 0, 4, 5] actual=[8]\",\"example\":1,\"function\":\"preview_mm\",\"proposed\":\"preview_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[3, 8, 3, 8, 0, 4, 5] actual=[8]\"},{\"before\":\"preview_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[6, 7, 11, 7, 6, 7, 14, 14, 0] actual=[18, 0]\",\"example\":2,\"function\":\"preview_mm\",\"proposed\":\"preview_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[6, 7, 11, 7, 6, 7, 14, 14, 0] actual=[18, 0]\"},{\"before\":\"preview_mm args=[[-1, 0, -2, 8, 0, -2, -1, 7, -2, 7, -2]] expected=[0, 0, 0, 8, 0, 0, 0, 7, 0, 7, 0] actual=[0, 8, 7, 7, 0]\",\"example\":3,\"function\":\"preview_mm\",\"proposed\":\"preview_mm args=[[-1, 0, -2, 8, 0, -2, -1, 7, -2, 7, -2]] expected=[0, 0, 0, 8, 0, 0, 0, 7, 0, 7, 0] actual=[0, 8, 7, 7, 0]\"}],\"passed_before\":[5,6,8],\"passed_proposed\":[],\"proposal\":3}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 1735,
+              "limit": false,
+              "output": 264,
+              "prompt": "e1a3df702512686e1b9fe65290384b7e0952f36d0b8044f91dc496ed52eaa0d5",
+              "seed": 86,
+              "text": "    if not xs:\n        return []\n    \n    current_row = 0\n    redo_stack = []\n    finished_rows = []\n    \n    for cmd in xs:\n        if cmd == -2:\n            # Finishes the current row if it has any beads\n            if current_row > 0:\n                finished_rows.append(current_row)\n            current_row = 0\n        elif cmd > 0:\n            # Adds a new bead of width `cmd`\n            current_row += cmd\n            # Discard all pending redos\n            redo_stack = []\n        elif cmd == 0:\n            # Undoes the rightmost bead\n            if current_row > 0:\n                current_row -= cmd\n            # Redo stack is not modified here; only current row changes\n        elif cmd == -1:\n            # Restores the most recently undone bead\n            if redo_stack:\n                # We restore the last undone bead (which is the one we would have removed)\n                # But note: this is a restore, so we add it back to the row\n                # The value being restored is stored in redo_stack\n                last_redo = redo_stack.pop()\n                current_row += last_redo\n            # Otherwise, nothing happens (no undo available)\n    \n    return finished_rows\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6e8b8ef27eb32ed4ca8a374547e6931810582be6169a5dadd11d11bfc9660e05"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 1735,
+      "output": 264,
+      "product": "def preview_mm(xs):\n    current = 0\n    preview = []\n    redo_stack = []\n    \n    for cmd in xs:\n        if cmd > 0:\n            current += cmd\n        elif cmd == 0:\n            if current > 0:\n                current -= cmd\n            else:\n                current = 0\n        elif cmd == -1:\n            if redo_stack:\n                # Restore the most recently undone bead\n                last_redo = redo_stack.pop()\n                current += last_redo\n            else:\n                # Nothing to restore\n                pass\n        elif cmd == -2:\n            preview.append(current)\n            current = 0\n        else:\n            # cmd is not handled, just skip\n            pass\n    \n    if xs and xs[-1] == -2:\n        preview.append(current)\n    \n    return preview\n\ndef cut_mm(xs):\n    if not xs:\n        return []\n    \n    current_row = 0\n    redo_stack = []\n    finished_rows = []\n    \n    for cmd in xs:\n        if cmd == -2:\n            # Finishes the current row if it has any beads\n            if current_row > 0:\n                finished_rows.append(current_row)\n            current_row = 0\n        elif cmd > 0:\n            # Adds a new bead of width `cmd`\n            current_row += cmd\n            # Discard all pending redos\n            redo_stack = []\n        elif cmd == 0:\n            # Undoes the rightmost bead\n            if current_row > 0:\n                current_row -= cmd\n            # Redo stack is not modified here; only current row changes\n        elif cmd == -1:\n            # Restores the most recently undone bead\n            if redo_stack:\n                # We restore the last undone bead (which is the one we would have removed)\n                # But note: this is a restore, so we add it back to the row\n                # The value being restored is stored in redo_stack\n                last_redo = redo_stack.pop()\n                current_row += last_redo\n            # Otherwise, nothing happens (no undo available)\n    \n    return finished_rows\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "preview_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[3, 8, 3, 8, 0, 4, 5] actual=[8]"
+        ],
+        "failures": [
+          [
+            1,
+            "preview_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[3, 8, 3, 8, 0, 4, 5] actual=[8]"
+          ],
+          [
+            2,
+            "preview_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[6, 7, 11, 7, 6, 7, 14, 14, 0] actual=[18, 0]"
+          ],
+          [
+            3,
+            "preview_mm args=[[-1, 0, -2, 8, 0, -2, -1, 7, -2, 7, -2]] expected=[0, 0, 0, 8, 0, 0, 0, 7, 0, 7, 0] actual=[0, 8, 7, 7, 0]"
+          ],
+          [
+            4,
+            "preview_mm args=[[5, 5, 1, 0, 0, -1, -2, -1, 0, 3]] expected=[5, 10, 11, 10, 5, 10, 0, 0, 0, 3] actual=[11]"
+          ],
+          [
+            6,
+            "cut_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[14] actual=[18]"
+          ],
+          [
+            7,
+            "cut_mm args=[[-1, 0, -2, 8, 0, -2, -1, 7, -2, 7, -2]] expected=[7, 7] actual=[8, 7, 7]"
+          ],
+          [
+            8,
+            "cut_mm args=[[5, 5, 1, 0, 0, -1, -2, -1, 0, 3]] expected=[10] actual=[11]"
+          ]
+        ],
+        "layout": {
+          "cut_mm": {
+            "end": 68,
+            "start": 34,
+            "uses": []
+          },
+          "preview_mm": {
+            "end": 32,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 48268407503
+    },
+    "ordinary": "0beae311f119e60dd0181384c2c8efc764ddf64ad675d21ec039b7564b0b09e7",
+    "patch": false,
+    "prior": "55b15da5c29e3d452f3f087398c503daf39e384ec1fa597ed2a51845c6b8e13d",
+    "public": [
+      5
+    ],
+    "same": false,
+    "slot": 4,
+    "target": "cut_mm"
+  }
+}
