@@ -574,6 +574,7 @@ def excerpts(live, other, choice, message):
 
 def replicate(cell, order, current, put, integrate, infer, observe=None, *, room=None, history=None):
     """Charge production and experiments to the same order. Stop on public success."""
+    asked = False
     stalled = 0
     proposed = current()["number"]
     extended = cell.mode in ("renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
@@ -771,6 +772,11 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                           "be inapplicable. Use the original requirements to decide. Preserve "
                           "unaffected results, including other outputs. General code only.\n"
                           +io.compact(summary))
+        view = None
+        if getattr(cell,"style",None)=="reframe":
+            from . import reframe
+            view,issue = reframe.choose(order,d,task,previous_trial,asked)
+            name = task[0] if view["action"]=="local" else ""
         plan = dict(route="local", target=name) if name else None
         # Defer binding until the same production call that consumes the run.
         deferred = (cell.mode in ("replan","rebasefacts","testinput") or
@@ -872,6 +878,9 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             put("derive-use",dict(base=d["candidate"],target=name,provider=provider,
                                   source=d["sources"][provider] if provider else None),
                 d["candidate"],*([d["sources"][provider]] if provider else []))
+        if view and issue:
+            msg = reframe.question(order,issue)
+            asked = True
         msg["text"] = msg["text"].replace("<|", "< |")
         if getattr(cell,"style",None) in ("adapt","compose","falsify","reapply") and name and not inspected:
             from . import composition
@@ -899,6 +908,9 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         edit = repair(order,d,name) if cell.mode=="keepunit" and name and not stalled else None
         if edit:
             msg = edit
+        if view:
+            trial = put("viewpoint",dict(view,message=version(msg),slot=cell.totals["calls"]+1),
+                        d["decision"],*(history[i-1]["decision"] for i in view["sources"]))
         reply = infer("retry", "L1", msg, 1600)
         left -= 1
         scope = dict(base=d["candidate"], stalled=stalled, message=version(msg), response=version(reply))

@@ -198,7 +198,7 @@ def run(cell, order, infer, dispatch, exercise):
                         t["text"]==text and t["screen"]==check for t in drafts)
             if route in ("reclaim","reuse","transplant","synthesis"):
                 from . import salvage
-                keep = keep or not (style in ("legacy","reclaim","contextual","composemap") and after>before
+                keep = keep or not (style in ("legacy","reclaim","contextual","composemap","reframe") and after>before
                                     and check["verdict"]=="Pass" and salvage.observed(item))
             if style in ("watch","refocus"):
                 from . import resolution, salvage
@@ -229,7 +229,7 @@ def run(cell, order, infer, dispatch, exercise):
             cell.totals["repairs"] += 1
         if getattr(cell, "times", None) is not None:
             cell.times.append(monotonic_ns())
-        if (code and style in ("legacy","reclaim","contextual","composemap") and route not in ("reclaim","reuse","transplant","synthesis")
+        if (code and style in ("legacy","reclaim","contextual","composemap","reframe") and route not in ("reclaim","reuse","transplant","synthesis")
                 and current()["screen"]["verdict"]!="Pass"):
             from . import salvage
             salvage.revisit(cell,order,drafts,current,put,integrate,LIMIT)
