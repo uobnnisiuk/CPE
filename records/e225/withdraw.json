@@ -1,0 +1,348 @@
+{
+  "baseallocatea": {
+    "active": 4,
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "5e1381caa07258c5bdcaa836481917d48e18f064bab56ee257f03b52dcf5287d"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "baseallocatea",
+            "inputs": "105b577884fb981276a610f1d20438c8fd857b0f8f2a2f39fd1a690bfbd3c5b5"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 822,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16438019655,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def gate_log(xs):\n",
+              "text": "Return ONLY the full replacement function def gate_log(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 822,
+              "limit": false,
+              "output": 104,
+              "prompt": "bb50ba7253af75030d139015b77353566d10d53aeef8f88317b437d00fa8bd79",
+              "seed": 74,
+              "text": "    if not xs:\n        return []\n    result = []\n    seen = set()\n    for x in xs:\n        if x == 0:\n            result.append(0)\n            seen.add(x)\n        else:\n            if x in seen or (x in xs and xs.index(x) < len(xs) - 1 and xs[xs.index(x) + 1] == x):\n                result.append(-1)\n            else:\n                result.append(x)\n                seen.add(x)\n    return result\n"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "1a8a16248f363066419252c12c4e21d6332f4c3d02b3e1b051600100eb5e3f0f"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 822,
+      "output": 104,
+      "product": "def gate_log(xs):\n    if not xs:\n        return []\n    result = []\n    seen = set()\n    for x in xs:\n        if x == 0:\n            result.append(0)\n            seen.add(x)\n        else:\n            if x in seen or (x in xs and xs.index(x) < len(xs) - 1 and xs[xs.index(x) + 1] == x):\n                result.append(-1)\n            else:\n                result.append(x)\n                seen.add(x)\n    return result\n\ndef interval_counts(xs):\n    if not xs:\n        return []\n    intervals = []\n    marks = [x for x in xs if x == 0]\n    intervals_count = {}\n    current_interval = 0\n    for x in xs:\n        if x != 0:\n            intervals_count[current_interval] = intervals_count.get(current_interval, 0) + 1\n        else:\n            current_interval += 1\n    # Add all intervals including zeros\n    result = []\n    for i in range(current_interval + 1):\n        result.append(intervals_count.get(i, 0))\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[-1, -1, 2, -1, 7, -1, -1]"
+        ],
+        "failures": [
+          [
+            1,
+            "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[-1, -1, 2, -1, 7, -1, -1]"
+          ],
+          [
+            3,
+            "gate_log args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 8, 0, 0, -1, 4, 5, 8] actual=[0, 8, 0, 0, -1, 4, 5, -1]"
+          ],
+          [
+            4,
+            "gate_log args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[20, 3, -1, 0, -1, 3, -1, 0, 4, 20, -1, 6, 20] actual=[20, 3, -1, 0, -1, -1, -1, 0, 4, -1, -1, 6, -1]"
+          ],
+          [
+            5,
+            "interval_counts args=[[6, 6, 2, 6, 7, 2, 6]] expected=[5] actual=[7]"
+          ],
+          [
+            6,
+            "interval_counts args=[[1, 2, 0, 1, 2, 3, 0]] expected=[2, 1] actual=[2, 3, 0]"
+          ],
+          [
+            7,
+            "interval_counts args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 1, 0, 3] actual=[0, 1, 0, 4]"
+          ],
+          [
+            8,
+            "interval_counts args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[2, 1, 4] actual=[3, 3, 5]"
+          ]
+        ],
+        "layout": {
+          "gate_log": {
+            "end": 16,
+            "start": 1,
+            "uses": []
+          },
+          "interval_counts": {
+            "end": 34,
+            "start": 18,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 74,
+      "wall_ns": 21825117013
+    },
+    "observed": "84cd4b1491eca1369d4150015a7a77f3920a1938fe045a741d1b422739529e7a",
+    "same": false,
+    "seed": 74,
+    "slot": 4,
+    "target": "gate_log",
+    "with_public": [
+      2
+    ],
+    "without_public": [
+      2
+    ]
+  },
+  "baseallocateb": {
+    "active": 4,
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "247b65595aece4b4deb2a3cb712f8ca36f58604a17d570440973c001f5f6be38"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "baseallocateb",
+            "inputs": "105b577884fb981276a610f1d20438c8fd857b0f8f2a2f39fd1a690bfbd3c5b5"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 822,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 14418934623,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def gate_log(xs):\n",
+              "text": "Return ONLY the full replacement function def gate_log(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 822,
+              "limit": false,
+              "output": 73,
+              "prompt": "bb50ba7253af75030d139015b77353566d10d53aeef8f88317b437d00fa8bd79",
+              "seed": 86,
+              "text": "    if not xs:\n        return []\n    \n    result = []\n    seen = set()\n    \n    for x in xs:\n        if x == 0:\n            result.append(0)\n            seen.clear()\n        elif x in seen:\n            result.append(-1)\n        else:\n            result.append(x)\n            seen.add(x)\n    \n    return result\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e5aecd013d785c89a85dc3d01c1f741c3a23abda5ddd2ce2e9d9785d93a35a82"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 822,
+      "output": 73,
+      "product": "def gate_log(xs):\n    if not xs:\n        return []\n    \n    result = []\n    seen = set()\n    \n    for x in xs:\n        if x == 0:\n            result.append(0)\n            seen.clear()\n        elif x in seen:\n            result.append(-1)\n        else:\n            result.append(x)\n            seen.add(x)\n    \n    return result\n\ndef interval_counts(xs):\n    if not xs:\n        return []\n    intervals = []\n    marks = [x for x in xs if x == 0]\n    intervals_count = {}\n    current_interval = 0\n    for x in xs:\n        if x != 0:\n            intervals_count[current_interval] = intervals_count.get(current_interval, 0) + 1\n        else:\n            current_interval += 1\n    if not marks:\n        return [sum(intervals_count.values())]\n    result = []\n    for i in range(len(marks) + 1):\n        count = intervals_count.get(i, 0)\n        result.append(count)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+        ],
+        "failures": [
+          [
+            1,
+            "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+          ],
+          [
+            2,
+            "gate_log args=[[1, 2, 0, 1, 2, 3, 0]] expected=[1, 2, 0, -1, -1, 3, 0] actual=[1, 2, 0, 1, 2, 3, 0]"
+          ],
+          [
+            3,
+            "gate_log args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 8, 0, 0, -1, 4, 5, 8] actual=[0, 8, 0, 0, 8, 4, 5, -1]"
+          ],
+          [
+            4,
+            "gate_log args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[20, 3, -1, 0, -1, 3, -1, 0, 4, 20, -1, 6, 20] actual=[20, 3, -1, 0, 20, 3, -1, 0, 4, 20, -1, 6, -1]"
+          ],
+          [
+            5,
+            "interval_counts args=[[6, 6, 2, 6, 7, 2, 6]] expected=[5] actual=[7]"
+          ],
+          [
+            6,
+            "interval_counts args=[[1, 2, 0, 1, 2, 3, 0]] expected=[2, 1] actual=[2, 3, 0]"
+          ],
+          [
+            7,
+            "interval_counts args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 1, 0, 3] actual=[0, 1, 0, 4]"
+          ],
+          [
+            8,
+            "interval_counts args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[2, 1, 4] actual=[3, 3, 5]"
+          ]
+        ],
+        "layout": {
+          "gate_log": {
+            "end": 18,
+            "start": 1,
+            "uses": []
+          },
+          "interval_counts": {
+            "end": 38,
+            "start": 20,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 19060686031
+    },
+    "observed": "bdf11209e6e678c72006dfe9b80ae69427a1e9f6b5f13dca85c1723e33170d15",
+    "same": false,
+    "seed": 86,
+    "slot": 4,
+    "target": "gate_log",
+    "with_public": [
+      2
+    ],
+    "without_public": []
+  }
+}
