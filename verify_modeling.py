@@ -46,6 +46,8 @@ def check(era, private=None):
                     raise ValueError("missing regression")
             if execute("study_routes240.py")!=(destination/"routes.json").read_bytes():
                 raise ValueError("changed recorded choices")
+            if execute("study_distinction240.py",inputs)!=(destination/"distinction.json").read_bytes():
+                raise ValueError("changed scope comparison")
             print("Verified E240 matched inputs and public outcomes of twelve real commissions.",flush=True)
             return
         if era=="e237":
