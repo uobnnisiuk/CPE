@@ -1,0 +1,49 @@
+def part_1(xs):
+    return [xs[i:i+2] for i in range(0, len(xs), 2)]
+
+def shortlist(xs):
+    xs = part_1(xs)
+    if not xs:
+        return []
+    n = len(xs)
+    beats = [[False] * n for _ in range(n)]
+    for i in range(n):
+        fee_i, seats_i = xs[i][0], xs[i][1]
+        for j in range(n):
+            if i == j:
+                continue
+            fee_j, seats_j = xs[j][0], xs[j][1]
+            if fee_i <= fee_j and seats_i >= seats_j:
+                if fee_i < fee_j or seats_i > seats_j:
+                    beats[i][j] = True
+    result = []
+    for i in range(n):
+        no_one_beats = True
+        for j in range(n):
+            if j != i and beats[j][i]:
+                no_one_beats = False
+                break
+        if no_one_beats:
+            result.append(i + 1)
+    return sorted(result)
+
+def wins(xs):
+    xs = part_1(xs)
+    if not xs:
+        return []
+    n = len(xs)
+    beats = [[False] * n for _ in range(n)]
+    for i in range(n):
+        fee_i, seats_i = xs[i][0], xs[i][1]
+        for j in range(n):
+            if i == j:
+                continue
+            fee_j, seats_j = xs[j][0], xs[j][1]
+            if fee_i <= fee_j and seats_i >= seats_j:
+                if fee_i < fee_j or seats_i > seats_j:
+                    beats[i][j] = True
+    result = []
+    for i in range(n):
+        count = sum(1 for j in range(n) if beats[i][j])
+        result.append(count)
+    return result

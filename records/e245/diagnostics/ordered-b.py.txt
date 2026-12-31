@@ -1,0 +1,51 @@
+def part_1(xs):
+    return [xs[i:i+2] for i in range(0, len(xs), 2)]
+
+def shortlist(xs):
+    xs = part_1(xs)
+    if not xs:
+        return []
+    n = len(xs)
+    beats = [[False] * n for _ in range(n)]
+    for i in range(n):
+        fee_i, seats_i = xs[i][0], xs[i][1]
+        for j in range(n):
+            if i == j:
+                continue
+            fee_j, seats_j = xs[j][0], xs[j][1]
+            # Room i beats room j if it costs no more than j, seats at least as many, and strictly improves in at least one
+            cost_beats = fee_i <= fee_j
+            seat_beats = seats_i >= seats_j
+            improvement = cost_beats and seat_beats and (fee_i < fee_j or seats_i > seats_j)
+            if improvement:
+                beats[i][j] = True
+    result = []
+    for i in range(n):
+        no_other_beats = True
+        for j in range(n):
+            if j != i and beats[j][i]:
+                no_other_beats = False
+                break
+        if no_other_beats:
+            result.append(i + 1)
+    return sorted(result)
+
+def wins(xs):
+    xs = part_1(xs)
+    if not xs:
+        return []
+    n = len(xs)
+    wins_count = [0] * n
+    for i in range(n):
+        fee_i, seats_i = xs[i][0], xs[i][1]
+        for j in range(n):
+            if i == j:
+                continue
+            fee_j, seats_j = xs[j][0], xs[j][1]
+            # Room i beats room j if it costs no more than j, seats at least as many, and strictly improves in at least one
+            cost_beats = fee_i <= fee_j
+            seat_beats = seats_i >= seats_j
+            improvement = cost_beats and seat_beats and (fee_i < fee_j or seats_i > seats_j)
+            if improvement:
+                wins_count[i] += 1
+    return wins_count

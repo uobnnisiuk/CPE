@@ -777,12 +777,27 @@ def check(era, private=None):
         elif era in ("e125","e126","e127","e128"):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e245":
+            import json
+            follow = destination/"follow.json"
+            diagnostics = destination/"diagnostics"
+            products = {}
+            for source in (follow,destination/"boundary.json"):
+                for name,data in json.loads(source.read_bytes()).items():
+                    record = data["record"]
+                    if record["public"]["verdict"]=="Pass":
+                        products[name+".py.txt"] = record["product"].encode()
+            if products!={p.name:p.read_bytes() for p in diagnostics.iterdir()}:
+                raise ValueError("changed diagnostic products")
             scripts = dict(production=["study_reference245.py","report",destination],
+                           follow=["cross_input245.py","check",follow],
+                           boundary=["study_boundary245.py"],
                            decisions=["study_reference245.py","audit",destination],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["production-score"] = ["study_reference245.py","report",destination,*exams]
+                scripts["follow-score"] = ["cross_input245.py","assess",follow,private]
+                scripts["boundary-score"] = ["study_boundary245.py",private]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e243":
             import json
