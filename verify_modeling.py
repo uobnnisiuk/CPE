@@ -718,6 +718,13 @@ def check(era, private=None):
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["production-score"] = ["study_production236.py",destination,*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
+                for label in ("pairs","switch"):
+                    scripts[label+"-score"] = ["study_"+label+"236.py",destination/(label+".json"),private]
+                scripts["followup-score"] = ["study_followup236.py",private]
+            for label in ("pairs","switch","receiver","positions"):
+                scripts[label] = ["study_"+label+"236.py"]
+            scripts["history"] = ["cross_history236.py","check",destination/"history.json"]
+            scripts["sampling"] = ["study_followup236.py"]
         if era=="e234":
             from cpe.plant import decode,version
             parts = decode((destination/"parts.json").read_bytes())
