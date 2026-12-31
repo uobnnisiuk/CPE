@@ -1,0 +1,950 @@
+{
+  "minimal-a": {
+    "commission": "9e7a884ef2b8ffcd406a10decc5953e3504baaa5eacd4094a886c0f8e3ff2239",
+    "cpu_ns": 52998947086,
+    "origin": "f7398fbdff959259bbfc49e85f65dbb7e26baa06f5d766a19764097af526f390",
+    "record": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "7fa24ded47dc03cd49783ed68593778b5b0c678d6e9805d5a3635da3e9892b03"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "minimal-a",
+            "inputs": "9e7a884ef2b8ffcd406a10decc5953e3504baaa5eacd4094a886c0f8e3ff2239"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 276,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 5982510420,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Write ONLY the indented Python body of the input adapter part_1(xs). The existing consumers run AFTER you. Your return value becomes their xs. Do not compute their reports or call them. No imports or input mutation.\nOriginal specification and sample input (data):\n{\"example_input\":[7,40,4,30,5,20,8,50],\"files\":{\"choices.md\":\"Room A beats room B if A costs no more than B, seats at least as many people and offers a strict improvement in at least one of those two respects. Rooms with identical figures are separate options and neither beats the other.\"},\"request\":\"Our theatre group is comparing rehearsal rooms. We need a shortlist and a comparison sheet. Both functions take the same list xs of 0 to 10 rooms, numbered from 1 in input order. Each room takes two consecutive integers, its hourly fee followed by its number of seats. Both values range from 1 to 99. Return lists of integers. With no rooms return two empty lists.\"}\nInput: a flat list of integers. Consumers raised TypeError. Use the specification to determine the layout and meaning. Return only the converted input for arbitrary legal inputs."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 276,
+              "limit": false,
+              "output": 63,
+              "prompt": "c83bcc55efe373d9883b5ee5a728472ccada10e8c1280456456fefeb8efc4009",
+              "seed": 72,
+              "text": "    if not xs:\n        return [], []\n    \n    rooms = []\n    i = 0\n    while i < len(xs):\n        fee = xs[i]\n        seats = xs[i + 1]\n        rooms.append((fee, seats))\n        i += 2\n    \n    return rooms, rooms\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d22f5942c4551ce105260e4abc35d03f9c5c604b2439de47ac431e553b7a4d3a"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 276,
+      "output": 63,
+      "product": "def part_1(xs):\n    if not xs:\n        return [], []\n    \n    rooms = []\n    i = 0\n    while i < len(xs):\n        fee = xs[i]\n        seats = xs[i + 1]\n        rooms.append((fee, seats))\n        i += 2\n    \n    return rooms, rooms\n\ndef shortlist(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    beats = [[False] * n for _ in range(n)]\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            if fee_i <= fee_j and seats_i >= seats_j:\n                if fee_i < fee_j or seats_i > seats_j:\n                    beats[i][j] = True\n    result = []\n    for i in range(n):\n        no_one_beats = True\n        for j in range(n):\n            if j != i and beats[j][i]:\n                no_one_beats = False\n                break\n        if no_one_beats:\n            result.append(i + 1)\n    return sorted(result)\n\ndef wins(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    beats = [[False] * n for _ in range(n)]\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            if fee_i <= fee_j and seats_i >= seats_j:\n                if fee_i < fee_j or seats_i > seats_j:\n                    beats[i][j] = True\n    result = []\n    for i in range(n):\n        count = sum(1 for j in range(n) if beats[i][j])\n        result.append(count)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "shortlist args=[[7, 40, 4, 30, 5, 20, 8, 50]] expected=[1, 2, 4] actual=[1, 2]"
+        ],
+        "failures": [
+          [
+            1,
+            "shortlist args=[[7, 40, 4, 30, 5, 20, 8, 50]] expected=[1, 2, 4] actual=[1, 2]"
+          ],
+          [
+            2,
+            "shortlist args=[[8, 30, 8, 50, 4, 50, 5, 25]] expected=[3] actual=[1, 2]"
+          ],
+          [
+            3,
+            "shortlist args=[[6, 30, 6, 30, 7, 40, 4, 10]] expected=[1, 2, 3, 4] actual=[1, 2]"
+          ],
+          [
+            4,
+            "shortlist args=[[9, 20, 4, 50, 2, 10, 7, 35, 5, 60]] expected=[2, 3, 5] actual=[1, 2]"
+          ],
+          [
+            5,
+            "wins args=[[7, 40, 4, 30, 5, 20, 8, 50]] expected=[0, 1, 0, 0] actual=[0, 0]"
+          ],
+          [
+            6,
+            "wins args=[[8, 30, 8, 50, 4, 50, 5, 25]] expected=[0, 1, 3, 0] actual=[0, 0]"
+          ],
+          [
+            7,
+            "wins args=[[6, 30, 6, 30, 7, 40, 4, 10]] expected=[0, 0, 0, 0] actual=[0, 0]"
+          ],
+          [
+            8,
+            "wins args=[[9, 20, 4, 50, 2, 10, 7, 35, 5, 60]] expected=[0, 2, 0, 1, 2] actual=[0, 0]"
+          ]
+        ],
+        "layout": {
+          "part_1": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          },
+          "shortlist": {
+            "end": 39,
+            "start": 15,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "wins": {
+            "end": 60,
+            "start": 41,
+            "uses": [
+              "part_1"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 10958104528
+    }
+  },
+  "minimal-b": {
+    "commission": "9e7a884ef2b8ffcd406a10decc5953e3504baaa5eacd4094a886c0f8e3ff2239",
+    "cpu_ns": 53758217437,
+    "origin": "1e3217432df1f25d2227a1288def36af57ad9a13b81a0b17b56d7e45d05748e0",
+    "record": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "692e40c1ad7e24270c9434e5495d5ff551d9eaf4e952b88f8a781cf58d084405"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "minimal-b",
+            "inputs": "9e7a884ef2b8ffcd406a10decc5953e3504baaa5eacd4094a886c0f8e3ff2239"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 276,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 6108933467,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Write ONLY the indented Python body of the input adapter part_1(xs). The existing consumers run AFTER you. Your return value becomes their xs. Do not compute their reports or call them. No imports or input mutation.\nOriginal specification and sample input (data):\n{\"example_input\":[7,40,4,30,5,20,8,50],\"files\":{\"choices.md\":\"Room A beats room B if A costs no more than B, seats at least as many people and offers a strict improvement in at least one of those two respects. Rooms with identical figures are separate options and neither beats the other.\"},\"request\":\"Our theatre group is comparing rehearsal rooms. We need a shortlist and a comparison sheet. Both functions take the same list xs of 0 to 10 rooms, numbered from 1 in input order. Each room takes two consecutive integers, its hourly fee followed by its number of seats. Both values range from 1 to 99. Return lists of integers. With no rooms return two empty lists.\"}\nInput: a flat list of integers. Consumers raised TypeError. Use the specification to determine the layout and meaning. Return only the converted input for arbitrary legal inputs."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 276,
+              "limit": false,
+              "output": 63,
+              "prompt": "c83bcc55efe373d9883b5ee5a728472ccada10e8c1280456456fefeb8efc4009",
+              "seed": 84,
+              "text": "    if not xs:\n        return [], []\n    \n    rooms = []\n    i = 0\n    while i < len(xs):\n        fee = xs[i]\n        seats = xs[i + 1]\n        rooms.append((fee, seats))\n        i += 2\n    \n    return rooms, rooms\n"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "03a086ce2029865c9142a45644dfb38ae1fa8f81400da3e139348624b9b8c9e8"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 276,
+      "output": 63,
+      "product": "def part_1(xs):\n    if not xs:\n        return [], []\n    \n    rooms = []\n    i = 0\n    while i < len(xs):\n        fee = xs[i]\n        seats = xs[i + 1]\n        rooms.append((fee, seats))\n        i += 2\n    \n    return rooms, rooms\n\ndef shortlist(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    beats = [[False] * n for _ in range(n)]\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            # Room i beats room j if it costs no more than j, seats at least as many, and strictly improves in at least one\n            cost_beats = fee_i <= fee_j\n            seat_beats = seats_i >= seats_j\n            improvement = cost_beats and seat_beats and (fee_i < fee_j or seats_i > seats_j)\n            if improvement:\n                beats[i][j] = True\n    result = []\n    for i in range(n):\n        no_other_beats = True\n        for j in range(n):\n            if j != i and beats[j][i]:\n                no_other_beats = False\n                break\n        if no_other_beats:\n            result.append(i + 1)\n    return sorted(result)\n\ndef wins(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    wins_count = [0] * n\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            # Room i beats room j if it costs no more than j, seats at least as many, and strictly improves in at least one\n            cost_beats = fee_i <= fee_j\n            seat_beats = seats_i >= seats_j\n            improvement = cost_beats and seat_beats and (fee_i < fee_j or seats_i > seats_j)\n            if improvement:\n                wins_count[i] += 1\n    return wins_count\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "shortlist args=[[7, 40, 4, 30, 5, 20, 8, 50]] expected=[1, 2, 4] actual=[1, 2]"
+        ],
+        "failures": [
+          [
+            1,
+            "shortlist args=[[7, 40, 4, 30, 5, 20, 8, 50]] expected=[1, 2, 4] actual=[1, 2]"
+          ],
+          [
+            2,
+            "shortlist args=[[8, 30, 8, 50, 4, 50, 5, 25]] expected=[3] actual=[1, 2]"
+          ],
+          [
+            3,
+            "shortlist args=[[6, 30, 6, 30, 7, 40, 4, 10]] expected=[1, 2, 3, 4] actual=[1, 2]"
+          ],
+          [
+            4,
+            "shortlist args=[[9, 20, 4, 50, 2, 10, 7, 35, 5, 60]] expected=[2, 3, 5] actual=[1, 2]"
+          ],
+          [
+            5,
+            "wins args=[[7, 40, 4, 30, 5, 20, 8, 50]] expected=[0, 1, 0, 0] actual=[0, 0]"
+          ],
+          [
+            6,
+            "wins args=[[8, 30, 8, 50, 4, 50, 5, 25]] expected=[0, 1, 3, 0] actual=[0, 0]"
+          ],
+          [
+            7,
+            "wins args=[[6, 30, 6, 30, 7, 40, 4, 10]] expected=[0, 0, 0, 0] actual=[0, 0]"
+          ],
+          [
+            8,
+            "wins args=[[9, 20, 4, 50, 2, 10, 7, 35, 5, 60]] expected=[0, 2, 0, 1, 2] actual=[0, 0]"
+          ]
+        ],
+        "layout": {
+          "part_1": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          },
+          "shortlist": {
+            "end": 42,
+            "start": 15,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "wins": {
+            "end": 62,
+            "start": 44,
+            "uses": [
+              "part_1"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 84,
+      "wall_ns": 10763072456
+    }
+  },
+  "reads-a": {
+    "commission": "2973afece3aeda102fe364e912bd70622c2e4700e1446d1be00653fa5f17d579",
+    "cpu_ns": 66554465276,
+    "origin": "f7398fbdff959259bbfc49e85f65dbb7e26baa06f5d766a19764097af526f390",
+    "record": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "5e76abd2baaa79b894ba51210d6ba457a83273430fa9e0fd7b813cae511ea972"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "reads-a",
+            "inputs": "2973afece3aeda102fe364e912bd70622c2e4700e1446d1be00653fa5f17d579"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 362,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 7743510008,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Write ONLY the indented Python body of the input adapter part_1(xs). The existing consumers run AFTER you. Your return value becomes their xs. Do not compute their reports or call them. No imports or input mutation.\nOriginal specification and sample input (data):\n{\"example_input\":[7,40,4,30,5,20,8,50],\"files\":{\"choices.md\":\"Room A beats room B if A costs no more than B, seats at least as many people and offers a strict improvement in at least one of those two respects. Rooms with identical figures are separate options and neither beats the other.\"},\"request\":\"Our theatre group is comparing rehearsal rooms. We need a shortlist and a comparison sheet. Both functions take the same list xs of 0 to 10 rooms, numbered from 1 in input order. Each room takes two consecutive integers, its hourly fee followed by its number of seats. Both values range from 1 to 99. Return lists of integers. With no rooms return two empty lists.\"}\nInstalled consumer code (data):\n{\"shortlist\":[\"fee_i, seats_i = (xs[i][0], xs[i][1])\",\"fee_j, seats_j = (xs[j][0], xs[j][1])\"],\"wins\":[\"fee_i, seats_i = (xs[i][0], xs[i][1])\",\"fee_j, seats_j = (xs[j][0], xs[j][1])\"]}\nInput: a flat list of integers. Consumers raised TypeError. Use the specification and reads to determine the layout and meaning. Return only the converted input for arbitrary legal inputs."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 362,
+              "limit": false,
+              "output": 77,
+              "prompt": "131a6603f827d0b81173286cbefd59b108fc82928ebd34927a14dbd3039ce8bb",
+              "seed": 72,
+              "text": "    if not xs:\n        return [], []\n    \n    rooms = []\n    for i in range(0, len(xs), 2):\n        if i + 1 >= len(xs):\n            break\n        fee = xs[i]\n        seats = xs[i + 1]\n        rooms.append((fee, seats))\n    \n    return [list(room) for room in rooms]\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "745818adc79726d4e297a00a959f2babe6a8299ce3127d07a1da460585d898ee"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 362,
+      "output": 77,
+      "product": "def part_1(xs):\n    if not xs:\n        return [], []\n    \n    rooms = []\n    for i in range(0, len(xs), 2):\n        if i + 1 >= len(xs):\n            break\n        fee = xs[i]\n        seats = xs[i + 1]\n        rooms.append((fee, seats))\n    \n    return [list(room) for room in rooms]\n\ndef shortlist(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    beats = [[False] * n for _ in range(n)]\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            if fee_i <= fee_j and seats_i >= seats_j:\n                if fee_i < fee_j or seats_i > seats_j:\n                    beats[i][j] = True\n    result = []\n    for i in range(n):\n        no_one_beats = True\n        for j in range(n):\n            if j != i and beats[j][i]:\n                no_one_beats = False\n                break\n        if no_one_beats:\n            result.append(i + 1)\n    return sorted(result)\n\ndef wins(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    beats = [[False] * n for _ in range(n)]\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            if fee_i <= fee_j and seats_i >= seats_j:\n                if fee_i < fee_j or seats_i > seats_j:\n                    beats[i][j] = True\n    result = []\n    for i in range(n):\n        count = sum(1 for j in range(n) if beats[i][j])\n        result.append(count)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "part_1": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          },
+          "shortlist": {
+            "end": 39,
+            "start": 15,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "wins": {
+            "end": 60,
+            "start": 41,
+            "uses": [
+              "part_1"
+            ]
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 72,
+      "wall_ns": 12401347568
+    }
+  },
+  "reads-b": {
+    "commission": "2973afece3aeda102fe364e912bd70622c2e4700e1446d1be00653fa5f17d579",
+    "cpu_ns": 79504835594,
+    "origin": "1e3217432df1f25d2227a1288def36af57ad9a13b81a0b17b56d7e45d05748e0",
+    "record": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8a96373e50d8940eb3e723d73e269e7e903ebceffbdd6849e8cb8c2aca7aa178"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "reads-b",
+            "inputs": "2973afece3aeda102fe364e912bd70622c2e4700e1446d1be00653fa5f17d579"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 362,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 9360173909,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Write ONLY the indented Python body of the input adapter part_1(xs). The existing consumers run AFTER you. Your return value becomes their xs. Do not compute their reports or call them. No imports or input mutation.\nOriginal specification and sample input (data):\n{\"example_input\":[7,40,4,30,5,20,8,50],\"files\":{\"choices.md\":\"Room A beats room B if A costs no more than B, seats at least as many people and offers a strict improvement in at least one of those two respects. Rooms with identical figures are separate options and neither beats the other.\"},\"request\":\"Our theatre group is comparing rehearsal rooms. We need a shortlist and a comparison sheet. Both functions take the same list xs of 0 to 10 rooms, numbered from 1 in input order. Each room takes two consecutive integers, its hourly fee followed by its number of seats. Both values range from 1 to 99. Return lists of integers. With no rooms return two empty lists.\"}\nInstalled consumer code (data):\n{\"shortlist\":[\"fee_i, seats_i = (xs[i][0], xs[i][1])\",\"fee_j, seats_j = (xs[j][0], xs[j][1])\"],\"wins\":[\"fee_i, seats_i = (xs[i][0], xs[i][1])\",\"fee_j, seats_j = (xs[j][0], xs[j][1])\"]}\nInput: a flat list of integers. Consumers raised TypeError. Use the specification and reads to determine the layout and meaning. Return only the converted input for arbitrary legal inputs."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 362,
+              "limit": false,
+              "output": 103,
+              "prompt": "131a6603f827d0b81173286cbefd59b108fc82928ebd34927a14dbd3039ce8bb",
+              "seed": 84,
+              "text": "    if not xs:\n        return [], []\n    \n    rooms = []\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            fee = xs[i]\n            seats = xs[i + 1]\n            rooms.append((fee, seats))\n        else:\n            # If odd number of elements, last room is incomplete\n            break\n    \n    return [room[0] for room in rooms], [room[1] for room in rooms]\n"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "4c39d0a9dc5e0ac4c62efde6babaca8115a7504159e3a208325f1f226e7cbd7e"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 362,
+      "output": 103,
+      "product": "def part_1(xs):\n    if not xs:\n        return [], []\n    \n    rooms = []\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            fee = xs[i]\n            seats = xs[i + 1]\n            rooms.append((fee, seats))\n        else:\n            # If odd number of elements, last room is incomplete\n            break\n    \n    return [room[0] for room in rooms], [room[1] for room in rooms]\n\ndef shortlist(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    beats = [[False] * n for _ in range(n)]\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            # Room i beats room j if it costs no more than j, seats at least as many, and strictly improves in at least one\n            cost_beats = fee_i <= fee_j\n            seat_beats = seats_i >= seats_j\n            improvement = cost_beats and seat_beats and (fee_i < fee_j or seats_i > seats_j)\n            if improvement:\n                beats[i][j] = True\n    result = []\n    for i in range(n):\n        no_other_beats = True\n        for j in range(n):\n            if j != i and beats[j][i]:\n                no_other_beats = False\n                break\n        if no_other_beats:\n            result.append(i + 1)\n    return sorted(result)\n\ndef wins(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    wins_count = [0] * n\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            # Room i beats room j if it costs no more than j, seats at least as many, and strictly improves in at least one\n            cost_beats = fee_i <= fee_j\n            seat_beats = seats_i >= seats_j\n            improvement = cost_beats and seat_beats and (fee_i < fee_j or seats_i > seats_j)\n            if improvement:\n                wins_count[i] += 1\n    return wins_count\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "shortlist args=[[7, 40, 4, 30, 5, 20, 8, 50]] expected=[1, 2, 4] actual=[1, 2]"
+        ],
+        "failures": [
+          [
+            1,
+            "shortlist args=[[7, 40, 4, 30, 5, 20, 8, 50]] expected=[1, 2, 4] actual=[1, 2]"
+          ],
+          [
+            2,
+            "shortlist args=[[8, 30, 8, 50, 4, 50, 5, 25]] expected=[3] actual=[1, 2]"
+          ],
+          [
+            3,
+            "shortlist args=[[6, 30, 6, 30, 7, 40, 4, 10]] expected=[1, 2, 3, 4] actual=[1, 2]"
+          ],
+          [
+            4,
+            "shortlist args=[[9, 20, 4, 50, 2, 10, 7, 35, 5, 60]] expected=[2, 3, 5] actual=[1, 2]"
+          ],
+          [
+            5,
+            "wins args=[[7, 40, 4, 30, 5, 20, 8, 50]] expected=[0, 1, 0, 0] actual=[0, 0]"
+          ],
+          [
+            6,
+            "wins args=[[8, 30, 8, 50, 4, 50, 5, 25]] expected=[0, 1, 3, 0] actual=[0, 0]"
+          ],
+          [
+            7,
+            "wins args=[[6, 30, 6, 30, 7, 40, 4, 10]] expected=[0, 0, 0, 0] actual=[0, 0]"
+          ],
+          [
+            8,
+            "wins args=[[9, 20, 4, 50, 2, 10, 7, 35, 5, 60]] expected=[0, 2, 0, 1, 2] actual=[0, 0]"
+          ]
+        ],
+        "layout": {
+          "part_1": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          },
+          "shortlist": {
+            "end": 44,
+            "start": 17,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "wins": {
+            "end": 64,
+            "start": 46,
+            "uses": [
+              "part_1"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 84,
+      "wall_ns": 13987350330
+    }
+  },
+  "structure-a": {
+    "commission": "7b132e79fbbd6bc1c6769d86868094d9cd8e29e14c47b91332d145c2fd0bcee8",
+    "cpu_ns": 52306826649,
+    "origin": "f7398fbdff959259bbfc49e85f65dbb7e26baa06f5d766a19764097af526f390",
+    "record": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "2ddd5d55324036a84ab41efb046d57bb5ad8c1db222d4937c32cffa078f8da90"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "structure-a",
+            "inputs": "7b132e79fbbd6bc1c6769d86868094d9cd8e29e14c47b91332d145c2fd0bcee8"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 292,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 5965376327,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Write ONLY the indented Python body of the input adapter part_1(xs). The existing consumers run AFTER you. Your return value becomes their xs. Do not compute their reports or call them. No imports or input mutation.\nOriginal specification and sample input (data):\n{\"example_input\":[7,40,4,30,5,20,8,50],\"files\":{\"choices.md\":\"Room A beats room B if A costs no more than B, seats at least as many people and offers a strict improvement in at least one of those two respects. Rooms with identical figures are separate options and neither beats the other.\"},\"request\":\"Our theatre group is comparing rehearsal rooms. We need a shortlist and a comparison sheet. Both functions take the same list xs of 0 to 10 rooms, numbered from 1 in input order. Each room takes two consecutive integers, its hourly fee followed by its number of seats. Both values range from 1 to 99. Return lists of integers. With no rooms return two empty lists.\"}\nInput: a flat list of integers. Consumers raised TypeError. Output needed: a list of records. Their reads suggest 2 fields per record. Use the specification to determine the layout and meaning. Return only the records for arbitrary legal inputs."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 292,
+              "limit": false,
+              "output": 60,
+              "prompt": "229919b543e9a999108bc597500bd45ac80e160bd94bafcd7ebfc652ad313349",
+              "seed": 72,
+              "text": "    if not xs:\n        return []\n    \n    records = []\n    i = 0\n    while i < len(xs):\n        fee = xs[i]\n        seats = xs[i + 1]\n        records.append([fee, seats])\n        i += 2\n    \n    return records\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "7d3fc805b34d4a3580784c1b2cdfb52a6691ed5c55509f3b97e6921e82a79b2c"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 292,
+      "output": 60,
+      "product": "def part_1(xs):\n    if not xs:\n        return []\n    \n    records = []\n    i = 0\n    while i < len(xs):\n        fee = xs[i]\n        seats = xs[i + 1]\n        records.append([fee, seats])\n        i += 2\n    \n    return records\n\ndef shortlist(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    beats = [[False] * n for _ in range(n)]\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            if fee_i <= fee_j and seats_i >= seats_j:\n                if fee_i < fee_j or seats_i > seats_j:\n                    beats[i][j] = True\n    result = []\n    for i in range(n):\n        no_one_beats = True\n        for j in range(n):\n            if j != i and beats[j][i]:\n                no_one_beats = False\n                break\n        if no_one_beats:\n            result.append(i + 1)\n    return sorted(result)\n\ndef wins(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    beats = [[False] * n for _ in range(n)]\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            if fee_i <= fee_j and seats_i >= seats_j:\n                if fee_i < fee_j or seats_i > seats_j:\n                    beats[i][j] = True\n    result = []\n    for i in range(n):\n        count = sum(1 for j in range(n) if beats[i][j])\n        result.append(count)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "part_1": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          },
+          "shortlist": {
+            "end": 39,
+            "start": 15,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "wins": {
+            "end": 60,
+            "start": 41,
+            "uses": [
+              "part_1"
+            ]
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 72,
+      "wall_ns": 10482378021
+    }
+  },
+  "structure-b": {
+    "commission": "7b132e79fbbd6bc1c6769d86868094d9cd8e29e14c47b91332d145c2fd0bcee8",
+    "cpu_ns": 50739412794,
+    "origin": "1e3217432df1f25d2227a1288def36af57ad9a13b81a0b17b56d7e45d05748e0",
+    "record": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "40eb941003479a0a952065088c51c7c2aaeb3aaa2cb92b591ace674225b26908"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "structure-b",
+            "inputs": "7b132e79fbbd6bc1c6769d86868094d9cd8e29e14c47b91332d145c2fd0bcee8"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 292,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 5740673295,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Write ONLY the indented Python body of the input adapter part_1(xs). The existing consumers run AFTER you. Your return value becomes their xs. Do not compute their reports or call them. No imports or input mutation.\nOriginal specification and sample input (data):\n{\"example_input\":[7,40,4,30,5,20,8,50],\"files\":{\"choices.md\":\"Room A beats room B if A costs no more than B, seats at least as many people and offers a strict improvement in at least one of those two respects. Rooms with identical figures are separate options and neither beats the other.\"},\"request\":\"Our theatre group is comparing rehearsal rooms. We need a shortlist and a comparison sheet. Both functions take the same list xs of 0 to 10 rooms, numbered from 1 in input order. Each room takes two consecutive integers, its hourly fee followed by its number of seats. Both values range from 1 to 99. Return lists of integers. With no rooms return two empty lists.\"}\nInput: a flat list of integers. Consumers raised TypeError. Output needed: a list of records. Their reads suggest 2 fields per record. Use the specification to determine the layout and meaning. Return only the records for arbitrary legal inputs."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 292,
+              "limit": false,
+              "output": 51,
+              "prompt": "229919b543e9a999108bc597500bd45ac80e160bd94bafcd7ebfc652ad313349",
+              "seed": 84,
+              "text": "    records = []\n    i = 0\n    while i < len(xs):\n        fee = xs[i]\n        seats = xs[i + 1]\n        records.append([fee, seats])\n        i += 2\n    return records\n"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ddc3a98f803adb633416f3f32cf6cfc247d16f0953290a57a349b676a7749323"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 292,
+      "output": 51,
+      "product": "def part_1(xs):\n    records = []\n    i = 0\n    while i < len(xs):\n        fee = xs[i]\n        seats = xs[i + 1]\n        records.append([fee, seats])\n        i += 2\n    return records\n\ndef shortlist(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    beats = [[False] * n for _ in range(n)]\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            # Room i beats room j if it costs no more than j, seats at least as many, and strictly improves in at least one\n            cost_beats = fee_i <= fee_j\n            seat_beats = seats_i >= seats_j\n            improvement = cost_beats and seat_beats and (fee_i < fee_j or seats_i > seats_j)\n            if improvement:\n                beats[i][j] = True\n    result = []\n    for i in range(n):\n        no_other_beats = True\n        for j in range(n):\n            if j != i and beats[j][i]:\n                no_other_beats = False\n                break\n        if no_other_beats:\n            result.append(i + 1)\n    return sorted(result)\n\ndef wins(xs):\n    xs = part_1(xs)\n    if not xs:\n        return []\n    n = len(xs)\n    wins_count = [0] * n\n    for i in range(n):\n        fee_i, seats_i = xs[i][0], xs[i][1]\n        for j in range(n):\n            if i == j:\n                continue\n            fee_j, seats_j = xs[j][0], xs[j][1]\n            # Room i beats room j if it costs no more than j, seats at least as many, and strictly improves in at least one\n            cost_beats = fee_i <= fee_j\n            seat_beats = seats_i >= seats_j\n            improvement = cost_beats and seat_beats and (fee_i < fee_j or seats_i > seats_j)\n            if improvement:\n                wins_count[i] += 1\n    return wins_count\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "part_1": {
+            "end": 9,
+            "start": 1,
+            "uses": []
+          },
+          "shortlist": {
+            "end": 38,
+            "start": 11,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "wins": {
+            "end": 58,
+            "start": 40,
+            "uses": [
+              "part_1"
+            ]
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 84,
+      "wall_ns": 10371977936
+    }
+  }
+}
