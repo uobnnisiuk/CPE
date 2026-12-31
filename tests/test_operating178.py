@@ -17,7 +17,7 @@ class OperatingTests(unittest.TestCase):
                  for suffix,seed in (("a",71),("b",83))}
         self.assertEqual({k:v for k,v in OPERATING.items() if v[1] in ("join","weave","bridge","span","block")},joins)
         expanded = {model+style+suffix for model,styles in
-                    (("base",("adapt","compose","falsify","reapply","modeltest","informedtest","informedunit","part","oracle","partprep","oracleprep","leadprep")),("large",("alone","unit","adapt")))
+                    (("base",("adapt","compose","falsify","reapply","modeltest","informedtest","informedunit","part","oracle","partprep","oracleprep","leadprep","allocate")),("large",("alone","unit","adapt")))
                     for style in styles for suffix in ("a","b")}
         self.assertTrue(expanded.issubset(OPERATING))
         self.assertEqual(len(OPERATING.keys()-joins.keys()-expanded),56)

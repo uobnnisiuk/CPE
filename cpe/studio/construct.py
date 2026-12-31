@@ -476,13 +476,37 @@ def comparison_prompt(live, base, proposal):
     return packet
 
 
+def repair_facts(order, task, previous):
+    """Use two real public executions. Never turn an unobserved case into a failure."""
+    before, attempt = previous
+    name = task[0]
+    if attempt["plan"]["target"]!=name:
+        return
+    common = []
+    for a,b in zip(before["trace"]["conditions"],attempt["trace"]["conditions"],strict=True):
+        if a["name"]!=name or {a["result"],b["result"]} & {"passed","unobserved"}:
+            continue
+        common.append(a["case"])
+    if not common:
+        return
+    api = next(a for a in order["api"] if a["name"]==name)
+    case = min(common,key=lambda i:len(api["tests"][i-1]["args"][0]))
+    example = api["tests"][case-1]
+    facts = dict(target=name,failed_twice=case,public=example,
+                 installed_matches=transfers(order,(name,[example],task[2])))
+    if len(io.compact(facts).encode())<=1400:
+        return facts
+
+
 def replicate(cell, order, current, put, integrate, infer, observe=None, *, room=None):
     """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
     proposed = current()["number"]
     extended = cell.mode in ("renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
-    from .comparison import COMPONENTS
-    partial = getattr(cell,"style",None) in COMPONENTS
+    from .comparison import PARTIAL
+    partial = getattr(cell,"style",None) in PARTIAL
+    allocate = getattr(cell,"style",None)=="allocate"
+    tried = set()
     left = session.allowance(cell)["calls"] if extended or partial else 4
     last, memory, identical = None, [], 0
     measured = None
@@ -531,6 +555,17 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         if (falsify or reapply or partial) and not room():
             return "version limit"
         task = frontier(order, d) if cell.mode not in ("retrywhole","omittrial","renewlong","recombine","comparelong") else None
+        if allocate and task and (stalled or previous_trial) and room()>left and reinvest.fits(cell,[1600]*left,left+1):
+            from . import components
+            # Preserve every remaining model slot. Only reconsider a connection
+            # after a repair, with a new, independently executable supplier.
+            if len(order["api"])==2 and task[2]:
+                source = d["sources"][task[2][0]]
+                if source not in tried:
+                    tried.add(source)
+                    components.develop(cell,order,current,put,integrate,infer,observe,room,join_only=True)
+                    if current()["screen"]["verdict"]=="Pass":
+                        return "public examples met"
         if (cell.mode=="tracepair" and task and not inspected and left>=3
                 and len(d["text"])+len(io.compact(order))<=6700
                 and reinvest.fits(cell,[320,490]+[1600]*(left-2),7+left-2)):
@@ -577,6 +612,18 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         if choice:
             name,provider = choice
         packet,trial,summary = "",None,None
+        if allocate and name and stalled and previous_trial and name not in investigated:
+            facts = repair_facts(order,task,previous_trial)
+            if facts:
+                investigated.add(name)
+                trial = put("repair-facts",facts,previous_trial[0]["decision"],
+                            previous_trial[1]["decision"],d["candidate"],
+                            *(d["sources"][r["function"]] for r in facts["installed_matches"]))
+                packet = ("\nBoth the previous version and its proposed replacement failed "
+                          "this public example. Rederive the general rule. If a matching "
+                          "installed function supplies part of it, call it and implement "
+                          "only the remaining work. One matching input is not proof. "
+                          "Do not hard-code. Public data:\n"+io.compact(facts))
         if (getattr(cell,"style",None) in ("modeltest","informedtest") and name
                 and not inspected and left>=2 and room()>=left
                 and reinvest.fits(cell,[900,1600],len(next(a["tests"] for a in order["api"]

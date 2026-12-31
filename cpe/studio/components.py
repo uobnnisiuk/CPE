@@ -20,7 +20,7 @@ def consumer(order, provider, target):
         return options,segments.render(job,options[0])
 
 
-def develop(cell,order,current,put,integrate,infer,observe,room):
+def develop(cell,order,current,put,integrate,infer,observe,room,*,join_only=False):
     """At most two blind commissions and one targeted rescue before ordinary local work."""
     api = {a["name"]:a for a in order["api"]}
     d = current()
@@ -73,12 +73,23 @@ def develop(cell,order,current,put,integrate,infer,observe,room):
             submit(text,"combine",target if installed else "",{provider:source,target:evidence})
 
     join()
+    if join_only:
+        return
+    if cell.style=="allocate":
+        # A blind call needs a path back to a tested product. Budget the pair,
+        # two possible joins, an assembly and a repair before buying predictions.
+        reserve = sum(len(a["tests"]) for a in api.values())+4
+        if d["units"] or room()<4 or not reinvest.fits(cell,[900,900,1600],reserve):
+            return
     for name,a in api.items():
         live = current()
         if live["screen"]["verdict"]=="Pass":
             return
         if name in pool.complete(live) or name in complete:
             continue
+        if cell.style=="allocate" and (room()<2 or not reinvest.fits(
+                cell,[900,1600],len(a["tests"])+2)):
+            break
         if not room() or not reinvest.fits(cell,[900],len(a["tests"])+1):
             break
         message = reference.question(order,name,direct=direct)
@@ -116,6 +127,10 @@ def develop(cell,order,current,put,integrate,infer,observe,room):
         msg = branching.instructions(order,plan=dict(route="local",target=target))
         context = dict(available=provider,implementation=bodies[provider],
                        rejected_prediction=errors.get(target))
+        if cell.style=="allocate":
+            context.pop("rejected_prediction")
+            if target in errors:
+                context["public_counterexample"] = {k:errors[target][k] for k in ("input","required")}
         msg["text"] += ("\nOne provisional function passed its public examples. Reuse it if its "
                         "meaning fits. Drop any contradicted prediction. Implement only the "
                         "remaining function. Data:\n"+instruments.compact(context)[:2900])
