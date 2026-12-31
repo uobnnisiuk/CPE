@@ -1,0 +1,1375 @@
+{
+  "baseallocatea": {
+    "actions": [
+      {
+        "result": "eb2b21c5fc53dd394de3442da6a6e77f35465031569ee524e14d0cd1b6db1796",
+        "source": "f4304dda1039ca095e3ea14d0360f6cfa581e02a28eadd5e9ab7667134a75f08"
+      },
+      {
+        "failed_twice": 1,
+        "installed_matches": [],
+        "public": {
+          "args": [
+            [
+              6,
+              6,
+              2,
+              6,
+              7,
+              2,
+              6
+            ]
+          ],
+          "expected": [
+            6,
+            -1,
+            2,
+            -1,
+            7,
+            2,
+            6
+          ]
+        },
+        "target": "gate_log"
+      }
+    ],
+    "events": [
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 837,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 22144523352,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}"
+          },
+          "node": "draft",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 837,
+            "limit": false,
+            "output": 207,
+            "prompt": "a22d8b67755b5affb74185017e3e8710dbdb4cb503ff84a9c155ea5a2f411f26",
+            "seed": 71,
+            "text": "def gate_log(xs):\n    if not xs:\n        return []\n    result = []\n    seen = []\n    for x in xs:\n        if x in seen:\n            result.append(-1)\n        else:\n            result.append(x)\n            seen.append(x)\n    return result\n\ndef interval_counts(xs):\n    if not xs:\n        return []\n    intervals = []\n    marks = [x for x in xs if x == 0]\n    intervals_count = {}\n    current_interval = 0\n    for x in xs:\n        if x != 0:\n            intervals_count[current_interval] = intervals_count.get(current_interval, 0) + 1\n        else:\n            current_interval += 1\n    # Add all intervals including zeros\n    result = []\n    for i in range(current_interval + 1):\n        result.append(intervals_count.get(i, 0))\n    return result\n\ndef part_1(xs):\n    return gate_log(xs)\n\ndef part_2(xs):\n    return interval_counts(xs)\n"
+          },
+          "seed": 71,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 6,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "exercise/1",
+          "elapsed_ns": 28572240,
+          "inputs": "1f37b056fd99b4853577e68528ba7f264dbab26220068c0abb38fa9652a2639b",
+          "result": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "exercise/1",
+          "elapsed_ns": 31121503,
+          "inputs": "5061776e1a7802372ac75bd2b0089eca174982a48db2d6810b199088b7d9a019",
+          "result": {
+            "checked": 8,
+            "errors": [
+              "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+              ],
+              [
+                2,
+                "gate_log args=[[1, 2, 0, 1, 2, 3, 0]] expected=[1, 2, 0, -1, -1, 3, 0] actual=[1, 2, 0, -1, -1, 3, -1]"
+              ],
+              [
+                3,
+                "gate_log args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 8, 0, 0, -1, 4, 5, 8] actual=[0, 8, -1, -1, -1, 4, 5, -1]"
+              ],
+              [
+                4,
+                "gate_log args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[20, 3, -1, 0, -1, 3, -1, 0, 4, 20, -1, 6, 20] actual=[20, 3, -1, 0, -1, -1, -1, -1, 4, -1, -1, 6, -1]"
+              ],
+              [
+                5,
+                "interval_counts args=[[6, 6, 2, 6, 7, 2, 6]] expected=[5] actual=[7]"
+              ],
+              [
+                6,
+                "interval_counts args=[[1, 2, 0, 1, 2, 3, 0]] expected=[2, 1] actual=[2, 3, 0]"
+              ],
+              [
+                7,
+                "interval_counts args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 1, 0, 3] actual=[0, 1, 0, 4]"
+              ],
+              [
+                8,
+                "interval_counts args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[2, 1, 4] actual=[3, 3, 5]"
+              ]
+            ],
+            "layout": {
+              "gate_log": {
+                "end": 12,
+                "start": 1,
+                "uses": []
+              },
+              "interval_counts": {
+                "end": 30,
+                "start": 14,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 16,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "count": 822,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 14260162374,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "start": "def gate_log(xs):\n",
+            "text": "Return ONLY the full replacement function def gate_log(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+          },
+          "node": "retry",
+          "number": 2,
+          "operation": "generate",
+          "response": {
+            "input": 822,
+            "limit": false,
+            "output": 77,
+            "prompt": "bb50ba7253af75030d139015b77353566d10d53aeef8f88317b437d00fa8bd79",
+            "seed": 72,
+            "text": "    if not xs:\n        return []\n    \n    result = []\n    seen = set()\n    \n    for x in xs:\n        if x == 0:\n            result.append(0)\n            seen.add(x)\n        else:\n            if x in seen:\n                result.append(-1)\n            else:\n                result.append(x)\n                seen.add(x)\n    \n    return result\n"
+          },
+          "seed": 72,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 21,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "exercise/1",
+          "elapsed_ns": 28655618,
+          "inputs": "f28df8279c248bd762ad204dda0a11b0ec9f3bca94306bd02f2fbdd16c5cf92a",
+          "result": {
+            "checked": 8,
+            "errors": [
+              "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+              ],
+              [
+                3,
+                "gate_log args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 8, 0, 0, -1, 4, 5, 8] actual=[0, 8, 0, 0, -1, 4, 5, -1]"
+              ],
+              [
+                4,
+                "gate_log args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[20, 3, -1, 0, -1, 3, -1, 0, 4, 20, -1, 6, 20] actual=[20, 3, -1, 0, -1, -1, -1, 0, 4, -1, -1, 6, -1]"
+              ],
+              [
+                5,
+                "interval_counts args=[[6, 6, 2, 6, 7, 2, 6]] expected=[5] actual=[7]"
+              ],
+              [
+                6,
+                "interval_counts args=[[1, 2, 0, 1, 2, 3, 0]] expected=[2, 1] actual=[2, 3, 0]"
+              ],
+              [
+                7,
+                "interval_counts args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 1, 0, 3] actual=[0, 1, 0, 4]"
+              ],
+              [
+                8,
+                "interval_counts args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[2, 1, 4] actual=[3, 3, 5]"
+              ]
+            ],
+            "layout": {
+              "gate_log": {
+                "end": 19,
+                "start": 1,
+                "uses": []
+              },
+              "interval_counts": {
+                "end": 37,
+                "start": 21,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 26,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 6,
+          "count": 822,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 13914244938,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "start": "def gate_log(xs):\n",
+            "text": "Return ONLY the full replacement function def gate_log(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+          },
+          "node": "retry",
+          "number": 3,
+          "operation": "generate",
+          "response": {
+            "input": 822,
+            "limit": false,
+            "output": 74,
+            "prompt": "bb50ba7253af75030d139015b77353566d10d53aeef8f88317b437d00fa8bd79",
+            "seed": 73,
+            "text": "    if not xs:\n        return []\n    result = []\n    seen = set()\n    for x in xs:\n        if x == 0:\n            result.append(0)\n            seen.add(x)\n        else:\n            if x in seen:\n                result.append(-1)\n            else:\n                result.append(x)\n                seen.add(x)\n    return result\n"
+          },
+          "seed": 73,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 31,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 7,
+          "device": "exercise/1",
+          "elapsed_ns": 31262698,
+          "inputs": "adf548b9f5c96489b996cbbc73731306f483b069ae53ae6e34226be69005ca36",
+          "result": {
+            "checked": 8,
+            "errors": [
+              "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+              ],
+              [
+                3,
+                "gate_log args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 8, 0, 0, -1, 4, 5, 8] actual=[0, 8, 0, 0, -1, 4, 5, -1]"
+              ],
+              [
+                4,
+                "gate_log args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[20, 3, -1, 0, -1, 3, -1, 0, 4, 20, -1, 6, 20] actual=[20, 3, -1, 0, -1, -1, -1, 0, 4, -1, -1, 6, -1]"
+              ],
+              [
+                5,
+                "interval_counts args=[[6, 6, 2, 6, 7, 2, 6]] expected=[5] actual=[7]"
+              ],
+              [
+                6,
+                "interval_counts args=[[1, 2, 0, 1, 2, 3, 0]] expected=[2, 1] actual=[2, 3, 0]"
+              ],
+              [
+                7,
+                "interval_counts args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 1, 0, 3] actual=[0, 1, 0, 4]"
+              ],
+              [
+                8,
+                "interval_counts args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[2, 1, 4] actual=[3, 3, 5]"
+              ]
+            ],
+            "layout": {
+              "gate_log": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "interval_counts": {
+                "end": 34,
+                "start": 18,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 36,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 8,
+          "count": 929,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 15993746153,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "start": "def gate_log(xs):\n",
+            "text": "Return ONLY the full replacement function def gate_log(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}\nBoth the previous version and its proposed replacement failed this public example. Rederive the general rule. If a matching installed function supplies part of it, call it and implement only the remaining work. One matching input is not proof. Do not hard-code. Public data:\n{\"failed_twice\":1,\"installed_matches\":[],\"public\":{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},\"target\":\"gate_log\"}\nOnly the function body remains to be completed. No other definitions."
+          },
+          "node": "retry",
+          "number": 4,
+          "operation": "generate",
+          "response": {
+            "input": 929,
+            "limit": false,
+            "output": 74,
+            "prompt": "cf6f7ae622f427fa6f1e07f11fca7a3009985dfe10010169f8f04f4bfc9b01d2",
+            "seed": 74,
+            "text": "    if not xs:\n        return []\n    result = []\n    seen = set()\n    for x in xs:\n        if x == 0:\n            result.append(0)\n            seen.add(x)\n        else:\n            if x in seen:\n                result.append(-1)\n            else:\n                result.append(x)\n                seen.add(x)\n    return result\n"
+          },
+          "seed": 74,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 41,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 9,
+          "device": "exercise/1",
+          "elapsed_ns": 29748051,
+          "inputs": "adf548b9f5c96489b996cbbc73731306f483b069ae53ae6e34226be69005ca36",
+          "result": {
+            "checked": 8,
+            "errors": [
+              "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+              ],
+              [
+                3,
+                "gate_log args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 8, 0, 0, -1, 4, 5, 8] actual=[0, 8, 0, 0, -1, 4, 5, -1]"
+              ],
+              [
+                4,
+                "gate_log args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[20, 3, -1, 0, -1, 3, -1, 0, 4, 20, -1, 6, 20] actual=[20, 3, -1, 0, -1, -1, -1, 0, 4, -1, -1, 6, -1]"
+              ],
+              [
+                5,
+                "interval_counts args=[[6, 6, 2, 6, 7, 2, 6]] expected=[5] actual=[7]"
+              ],
+              [
+                6,
+                "interval_counts args=[[1, 2, 0, 1, 2, 3, 0]] expected=[2, 1] actual=[2, 3, 0]"
+              ],
+              [
+                7,
+                "interval_counts args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 1, 0, 3] actual=[0, 1, 0, 4]"
+              ],
+              [
+                8,
+                "interval_counts args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[2, 1, 4] actual=[3, 3, 5]"
+              ]
+            ],
+            "layout": {
+              "gate_log": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "interval_counts": {
+                "end": 34,
+                "start": 18,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 46,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 10,
+          "count": 837,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 27601637851,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}"
+          },
+          "node": "retry",
+          "number": 5,
+          "operation": "generate",
+          "response": {
+            "input": 837,
+            "limit": false,
+            "output": 280,
+            "prompt": "a22d8b67755b5affb74185017e3e8710dbdb4cb503ff84a9c155ea5a2f411f26",
+            "seed": 75,
+            "text": "def gate_log(xs):\n    if not xs:\n        return []\n    result = []\n    seen = []\n    for x in xs:\n        if x in seen:\n            result.append(-1)\n        else:\n            result.append(x)\n            seen.append(x)\n    return result\n\ndef interval_counts(xs):\n    if not xs:\n        return []\n    intervals = []\n    marks = [i for i, x in enumerate(xs) if x == 0]\n    start = 0\n    for mark in marks:\n        if start < mark:\n            intervals.append(mark - start)\n        start = mark + 1\n    if start < len(xs):\n        intervals.append(len(xs) - start)\n    counts = [0] * (len(intervals) + 1)\n    for i, x in enumerate(xs):\n        if x == 0:\n            continue\n        interval_idx = 0\n        for j, mark in enumerate(marks):\n            if i < mark:\n                interval_idx = j\n            elif i >= mark and i < marks[j+1] if j+1 < len(marks) else len(marks):\n                interval_idx = j + 1\n        counts[interval_idx] += 1\n    return counts\n\ndef part_1(xs):\n    return gate_log(xs)\n\ndef part_2(xs):\n    return interval_counts(xs)\n"
+          },
+          "seed": 75,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 51,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 11,
+          "device": "exercise/1",
+          "elapsed_ns": 31572709,
+          "inputs": "674e7d7f7ff0cb2e20db1ae531ae4a68dad6c34037c5185d581aac1525746087",
+          "result": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 56,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 12,
+          "device": "independent/1",
+          "elapsed_ns": 28014457,
+          "inputs": "adf548b9f5c96489b996cbbc73731306f483b069ae53ae6e34226be69005ca36",
+          "result": {
+            "checked": 1,
+            "errors": [
+              "implementation rejected"
+            ],
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 63,
+        "to": "QA"
+      }
+    ],
+    "material": "ed3b4ee8d27b0f446838cc48821f22788d39b420d0711a5845b67f907869a6a1",
+    "preserved": {
+      "costs": {
+        "calls": 3,
+        "input_tokens": 2484,
+        "output_tokens": 1333,
+        "tools": 4
+      },
+      "product": "b3f55b2de46b1a6d3532b2a83160fbbc2ffe596fced4625ddb4de7f5b850240f",
+      "steps": [
+        {
+          "observed": 8,
+          "passed": [
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "route": "direct",
+          "selected": 1
+        },
+        {
+          "observed": 8,
+          "passed": [
+            1,
+            2,
+            3,
+            4,
+            6,
+            7
+          ],
+          "route": "isolateunit",
+          "selected": 2
+        },
+        {
+          "observed": 8,
+          "passed": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "route": "isolateunit",
+          "selected": 3
+        }
+      ],
+      "workflow": [
+        "candidate",
+        "screen",
+        "source",
+        "source",
+        "retention",
+        "scope",
+        "candidate",
+        "screen",
+        "source",
+        "retention",
+        "effect",
+        "composition",
+        "scope",
+        "candidate",
+        "screen",
+        "source",
+        "retention",
+        "effect",
+        "stop"
+      ]
+    },
+    "stats": {
+      "calls": 5,
+      "inference_ns": 93914314668,
+      "input_tokens": 4247,
+      "intervention": 0,
+      "output_tokens": 712,
+      "plan_calls": 0,
+      "plan_ok": false,
+      "reason": "unresolved at work limit",
+      "recoveries": 0,
+      "rejected": 0,
+      "repairs": 5,
+      "reused": 3,
+      "status": "Blocked",
+      "test_ns": 208947276,
+      "tools": 7
+    },
+    "steps": [
+      {
+        "calls": 1,
+        "draft": 1,
+        "layout": false,
+        "passed": [],
+        "plan": {
+          "route": "direct",
+          "target": "all"
+        },
+        "product": "f4304dda1039ca095e3ea14d0360f6cfa581e02a28eadd5e9ab7667134a75f08",
+        "repeat": false,
+        "selected": 1
+      },
+      {
+        "calls": 1,
+        "draft": 2,
+        "layout": true,
+        "passed": [],
+        "plan": {
+          "route": "trim",
+          "target": "all"
+        },
+        "product": "eb2b21c5fc53dd394de3442da6a6e77f35465031569ee524e14d0cd1b6db1796",
+        "repeat": false,
+        "selected": 2
+      },
+      {
+        "calls": 2,
+        "draft": 3,
+        "layout": true,
+        "passed": [
+          2
+        ],
+        "plan": {
+          "route": "isolateunit",
+          "target": "gate_log"
+        },
+        "product": "9890c5b3ebf618ac3876c4bc09d78136715b4106e59140ef1bbd5ff8221bd8d3",
+        "repeat": false,
+        "selected": 3
+      },
+      {
+        "calls": 3,
+        "draft": 4,
+        "layout": true,
+        "passed": [
+          2
+        ],
+        "plan": {
+          "route": "isolateunit",
+          "target": "gate_log"
+        },
+        "product": "84cd4b1491eca1369d4150015a7a77f3920a1938fe045a741d1b422739529e7a",
+        "repeat": false,
+        "selected": 4
+      },
+      {
+        "calls": 4,
+        "draft": 5,
+        "layout": true,
+        "passed": [
+          2
+        ],
+        "plan": {
+          "route": "isolateunit",
+          "target": "gate_log"
+        },
+        "product": "84cd4b1491eca1369d4150015a7a77f3920a1938fe045a741d1b422739529e7a",
+        "repeat": true,
+        "selected": 5
+      },
+      {
+        "calls": 5,
+        "draft": 6,
+        "layout": false,
+        "passed": [],
+        "plan": {
+          "route": "isolateunit",
+          "target": "all"
+        },
+        "product": "967bf773246e5a4e36b5474d3a2bdae9de3c207057260787247ef4005af5cf91",
+        "repeat": false,
+        "selected": 5
+      }
+    ],
+    "wall_ns": 99996480252
+  },
+  "baseallocateb": {
+    "actions": [
+      {
+        "result": "4a91da7c70a3eec0efccf4ec345118b074389be95284b94486b749b2f17661e6",
+        "source": "05774981eabb4a3e37ac606ce8334c4eb5798b2f717737a6d24fa817a86ad14d"
+      },
+      {
+        "failed_twice": 1,
+        "installed_matches": [],
+        "public": {
+          "args": [
+            [
+              6,
+              6,
+              2,
+              6,
+              7,
+              2,
+              6
+            ]
+          ],
+          "expected": [
+            6,
+            -1,
+            2,
+            -1,
+            7,
+            2,
+            6
+          ]
+        },
+        "target": "gate_log"
+      }
+    ],
+    "events": [
+      {
+        "channel": "observation",
+        "details": {
+          "call": 1,
+          "count": 837,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 24882911550,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}"
+          },
+          "node": "draft",
+          "number": 1,
+          "operation": "generate",
+          "response": {
+            "input": 837,
+            "limit": false,
+            "output": 233,
+            "prompt": "a22d8b67755b5affb74185017e3e8710dbdb4cb503ff84a9c155ea5a2f411f26",
+            "seed": 83,
+            "text": "def gate_log(xs):\n    if not xs:\n        return []\n    result = []\n    seen = []\n    for x in xs:\n        if x in seen:\n            result.append(-1)\n        else:\n            result.append(x)\n            seen.append(x)\n    return result\n\ndef interval_counts(xs):\n    if not xs:\n        return []\n    intervals = []\n    marks = [x for x in xs if x == 0]\n    intervals_count = {}\n    current_interval = 0\n    for x in xs:\n        if x != 0:\n            intervals_count[current_interval] = intervals_count.get(current_interval, 0) + 1\n        else:\n            current_interval += 1\n    if not marks:\n        return [sum(intervals_count.values())]\n    result = []\n    for i in range(len(marks) + 1):\n        count = intervals_count.get(i, 0)\n        result.append(count)\n    return result\n\ndef part_1(xs):\n    return gate_log(xs)\n\ndef part_2(xs):\n    return interval_counts(xs)\n\ndef part_3(xs):\n    return part_1(xs)\n"
+          },
+          "seed": 83,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 6,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 2,
+          "device": "exercise/1",
+          "elapsed_ns": 32396402,
+          "inputs": "81e883803e894a6fa39c83a90a1d54fee22495d5f9074f35bda68265128ddd07",
+          "result": {
+            "checked": 0,
+            "errors": [
+              "ValueError unused helper"
+            ],
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 11,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 3,
+          "device": "exercise/1",
+          "elapsed_ns": 33148165,
+          "inputs": "a120daec79432c19dedbd4092325f08b868d5e2d38cbd7226a04f7709c0c5b7d",
+          "result": {
+            "checked": 8,
+            "errors": [
+              "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+              ],
+              [
+                2,
+                "gate_log args=[[1, 2, 0, 1, 2, 3, 0]] expected=[1, 2, 0, -1, -1, 3, 0] actual=[1, 2, 0, -1, -1, 3, -1]"
+              ],
+              [
+                3,
+                "gate_log args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 8, 0, 0, -1, 4, 5, 8] actual=[0, 8, -1, -1, -1, 4, 5, -1]"
+              ],
+              [
+                4,
+                "gate_log args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[20, 3, -1, 0, -1, 3, -1, 0, 4, 20, -1, 6, 20] actual=[20, 3, -1, 0, -1, -1, -1, -1, 4, -1, -1, 6, -1]"
+              ],
+              [
+                5,
+                "interval_counts args=[[6, 6, 2, 6, 7, 2, 6]] expected=[5] actual=[7]"
+              ],
+              [
+                6,
+                "interval_counts args=[[1, 2, 0, 1, 2, 3, 0]] expected=[2, 1] actual=[2, 3, 0]"
+              ],
+              [
+                7,
+                "interval_counts args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 1, 0, 3] actual=[0, 1, 0, 4]"
+              ],
+              [
+                8,
+                "interval_counts args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[2, 1, 4] actual=[3, 3, 5]"
+              ]
+            ],
+            "layout": {
+              "gate_log": {
+                "end": 12,
+                "start": 1,
+                "uses": []
+              },
+              "interval_counts": {
+                "end": 32,
+                "start": 14,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 16,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 4,
+          "count": 822,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 14957640828,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "start": "def gate_log(xs):\n",
+            "text": "Return ONLY the full replacement function def gate_log(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+          },
+          "node": "retry",
+          "number": 2,
+          "operation": "generate",
+          "response": {
+            "input": 822,
+            "limit": false,
+            "output": 74,
+            "prompt": "bb50ba7253af75030d139015b77353566d10d53aeef8f88317b437d00fa8bd79",
+            "seed": 84,
+            "text": "    if not xs:\n        return []\n    result = []\n    seen = set()\n    for x in xs:\n        if x == 0:\n            result.append(0)\n            seen.add(x)\n        else:\n            if x in seen:\n                result.append(-1)\n            else:\n                result.append(x)\n                seen.add(x)\n    return result\n"
+          },
+          "seed": 84,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 21,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 5,
+          "device": "exercise/1",
+          "elapsed_ns": 31738521,
+          "inputs": "6586f20a84b5aac35c36f5f114ed68adeded9a4ad295bb13073a5b4721b3def2",
+          "result": {
+            "checked": 8,
+            "errors": [
+              "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+              ],
+              [
+                3,
+                "gate_log args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 8, 0, 0, -1, 4, 5, 8] actual=[0, 8, 0, 0, -1, 4, 5, -1]"
+              ],
+              [
+                4,
+                "gate_log args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[20, 3, -1, 0, -1, 3, -1, 0, 4, 20, -1, 6, 20] actual=[20, 3, -1, 0, -1, -1, -1, 0, 4, -1, -1, 6, -1]"
+              ],
+              [
+                5,
+                "interval_counts args=[[6, 6, 2, 6, 7, 2, 6]] expected=[5] actual=[7]"
+              ],
+              [
+                6,
+                "interval_counts args=[[1, 2, 0, 1, 2, 3, 0]] expected=[2, 1] actual=[2, 3, 0]"
+              ],
+              [
+                7,
+                "interval_counts args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 1, 0, 3] actual=[0, 1, 0, 4]"
+              ],
+              [
+                8,
+                "interval_counts args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[2, 1, 4] actual=[3, 3, 5]"
+              ]
+            ],
+            "layout": {
+              "gate_log": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "interval_counts": {
+                "end": 36,
+                "start": 18,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 26,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 6,
+          "count": 822,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 14860523836,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "start": "def gate_log(xs):\n",
+            "text": "Return ONLY the full replacement function def gate_log(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+          },
+          "node": "retry",
+          "number": 3,
+          "operation": "generate",
+          "response": {
+            "input": 822,
+            "limit": false,
+            "output": 74,
+            "prompt": "bb50ba7253af75030d139015b77353566d10d53aeef8f88317b437d00fa8bd79",
+            "seed": 85,
+            "text": "    if not xs:\n        return []\n    result = []\n    seen = set()\n    for x in xs:\n        if x == 0:\n            result.append(0)\n            seen.add(x)\n        else:\n            if x in seen:\n                result.append(-1)\n            else:\n                result.append(x)\n                seen.add(x)\n    return result\n"
+          },
+          "seed": 85,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 31,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 7,
+          "device": "exercise/1",
+          "elapsed_ns": 34544042,
+          "inputs": "6586f20a84b5aac35c36f5f114ed68adeded9a4ad295bb13073a5b4721b3def2",
+          "result": {
+            "checked": 8,
+            "errors": [
+              "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+              ],
+              [
+                3,
+                "gate_log args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 8, 0, 0, -1, 4, 5, 8] actual=[0, 8, 0, 0, -1, 4, 5, -1]"
+              ],
+              [
+                4,
+                "gate_log args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[20, 3, -1, 0, -1, 3, -1, 0, 4, 20, -1, 6, 20] actual=[20, 3, -1, 0, -1, -1, -1, 0, 4, -1, -1, 6, -1]"
+              ],
+              [
+                5,
+                "interval_counts args=[[6, 6, 2, 6, 7, 2, 6]] expected=[5] actual=[7]"
+              ],
+              [
+                6,
+                "interval_counts args=[[1, 2, 0, 1, 2, 3, 0]] expected=[2, 1] actual=[2, 3, 0]"
+              ],
+              [
+                7,
+                "interval_counts args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 1, 0, 3] actual=[0, 1, 0, 4]"
+              ],
+              [
+                8,
+                "interval_counts args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[2, 1, 4] actual=[3, 3, 5]"
+              ]
+            ],
+            "layout": {
+              "gate_log": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "interval_counts": {
+                "end": 36,
+                "start": 18,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 36,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 8,
+          "count": 929,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 16701332314,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "start": "def gate_log(xs):\n",
+            "text": "Return ONLY the full replacement function def gate_log(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}\nBoth the previous version and its proposed replacement failed this public example. Rederive the general rule. If a matching installed function supplies part of it, call it and implement only the remaining work. One matching input is not proof. Do not hard-code. Public data:\n{\"failed_twice\":1,\"installed_matches\":[],\"public\":{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},\"target\":\"gate_log\"}\nOnly the function body remains to be completed. No other definitions."
+          },
+          "node": "retry",
+          "number": 4,
+          "operation": "generate",
+          "response": {
+            "input": 929,
+            "limit": false,
+            "output": 74,
+            "prompt": "cf6f7ae622f427fa6f1e07f11fca7a3009985dfe10010169f8f04f4bfc9b01d2",
+            "seed": 86,
+            "text": "    if not xs:\n        return []\n    result = []\n    seen = set()\n    for x in xs:\n        if x == 0:\n            result.append(0)\n            seen.add(x)\n        else:\n            if x in seen:\n                result.append(-1)\n            else:\n                result.append(x)\n                seen.add(x)\n    return result\n"
+          },
+          "seed": 86,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 41,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 9,
+          "device": "exercise/1",
+          "elapsed_ns": 29536400,
+          "inputs": "6586f20a84b5aac35c36f5f114ed68adeded9a4ad295bb13073a5b4721b3def2",
+          "result": {
+            "checked": 8,
+            "errors": [
+              "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gate_log args=[[6, 6, 2, 6, 7, 2, 6]] expected=[6, -1, 2, -1, 7, 2, 6] actual=[6, -1, 2, -1, 7, -1, -1]"
+              ],
+              [
+                3,
+                "gate_log args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 8, 0, 0, -1, 4, 5, 8] actual=[0, 8, 0, 0, -1, 4, 5, -1]"
+              ],
+              [
+                4,
+                "gate_log args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[20, 3, -1, 0, -1, 3, -1, 0, 4, 20, -1, 6, 20] actual=[20, 3, -1, 0, -1, -1, -1, 0, 4, -1, -1, 6, -1]"
+              ],
+              [
+                5,
+                "interval_counts args=[[6, 6, 2, 6, 7, 2, 6]] expected=[5] actual=[7]"
+              ],
+              [
+                6,
+                "interval_counts args=[[1, 2, 0, 1, 2, 3, 0]] expected=[2, 1] actual=[2, 3, 0]"
+              ],
+              [
+                7,
+                "interval_counts args=[[0, 8, 0, 0, 8, 4, 5, 8]] expected=[0, 1, 0, 3] actual=[0, 1, 0, 4]"
+              ],
+              [
+                8,
+                "interval_counts args=[[20, 3, 20, 0, 20, 3, 3, 0, 4, 20, 4, 6, 20]] expected=[2, 1, 4] actual=[3, 3, 5]"
+              ]
+            ],
+            "layout": {
+              "gate_log": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              },
+              "interval_counts": {
+                "end": 36,
+                "start": 18,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 46,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 10,
+          "count": 837,
+          "device": "qwen3-4b-instruct-2507-q4_0-8k",
+          "elapsed_ns": 42417504941,
+          "maximum": 1600,
+          "message": {
+            "format": "python",
+            "text": "Write only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gate_log\",\"purpose\":\"Return one integer per log entry. Keep the tag number for each pass, use -1 for each duplicate reading and keep every reporting mark as 0.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[6,-1,2,-1,7,2,6]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[1,2,0,-1,-1,3,0]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,8,0,0,-1,4,5,8]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[20,3,-1,0,-1,3,-1,0,4,20,-1,6,20]}]},{\"name\":\"interval_counts\",\"purpose\":\"Return one integer per reporting interval giving the number of passes in it, including counts of zero.\",\"tests\":[{\"args\":[[6,6,2,6,7,2,6]],\"expected\":[5]},{\"args\":[[1,2,0,1,2,3,0]],\"expected\":[2,1]},{\"args\":[[0,8,0,0,8,4,5,8]],\"expected\":[0,1,0,3]},{\"args\":[[20,3,20,0,20,3,3,0,4,20,4,6,20]],\"expected\":[2,1,4]}]}],\"files\":{\"gate.md\":\"A tag reading counts as a pass unless the same tag appears in either of the two immediately preceding tag readings. In that case it is a duplicate. At the start use whatever earlier readings are available in the log. Duplicate readings still count as readings for this rule. Reporting marks have no effect on it.\",\"shift.md\":\"Each reporting mark closes one interval, even if there were no readings in it. The first interval begins at the start of the log. After the last mark, include a partial interval if it contains any readings, even if all are duplicates. A nonempty log with no marks is one partial interval.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"At our recycling center, tagged bins travel around a sorting loop. The gate can read a bin several times in one pass. We need a corrected log and counts for the shift supervisor. Both functions take xs, a list of 0 to 20 integers in time order. Each entry is either a bin tag from 1 through 20 or a reporting mark (0). Return lists of integers in time order. An empty log gives two empty lists.\"}"
+          },
+          "node": "retry",
+          "number": 5,
+          "operation": "generate",
+          "response": {
+            "input": 837,
+            "limit": false,
+            "output": 483,
+            "prompt": "a22d8b67755b5affb74185017e3e8710dbdb4cb503ff84a9c155ea5a2f411f26",
+            "seed": 87,
+            "text": "def gate_log(xs):\n    if not xs:\n        return []\n    result = []\n    seen = set()\n    for x in xs:\n        if x in seen:\n            result.append(-1)\n        else:\n            result.append(x)\n            seen.add(x)\n    return result\n\ndef interval_counts(xs):\n    if not xs:\n        return []\n    intervals = []\n    marks = [i for i, x in enumerate(xs) if x == 0]\n    intervals = []\n    start = 0\n    for mark in marks:\n        if start < mark:\n            intervals.append(mark - start)\n        start = mark + 1\n    if start < len(xs):\n        intervals.append(len(xs) - start)\n    counts = [0] * (len(intervals) + 1)\n    for i, x in enumerate(xs):\n        if x == 0:\n            continue\n        interval_idx = 0\n        for j, mark in enumerate(marks):\n            if i < mark:\n                interval_idx = j\n            elif i >= mark:\n                break\n        counts[interval_idx] += 1\n    return [c for c in counts if c > 0]\n\ndef gate_log(xs):\n    if not xs:\n        return []\n    result = []\n    seen = set()\n    for x in xs:\n        if x in seen:\n            result.append(-1)\n        else:\n            result.append(x)\n            seen.add(x)\n    return result\n\ndef interval_counts(xs):\n    if not xs:\n        return []\n    marks = [i for i, x in enumerate(xs) if x == 0]\n    intervals = []\n    start = 0\n    for mark in marks:\n        if start < mark:\n            intervals.append(mark - start)\n        start = mark + 1\n    if start < len(xs):\n        intervals.append(len(xs) - start)\n    counts = [0] * (len(intervals) + 1)\n    for i, x in enumerate(xs):\n        if x == 0:\n            continue\n        interval_idx = 0\n        for j, mark in enumerate(marks):\n            if i < mark:\n                interval_idx = j\n            elif i >= mark:\n                break\n        counts[interval_idx] += 1\n    return [c for c in counts if c > 0]\n"
+          },
+          "seed": 87,
+          "state": "ok"
+        },
+        "event": "Inference",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 51,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 11,
+          "device": "exercise/1",
+          "elapsed_ns": 32024543,
+          "inputs": "9c4755a733917185ced5c7788da2c3f735e199a5fc9015536413c42363c78f7a",
+          "result": {
+            "checked": 0,
+            "errors": [
+              "ValueError function set mismatch"
+            ],
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 56,
+        "to": "L1"
+      },
+      {
+        "channel": "observation",
+        "details": {
+          "call": 12,
+          "device": "independent/1",
+          "elapsed_ns": 29373368,
+          "inputs": "6586f20a84b5aac35c36f5f114ed68adeded9a4ad295bb13073a5b4721b3def2",
+          "result": {
+            "checked": 1,
+            "errors": [
+              "implementation rejected"
+            ],
+            "verdict": "Fail"
+          }
+        },
+        "event": "Tool",
+        "run": "job",
+        "sender": "XRI",
+        "seq": 63,
+        "to": "QA"
+      }
+    ],
+    "material": "eeba9f847af975712eaddf28dbe72476ce32dced9b3d83b81a0b14f240803c38",
+    "preserved": {
+      "costs": {
+        "calls": 2,
+        "input_tokens": 1661,
+        "output_tokens": 887,
+        "tools": 3
+      },
+      "product": "2731e4da7ade04721b38a61a80c2ebfb0c2e35537f93642c6497bbb198b1278a",
+      "steps": [
+        {
+          "observed": 8,
+          "passed": [
+            1,
+            2,
+            3,
+            4,
+            6,
+            8
+          ],
+          "route": "direct",
+          "selected": 1
+        },
+        {
+          "observed": 8,
+          "passed": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "route": "isolateunit",
+          "selected": 2
+        }
+      ],
+      "workflow": [
+        "candidate",
+        "screen",
+        "source",
+        "source",
+        "retention",
+        "scope",
+        "candidate",
+        "screen",
+        "source",
+        "retention",
+        "effect",
+        "stop"
+      ]
+    },
+    "stats": {
+      "calls": 5,
+      "inference_ns": 113819913469,
+      "input_tokens": 4247,
+      "intervention": 0,
+      "output_tokens": 938,
+      "plan_calls": 0,
+      "plan_ok": false,
+      "reason": "unresolved at work limit",
+      "recoveries": 0,
+      "rejected": 0,
+      "repairs": 5,
+      "reused": 3,
+      "status": "Blocked",
+      "test_ns": 222761441,
+      "tools": 7
+    },
+    "steps": [
+      {
+        "calls": 1,
+        "draft": 1,
+        "layout": false,
+        "passed": [],
+        "plan": {
+          "route": "direct",
+          "target": "all"
+        },
+        "product": "05774981eabb4a3e37ac606ce8334c4eb5798b2f717737a6d24fa817a86ad14d",
+        "repeat": false,
+        "selected": 1
+      },
+      {
+        "calls": 1,
+        "draft": 2,
+        "layout": true,
+        "passed": [],
+        "plan": {
+          "route": "trim",
+          "target": "all"
+        },
+        "product": "4a91da7c70a3eec0efccf4ec345118b074389be95284b94486b749b2f17661e6",
+        "repeat": false,
+        "selected": 2
+      },
+      {
+        "calls": 2,
+        "draft": 3,
+        "layout": true,
+        "passed": [
+          2
+        ],
+        "plan": {
+          "route": "isolateunit",
+          "target": "gate_log"
+        },
+        "product": "bdf11209e6e678c72006dfe9b80ae69427a1e9f6b5f13dca85c1723e33170d15",
+        "repeat": false,
+        "selected": 3
+      },
+      {
+        "calls": 3,
+        "draft": 4,
+        "layout": true,
+        "passed": [
+          2
+        ],
+        "plan": {
+          "route": "isolateunit",
+          "target": "gate_log"
+        },
+        "product": "bdf11209e6e678c72006dfe9b80ae69427a1e9f6b5f13dca85c1723e33170d15",
+        "repeat": true,
+        "selected": 4
+      },
+      {
+        "calls": 4,
+        "draft": 5,
+        "layout": true,
+        "passed": [
+          2
+        ],
+        "plan": {
+          "route": "isolateunit",
+          "target": "gate_log"
+        },
+        "product": "bdf11209e6e678c72006dfe9b80ae69427a1e9f6b5f13dca85c1723e33170d15",
+        "repeat": true,
+        "selected": 5
+      },
+      {
+        "calls": 5,
+        "draft": 6,
+        "layout": false,
+        "passed": [],
+        "plan": {
+          "route": "isolateunit",
+          "target": "all"
+        },
+        "product": "81e724a076d45a1ff788ac0c2007f1cd227060c76b61c4d1258a9130b1158a35",
+        "repeat": false,
+        "selected": 5
+      }
+    ],
+    "wall_ns": 119302009162
+  }
+}
