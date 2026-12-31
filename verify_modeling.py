@@ -615,15 +615,18 @@ def check(era, private=None):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e226":
             withdrawal = destination/"withdraw.json"
+            contrast = destination/"comparison.json"
             scripts = dict(capacity=["study_components224.py",destination],
                            displacement=["study_displacement226.py",destination],
                            switch=["study_switch226.py",destination],
                            parts=["study_parts224.py",destination],
                            withdraw=["cross_slot225.py","check",era,withdrawal],
+                           comparison=["cross_comparison226.py","check",contrast],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["switch-score"] = ["study_switch226.py",destination,*exams]
                 scripts["withdraw-score"] = ["cross_slot225.py","assess",era,withdrawal,*exams]
+                scripts["comparison-score"] = ["cross_comparison226.py","assess",contrast,*exams]
                 scripts["parts-score"] = ["study_parts224.py",destination,*exams]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]

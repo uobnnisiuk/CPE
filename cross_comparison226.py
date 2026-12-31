@@ -83,7 +83,8 @@ if __name__=="__main__":
     else:
         require(action in ("check","assess"),"action")
         rows = decode(read(path))
-        require(set(rows)==set(modes) and all(rows.values()),"coverage")
+        require(set(rows)==set(modes) and all(type(r.get("call")) is dict
+                for r in rows.values()),"coverage")
         for mode in modes:
             comparison(mode,path,rows[mode])
         sys.stdout.buffer.write(encode(assess(rows,Path(more[0])) if action=="assess" else rows))
