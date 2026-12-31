@@ -744,12 +744,14 @@ def check(era, private=None):
         if era=="e241":
             study = destination/"observation.json"
             scripts = dict(production=["study_production241.py",destination],
+                           scope=["study_scope241.py"],
                            observation=["cross_observation241.py","check",study],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["production-score"] = ["study_production241.py",destination,*exams]
                 scripts["observation-score"] = ["cross_observation241.py","assess",study,private]
+                scripts["scope-score"] = ["study_scope241.py",*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e239":
             scripts = dict(production=["study_production238.py",destination],
