@@ -1,0 +1,68 @@
+{
+  "baseallocateb": {
+    "active": 2,
+    "call": {
+      "arm": "baseunitb",
+      "product": "def preview_mm(xs):\n    current = 0\n    preview = []\n    redo_stack = []\n    \n    for cmd in xs:\n        if cmd > 0:\n            current += cmd\n        elif cmd == 0:\n            if current > 0:\n                current -= cmd\n            else:\n                current = 0\n        elif cmd == -1:\n            if redo_stack:\n                # Restore the most recently undone bead\n                last_redo = redo_stack.pop()\n                current += last_redo\n            else:\n                # Nothing to restore\n                pass\n        elif cmd == -2:\n            preview.append(current)\n            current = 0\n        else:\n            # cmd is not handled, just skip\n            pass\n    \n    if xs and xs[-1] == -2:\n        preview.append(current)\n    \n    return preview\n\ndef cut_mm(xs):\n    if not xs:\n        return []\n    \n    current_row = []\n    redo_stack = []\n    finished_rows = []\n    \n    for cmd in xs:\n        if cmd == -2:\n            # Finish the current row if it has any beads\n            if current_row:\n                finished_rows.append(sum(current_row))\n            # Start a fresh empty row\n            current_row = []\n        elif cmd > 0:\n            # Add a new bead of specified width\n            current_row.append(cmd)\n            redo_stack = []  # Reset redo stack when adding a new bead\n        elif cmd == 0:\n            # Undo the rightmost bead\n            if current_row:\n                current_row.pop()\n            # No change to redo stack\n        elif cmd == -1:\n            # Restore the most recently undone bead\n            if redo_stack:\n                # The last undone bead is at the end of redo_stack\n                width = redo_stack[-1]\n                current_row.append(width)\n                redo_stack = redo_stack[:-1]  # Remove from redo stack after restore\n            # If no redo available, do nothing\n    \n    # If the last row is not finished, we don't add it\n    # But note: -2 only finishes a row if it has beads; otherwise, it just starts a new one\n    # So we only add finished rows (non-empty ones) to the result\n    \n    # However, per the specification: \"Skip empty rows\"\n    # We already skip empty rows because we only add when current_row is non-empty\n    \n    return finished_rows\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "preview_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[3, 8, 3, 8, 0, 4, 5] actual=[8]"
+        ],
+        "failures": [
+          [
+            1,
+            "preview_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[3, 8, 3, 8, 0, 4, 5] actual=[8]"
+          ],
+          [
+            2,
+            "preview_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[6, 7, 11, 7, 6, 7, 14, 14, 0] actual=[18, 0]"
+          ],
+          [
+            3,
+            "preview_mm args=[[-1, 0, -2, 8, 0, -2, -1, 7, -2, 7, -2]] expected=[0, 0, 0, 8, 0, 0, 0, 7, 0, 7, 0] actual=[0, 8, 7, 7, 0]"
+          ],
+          [
+            4,
+            "preview_mm args=[[5, 5, 1, 0, 0, -1, -2, -1, 0, 3]] expected=[5, 10, 11, 10, 5, 10, 0, 0, 0, 3] actual=[11]"
+          ],
+          [
+            5,
+            "cut_mm args=[[3, 5, 0, -1, -2, 4, 1]] expected=[8] actual=[3]"
+          ],
+          [
+            6,
+            "cut_mm args=[[6, 1, 4, 0, 0, -1, 7, -1, -2]] expected=[14] actual=[13]"
+          ],
+          [
+            8,
+            "cut_mm args=[[5, 5, 1, 0, 0, -1, -2, -1, 0, 3]] expected=[10] actual=[5]"
+          ]
+        ],
+        "layout": {
+          "cut_mm": {
+            "end": 74,
+            "start": 34,
+            "uses": []
+          },
+          "preview_mm": {
+            "end": 32,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "receipt": "38576f62ec3f4210a8c3a38beb8a18ae1bb3048c4c2f7246866e93437641dde4"
+    },
+    "observed": "1825b4545704a97a8c9845de83bf3077770c89a357901bdf87b7a5c91d796b1a",
+    "same": false,
+    "seed": 86,
+    "slot": 4,
+    "target": "cut_mm",
+    "with_public": [],
+    "without_public": [
+      7
+    ]
+  }
+}
