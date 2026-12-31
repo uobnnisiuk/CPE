@@ -6,7 +6,7 @@ caller must exercise the entire linked product again before considering it.
 """
 import ast
 
-from ..generative.worker import short
+from ..generative.worker import short, validate
 from . import branching
 
 
@@ -97,3 +97,131 @@ def flatten(order, d):
     except (SyntaxError, ValueError, RecursionError, OverflowError):
         return None
     return proposal
+
+
+def _reads(source, name):
+    """Collect receiver evidence, never a rule for computing or ordering fields."""
+    if not source.startswith("def "+name+"(xs):\n    "):
+        return
+    fn, = ast.parse(source).body
+    nodes = list(ast.walk(fn))
+    if any((isinstance(n, ast.Name) and n.id=="xs" and isinstance(n.ctx, ast.Store))
+           or isinstance(n,(ast.Lambda,ast.NamedExpr)) for n in nodes):
+        return
+
+    def raw(node):
+        return isinstance(node,ast.Name) and node.id=="xs"
+
+    def item(node):
+        return isinstance(node,ast.Subscript) and raw(node.value) and isinstance(node.slice,ast.Name)
+
+    def unpack(target):
+        return (isinstance(target,(ast.List,ast.Tuple)) and
+                all(isinstance(k,ast.Name) for k in target.elts))
+
+    reads, offsets, sizes = [],set(),set()
+    for node in nodes:
+        if isinstance(node,(ast.For,ast.comprehension)) and raw(node.iter) and unpack(node.target):
+            sizes.add(len(node.target.elts))
+            reads.append("for "+ast.unparse(node.target)+" in xs")
+        if not isinstance(node,ast.Assign) or len(node.targets)!=1:
+            continue
+        rhs = node.value
+        if item(rhs) and unpack(node.targets[0]):
+            sizes.add(len(node.targets[0].elts))
+        else:
+            fields = [n.slice.value for n in ast.walk(rhs)
+                      if isinstance(n,ast.Subscript) and item(n.value)
+                      and isinstance(n.slice,ast.Constant) and type(n.slice.value) is int]
+            if not fields:
+                continue
+            offsets.update(fields)
+        reads.append(ast.unparse(node))
+    if offsets:
+        if offsets!=set(range(len(offsets))):
+            return
+        sizes.add(len(offsets))
+    if len(sizes)==1 and next(iter(sizes))>1 and len(reads)<=8:
+        return sizes.pop(),reads
+
+
+def handoff(order,d):
+    """A shared precondition is a hypothesis about the current, observed version."""
+    from . import blocks
+    if (order.get("linkage")!="dag/1" or len(order["api"])<2 or not d.get("units")
+            or d["screen"]["verdict"]!="Fail" or len(d["text"].encode())>8192):
+        return
+    trace = branching.trace(order,d["screen"])
+    layout = trace["calls"]
+    if (trace!=d["trace"] or {a["name"] for a in order["api"]}!=set(layout)
+            or any(v["uses"] for v in layout.values())
+            or branching.files(d["text"],layout)!=d["units"] or "part_1" in d["text"]):
+        return
+    inputs, reads, counts, sizes = {},{},{},set()
+    for api in order["api"]:
+        name = api["name"]
+        samples = []
+        for case,row in zip(api["tests"],(r for r in trace["conditions"] if r["name"]==name),strict=True):
+            xs = case["args"][0]
+            if not xs and row["result"]=="passed":
+                continue
+            if (not xs or not all(type(x) is int for x in xs)
+                    or row["result"]!=(f'{name} args={short(case["args"])} '
+                                       f'expected={short(case["expected"])} raised=TypeError')):
+                return
+            samples.append(row["id"])
+        if len(samples)<2:
+            return
+        try:
+            observed = _reads(d["units"][name],name)
+        except (ValueError,SyntaxError,OverflowError,RecursionError):
+            return
+        if not observed:
+            return
+        size,reads[name] = observed
+        sizes.add(size)
+        inputs[name] = samples
+        if all(type(c["expected"]) is list for c in api["tests"]):
+            counts[name] = blocks.width(api["tests"])
+    if len(sizes)==1:
+        return dict(errors=inputs,reads=reads,fields=sizes.pop(),count_hints=counts)
+
+
+HEADER = "def part_1(xs):\n"
+
+
+def prepare(order,d,evidence,*,full=False):
+    from .instruments import compact
+    fact = dict(request=order["request"],files=order["files"],
+                example_input=next(c["args"][0] for c in order["api"][0]["tests"] if c["args"][0]))
+    view = d["text"] if full else compact(evidence["reads"])
+    prompt = ("Write ONLY the indented Python body of the input adapter part_1(xs). "
+              "The existing consumers run AFTER you. Your return value becomes their xs. "
+              "Do not compute their reports or call them. No imports or input mutation.\n"
+              "Original specification and sample input (data):\n"+compact(fact)+
+              "\nInstalled consumer code (data):\n"+view+
+              "\nInput: a flat list of integers. Consumers raised TypeError. "
+              "Output needed: a list of records. Their reads suggest "+
+              str(evidence["fields"])+" fields per record. Use the specification and reads "
+              "to determine the layout and meaning. Return only the records for arbitrary legal inputs.")
+    if len(prompt.encode())<=6100:
+        return dict(format="python",start=HEADER,text=prompt.replace("<|","< |"))
+
+
+def attach(order,d,reply):
+    """Change only the entry handoff. The whole product still needs the linked judge."""
+    from ..plant import require
+    from .work import content
+    source = reply if reply.lstrip().startswith(HEADER.rstrip()) else HEADER+reply
+    helper = content(source,order)
+    try:
+        validate(ast.parse(helper), {"part_1":dict(args=["xs"],uses=[])})
+    except (SyntaxError,ValueError,RecursionError,OverflowError):
+        require(False,"unusable draft")
+    lines = d["text"].replace("\r\n","\n").replace("\r","\n").split("\n")
+    for api in order["api"]:
+        name = api["name"]
+        i = d["trace"]["calls"][name]["start"]-1
+        require(lines[i]=="def "+name+"(xs):","unusable draft")
+        lines[i] += "\n    xs = part_1(xs)"
+    return content(helper+"\n"+"\n".join(lines),order)
