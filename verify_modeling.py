@@ -634,11 +634,13 @@ def check(era, private=None):
             scripts = dict(capacity=["study_components224.py",destination],
                            choices=["study_choices228.py",destination],
                            transport=["study_transport228.py",destination],
+                           splice=["study_splice228.py",destination],
                            transfer=["study_transfer227.py",destination],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["choices-score"] = ["study_choices228.py",destination,*exams]
+                scripts["splice-score"] = ["study_splice228.py",destination,*exams]
                 scripts["transfer-score"] = ["study_transfer227.py",destination,*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e226":
