@@ -84,9 +84,11 @@ def report(root, exam=None):
         from studio_evidence import snapshot
         pins = decode(read(root/"results.json"))["criteria"]
         cases = decode(snapshot(exam,pins)["q1.exam.json"])
-    arms,pairs,totals = {},{},set()
+    arms,pairs,totals,inputs = {},{},set(),set()
     for mode,row in capacity["arms"].items():
+        require(movement[mode].keys()=={"q1"},"order coverage")
         order,book,calls = receipts(root,mode,"q1")
+        inputs.add(version(order))
         drafts = book["attempts"] if book else []
         scores = movement[mode]["q1"]
         totals.add(scores["cases"])
@@ -98,7 +100,7 @@ def report(root, exam=None):
             for op in observations["follow_up"] if observations else []:
                 item["slots"][op["call"]-1]["requested"] = op["target"]
             arms[mode] = item
-    require(len(totals)==1,"exam coverage")
+    require(len(inputs)==len(totals)==1,"order or exam drift")
     result = dict(arms=arms,independent_cases=totals.pop())
     if not exam:
         for b in "ab":
