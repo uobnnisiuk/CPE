@@ -57,6 +57,7 @@ def branch(mode,order,records,prior):
         save_new(root/"input.json",encode(order))
         db = Ledger(Plant(root),"job")
         guard = Guard(db,runtime.Sources(root))
+        guard.deadline = start/1e9 + runtime.allocation(mode)["seconds"]
         device = runtime.adapter(mode)
         recorded = prior["events"] if prior is not None else None
         tape = runtime.Transcript(device.profile,recorded,adapter=device) if recorded is not None else None
