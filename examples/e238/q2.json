@@ -1,0 +1,133 @@
+{
+  "api": [
+    {
+      "name": "page_totals",
+      "purpose": "Return the number of pages for each requested copy in request order, including repeats.",
+      "tests": [
+        {
+          "args": [
+            [
+              2024,
+              2023,
+              2024,
+              2028
+            ]
+          ],
+          "expected": [
+            366,
+            365,
+            366,
+            366
+          ]
+        },
+        {
+          "args": [
+            [
+              1900,
+              2100
+            ]
+          ],
+          "expected": [
+            365,
+            365
+          ]
+        },
+        {
+          "args": [
+            [
+              2032,
+              1996,
+              2004,
+              2004,
+              2032
+            ]
+          ],
+          "expected": [
+            366,
+            366,
+            366,
+            366,
+            366
+          ]
+        },
+        {
+          "args": [
+            [
+              1999,
+              1904,
+              2200
+            ]
+          ],
+          "expected": [
+            365,
+            366,
+            365
+          ]
+        }
+      ]
+    },
+    {
+      "name": "artwork_years",
+      "purpose": "List the years needing a leap-day illustration, each such year once in order of first request.",
+      "tests": [
+        {
+          "args": [
+            [
+              2024,
+              2023,
+              2024,
+              2028
+            ]
+          ],
+          "expected": [
+            2024,
+            2028
+          ]
+        },
+        {
+          "args": [
+            [
+              1900,
+              2100
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              2032,
+              1996,
+              2004,
+              2004,
+              2032
+            ]
+          ],
+          "expected": [
+            2032,
+            1996,
+            2004
+          ]
+        },
+        {
+          "args": [
+            [
+              1999,
+              1904,
+              2200
+            ]
+          ],
+          "expected": [
+            1904
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "editorial.md": "Use the same Gregorian rules for all editions. Leap years are divisible by four, except that century years are leap years only if divisible by 400. Each copy needs one page per day, 365 in a normal year and 366 in a leap year. Each leap year needs its own leap-day illustration."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our almanac publisher makes custom editions for past and future years. Please update the production lists. Both functions take xs, a list of 0 to 20 edition years in order of request. Each year is an integer from 1600 through 2399. Years may repeat. Return lists of integers. No requests gives two empty lists."
+}
