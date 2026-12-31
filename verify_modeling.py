@@ -28,6 +28,7 @@ def check(era, private=None):
             scripts = dict(known=["cross_subject227.py","check",known],
                            opportunity=["study_opportunity227.py"],
                            use=["study_use227.py"],
+                           preservation=["study_preservation227.py"],
                            continuation=["cross_continue227.py","check",continuation],
                            transfer=["study_transfer227.py",root])
             if private:
