@@ -55,6 +55,8 @@ def collect(root):
     for block in "ab":
         for supply in ("","prep"):
             direct,ref = ["base"+style+supply+block for style in ("part","oracle")]
+            if direct not in parts and ref not in parts:
+                continue
             a,b = parts[direct] or {},parts[ref] or {}
             for name in sorted(a.keys() & b.keys()):
                 if a[name]["seed"]==b[name]["seed"]:
