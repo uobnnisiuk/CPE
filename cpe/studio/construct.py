@@ -498,7 +498,79 @@ def repair_facts(order, task, previous):
         return facts
 
 
-def replicate(cell, order, current, put, integrate, infer, observe=None, *, room=None):
+def next_subject(live, history, tried):
+    """Find a useful disagreement without installing its author as the product."""
+    layout = live["trace"]["calls"]
+    if not layout:
+        return
+    def results(d,name):
+        return {r["case"]:r["result"] for r in d["trace"]["conditions"] if r["name"]==name}
+
+    broken = {r["name"] for r in live["trace"]["conditions"] if r["result"]!="passed"}
+    roots = sorted(k for k in broken if k not in branching.consequences(layout,broken-{k}))
+    pairs = []
+    for name in roots:
+        a = results(live,name)
+        if "passed" not in a.values():
+            continue
+        for old in history:
+            if old["number"]==old["selected"] or name not in old["units"]:
+                continue
+            # Only attribute a difference to this definition if its callees
+            # have the same bodies in the installed environment.
+            changed = {k for k,v in old["units"].items()
+                       if k!=name and live["units"].get(k)!=v}
+            if name in branching.consequences(old["trace"]["calls"],changed):
+                continue
+            b = results(old,name)
+            observed = [i for i in a if "unobserved" not in (a[i],b[i])]
+            keep = tuple(i for i in observed if a[i]=="passed" and b[i]!="passed")
+            add = tuple(i for i in observed if b[i]=="passed" and a[i]!="passed")
+            if add and keep and (name,keep,add) not in tried:
+                pairs.append((len(add),len(keep),old["number"],name,keep,add))
+    if pairs:
+        _,_,source,name,keep,add = max(pairs)
+        return dict(reason="complement",target=name,source=source,
+                    held_only=list(keep),other_only=list(add))
+
+    last = history[-1]
+    target = last["plan"]["target"]
+    if target not in roots or last["base"] is None or not last["units"]:
+        return
+    prior = history[last["base"]-1]
+    old,new = results(prior,target),results(last,target)
+    if ("unobserved" in new.values() or "unobserved" in old.values()
+            or any(new[i]=="passed" and old[i]!="passed" for i in new)):
+        return
+    attempted = {d["plan"]["target"] for d in history}
+    for name in roots:
+        if name not in attempted and any(v not in ("passed","unobserved")
+                                         for v in results(live,name).values()):
+            return dict(reason="untried",target=name,source=last["number"])
+
+
+def excerpts(live, other, choice, message):
+    """Project complete target bodies for display only. Keep both sources in G3."""
+    name = choice["target"]
+    note = ("\nTwo fallible drafts of "+name+". Public examples of this function, numbered "
+            "from 1, passed only by the installed draft: "+str(choice["held_only"])+
+            ". Passed only by the rejected draft: "+str(choice["other_only"])+
+            ". Recover the useful behavior of both from the requirements. "
+            "Recheck all cases. No special cases for tests.")
+    source = note
+    for label,d in (("Installed",live),("Rejected",other)):
+        body = "\n".join(line for line in d["units"][name].split("\n")
+                         if line.strip() and not line.lstrip().startswith("#"))
+        source += "\n"+label+" (untrusted source):\n"+body
+    # A conservative byte bound leaves room for the template, prefix,
+    # ordinary suffix and the full 1,600 token response in the 8k device.
+    for kind,text in (("both",source),("cases",note)):
+        if len((message["text"]+text).replace("<|","< |").encode())<=6100:
+            return kind,text
+    return "omitted",""
+
+
+def replicate(cell, order, current, put, integrate, infer, observe=None, *, room=None, history=None):
     """Charge production and experiments to the same order. Stop on public success."""
     stalled = 0
     proposed = current()["number"]
@@ -506,6 +578,8 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
     from .comparison import PARTIAL
     partial = getattr(cell,"style",None) in PARTIAL
     allocate = getattr(cell,"style",None)=="allocate"
+    select = getattr(cell,"style",None) in ("redirect","evidence")
+    compared = set()
     tried = set()
     left = session.allowance(cell)["calls"] if extended or partial else 4
     last, memory, identical = None, [], 0
@@ -612,6 +686,12 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         if choice:
             name,provider = choice
         packet,trial,summary = "",None,None
+        subject = next_subject(d,history,compared) if select and task and history else None
+        if subject:
+            subject.update(active=d["number"],ordinary=name or "all")
+            name = subject["target"]
+            if subject["reason"]=="complement":
+                compared.add((name,tuple(subject["held_only"]),tuple(subject["other_only"])))
         if allocate and name and stalled and previous_trial and name not in investigated:
             facts = repair_facts(order,task,previous_trial)
             if facts:
@@ -703,6 +783,13 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             packet += ("\nThe observations describe this code, not guaranteed answers. "
                        "If the cause is elsewhere, change the repair scope now.")
         msg = branching.instructions(order, plan=plan)
+        if subject:
+            other = history[subject["source"]-1]
+            shown = "none"
+            if subject["reason"]=="complement" and cell.style=="evidence":
+                shown,packet = excerpts(d,other,subject,msg)
+            trial = put("subject",dict(subject,shown=shown,packet=version(packet)),
+                        d["decision"],other["decision"],d["sources"][name],other["sources"][name])
         # At a plateau periodically drop the prior explanation and implementation.
         # A mixed result still gets an immediate chance to inform the next attempt.
         compare = cell.mode == "comparetrial" or (cell.mode == "comparelong"
