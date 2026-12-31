@@ -1,0 +1,83 @@
+def species_order(xs):
+    if not xs:
+        return []
+    
+    # Group sightings by species and count how many sites each species appears at
+    species_site_count = {}
+    species_site_set = {}
+    
+    i = 0
+    while i < len(xs):
+        site = xs[i]
+        species = xs[i + 1]
+        i += 2
+        
+        if site not in species_site_set:
+            species_site_set[site] = set()
+        species_site_set[site].add(species)
+    
+    # Count how many sites each species appears at
+    species_count = {}
+    for site, species_list in species_site_set.items():
+        for species in species_list:
+            if species not in species_count:
+                species_count[species] = 0
+            species_count[species] += 1
+    
+    # For each species, determine the number of sites it appears at
+    species_site_count = {}
+    for site, species_list in species_site_set.items():
+        for species in species_list:
+            if species not in species_site_count:
+                species_site_count[species] = 0
+            species_site_count[species] += 1
+    
+    # Create list of species with their site counts
+    species_with_count = []
+    for species in species_count:
+        species_with_count.append((species, species_count[species]))
+    
+    # Sort by number of sites (descending), then by species ID (ascending)
+    sorted_species = sorted(species_with_count, key=lambda x: (-x[1], x[0]))
+    
+    # Extract just the species IDs in order
+    result = [species for species, _ in sorted_species]
+    
+    return result
+
+def local_counts(xs):
+    if not xs:
+        return []
+    
+    # Group sightings by site
+    site_species = {}
+    for i in range(0, len(xs), 2):
+        site = xs[i]
+        species = xs[i + 1]
+        if site not in site_species:
+            site_species[site] = set()
+        site_species[site].add(species)
+    
+    # Get all sites that have at least one sighting
+    sites = list(site_species.keys())
+    sites.sort()  # Sort sites in ascending order
+    
+    # For each site, count how many species are seen only at that site
+    result = []
+    for site in sites:
+        site_species_set = site_species[site]
+        # Count species that appear only at this site
+        species_count = 0
+        for species in site_species_set:
+            # Check if species appears at any other site
+            found_at_other_site = False
+            for s in site_species:
+                if s != site:
+                    if species in site_species[s]:
+                        found_at_other_site = True
+                        break
+            if not found_at_other_site:
+                species_count += 1
+        result.append(species_count)
+    
+    return result
