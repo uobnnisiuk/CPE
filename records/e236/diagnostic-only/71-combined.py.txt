@@ -1,0 +1,25 @@
+def preview_widths(xs):
+    result = []
+    for width in xs:
+        if width <= 96:
+            result.append(width)
+        else:
+            step = (width + 95) // 96
+            actual_step = step
+            shown = 0
+            i = 0
+            while i < width:
+                shown += 1
+                i += actual_step
+            result.append(shown)
+    return result
+
+def left_margins(xs):
+    result = []
+    sizes = preview_widths(xs)
+    for i in range(len(xs)):
+        width = xs[i]
+        total_shown = sizes[i]
+        remaining = 96 - total_shown
+        result.append(remaining // 2)
+    return result
