@@ -5,7 +5,7 @@
 * [既存納品と独立制作機会](preservation.json)・[独立再採点](preservation-score.json)。E190〜228の該当運転が分母。実行契約、上限、メッセージ、設備、応答、制作物、既存納品の内容を照合する。新たな納品は行わない。
 * [移植が起きた全運転の両経路](branches.json)・[独立集計](branches-score.json)。[追加した二条件](context.json)・[独立集計](context-score.json)。from_receipt が null の推論だけを新規に実施する。ほかは当時の発注と応答を同じ設備の記録に結び付け、予算には全件算入する。
 * 各集計の proposal は原契約を再適用した案、retained はその時点の保持。confirmed_new は未観測がなく、過去全稿で成立しなかった条件をその案が得た数。retained_new と retained_missed はそれぞれ保持が全先行稿から新規に得た条件、全先行稿で一度でも成立し保持では得られない条件。初回は先行稿が空。previous_best はその直前までに測定できた最高件数。
-* 生産・回帰試験の固定は8e630f6。各版の[Python 3.12](python312.txt)と[3.14](python314.txt)の結果を収録。生産側は変更せず、追加した診断と集計をタグの内容で再実行する。
+* 生産・回帰試験の固定は8e630f6。追加比較の発注は42a6b11。各1,150件の[Python 3.12](python312.txt)と[3.14](python314.txt)の結果を収録。生産側は変更せず、追加した診断と集計をタグの内容で再実行する。
 
 全タグのある Linux x86-64、Python 3.12、libseccomp で公開解析を再生できる。
 
