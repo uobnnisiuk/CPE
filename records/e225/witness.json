@@ -1,0 +1,316 @@
+{
+  "baseoracleprepa": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f8db303225d67ae5d00cd105affb64ab9a4570e53c61ef991b4644d6155b853a"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "baseoracleprepa",
+            "inputs": "b2c5ea8e9e884f738c278ec09a03447ff9a2176c893b06724b36860e7e54e3ff"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 889,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 27495148973,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def peak_errors(xs):\n",
+              "text": "Return ONLY the full replacement function def peak_errors(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"power_levels\",\"purpose\":\"Return the delivered power level at the end of every tick, one entry per request.\",\"tests\":[{\"args\":[[8,8,8,4,4,4]],\"expected\":[3,6,8,6,4,4]},{\"args\":[[3,6,9,1,14,10,10]],\"expected\":[3,6,9,7,10,10,10]},{\"args\":[[7,10,12,0,2,8,20]],\"expected\":[3,6,9,0,2,5,8]},{\"args\":[[0,3,2,4,7,5,5,0]],\"expected\":[0,3,2,4,7,5,5,0]}]},{\"name\":\"peak_errors\",\"purpose\":\"For each episode, return its largest absolute difference between delivered and requested power on any one tick. Keep one entry per episode, including repeated values. Return an empty list if there are no episodes.\",\"tests\":[{\"args\":[[8,8,8,4,4,4]],\"expected\":[5,2]},{\"args\":[[3,6,9,1,14,10,10]],\"expected\":[6]},{\"args\":[[7,10,12,0,2,8,20]],\"expected\":[4,12]},{\"args\":[[0,3,2,4,7,5,5,0]],\"expected\":[]}]}],\"files\":{\"controller.md\":\"The controller starts at level 0 before the first tick. A request of 0 cuts power to level 0 immediately. For any positive request, the power moves from the previous delivered level toward the request as far as possible in one tick, without going past it. It can rise by up to 3 levels or fall by up to 2 levels per tick. A new request takes effect on the same tick and replaces the old one.\",\"report.md\":\"A tick is off target when the delivered level at the end of that tick differs from the request for that tick. Each maximal run of consecutive off-target ticks is one episode, even if the power switches from below target to above it or vice versa. A single off-target tick can be an episode. Include any episode still in progress when the recording ends.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our model railway club wants to preview a throttle recording before a demonstration. We need the power levels the controller will deliver and a report of how far it falls short of or exceeds the operator's requests. Both functions take xs, a list of 0 to 20 integers in time order. Each integer is a requested power level from 0 through 20 for one tick. Both functions return lists of integers in time order. For an empty recording each returns an empty list.\"}\nOnly the function body remains to be completed. No other definitions.\nA rejected test program returned the wrong result on this public input. Only the public requirement is authoritative. Reconsider the general rule, without special-casing this example. Data:\n{\"input\":[8,8,8,4,4,4],\"model_returned\":[5,2,2],\"required\":[5,2]}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 889,
+              "limit": false,
+              "output": 278,
+              "prompt": "5f7dce924181a54076ed9ae2514c3a2ad5320a4183ca4369b35eb26b04e993ea",
+              "seed": 73,
+              "text": "    if not xs:\n        return []\n    \n    delivered = 0\n    episodes = []\n    prev_delivered = 0\n    \n    for request in xs:\n        # Update delivered level according to rules\n        if request == 0:\n            delivered = 0\n        else:\n            # Move from previous delivered level toward request\n            # Can rise by up to 3 levels or fall by up to 2 levels per tick\n            diff = request - prev_delivered\n            if diff > 3:\n                delivered = prev_delivered + 3\n            elif diff < -2:\n                delivered = prev_delivered - 2\n            else:\n                delivered = request\n        \n        # Compute absolute difference between delivered and requested\n        error = abs(delivered - request)\n        \n        # Check if this is a new episode (off-target)\n        if delivered != request:\n            # If we're in an episode, track the peak error\n            if not episodes:\n                episodes.append(error)\n            else:\n                # Update max error in current episode\n                if error > max(episodes):\n                    episodes[-1] = error\n        else:\n            # If on target, start a new episode only if previous was off\n            if delivered != request:\n                episodes.append(error)\n    \n    # Return the list of peak errors per episode\n    return episodes\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f668bcb52e4e2341a1148720a5f113b3e931fe3237375638e02450eb32b0c404"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 889,
+      "output": 278,
+      "product": "def peak_errors(xs):\n    if not xs:\n        return []\n    \n    delivered = 0\n    episodes = []\n    prev_delivered = 0\n    \n    for request in xs:\n        # Update delivered level according to rules\n        if request == 0:\n            delivered = 0\n        else:\n            # Move from previous delivered level toward request\n            # Can rise by up to 3 levels or fall by up to 2 levels per tick\n            diff = request - prev_delivered\n            if diff > 3:\n                delivered = prev_delivered + 3\n            elif diff < -2:\n                delivered = prev_delivered - 2\n            else:\n                delivered = request\n        \n        # Compute absolute difference between delivered and requested\n        error = abs(delivered - request)\n        \n        # Check if this is a new episode (off-target)\n        if delivered != request:\n            # If we're in an episode, track the peak error\n            if not episodes:\n                episodes.append(error)\n            else:\n                # Update max error in current episode\n                if error > max(episodes):\n                    episodes[-1] = error\n        else:\n            # If on target, start a new episode only if previous was off\n            if delivered != request:\n                episodes.append(error)\n    \n    # Return the list of peak errors per episode\n    return episodes\n\ndef power_levels(xs):\n    if not xs:\n        return []\n    delivered = 0\n    result = []\n    for request in xs:\n        if request == 0:\n            delivered = 0\n        else:\n            diff = request - delivered\n            if diff > 3:\n                delivered += 3\n            elif diff < -2:\n                delivered -= 2\n            else:\n                delivered += diff\n        result.append(delivered)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "peak_errors args=[[8, 8, 8, 4, 4, 4]] expected=[5, 2] actual=[5]"
+        ],
+        "failures": [
+          [
+            5,
+            "peak_errors args=[[8, 8, 8, 4, 4, 4]] expected=[5, 2] actual=[5]"
+          ],
+          [
+            6,
+            "peak_errors args=[[3, 6, 9, 1, 14, 10, 10]] expected=[6] actual=[11]"
+          ],
+          [
+            7,
+            "peak_errors args=[[7, 10, 12, 0, 2, 8, 20]] expected=[4, 12] actual=[17]"
+          ],
+          [
+            8,
+            "peak_errors args=[[0, 3, 2, 4, 7, 5, 5, 0]] expected=[] actual=[4]"
+          ]
+        ],
+        "layout": {
+          "peak_errors": {
+            "end": 42,
+            "start": 1,
+            "uses": []
+          },
+          "power_levels": {
+            "end": 61,
+            "start": 44,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 34869553237
+    },
+    "changed": true,
+    "control": "b3f55b2de46b1a6d3532b2a83160fbbc2ffe596fced4625ddb4de7f5b850240f",
+    "control_public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "public": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "target": "peak_errors"
+  },
+  "baseoracleprepb": {
+    "call": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8c51513e81c17618aabf449a0d55950ef0db57764b583bda05e6b7331708a2d5"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "baseoracleprepb",
+            "inputs": "5f6a6d1b61390f37d9b2e3249a2e2c5159ac7c8a3393f1f89842db18e27cb1e3"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 885,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 47461170712,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def peak_errors(xs):\n",
+              "text": "Return ONLY the full replacement function def peak_errors(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"power_levels\",\"purpose\":\"Return the delivered power level at the end of every tick, one entry per request.\",\"tests\":[{\"args\":[[8,8,8,4,4,4]],\"expected\":[3,6,8,6,4,4]},{\"args\":[[3,6,9,1,14,10,10]],\"expected\":[3,6,9,7,10,10,10]},{\"args\":[[7,10,12,0,2,8,20]],\"expected\":[3,6,9,0,2,5,8]},{\"args\":[[0,3,2,4,7,5,5,0]],\"expected\":[0,3,2,4,7,5,5,0]}]},{\"name\":\"peak_errors\",\"purpose\":\"For each episode, return its largest absolute difference between delivered and requested power on any one tick. Keep one entry per episode, including repeated values. Return an empty list if there are no episodes.\",\"tests\":[{\"args\":[[8,8,8,4,4,4]],\"expected\":[5,2]},{\"args\":[[3,6,9,1,14,10,10]],\"expected\":[6]},{\"args\":[[7,10,12,0,2,8,20]],\"expected\":[4,12]},{\"args\":[[0,3,2,4,7,5,5,0]],\"expected\":[]}]}],\"files\":{\"controller.md\":\"The controller starts at level 0 before the first tick. A request of 0 cuts power to level 0 immediately. For any positive request, the power moves from the previous delivered level toward the request as far as possible in one tick, without going past it. It can rise by up to 3 levels or fall by up to 2 levels per tick. A new request takes effect on the same tick and replaces the old one.\",\"report.md\":\"A tick is off target when the delivered level at the end of that tick differs from the request for that tick. Each maximal run of consecutive off-target ticks is one episode, even if the power switches from below target to above it or vice versa. A single off-target tick can be an episode. Include any episode still in progress when the recording ends.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our model railway club wants to preview a throttle recording before a demonstration. We need the power levels the controller will deliver and a report of how far it falls short of or exceeds the operator's requests. Both functions take xs, a list of 0 to 20 integers in time order. Each integer is a requested power level from 0 through 20 for one tick. Both functions return lists of integers in time order. For an empty recording each returns an empty list.\"}\nOnly the function body remains to be completed. No other definitions.\nA rejected test program returned the wrong result on this public input. Only the public requirement is authoritative. Reconsider the general rule, without special-casing this example. Data:\n{\"input\":[8,8,8,4,4,4],\"model_returned\":[5],\"required\":[5,2]}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 885,
+              "limit": false,
+              "output": 586,
+              "prompt": "667c6dbc150392d81acb2af7930cf5aba9dbf1a7ce055ace0cca17100af84a7d",
+              "seed": 85,
+              "text": "    if not xs:\n        return []\n    \n    delivered = 0\n    episodes = []\n    \n    for request in xs:\n        # Update delivered level according to controller rules\n        if request == 0:\n            delivered = 0\n        else:\n            # Move toward request: up to 3 levels up, down to 2 levels\n            if delivered < request:\n                # Can go up to 3 levels, but not beyond request\n                move_up = min(3, request - delivered)\n                delivered += move_up\n            else:\n                # Can go down to 2 levels, but not below 0\n                move_down = min(2, delivered - request)\n                delivered -= move_down\n        \n        # Check if this tick is off-target\n        error = abs(delivered - request)\n        \n        # If this is the first tick or we're in a new episode (no previous error), start a new episode\n        # But we only track the peak error per episode, not per tick\n        # We need to track when episodes start and end based on consecutive off-target ticks\n        \n        # Instead, we'll determine if we are in an episode by checking if delivered != request\n        # We track the maximum error seen during each episode (a maximal run of consecutive off-target ticks)\n        \n        # We will restructure: go through each tick and track when episodes begin/end\n        pass\n    \n    # Actually, let's reframe: we need to find maximal runs of consecutive off-target ticks\n    # and for each such run, record the maximum absolute difference between delivered and requested\n    \n    # We'll simulate the power levels and track errors per tick\n    delivered = 0\n    errors = []\n    current_episode_max = 0\n    in_episode = False\n    \n    for request in xs:\n        if request == 0:\n            delivered = 0\n        else:\n            if delivered < request:\n                move_up = min(3, request - delivered)\n                delivered += move_up\n            else:\n                move_down = min(2, delivered - request)\n                delivered -= move_down\n        \n        error = abs(delivered - request)\n        \n        # If this tick is off-target (error > 0), then we are in an episode\n        if error > 0:\n            if not in_episode:\n                in_episode = True\n                current_episode_max = error\n            else:\n                current_episode_max = max(current_episode_max, error)\n        else:\n            # If this tick is on-target, end the current episode (if any)\n            if in_episode:\n                episodes.append(current_episode_max)\n                in_episode = False\n                current_episode_max = 0\n    \n    # After the loop, if we are still in an episode, finalize it\n    if in_episode:\n        episodes.append(current_episode_max)\n    \n    return episodes\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bb71083cb5b22472f66a156356da46b9ee5dd012331465ca8fd7ae759f393dda"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 885,
+      "output": 586,
+      "product": "def peak_errors(xs):\n    if not xs:\n        return []\n    \n    delivered = 0\n    episodes = []\n    \n    for request in xs:\n        # Update delivered level according to controller rules\n        if request == 0:\n            delivered = 0\n        else:\n            # Move toward request: up to 3 levels up, down to 2 levels\n            if delivered < request:\n                # Can go up to 3 levels, but not beyond request\n                move_up = min(3, request - delivered)\n                delivered += move_up\n            else:\n                # Can go down to 2 levels, but not below 0\n                move_down = min(2, delivered - request)\n                delivered -= move_down\n        \n        # Check if this tick is off-target\n        error = abs(delivered - request)\n        \n        # If this is the first tick or we're in a new episode (no previous error), start a new episode\n        # But we only track the peak error per episode, not per tick\n        # We need to track when episodes start and end based on consecutive off-target ticks\n        \n        # Instead, we'll determine if we are in an episode by checking if delivered != request\n        # We track the maximum error seen during each episode (a maximal run of consecutive off-target ticks)\n        \n        # We will restructure: go through each tick and track when episodes begin/end\n        pass\n    \n    # Actually, let's reframe: we need to find maximal runs of consecutive off-target ticks\n    # and for each such run, record the maximum absolute difference between delivered and requested\n    \n    # We'll simulate the power levels and track errors per tick\n    delivered = 0\n    errors = []\n    current_episode_max = 0\n    in_episode = False\n    \n    for request in xs:\n        if request == 0:\n            delivered = 0\n        else:\n            if delivered < request:\n                move_up = min(3, request - delivered)\n                delivered += move_up\n            else:\n                move_down = min(2, delivered - request)\n                delivered -= move_down\n        \n        error = abs(delivered - request)\n        \n        # If this tick is off-target (error > 0), then we are in an episode\n        if error > 0:\n            if not in_episode:\n                in_episode = True\n                current_episode_max = error\n            else:\n                current_episode_max = max(current_episode_max, error)\n        else:\n            # If this tick is on-target, end the current episode (if any)\n            if in_episode:\n                episodes.append(current_episode_max)\n                in_episode = False\n                current_episode_max = 0\n    \n    # After the loop, if we are still in an episode, finalize it\n    if in_episode:\n        episodes.append(current_episode_max)\n    \n    return episodes\n\ndef power_levels(xs):\n    if not xs:\n        return []\n    delivered = 0\n    result = []\n    for request in xs:\n        if request == 0:\n            delivered = 0\n        else:\n            diff = request - delivered\n            if diff > 3:\n                delivered += 3\n            elif diff < -2:\n                delivered -= 2\n            else:\n                delivered += diff\n        result.append(delivered)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "peak_errors": {
+            "end": 76,
+            "start": 1,
+            "uses": []
+          },
+          "power_levels": {
+            "end": 95,
+            "start": 78,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 85,
+      "wall_ns": 52461968628
+    },
+    "changed": true,
+    "control": "587218cd96e1bf83530bc3488ff77486e116d90c7866f22b33c28f0f669829a9",
+    "control_public": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "target": "peak_errors"
+  }
+}
