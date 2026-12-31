@@ -757,12 +757,24 @@ def check(era, private=None):
         elif era in ("e125","e126","e127","e128"):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e243":
+            import json
+            supply = destination/"supply.json"
+            matched = json.loads(supply.read_bytes())
+            for key,seed in (("basetuneda",75),("basereclaimb",85)):
+                record = matched["e243-q2-"+key]["rows"]["source"]["record"]
+                path = destination/"diagnostics"/f"return-{seed}.py.txt"
+                if record["seed"]!=seed or record["product"].encode()!=path.read_bytes():
+                    raise ValueError("changed diagnostic product")
             scripts = dict(production=["study_production243.py",destination],
+                           supply=["cross_supply243.py","check",supply],
+                           recovery=["study_recovery243.py",destination],
                            decisions=["study_decisions243.py",destination],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["production-score"] = ["study_production243.py",destination,*exams]
+                scripts["supply-score"] = ["cross_supply243.py","assess",supply,private]
+                scripts["recovery-score"] = ["study_recovery243.py",destination,private]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e241":
             study = destination/"observation.json"
