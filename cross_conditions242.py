@@ -72,7 +72,10 @@ def run(directory,old=None):
             for variant in (labels if name.endswith("a") else reversed(labels)):
                 msg = conditions.apply(call["message"],draft,target,variant)
                 p = directory/(name+"-"+variant)
-                prior = old[group]["rows"][name]["entries"][variant] if old else decode(read(p)) if p.exists() else None
+                prior = old[group]["rows"][name]["entries"][variant] if old is not None else decode(read(p)) if p.exists() else None
+                if old is not None or prior is not None or p.exists():
+                    require(isinstance(prior,dict) and isinstance(prior.get("record"),dict)
+                            and prior["record"].get("events"),"missing transcript")
                 start = cpu()
                 data = trial(encode(order),p.name,(msg,call["seed"]),prior and prior["record"],
                              record_unusable=True,maximum=1600,assemble=assemble,arm="baseunit")
@@ -98,5 +101,6 @@ if __name__=="__main__":
         folder.mkdir(exist_ok=True)
         save_new(folder/"trials.json",encode(run(folder)))
     else:
-        require(action=="check","unknown action")
-        sys.stdout.buffer.write(encode(run(folder.parent,decode(read(folder)))))
+        data = decode(read(folder))
+        require(action=="check" and isinstance(data,dict),"missing check input")
+        sys.stdout.buffer.write(encode(run(folder.parent,data)))

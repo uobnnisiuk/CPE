@@ -66,3 +66,85 @@ def choose(order, active, task, previous, asked):
             if report(before)==report(other):
                 return plan("independent","local attempt reproduced public evidence"),None
     return plan("local","retain observed work"),None
+
+
+def repeats(history, active):
+    """Return evidence against spending another local slot on the same target.
+
+    Stop at a gain in retained conditions. A different response can return to
+    an old failure pattern. An unmeasured output cannot establish that.
+    """
+    from .salvage import observed
+    blocked, considered = {}, set()
+    for i in range(len(history)-1,0,-1):
+        draft = history[i]
+        name = draft["plan"]["target"]
+        base = history[draft["base"]-1]
+        if base["trace"]["passed"]!=active["trace"]["passed"]:
+            break
+        if draft["plan"]["route"]!="isolateunit" or name=="all" or name in considered:
+            continue
+        considered.add(name)
+        if draft["added"]:
+            continue
+        for other in reversed(history[:i]):
+            if observed(draft) and observed(other):
+                if draft["trace"]["conditions"]!=other["trace"]["conditions"]:
+                    continue
+                why = "public recurrence"
+            elif (draft["text"]==other["text"] and not draft["screen"]["checked"]
+                  and draft["screen"]["verdict"]=="Fail" and draft["screen"]==other["screen"]):
+                why = "repeated refusal"
+            else:
+                continue
+            blocked[name] = dict(reason=why,steps=[other["number"],draft["number"]])
+            break
+    return blocked
+
+
+def next_work(order, active, task, history, ordinary, style):
+    """Keep E234's schedule in the prompt-only arm. No QA, no extra model slot."""
+    from . import composition, salvage
+    plan = dict(active=active["number"],ordinary=ordinary,sources=[],blocked={},
+                reason="existing schedule")
+    target = ordinary
+    if style!="tuned" and task and salvage.observed(active):
+        blocked = plan["blocked"] = repeats(history,active)
+        plan["sources"] = sorted({i for r in blocked.values() for i in r["steps"]})
+        direction = composition.direction(order,active)
+        if direction and direction["provider"] not in blocked:
+            target = direction["provider"]
+            plan.update(reason="test possible supplier",direction=direction)
+        elif task[0] in blocked or (direction and direction["provider"] in blocked):
+            # Change focus only when the other failing interface can be
+            # addressed without relying on the blocked one.
+            broken = {r["name"] for r in active["trace"]["conditions"] if r["result"]!="passed"}
+            layout = active["trace"]["calls"]
+            choices = [k for k in broken-blocked.keys()
+                       if not (broken & (set(salvage.closure(active,[k]))-{k}))]
+            target = choices[0] if len(choices)==1 else ""
+            plan["reason"] = "different unresolved report" if target else "release the local hypothesis"
+    return dict(plan,target=target,action="local" if target else "independent")
+
+
+def connect(cell,order,drafts,current,put,integrate,limit):
+    """One bounded attempt to route an established report to its consumer."""
+    from . import composition, construct, reinvest, salvage, session, workshop
+    from ..plant import version
+    from .work import content
+    base = current()
+    if (not salvage.observed(base) or base["screen"]["verdict"]=="Pass"
+            or any(d["plan"]["route"]=="synthesis" for d in drafts)):
+        return
+    task = construct.frontier(order,base)
+    left = session.allowance(cell)["calls"]
+    if not task or not task[2] or len(drafts)+left>=limit or not reinvest.fits(cell,[1600]*left,1+left):
+        return
+    result = composition.confirmed(order,base,task[0])
+    if result:
+        edit,body = result
+        text = content(workshop.combine(base,task[0],body),order)
+        if all(d["text"]!=text for d in drafts):
+            proof = put("synthesis",dict(active=base["number"],edit=edit,product=version(text),
+                        reserved=left),base["decision"],base["sources"][edit["provider"]])
+            integrate(body,"synthesis",task[0],parent=proof)

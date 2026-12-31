@@ -381,7 +381,8 @@ def revisit(cell,order,drafts,current,put,integrate,limit):
     fresh = drafts[-1]
     used = {d["plan"]["route"] for d in drafts}
     if not observed(fresh) and "reclaim" not in used:
-        proposal = alternative(order,fresh,cell.style in ("reclaim","contextual","composemap","reframe"))
+        from .comparison import RECOVERY
+        proposal = alternative(order,fresh,cell.style in RECOVERY and cell.style!="legacy")
         if not proposal:
             return
         fresh = submit("reclaim",[fresh],*proposal)

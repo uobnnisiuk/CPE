@@ -10,7 +10,7 @@ from ..resources import Device, Need
 from . import design as designs, links, modeling, reinvest
 from . import branching, inquiries, instruments as io, lab_worker, relay, revision, session
 from .lineage import Lineage
-from .comparison import PARTIAL
+from .comparison import PARTIAL, RECOVERY
 from .work import content
 
 MODES = ("openlab", "retrywhole","omittrial", "isolateunit","tracepair","comparetrial", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly")
@@ -198,7 +198,7 @@ def run(cell, order, infer, dispatch, exercise):
                         t["text"]==text and t["screen"]==check for t in drafts)
             if route in ("reclaim","reuse","transplant","synthesis"):
                 from . import salvage
-                keep = keep or not (style in ("legacy","reclaim","contextual","composemap","reframe") and after>before
+                keep = keep or not (style in RECOVERY and after>before
                                     and check["verdict"]=="Pass" and salvage.observed(item))
             if style in ("watch","refocus"):
                 from . import resolution, salvage
@@ -229,10 +229,13 @@ def run(cell, order, infer, dispatch, exercise):
             cell.totals["repairs"] += 1
         if getattr(cell, "times", None) is not None:
             cell.times.append(monotonic_ns())
-        if (code and style in ("legacy","reclaim","contextual","composemap","reframe") and route not in ("reclaim","reuse","transplant","synthesis")
+        if (code and style in RECOVERY and route not in ("reclaim","reuse","transplant","synthesis")
                 and current()["screen"]["verdict"]!="Pass"):
             from . import salvage
             salvage.revisit(cell,order,drafts,current,put,integrate,LIMIT)
+            if style in ("pivotwork","combined"):
+                from . import reframe
+                reframe.connect(cell,order,drafts,current,put,integrate,LIMIT)
             if style=="contextual":
                 from . import contextual
                 contextual.attempt(cell,order,drafts,current,put,integrate,LIMIT)

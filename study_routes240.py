@@ -13,12 +13,12 @@ class Missing(RuntimeError):
     pass
 
 
-def record(root,key,b):
-    target = "basereframe"+b
+def record(root,key,b,style="reframe"):
+    target = "base"+style+b
     meta = decode(read(root/"results.json"))
     candidates,products = {},{}
-    for style in ("unit","alone","reclaim"):
-        mode = "base"+style+b
+    for other in ("unit","alone","reclaim"):
+        mode = "base"+other+b
         if mode not in meta["arms"]:
             continue
         path = root/(mode+".zip")
@@ -51,13 +51,14 @@ def record(root,key,b):
                 chosen.append(c)
                 self.model.rows[:] = [c]
                 return original(self,role,node,message,maximum)
-        raise Missing(version(message))
+        raise Missing(version(message),message.get("start"))
 
     with patch.object(Playback,"complete",select):
         try:
             book,trace = replay(raw,target,chosen)
         except Missing as gap:
-            return dict(sources=sources,missing=str(gap),slot=len(chosen)+1)
+            return dict(sources=sources,missing=gap.args[0],slot=len(chosen)+1,
+                        **(dict(header=gap.args[1]) if style!="reframe" else {}))
     # Independently rerun the ordinary unpatched transcript with its full binding checks.
     other,repeat = replay(raw,target,chosen)
     require(other==book and trace==repeat,"different replay")

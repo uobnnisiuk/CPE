@@ -578,7 +578,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
     stalled = 0
     proposed = current()["number"]
     extended = cell.mode in ("renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
-    from .comparison import PARTIAL
+    from .comparison import FACTORIAL, PARTIAL, SELECTED
     partial = getattr(cell,"style",None) in PARTIAL
     allocate = getattr(cell,"style",None)=="allocate"
     select = getattr(cell,"style",None) in ("redirect","evidence")
@@ -773,6 +773,11 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                           "unaffected results, including other outputs. General code only.\n"
                           +io.compact(summary))
         view = None
+        if getattr(cell,"style",None) in FACTORIAL:
+            from . import conditions, reframe
+            view = reframe.next_work(order,d,task,history,name,cell.style)
+            name = view["target"]
+            issue = None
         if getattr(cell,"style",None)=="reframe":
             from . import reframe
             view,issue = reframe.choose(order,d,task,previous_trial,asked)
@@ -878,6 +883,13 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             put("derive-use",dict(base=d["candidate"],target=name,provider=provider,
                                   source=d["sources"][provider] if provider else None),
                 d["candidate"],*([d["sources"][provider]] if provider else []))
+        if view and cell.style in FACTORIAL:
+            view["condition"] = "plain"
+            if name and cell.style in ("tuned","combined"):
+                changed = conditions.apply(msg,d,name,SELECTED)
+                if changed!=msg:
+                    view["condition"] = SELECTED
+                msg = changed
         if view and issue:
             msg = reframe.question(order,issue)
             asked = True
