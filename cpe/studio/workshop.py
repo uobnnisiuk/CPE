@@ -173,6 +173,10 @@ def run(cell, order, infer, dispatch, exercise):
             if route=="omission":
                 keep = keep or not (cell.mode=="omittrial" and after>before and parts
                                     and all(r["result"]!="unobserved" for r in view["conditions"]))
+            if route in ("collect","resume"):
+                keep = keep or not (style in ("collect","resume") and parts and after>before
+                                    and all(r["result"]!="unobserved" for r in view["conditions"])
+                                    and (not target or changed==[target]))
             if route=="salvage":
                 # A rejected proposal can still supply a component to a later one.
                 keep = keep or not (style in ("join","weave","bridge","span","block","adapt","compose","falsify","reapply") and after>before and parts
@@ -372,12 +376,30 @@ def run(cell, order, infer, dispatch, exercise):
         for n in graph.nodes.values())
     end = "budget"
     offer = None
-    if style in ("alone","guide"):
-        # Same public stopping rule and retention, without any feedback to the model.
+    if style in ("alone","guide","collect","resume"):
+        from . import salvage
+        installed, resumed = [], False
+        # The independent writer gets no history. Only resume can redirect one call.
         while (current()["screen"]["verdict"] != "Pass"
                and reinvest.fits(cell,[1600],1)):
             try:
-                integrate(prepare("retry","",independent=True), "direct")
+                base = current()
+                job = (salvage.unresolved(order,drafts,base,installed)
+                       if style=="resume" and not resumed else None)
+                if job:
+                    resumed = True
+                    target,message,ids = job
+                    ref = put("unresolved",dict(active=base["number"],cases=ids,
+                              target=target or "all",message=version(message)),
+                              *(d["decision"] for d in drafts))
+                    reply = infer("retry","L1",message,1600)
+                    integrate(content(reply,order),"resume",target,parent=ref)
+                else:
+                    proposal = integrate(prepare("retry","",independent=True), "direct")
+                    if style in ("collect","resume"):
+                        joined = salvage.collect(cell,order,drafts,base,proposal,put,integrate,LIMIT)
+                        if joined and joined["selected"]==joined["number"]:
+                            installed.append(joined)
             except Halt as exc:
                 if str(exc)!="unusable draft":
                     raise

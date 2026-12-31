@@ -272,3 +272,62 @@ def finish(cell,order,drafts,current,put,integrate,limit):
         proposal = integrate(text,"salvage",parent=ref)
         if proposal["screen"]["verdict"]=="Pass":
             return "public examples met"
+
+
+def collect(cell, order, drafts, base, other, put, integrate, limit):
+    """Try one existing closure-preserving join. Never spend a future writer's slot."""
+    from .session import allowance
+    if other["selected"]!=base["number"] or not (observed(base) and observed(other)):
+        return
+    choice = next(joins(order,base,other),None)
+    if not choice:
+        return
+    edit,raw = choice
+    remaining = allowance(cell)["calls"]
+    if len(drafts)+remaining>=limit or not reinvest.fits(cell,[1600]*remaining,1+remaining):
+        return
+    text = content(raw,order)
+    if any(d["text"]==text for d in drafts):
+        return
+    ref = put("collection",dict(edit=edit,active=base["number"],source=other["number"],
+                                product=version(text),reserved=remaining),
+              base["decision"],other["decision"],
+              *(other["sources"][k] for k in edit["take"]),
+              *(base["sources"][k] for k in edit["retain"]))
+    return integrate(text,"collect",parent=ref)
+
+
+def unresolved(order, drafts, live, installed):
+    """A common failed input suggests a question, not a common cause."""
+    if not installed or not all(map(observed,drafts)):
+        return
+    # Require an independent attempt after the first successful transfer,
+    # and some transferred code still present in the working product.
+    if not any(d["plan"]["route"]=="direct" for d in drafts[installed[0]["number"]:]):
+        return
+    if not any(live["units"].get(k)==d["units"][k] for d in installed
+               for k in d["actual"]["changed"] if k in d["units"]):
+        return
+    from .instruments import compact
+    api = {a["name"]:a for a in order["api"]}
+    groups = {}
+    seen = set().union(*(d["trace"]["passed"] for d in drafts))
+    for row in live["trace"]["conditions"]:
+        if row["id"] not in seen:
+            args = api[row["name"]]["tests"][row["case"]-1]["args"]
+            groups.setdefault(compact(args),[]).append(row)
+    if not groups:
+        return
+    key = min(groups,key=lambda k:(-len({r["name"] for r in groups[k]}),len(k)))
+    rows = groups[key]
+    targets = sorted({r["name"] for r in rows})
+    target = targets[0] if len(targets)==1 else ""
+    msg = branching.instructions(order,plan=dict(route="local",target=target) if target else None)
+    msg["text"] += ("\nCurrent untrusted module:\n"+live["text"]+
+                    "\nEvery tested draft missed these public cases. Current observations: "+
+                    compact(rows)+"\nReconsider the assumptions leading to this discrepancy. "
+                    "Check whether the failures have a common cause. Preserve valid behavior. "
+                    "Derive a general correction from the original requirements. No special cases.")
+    msg["text"] = msg["text"].replace("<|","< |")
+    if len(msg["text"].encode())<=6100:
+        return target,msg,[r["id"] for r in rows]
