@@ -797,10 +797,13 @@ def check(era, private=None):
         elif era in ("e125","e126","e127","e128"):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e247":
+            brief = destination/"brief.json"
             scripts = dict(production=["study_handoff247.py","report",destination],
                            decisions=["study_handoff247.py","audit",destination],
                            challenges=["challenge_revision.py",era])
+            scripts["brief"] = ["cross_brief247.py","check",brief]
             if private:
+                scripts["brief-score"] = ["cross_brief247.py","assess",brief,private]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["production-score"] = ["study_handoff247.py","report",destination,*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
