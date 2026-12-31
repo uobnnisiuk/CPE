@@ -17,7 +17,7 @@ def recover(order,book,mode):
                    if r["name"]==choice["target"] and r["case"] in choice["other_only"]}
         # Direct and ordinary isolateunit consume one exercise per trial.
         limits = runtime.allocation(mode)
-        previous = book["attempts"][slot-2]
+        previous = next(d for d in book["attempts"] if d["calls"]==slot-1)
         left = limits["calls"]-slot+1
         free = max(0,min(workshop.LIMIT-previous["number"]-left,
                          limits["tools"]-previous["tools"]-left-1))
