@@ -45,7 +45,7 @@ def trace(root,mode):
             require(choice and choice["target"]==name and value["active"]==held["number"]
                     and all(value[k]==x for k,x in choice.items()),"choice drift")
             other = history[choice["source"]-1]
-            refs = {r[key] for r in (held,other) for key in ("decision",)}
+            refs = {held["decision"],other["decision"]}
             refs.update(r["sources"][name] for r in (held,other))
             require(refs.issubset(pending["parents"]) and version(pending) in node["parents"],
                     "detached sources")
