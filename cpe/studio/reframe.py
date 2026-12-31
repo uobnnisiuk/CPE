@@ -148,3 +148,57 @@ def connect(cell,order,drafts,current,put,integrate,limit):
             proof = put("synthesis",dict(active=base["number"],edit=edit,product=version(text),
                         reserved=left),base["decision"],base["sources"][edit["provider"]])
             integrate(body,"synthesis",task[0],parent=proof)
+
+
+def insufficiency(order, provider, target):
+    """Return two aligned public cases refuting a function of the report alone."""
+    from ..plant import version
+    from .mapchain import conflict
+    tests = {api["name"]:api["tests"] for api in order["api"]}
+    supplied = {version(t["args"]):t["expected"] for t in tests[provider]}
+    if len(supplied)!=len(tests[provider]):
+        return
+    pairs = [(i,version(t["args"]),t["expected"]) for i,t in enumerate(tests[target],1)
+             if version(t["args"]) in supplied]
+    if len({key for _,key,_ in pairs})!=len(pairs):
+        return
+    witness = conflict([supplied[k] for _,k,_ in pairs],[v for _,_,v in pairs])
+    if witness:
+        return [pairs[i-1][0] for i in witness]
+
+
+def consult(order, active, name, history, msg, style, variant):
+    """Match a local commission to a bounded sibling, with evidence for deferral."""
+    from ..plant import version
+    from . import conditions, construct, salvage
+    info = dict(active=active["number"],target=name,condition="plain")
+    task = construct.frontier(order,active)
+    ref = conditions.reference(active,task)
+    if not ref or task[0]!=name:
+        return dict(info,reason="no bounded independent example"),msg
+    provider,units,source = ref
+    info.update(provider=provider,units=units,source=version(source))
+    if style=="selective":
+        clash = insufficiency(order,provider,name)
+        if clash:
+            info.update(reason="result alone insufficient",cases=clash)
+        else:
+            for row in reversed(history[1:]):
+                if row["plan"]["route"]!="isolateunit" or row["plan"]["target"]!=name:
+                    continue
+                before = history[row["base"]-1]
+                previous = construct.frontier(order,before)
+                if (previous and previous[0]==name and provider in previous[2]
+                        and salvage.observed(row) and not row["added"]
+                        and row["actual"] and set(row["actual"]["changed"])<={name}
+                        and all(before["sources"].get(k)==active["sources"][k] for k in units)):
+                    info.update(reason="same supplier without progress",attempt=row["number"])
+                break
+            if "attempt" not in info:
+                return dict(info,reason="preserve ordinary opportunity"),msg
+    else:
+        info.update(reason="first opportunity")
+    proposed = conditions.example(msg,source,variant)
+    if len(proposed["text"].encode())>6100:
+        return dict(info,reason="context reserve"),msg
+    return dict(info,condition=variant),proposed

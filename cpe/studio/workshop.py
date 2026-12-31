@@ -233,7 +233,7 @@ def run(cell, order, infer, dispatch, exercise):
                 and current()["screen"]["verdict"]!="Pass"):
             from . import salvage
             salvage.revisit(cell,order,drafts,current,put,integrate,LIMIT)
-            if style in ("pivotwork","combined"):
+            if style in ("pivotwork","combined","selective"):
                 from . import reframe
                 reframe.connect(cell,order,drafts,current,put,integrate,LIMIT)
             if style=="contextual":

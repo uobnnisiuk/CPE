@@ -6,7 +6,9 @@ PARTIAL = (*COMPONENTS, "allocate")
 
 FACTORIAL = ("tuned","pivotwork","combined")
 SELECTED = "both"  # E242 public selection, research comparisons only.
-RECOVERY = ("legacy","reclaim","contextual","composemap","reframe",*FACTORIAL)
+ANALOGY = ("exemplar","selective")
+EXAMPLE = "source"  # Candidate for the frozen comparison.
+RECOVERY = ("legacy","reclaim","contextual","composemap","reframe",*FACTORIAL,*ANALOGY)
 
 DEVICES = {
     "base": STATIONS["q40-8k"],

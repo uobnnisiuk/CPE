@@ -86,6 +86,11 @@ def run(folder,old=None):
                 scores[label] = score(order,draft,target,data["product"],data["public"],
                                       data["input"]+data["output"])
         require(rows,"no trial opportunity")
+        if group=="search":
+            require(set(rows)|set(omitted)==set(earlier),"missing development opportunity")
+        else:
+            omitted.extend(key for era in ("e234","e239") for b in "ab"
+                           if (key:=era+"-q1-basereclaim"+b) not in rows)
         out[group] = dict(rows=rows,omitted=omitted,rank=rank(rows,["plain","source","map"]))
     out["variant"] = next(choice for choice in out["select"]["rank"] if choice!="plain")
     require(old is None or encode(old)==encode(out),"changed public selection")
@@ -106,7 +111,7 @@ def assess(data,private):
             pins = decode(read(Path("records")/era/"results.json"))["criteria"]
             bank = decode(snapshot(private/era/"exam",pins)[q+".exam.json"])
             before = outcomes(order,draft["text"],bank)
-            grades = results[key] = dict(initial=len(before))
+            grades = results[key] = dict(initial=None if before is None else len(before))
             for k,s in row["scores"].items():
                 if k=="plain" and group=="select":
                     text = original["text"]
@@ -116,8 +121,9 @@ def assess(data,private):
                     text = row["entries"][k]["record"]["product"]
                 require(version(text)==s["product"],"modified proposal")
                 after = outcomes(order,text,bank)
-                grades[k] = None if after is None else dict(passed=len(after),new=len(after-before),
-                                                            lost=len(before-after))
+                grades[k] = None if after is None else dict(passed=len(after),
+                    new=None if before is None else len(after-before),
+                    lost=None if before is None else len(before-after))
     return results
 
 
@@ -130,4 +136,5 @@ if __name__=="__main__":
     else:
         data = decode(read(p))
         require(action in ("check","assess") and isinstance(data,dict),"missing trial data")
-        sys.stdout.buffer.write(encode(run(p.parent,data) if action=="check" else assess(data,Path(args[0]))))
+        verified = run(p.parent,data)
+        sys.stdout.buffer.write(encode(verified if action=="check" else assess(verified,Path(args[0]))))

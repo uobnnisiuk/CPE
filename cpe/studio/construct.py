@@ -578,11 +578,12 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
     stalled = 0
     proposed = current()["number"]
     extended = cell.mode in ("renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
-    from .comparison import FACTORIAL, PARTIAL, SELECTED
+    from .comparison import ANALOGY, EXAMPLE, FACTORIAL, PARTIAL, SELECTED
     partial = getattr(cell,"style",None) in PARTIAL
     allocate = getattr(cell,"style",None)=="allocate"
     select = getattr(cell,"style",None) in ("redirect","evidence")
     compared = set()
+    consulted = False
     tried = set()
     left = session.allowance(cell)["calls"] if extended or partial else 4
     last, memory, identical = None, [], 0
@@ -883,6 +884,15 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             put("derive-use",dict(base=d["candidate"],target=name,provider=provider,
                                   source=d["sources"][provider] if provider else None),
                 d["candidate"],*([d["sources"][provider]] if provider else []))
+        if name and not consulted and getattr(cell,"style",None) in ANALOGY:
+            from .reframe import consult
+            evidence,msg = consult(order,d,name,history,msg,cell.style,EXAMPLE)
+            consulted = evidence["condition"]!="plain"
+            refs = [d["decision"],*(d["sources"][k] for k in evidence.get("units",[]))]
+            if "attempt" in evidence:
+                refs.append(history[evidence["attempt"]-1]["decision"])
+            trial = put("example",dict(evidence,message=version(msg),slot=cell.totals["calls"]+1),
+                        *dict.fromkeys(refs))
         if view and cell.style in FACTORIAL:
             view["condition"] = "plain"
             if name and cell.style in ("tuned","combined"):

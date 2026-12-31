@@ -13,11 +13,11 @@ class Missing(RuntimeError):
     pass
 
 
-def record(root,key,b,style="reframe"):
+def record(root,key,b,style="reframe",*,controls=("unit","alone","reclaim")):
     target = "base"+style+b
     meta = decode(read(root/"results.json"))
     candidates,products = {},{}
-    for other in ("unit","alone","reclaim"):
+    for other in controls:
         mode = "base"+other+b
         if mode not in meta["arms"]:
             continue
