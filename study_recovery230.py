@@ -96,6 +96,22 @@ def study(root, exam=None):
                 result = outcomes(order,t,cases)
                 cache[t] = (result,set()) if result is not None else (set(),set(range(1,n+1)))
         grades[name] = history(runs[name],[cache[t] for t in texts],n)
+        if name.endswith("-both"):
+            # A retrospective count, never nominate a source by its score.
+            require(all(len(r["input"])==2 for r in runs[name]) and
+                    all(not any(v["uses"] for v in evaluate(order,t)["trace"]["calls"].values())
+                        for t in texts),"dependent or mixed source")
+            require(all(not cache[t][1] for t in texts),"unknown denominator")
+            offset,summary = 0,{}
+            for api in order["api"]:
+                key = api["name"]
+                axis = set(range(offset+1,offset+1+len(cases[key])))
+                observed = [axis & cache[t][0] for t in texts]
+                summary[key] = dict(highest=max(map(len,observed)),union=len(set().union(*observed)))
+                offset += len(axis)
+            require(sum(v["union"] for v in summary.values())==grades[name]["observed_union"],
+                    "inconsistent total")
+            grades[name]["interfaces"] = summary
     return grades
 
 
