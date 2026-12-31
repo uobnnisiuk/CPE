@@ -1,0 +1,51 @@
+def counts(xs):
+    if not xs:
+        return [0, 0, 0, 0, 0, 0]
+    runs = []
+    current_run = None
+    for x in xs:
+        if x == 0:
+            if current_run is not None:
+                runs.append(current_run)
+            current_run = None
+        elif current_run is None:
+            current_run = x
+        elif current_run != x:
+            runs.append(current_run)
+            current_run = x
+    if current_run is not None:
+        runs.append(current_run)
+    local_counts = [0] * 6
+    for run in runs:
+        if 1 <= run <= 6:
+            local_counts[run - 1] += 1
+    return local_counts
+
+def reorders(xs):
+    if not xs:
+        return []
+    runs = []
+    current_run = None
+    for x in xs:
+        if x == 0:
+            if current_run is not None:
+                runs.append(current_run)
+            current_run = None
+        elif current_run is None:
+            current_run = x
+        elif current_run != x:
+            runs.append(current_run)
+            current_run = x
+    if current_run is not None:
+        runs.append(current_run)
+    seen = {}
+    local_reorders = []
+    for run in runs:
+        if run in seen:
+            if seen[run] == 1:
+                local_reorders.append(run)
+                seen[run] += 1
+        else:
+            seen[run] = 0
+        seen[run] += 1
+    return local_reorders

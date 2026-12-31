@@ -1,0 +1,71 @@
+def counts(xs):
+    if not xs:
+        return [0, 0, 0, 0, 0, 0]
+    
+    sales = [0, 0, 0, 0, 0, 0]
+    current_product = None
+    in_run = False
+    
+    for x in xs:
+        if x == 0:
+            if in_run:
+                sales[current_product] += 1
+                in_run = False
+        else:
+            if not in_run:
+                current_product = x - 1
+                in_run = True
+            else:
+                if x != current_product + 1:
+                    sales[current_product] += 1
+                    current_product = x - 1
+                    in_run = True
+                else:
+                    in_run = True
+    
+    if in_run:
+        sales[current_product] += 1
+    
+    return sales
+
+def reorders(xs):
+    if not xs:
+        return []
+    
+    sales = [0] * 6
+    current_run = []
+    refill_requests = []
+    
+    for code in xs:
+        if code == 0:
+            if current_run:
+                # End of run, count the sales
+                if current_run:
+                    product_code = current_run[0]
+                    sales[product_code - 1] += 1
+                    # Check if second pin sold (i.e., second sale of this product)
+                    if sales[product_code - 1] == 2:
+                        refill_requests.append(product_code)
+                current_run = []
+        else:
+            if current_run and current_run[0] == code:
+                # Same product, extend the run
+                pass
+            else:
+                # New product or different product from previous
+                if current_run:
+                    # End previous run
+                    product_code = current_run[0]
+                    sales[product_code - 1] += 1
+                    if sales[product_code - 1] == 2:
+                        refill_requests.append(product_code)
+                current_run = [code]
+    
+    # Handle the last run if it ends without a zero
+    if current_run:
+        product_code = current_run[0]
+        sales[product_code - 1] += 1
+        if sales[product_code - 1] == 2:
+            refill_requests.append(product_code)
+    
+    return refill_requests
