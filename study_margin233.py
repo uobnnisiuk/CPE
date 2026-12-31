@@ -5,6 +5,7 @@ import sys
 
 from cpe.plant import decode,digest,encode,read,require,version
 from cpe.studio import pool,salvage
+from cpe.studio.work import content
 from study_outcome import receipts
 from study_recovery230 import evaluate
 
@@ -19,6 +20,7 @@ def compare(order,book,limit):
 
     def test(text,parents,edit):
         result = evaluate(order,text)
+        require(result["text"] not in seen,"duplicate material")
         seen.add(result["text"])
         extra.append(result)
         tests.append(dict(inputs=parents,edit=edit,product=version(result["text"]),
@@ -30,7 +32,7 @@ def compare(order,book,limit):
         return tests,extra
     for d in prior:
         option = salvage.alternative(order,d,True)
-        if not option or option[1] in seen:
+        if not option or content(option[1],order) in seen:
             continue
         if test(option[1],[d["number"]],option[0]):
             return tests,extra
@@ -45,7 +47,7 @@ def compare(order,book,limit):
             if not salvage.observed(base) or pool.complete(base)|pool.complete(donor)!=names:
                 continue
             for edit,source in salvage.joins(order,base,donor):
-                if source not in seen:
+                if content(source,order) not in seen:
                     test(source,[i,j],edit)
                     return tests,extra
     return tests,extra
