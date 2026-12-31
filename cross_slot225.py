@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 from cpe.plant import decode, encode, read, require, save_new, version
-from cpe.studio import branching, workshop
+from cpe.studio import branching, instruments, workshop
 from cpe.studio.work import content
 from cross_e108 import trial
 from study_outcome import receipts
@@ -60,8 +60,30 @@ def run(era,folder,prior=None,exam=None):
         old = prior[mode] if prior is not None else decode(read(path)) if path.exists() else None
         if prior is not None:
             require(type(old) is dict and type(old["call"]) is dict,"missing comparison")
-        control = trial(encode(order),mode,(msg,call["seed"]),old["call"] if old else None,
-                        arm="baseunit",maximum=1600,assemble=build,record_unusable=True)
+        reused = None
+        if era=="e226":
+            arm = "baseunit"+mode[-1]
+            original,_,ordinary = receipts(Path("records/e226"),arm,"q1")
+            require(order==original,"order drift")
+            reused = next((c for c in ordinary if c["state"]=="ok" and c["seed"]==call["seed"]
+                           and c["maximum"]==call["maximum"] and c["message"]==msg),None)
+        if reused:
+            # One response, different possible installed siblings. Reapply the
+            # reply to this exact live base, never carry the control's grade.
+            from cpe.plant import Halt
+            try:
+                product = build(reused["response"]["text"])
+            except Halt as exc:
+                if str(exc)!="unusable draft":
+                    raise
+                product = ""
+            control = dict(arm=arm,receipt=version(reused),product=product,
+                           public=instruments.incident(order,product))
+        else:
+            if old is not None:
+                require("events" in old["call"],"missing independent response")
+            control = trial(encode(order),mode,(msg,call["seed"]),old["call"] if old else None,
+                            arm="baseunit",maximum=1600,assemble=build,record_unusable=True)
         row = dict(call=control,slot=slot,seed=call["seed"],active=base["number"],target=name,
                    observed=version(d["text"]),same=control["product"]==d["text"],
                    with_public=d["trace"]["passed"],without_public=branching.trace(order,control["public"])["passed"])

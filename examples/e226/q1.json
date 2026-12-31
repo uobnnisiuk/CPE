@@ -1,0 +1,203 @@
+{
+  "api": [
+    {
+      "name": "preview_mm",
+      "purpose": "Return the current unfinished row's length immediately after each command, including 0 after every -2 and an entry even for a command that changes nothing.",
+      "tests": [
+        {
+          "args": [
+            [
+              3,
+              5,
+              0,
+              -1,
+              -2,
+              4,
+              1
+            ]
+          ],
+          "expected": [
+            3,
+            8,
+            3,
+            8,
+            0,
+            4,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              6,
+              1,
+              4,
+              0,
+              0,
+              -1,
+              7,
+              -1,
+              -2
+            ]
+          ],
+          "expected": [
+            6,
+            7,
+            11,
+            7,
+            6,
+            7,
+            14,
+            14,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              -1,
+              0,
+              -2,
+              8,
+              0,
+              -2,
+              -1,
+              7,
+              -2,
+              7,
+              -2
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            7,
+            0,
+            7,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              5,
+              5,
+              1,
+              0,
+              0,
+              -1,
+              -2,
+              -1,
+              0,
+              3
+            ]
+          ],
+          "expected": [
+            5,
+            10,
+            11,
+            10,
+            5,
+            10,
+            0,
+            0,
+            0,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cut_mm",
+      "purpose": "Return the lengths of all finished rows in order of completion, with one entry per finished row even if lengths repeat. Skip empty rows. If no row was finished, return an empty list.",
+      "tests": [
+        {
+          "args": [
+            [
+              3,
+              5,
+              0,
+              -1,
+              -2,
+              4,
+              1
+            ]
+          ],
+          "expected": [
+            8
+          ]
+        },
+        {
+          "args": [
+            [
+              6,
+              1,
+              4,
+              0,
+              0,
+              -1,
+              7,
+              -1,
+              -2
+            ]
+          ],
+          "expected": [
+            14
+          ]
+        },
+        {
+          "args": [
+            [
+              -1,
+              0,
+              -2,
+              8,
+              0,
+              -2,
+              -1,
+              7,
+              -2,
+              7,
+              -2
+            ]
+          ],
+          "expected": [
+            7,
+            7
+          ]
+        },
+        {
+          "args": [
+            [
+              5,
+              5,
+              1,
+              0,
+              0,
+              -1,
+              -2,
+              -1,
+              0,
+              3
+            ]
+          ],
+          "expected": [
+            10
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "cutting.md": "A -2 finishes the current row if it has any beads. It always starts a fresh empty row with no redos, even if the previous row was empty. Finished rows cannot be edited. The length of a row is the sum of the widths of its present beads. The log may end mid-edit. Do not finish a row just because the log ends.",
+    "editor.md": "Start with an empty current row and nothing to redo. A positive number adds one new bead of that width in millimetres at the right end. Adding a new bead discards every pending redo. A 0 undoes the rightmost bead in the current row. A -1 restores the most recently undone bead still available for redo, putting it back at the right end. Several undos and redos in a row are allowed. If there is nothing to undo or nothing to redo, that command changes nothing."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our beadwork studio needs to replay a designer's edits before cutting backing strips for rows of beads. We want the changing preview length and a cutting list for the finished rows. Both functions take xs, the complete edit log in time order, a list of 0 to 20 integers from -2 through 8. Both return lists of integer lengths in millimetres. An empty log gives two empty lists."
+}
