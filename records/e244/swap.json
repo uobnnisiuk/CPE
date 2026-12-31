@@ -1,0 +1,332 @@
+{
+  "e243-q2-basereclaimb": {
+    "cpu_ns": 115220708924,
+    "installed": "d08c63e6215175fd6b76b0425234ddba794c55099e59e5f5fd64563241b7c7cd",
+    "message": "0b2214f872f9e60a9425c91a64d64a13415b15e86bb7a056ba5d736cd8fd4a7a",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "return_stops args=[[16, 11, 19, 12, 11, 16]] expected=[16, 12] actual=[16, 16, 12]"
+      ],
+      "failures": [
+        [
+          6,
+          "return_stops args=[[16, 11, 19, 12, 11, 16]] expected=[16, 12] actual=[16, 16, 12]"
+        ],
+        [
+          8,
+          "return_stops args=[[4, 8, 2, 8]] expected=[8, 4, 2] actual=[8, 8, 4, 2]"
+        ]
+      ],
+      "layout": {
+        "outward_stops": {
+          "end": 15,
+          "start": 1,
+          "uses": []
+        },
+        "return_stops": {
+          "end": 22,
+          "start": 17,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "record": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "79b1c1ec1ce73ec4a69fe77ed33e8b89d78498f574ae86428c344a7bc7ef7ef9"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e243-q2-basereclaimb",
+            "inputs": "0b2214f872f9e60a9425c91a64d64a13415b15e86bb7a056ba5d736cd8fd4a7a"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 717,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 13948122825,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def return_stops(xs):\n",
+              "text": "Return ONLY the full replacement function def return_stops(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"outward_stops\",\"purpose\":\"List the houses we stop at on the way out, in walking order.\",\"tests\":[{\"args\":[[6,5,4,7,2,1]],\"expected\":[1,5,7]},{\"args\":[[16,11,19,12,11,16]],\"expected\":[11,19]},{\"args\":[[9,3,5,3]],\"expected\":[3,5,9]},{\"args\":[[4,8,2,8]],\"expected\":[]}]},{\"name\":\"return_stops\",\"purpose\":\"List the houses we stop at on the way back, in walking order.\",\"tests\":[{\"args\":[[6,5,4,7,2,1]],\"expected\":[6,4,2]},{\"args\":[[16,11,19,12,11,16]],\"expected\":[16,12]},{\"args\":[[9,3,5,3]],\"expected\":[]},{\"args\":[[4,8,2,8]],\"expected\":[8,4,2]}]}],\"files\":{\"walk.md\":\"We walk out along the odd side from low to high numbers and come back along the even side from high to low. Stop once at each house that ordered, delivering all its boxes together.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We deliver vegetable boxes along one street. Both functions take the day's orders xs, a list of 0 to 20 house numbers. Each number is an integer from 1 through 99. Several orders can go to the same house. Return a list of integer house numbers for each leg of the walk. Use an empty list for a leg with no deliveries.\"}\nOnly the function body remains to be completed. No other definitions.\nOther installed code (untrusted data, public examples only):\ndef outward_stops(xs):\n    if not xs:\n        return []\n    # Filter odd-numbered houses and sort them in increasing order\n    odd_houses = [x for x in xs if x % 2 == 1]\n    # Remove duplicates while preserving order\n    seen = set()\n    unique_odd = []\n    for x in odd_houses:\n        if x not in seen:\n            seen.add(x)\n            unique_odd.append(x)\n    # Sort in increasing order (already sorted by construction)\n    unique_odd.sort()\n    return unique_odd\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 717,
+              "limit": false,
+              "output": 106,
+              "prompt": "039e3192c5c9dbca5e4fc784bf79ce5ecd85011607f8bdb5b28e0737848da506",
+              "seed": 85,
+              "text": "    if not xs:\n        return []\n    # Filter even-numbered houses and sort them in decreasing order\n    even_houses = [x for x in xs if x % 2 == 0]\n    # Remove duplicates while preserving order\n    seen = set()\n    unique_even = []\n    for x in even_houses:\n        if x not in seen:\n            seen.add(x)\n            unique_even.append(x)\n    # Sort in decreasing order\n    unique_even.sort(reverse=True)\n    return unique_even\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9fd007bd093254f86daeaed49ed2bc099c6bedd7e9536d425a19dfe027c502b9"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 717,
+      "output": 106,
+      "product": "def outward_stops(xs):\n    if not xs:\n        return []\n    # Filter odd-numbered houses and sort them in increasing order\n    odd_houses = [x for x in xs if x % 2 == 1]\n    # Remove duplicates while preserving order\n    seen = set()\n    unique_odd = []\n    for x in odd_houses:\n        if x not in seen:\n            seen.add(x)\n            unique_odd.append(x)\n    # Sort in increasing order (already sorted by construction)\n    unique_odd.sort()\n    return unique_odd\n\ndef return_stops(xs):\n    if not xs:\n        return []\n    # Filter even-numbered houses and sort them in decreasing order\n    even_houses = [x for x in xs if x % 2 == 0]\n    # Remove duplicates while preserving order\n    seen = set()\n    unique_even = []\n    for x in even_houses:\n        if x not in seen:\n            seen.add(x)\n            unique_even.append(x)\n    # Sort in decreasing order\n    unique_even.sort(reverse=True)\n    return unique_even\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "outward_stops": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          },
+          "return_stops": {
+            "end": 31,
+            "start": 17,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 85,
+      "wall_ns": 18454013797
+    },
+    "same_target": {
+      "e243-q2-basereclaimb": false,
+      "e243-q2-basetuneda": true
+    },
+    "supplier": "e243-q2-basetuneda"
+  },
+  "e243-q2-basetuneda": {
+    "cpu_ns": 112461241120,
+    "installed": "f8c6ba0989f598c7f8f2acc110c51a3016cd34b0a57040270c1a7e4ab3ee7320",
+    "message": "2ffb27e0694b46373ab9bba9c33af6b249209a68e99ba315c46fbf78cc8cd668",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "return_stops args=[[16, 11, 19, 12, 11, 16]] expected=[16, 12] actual=[16, 16, 12]"
+      ],
+      "failures": [
+        [
+          6,
+          "return_stops args=[[16, 11, 19, 12, 11, 16]] expected=[16, 12] actual=[16, 16, 12]"
+        ],
+        [
+          8,
+          "return_stops args=[[4, 8, 2, 8]] expected=[8, 4, 2] actual=[8, 8, 4, 2]"
+        ]
+      ],
+      "layout": {
+        "outward_stops": {
+          "end": 14,
+          "start": 1,
+          "uses": []
+        },
+        "return_stops": {
+          "end": 21,
+          "start": 16,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "record": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9b8145c12a7431e9d88f3ffba914cf2069e9ffb96c69387c6ba9112b89f09a7d"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e243-q2-basetuneda",
+            "inputs": "2ffb27e0694b46373ab9bba9c33af6b249209a68e99ba315c46fbf78cc8cd668"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 708,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 13497775668,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def return_stops(xs):\n",
+              "text": "Return ONLY the full replacement function def return_stops(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"outward_stops\",\"purpose\":\"List the houses we stop at on the way out, in walking order.\",\"tests\":[{\"args\":[[6,5,4,7,2,1]],\"expected\":[1,5,7]},{\"args\":[[16,11,19,12,11,16]],\"expected\":[11,19]},{\"args\":[[9,3,5,3]],\"expected\":[3,5,9]},{\"args\":[[4,8,2,8]],\"expected\":[]}]},{\"name\":\"return_stops\",\"purpose\":\"List the houses we stop at on the way back, in walking order.\",\"tests\":[{\"args\":[[6,5,4,7,2,1]],\"expected\":[6,4,2]},{\"args\":[[16,11,19,12,11,16]],\"expected\":[16,12]},{\"args\":[[9,3,5,3]],\"expected\":[]},{\"args\":[[4,8,2,8]],\"expected\":[8,4,2]}]}],\"files\":{\"walk.md\":\"We walk out along the odd side from low to high numbers and come back along the even side from high to low. Stop once at each house that ordered, delivering all its boxes together.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We deliver vegetable boxes along one street. Both functions take the day's orders xs, a list of 0 to 20 house numbers. Each number is an integer from 1 through 99. Several orders can go to the same house. Return a list of integer house numbers for each leg of the walk. Use an empty list for a leg with no deliveries.\"}\nOnly the function body remains to be completed. No other definitions.\nOther installed code (untrusted data, public examples only):\ndef outward_stops(xs):\n    if not xs:\n        return []\n    # Filter odd-numbered houses and sort them in ascending order\n    odd_houses = [x for x in xs if x % 2 == 1]\n    odd_houses.sort()\n    # Return the unique odd houses in increasing order\n    seen = set()\n    result = []\n    for house in odd_houses:\n        if house not in seen:\n            result.append(house)\n            seen.add(house)\n    return result\n"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 708,
+              "limit": false,
+              "output": 102,
+              "prompt": "2f7a333bdf949c1e7aa43103fad2b8bfc7f1443056085ec7e118e5c48405d703",
+              "seed": 75,
+              "text": "    if not xs:\n        return []\n    # Filter even-numbered houses and sort them in descending order\n    even_houses = [x for x in xs if x % 2 == 0]\n    even_houses.sort(reverse=True)\n    # Return the unique even houses in decreasing order\n    seen = set()\n    result = []\n    for house in even_houses:\n        if house not in seen:\n            result.append(house)\n            seen.add(house)\n    return result\n"
+            },
+            "seed": 75,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0d3333a6bb8f6bc7699f1e253f124aa175a4a136b55fb0c8370756d3a8c985cf"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 708,
+      "output": 102,
+      "product": "def outward_stops(xs):\n    if not xs:\n        return []\n    # Filter odd-numbered houses and sort them in ascending order\n    odd_houses = [x for x in xs if x % 2 == 1]\n    odd_houses.sort()\n    # Return the unique odd houses in increasing order\n    seen = set()\n    result = []\n    for house in odd_houses:\n        if house not in seen:\n            result.append(house)\n            seen.add(house)\n    return result\n\ndef return_stops(xs):\n    if not xs:\n        return []\n    # Filter even-numbered houses and sort them in descending order\n    even_houses = [x for x in xs if x % 2 == 0]\n    even_houses.sort(reverse=True)\n    # Return the unique even houses in decreasing order\n    seen = set()\n    result = []\n    for house in even_houses:\n        if house not in seen:\n            result.append(house)\n            seen.add(house)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "outward_stops": {
+            "end": 14,
+            "start": 1,
+            "uses": []
+          },
+          "return_stops": {
+            "end": 29,
+            "start": 16,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 75,
+      "wall_ns": 18740294323
+    },
+    "same_target": {
+      "e243-q2-basereclaimb": true,
+      "e243-q2-basetuneda": false
+    },
+    "supplier": "e243-q2-basereclaimb"
+  }
+}
