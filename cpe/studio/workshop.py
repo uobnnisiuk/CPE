@@ -197,6 +197,9 @@ def run(cell, order, infer, dispatch, exercise):
         if getattr(cell, "times", None) is not None:
             cell.times.append(monotonic_ns())
         if (style in ("fit","fold","emit","pool","adapt","compose","falsify","reapply",*PARTIAL) and check["errors"]==["ValueError unused helper"]
+                # A discretionary join has one tool slot. Refuse an invalid
+                # join instead of spending the reserved local repair on cleanup.
+                and not (style=="allocate" and route=="combine")
                 and not any(t["plan"]["route"]=="trim" for t in drafts)
                 and len(drafts)<LIMIT and reinvest.fits(cell,[],1)):
             from .interventions import trim_unused
