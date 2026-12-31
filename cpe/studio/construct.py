@@ -884,6 +884,18 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             put("derive-use",dict(base=d["candidate"],target=name,provider=provider,
                                   source=d["sources"][provider] if provider else None),
                 d["candidate"],*([d["sources"][provider]] if provider else []))
+        preparing = False
+        if name and not consulted and getattr(cell,"style",None)=="handoff":
+            from . import shape
+            evidence = shape.handoff(order,d)
+            request = shape.prepare(order,d,evidence) if evidence else None
+            if request:
+                consulted = preparing = True
+                msg = request
+                trial = put("handoff",dict(evidence=evidence,active=d["number"],instead=name,
+                            slot=cell.totals["calls"]+1,message=version(msg)),
+                            d["decision"],*d["sources"].values())
+                name,head = "",""
         if name and not consulted and getattr(cell,"style",None) in ANALOGY:
             from .reframe import consult
             evidence,msg = consult(order,d,name,history,msg,cell.style,EXAMPLE)
@@ -959,7 +971,10 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         else:
             source = reply if head and reply.lstrip().startswith(head.rstrip()) else head+reply
         try:
-            proposal = integrate(content(source, order), cell.mode, name, parent=ref)
+            if preparing:
+                proposal = integrate(shape.attach(order,d,reply),"handoff",parent=ref)
+            else:
+                proposal = integrate(content(source, order), cell.mode, name, parent=ref)
         except Halt as exc:
             if str(exc) != "unusable draft":
                 raise

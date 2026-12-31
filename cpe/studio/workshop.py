@@ -169,6 +169,10 @@ def run(cell, order, infer, dispatch, exercise):
                         keep = keep or check["verdict"]!="Pass"
                 elif old["units"] and not parts:
                     keep = True
+            if route=="handoff":
+                # Replacing a local opportunity can affect every recipient.
+                from . import salvage
+                keep = keep or not (style=="handoff" and after>before and salvage.observed(item))
             if route in ("reference","conditional"):
                 allowed = ("modeltest","informedtest") if route=="reference" else ("falsify",)
                 keep = keep or not (style in allowed and parts and after>before and changed==[target]
