@@ -559,8 +559,10 @@ def excerpts(live, other, choice, message):
             "Recheck all cases. No special cases for tests.")
     source = note
     for label,d in (("Installed",live),("Rejected",other)):
-        body = "\n".join(line for line in d["units"][name].split("\n")
-                         if line.strip() and not line.lstrip().startswith("#"))
+        body = d["units"][name]
+        if not any(marker in body for marker in ('"""',"'''","\\\n")):
+            body = "\n".join(line for line in body.split("\n")
+                             if line.strip() and not line.lstrip().startswith("#"))
         source += "\n"+label+" (untrusted source):\n"+body
     # A conservative byte bound leaves room for the template, prefix,
     # ordinary suffix and the full 1,600 token response in the 8k device.
