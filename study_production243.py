@@ -81,12 +81,12 @@ def repetition_totals(rows):
                 refusal_text_repeats=sum(i["refusal_text_repeat"] for i in items))
 
 
-def report(root, exam=None):
+def report(root, exam=None, *, styles=STYLES):
     campaign = decode(read(root/"campaign.json"))
     results = decode(read(root/"results.json"))
     movement = decode(read(root/"movement.json"))
     modes = campaign["modes"]
-    require({s+b for s in STYLES for b in "ab"}==set(modes)==movement.keys()
+    require({s+b for s in styles for b in "ab"}==set(modes)==movement.keys()
             ==results["arms"].keys()==results["archives"].keys(),"arm coverage")
     orders = {f"q{i+1}":dict(arms={}) for i in range(len(results["arms"][modes[0]]))}
     require(orders and {k+".exam.json" for k in orders}==results["criteria"].keys(),"order coverage")
@@ -127,9 +127,9 @@ def report(root, exam=None):
         return dict(orders=orders)
     for job in orders.values():
         arms = job["arms"]
-        job["pairs"] = {style+b:{s+b:contrast(arms[s+b],arms[style+b]) for s in STYLES[:i]}
-                        for i,style in enumerate(STYLES) if i>=2 for b in "ab"}
-    totals = {s:summary(orders,s) for s in STYLES}
+        job["pairs"] = {style+b:{s+b:contrast(arms[s+b],arms[style+b]) for s in styles[:i]}
+                        for i,style in enumerate(styles) if i>=2 for b in "ab"}
+    totals = {s:summary(orders,s) for s in styles}
     for style,counts in totals.items():
         rows = [job["arms"][style+b] for job in orders.values() for b in "ab"]
         counts.update(repetitions=repetition_totals(rows),
