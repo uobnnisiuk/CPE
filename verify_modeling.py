@@ -673,10 +673,12 @@ def check(era, private=None):
         if era=="e232":
             scripts = dict(capacity=["study_components224.py",destination],
                            choices=["study_visibility232.py",destination],
+                           continued=["cross_visibility232.py","check",destination/"continued.json"],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["choices-score"] = ["study_visibility232.py",destination,*exams]
+                scripts["continued-score"] = ["cross_visibility232.py","assess",destination/"continued.json",private]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e230":
             scripts = dict(capacity=["study_components224.py",destination],
