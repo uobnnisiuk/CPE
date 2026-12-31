@@ -727,11 +727,13 @@ def check(era, private=None):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e238":
             scripts = dict(production=["study_production238.py",destination],source=["study_source238.py"],
+                           shared=["study_shared238.py"],offset=["study_offset238.py"],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["production-score"] = ["study_production238.py",destination,*exams]
                 scripts["source-score"] = ["study_source238.py",*exams]
+                scripts["later-score"] = ["study_later238.py",*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e236":
             scripts = dict(production=["study_production236.py",destination],
