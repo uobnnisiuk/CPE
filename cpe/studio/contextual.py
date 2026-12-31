@@ -34,11 +34,24 @@ def describe(node,env):
     return name,env[name],ast.unparse(expr)
 
 
+def plain(fn):
+    a = fn.args
+    return (len(a.args)==1 and not (a.posonlyargs or a.kwonlyargs or a.vararg or a.kwarg
+            or a.defaults or a.args[0].annotation or fn.decorator_list or fn.returns
+            or fn.type_params))
+
+
 def sites(fn):
     """Local single definitions inside a map, or its explicitly applied scalar helper."""
-    if (len(fn.args.args)!=1 or fn.args.args[0].arg!="xs" or
-            any(isinstance(n,(ast.Nonlocal,ast.Global,ast.NamedExpr,ast.AugAssign,ast.Delete))
-                for n in ast.walk(fn))):
+    if not plain(fn) or fn.args.args[0].arg!="xs":
+        return
+    nodes = list(ast.walk(fn))
+    # Refuse mutation/aliases before inferring a direct map over the public input.
+    roots = {n.iter for n in nodes if isinstance(n,(ast.For,ast.comprehension))}
+    if any(isinstance(n,(ast.Nonlocal,ast.Global,ast.NamedExpr,ast.AugAssign,ast.Delete,
+                         ast.ClassDef,ast.Import,ast.ImportFrom,ast.With,ast.Try,ast.AsyncFunctionDef))
+           or isinstance(n,ast.Name) and n.id=="xs" and n not in roots
+           or isinstance(n,ast.comprehension) and n.is_async for n in nodes):
         return
     writes = Counter(n.id for n in ast.walk(fn) if isinstance(n,ast.Name) and
                      isinstance(n.ctx,ast.Store))
@@ -94,10 +107,9 @@ def sites(fn):
                 and call.args[0].id==gen.target.id and not writes[call.func.id]):
             continue
         helpers = [s for s in fn.body if type(s) is ast.FunctionDef and s.name==call.func.id]
-        if len(helpers)==1 and len(helpers[0].args.args)==1 and helpers[0].lineno<stmt.lineno:
+        if len(helpers)==1 and plain(helpers[0]) and helpers[0].lineno<stmt.lineno:
             helper = helpers[0]
-            if not helper.decorator_list and not helper.args.defaults:
-                yield from block(helper.body,{helper.args.args[0].arg:"item"},[])
+            yield from block(helper.body,{helper.args.args[0].arg:"item"},[])
 
 
 def index(draft,wanted):
@@ -108,8 +120,9 @@ def index(draft,wanted):
         defs = [f for f in tree.body if type(f) is ast.FunctionDef and f.name in wanted]
         if len({f.name for f in defs})!=len(defs):
             return []
-        return [(f.name,role,guards,key,node) for f in defs
-                for role,guards,key,node in sites(f) if node.lineno==node.end_lineno][:20]
+        sites_found = [(f.name,role,guards,key,node) for f in defs
+                       for role,guards,key,node in sites(f) if node.lineno==node.end_lineno]
+        return sites_found if len(sites_found)<=20 else []
     except (ValueError,SyntaxError,RecursionError,OverflowError):
         return []
 
@@ -176,6 +189,11 @@ def match(order,base,donors,seen):
     return log,None
 
 
+def defer(base,left):
+    missing = {r["name"] for r in base["trace"]["conditions"] if r["result"]!="passed"}
+    return bool(left and len(missing)>1)
+
+
 def attempt(cell,order,drafts,current,put,integrate,limit):
     base = current()
     if (order.get("linkage")!="dag/1" or not salvage.observed(base)
@@ -189,7 +207,13 @@ def attempt(cell,order,drafts,current,put,integrate,limit):
               d["plan"]["route"] not in ("reclaim","reuse")]
     if not others:
         return
-    log,choice = match(order,base,others,{d["text"] for d in drafts})
+    if defer(base,left):
+        log = dict(active=base["number"],inputs=[d["number"] for d in others],
+                   failed=[r["id"] for r in base["trace"]["conditions"] if r["result"]!="passed"],
+                   inspected=0,matches=0,decision="defer")
+        choice = None
+    else:
+        log,choice = match(order,base,others,{d["text"] for d in drafts})
     ref = put("opportunity",log,base["decision"],*(d["decision"] for d in others))
     if choice:
         donor,edit,text = choice
