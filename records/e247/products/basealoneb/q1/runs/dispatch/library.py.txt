@@ -1,0 +1,37 @@
+def gap_lengths(xs):
+    sections = set()
+    for i in range(0, len(xs), 2):
+        if i + 1 < len(xs):
+            first, last = xs[i], xs[i + 1]
+            if first <= last:
+                for sec in range(first, last + 1):
+                    sections.add(sec)
+    covered = set(range(1, 21))
+    gaps = []
+    current = 1
+    while current <= 20:
+        if current not in sections:
+            start = current
+            while current <= 20 and current not in sections:
+                current += 1
+            gap_len = current - start
+            if gap_len > 0:
+                gaps.append(gap_len)
+        else:
+            current += 1
+    return gaps
+
+def overlaps(xs):
+    section_map = {}
+    for i in range(0, len(xs), 2):
+        if i + 1 < len(xs):
+            first, last = xs[i], xs[i + 1]
+            for sec in range(first, last + 1):
+                if sec not in section_map:
+                    section_map[sec] = 0
+                section_map[sec] += 1
+    result = []
+    for sec in section_map:
+        if section_map[sec] >= 2:
+            result.append(sec)
+    return sorted(result)
