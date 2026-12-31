@@ -31,6 +31,8 @@ def separate(order, draft):
                 or sorted(f.name for f in tree.body)!=sorted(public)):
             return
         scopes = symtable.symtable(text,"<draft>","exec").get_children()
+        # Python 3.14 also emits sibling annotation scopes for ordinary defs.
+        scopes = [scope for scope in scopes if scope.get_type()!="annotation"]
         offsets = list(accumulate(map(len,data.splitlines(keepends=True)),initial=0))
         params = {n.arg for n in ast.walk(tree) if isinstance(n,ast.arg)}
         reserved = params | public | {n.id for n in ast.walk(tree) if isinstance(n,ast.Name)}
