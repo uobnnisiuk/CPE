@@ -728,6 +728,7 @@ def check(era, private=None):
         if era=="e239":
             scripts = dict(production=["study_production238.py",destination],
                            source=["study_source238.py","--e239"],increment=["study_increment239.py"],
+                           method=["study_method238.py",destination],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]

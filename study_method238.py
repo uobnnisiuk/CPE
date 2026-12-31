@@ -9,10 +9,9 @@ from cpe.studio import construct
 from study_preservation229 import receipts,replay,describe
 
 
-def study():
-    root = Path("records/e238")
+def study(root=Path("records/e238")):
     rows = {}
-    for key in ("q1","q2"):
+    for key in (("q1",) if root.name=="e239" else ("q1","q2")):
         for b in "ab":
             mode = "baseunit"+b
             order,old,local = receipts(root,mode,key)
@@ -42,4 +41,4 @@ def study():
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(study()))
+    sys.stdout.buffer.write(encode(study(*map(Path,sys.argv[1:]))))
