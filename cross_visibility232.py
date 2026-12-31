@@ -19,6 +19,7 @@ def measure(order, left, right, tests):
 
 
 def run(folder, saved=None, exams=None):
+    require(exams is None or type(saved) is dict,"sealed trials required")
     selection = decode(read(Path("records/e231/retention.json")))
     rows,grades = {},{}
     for k,r in sorted(selection.items()):
