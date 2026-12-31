@@ -1,0 +1,1489 @@
+{
+  "e247-q1-basereclaima": {
+    "base": "f64d5b554a811558400cdd10248d6f00f64644061d231ce9d9992d4f3abcaac6",
+    "rows": {
+      "plain": {
+        "calls": [],
+        "message": "8bbc833dd0e34a0569a7a6bf838813bdee6bd7e2966987904abc449e4bd6f57e",
+        "origin": "production",
+        "record": {
+          "input": 686,
+          "output": 181,
+          "product": "def gap_lengths(xs):\n    if not xs:\n        return []\n    \n    # Create a set of all surveyed sections\n    surveyed = set()\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            first, last = xs[i], xs[i + 1]\n            for section in range(first, last + 1):\n                surveyed.add(section)\n    \n    # Find gaps between 1 and 20\n    gaps = []\n    current = 1\n    while current <= 20:\n        if current not in surveyed:\n            # Find the end of this gap\n            gap_end = current\n            while gap_end <= 20 and gap_end not in surveyed:\n                gap_end += 1\n            gap_length = gap_end - current\n            gaps.append(gap_length)\n        current += 1\n    \n    return gaps\n\ndef overlaps(xs):\n    section_count = {}\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            start, end = xs[i], xs[i + 1]\n            if start <= end:\n                for sec in range(start, end + 1):\n                    section_count[sec] = section_count.get(sec, 0) + 1\n    result = []\n    for sec in section_count:\n        if section_count[sec] >= 2:\n            result.append(sec)\n    return sorted(result)\n",
+          "public": {
+            "checked": 8,
+            "errors": [
+              "gap_lengths args=[[7, 11, 2, 5, 4, 9]] expected=[1, 9] actual=[1, 9, 8, 7, 6, 5, 4, 3, 2, 1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gap_lengths args=[[7, 11, 2, 5, 4, 9]] expected=[1, 9] actual=[1, 9, 8, 7, 6, 5, 4, 3, 2, 1]"
+              ],
+              [
+                2,
+                "gap_lengths args=[[1, 4, 11, 13, 5, 7, 18, 20]] expected=[3, 4] actual=[3, 2, 1, 4, 3, 2, 1]"
+              ],
+              [
+                4,
+                "gap_lengths args=[[9, 9, 12, 14, 9, 9]] expected=[8, 2, 6] actual=[8, 7, 6, 5, 4, 3, 2, 1, 2, 1, 6, 5, 4, 3, 2, 1]"
+              ]
+            ],
+            "layout": {
+              "gap_lengths": {
+                "end": 26,
+                "start": 1,
+                "uses": []
+              },
+              "overlaps": {
+                "end": 40,
+                "start": 28,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 72
+        },
+        "score": {
+          "closed": false,
+          "gain": 0,
+          "product": "4907556a3240cc23ada73e6266ecce95f20bd4b91ec48699132587e059fe5217",
+          "public": [
+            3,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 867,
+          "viable": true
+        }
+      },
+      "repeat": {
+        "calls": [],
+        "cpu_ns": 161346742518,
+        "message": "80d1a8904a9deee4a1a18a3f6b52068d592737dd40ad8d66cecf75039f4ca9cb",
+        "origin": "new",
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "cc4305520b0ee7b60ae8938735c12c9fc9dba6acb9e64aaa7f0cfb727c4d4860"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "e247-q1-basereclaima-repeat",
+                "inputs": "80d1a8904a9deee4a1a18a3f6b52068d592737dd40ad8d66cecf75039f4ca9cb"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 723,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 19407649972,
+                "maximum": 1600,
+                "message": {
+                  "format": "python",
+                  "start": "def gap_lengths(xs):\n",
+                  "text": "Return ONLY the full replacement function def gap_lengths(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gap_lengths\",\"purpose\":\"List the length of each gap in order along the trail from section 1 to section 20. Give an empty list if there are no gaps.\",\"tests\":[{\"args\":[[7,11,2,5,4,9]],\"expected\":[1,9]},{\"args\":[[1,4,11,13,5,7,18,20]],\"expected\":[3,4]},{\"args\":[[16,20,1,16]],\"expected\":[]},{\"args\":[[9,9,12,14,9,9]],\"expected\":[8,2,6]}]},{\"name\":\"overlaps\",\"purpose\":\"List the section numbers surveyed by at least two teams. Give each such number once, in increasing order. Give an empty list if there are none.\",\"tests\":[{\"args\":[[7,11,2,5,4,9]],\"expected\":[4,5,7,8,9]},{\"args\":[[1,4,11,13,5,7,18,20]],\"expected\":[]},{\"args\":[[16,20,1,16]],\"expected\":[16]},{\"args\":[[9,9,12,14,9,9]],\"expected\":[9]}]}],\"files\":{\"survey.md\":\"Each team surveyed every section from its first through its last, including both ends. Different teams may report identical ranges. A gap is a whole stretch of consecutive sections that no team surveyed. Include gaps at either end of the trail. With no reports there is one gap of length 20.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our walking club needs to see which parts of the trail still need a litter survey and where survey teams have covered the same ground. The trail has 20 sections numbered 1 through 20. Both functions take xs, a list of 0 to 10 team reports in any order. Each team reports once, using two adjacent entries in xs for the first and last sections it surveyed. Both entries are integers from 1 through 20. The first is never greater than the last. Return lists of integers.\"}\nOnly the function body remains to be completed. No other definitions.\nAssigned output (order data): List the length of each gap in order along the trail from section 1 to section 20. Give an empty list if there are no gaps."
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 723,
+                  "limit": false,
+                  "output": 199,
+                  "prompt": "a21f1f5926770570025cee29760d362e7e6b3869ba7eca2965defaedcde439c1",
+                  "seed": 72,
+                  "text": "    if not xs:\n        return [20]\n    \n    # Create a set of all sections covered by any team\n    covered = set()\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            first, last = xs[i], xs[i + 1]\n            for section in range(first, last + 1):\n                covered.add(section)\n    \n    # Find gaps between sections 1 to 20\n    gaps = []\n    current = 1\n    while current <= 20:\n        if current not in covered:\n            # Find the end of this gap\n            gap_end = current\n            while gap_end + 1 <= 20 and (gap_end + 1) not in covered:\n                gap_end += 1\n            gap_length = gap_end - current + 1\n            gaps.append(gap_length)\n        current += 1\n    \n    return gaps\n"
+                },
+                "seed": 72,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "5bed328b76ac039f0d2e7985d4d57d92b129cebffc47a7b30c4038949bc2e8b8"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 723,
+          "output": 199,
+          "product": "def gap_lengths(xs):\n    if not xs:\n        return [20]\n    \n    # Create a set of all sections covered by any team\n    covered = set()\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            first, last = xs[i], xs[i + 1]\n            for section in range(first, last + 1):\n                covered.add(section)\n    \n    # Find gaps between sections 1 to 20\n    gaps = []\n    current = 1\n    while current <= 20:\n        if current not in covered:\n            # Find the end of this gap\n            gap_end = current\n            while gap_end + 1 <= 20 and (gap_end + 1) not in covered:\n                gap_end += 1\n            gap_length = gap_end - current + 1\n            gaps.append(gap_length)\n        current += 1\n    \n    return gaps\n\ndef overlaps(xs):\n    section_count = {}\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            start, end = xs[i], xs[i + 1]\n            if start <= end:\n                for sec in range(start, end + 1):\n                    section_count[sec] = section_count.get(sec, 0) + 1\n    result = []\n    for sec in section_count:\n        if section_count[sec] >= 2:\n            result.append(sec)\n    return sorted(result)\n",
+          "public": {
+            "checked": 8,
+            "errors": [
+              "gap_lengths args=[[7, 11, 2, 5, 4, 9]] expected=[1, 9] actual=[1, 9, 8, 7, 6, 5, 4, 3, 2, 1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gap_lengths args=[[7, 11, 2, 5, 4, 9]] expected=[1, 9] actual=[1, 9, 8, 7, 6, 5, 4, 3, 2, 1]"
+              ],
+              [
+                2,
+                "gap_lengths args=[[1, 4, 11, 13, 5, 7, 18, 20]] expected=[3, 4] actual=[3, 2, 1, 4, 3, 2, 1]"
+              ],
+              [
+                4,
+                "gap_lengths args=[[9, 9, 12, 14, 9, 9]] expected=[8, 2, 6] actual=[8, 7, 6, 5, 4, 3, 2, 1, 2, 1, 6, 5, 4, 3, 2, 1]"
+              ]
+            ],
+            "layout": {
+              "gap_lengths": {
+                "end": 26,
+                "start": 1,
+                "uses": []
+              },
+              "overlaps": {
+                "end": 40,
+                "start": 28,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 72,
+          "wall_ns": 26223977580
+        },
+        "score": {
+          "closed": false,
+          "gain": 0,
+          "product": "65e29998bd1f9b24ef2f8493db658b17a0c8b35833d30dac67e4fe3338b9fc29",
+          "public": [
+            3,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 922,
+          "viable": true
+        }
+      },
+      "solo": {
+        "calls": [],
+        "cpu_ns": 121784034192,
+        "message": "3ed4289ee74ea2216e24e71b5f28e36b5562d70aacf54b1f5efe1efa6cf3d5be",
+        "origin": "new",
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "3fa48a1c38a3a723a43d97b296716a1ff4ab52db4aca9722aeb8f9deb2b3b992"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "e247-q1-basereclaima-solo",
+                "inputs": "3ed4289ee74ea2216e24e71b5f28e36b5562d70aacf54b1f5efe1efa6cf3d5be"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 544,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 14648803928,
+                "maximum": 1600,
+                "message": {
+                  "format": "python",
+                  "start": "def gap_lengths(xs):\n",
+                  "text": "Return ONLY the full replacement function def gap_lengths(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gap_lengths\",\"purpose\":\"List the length of each gap in order along the trail from section 1 to section 20. Give an empty list if there are no gaps.\",\"tests\":[{\"args\":[[7,11,2,5,4,9]],\"expected\":[1,9]},{\"args\":[[1,4,11,13,5,7,18,20]],\"expected\":[3,4]},{\"args\":[[16,20,1,16]],\"expected\":[]},{\"args\":[[9,9,12,14,9,9]],\"expected\":[8,2,6]}]}],\"files\":{\"survey.md\":\"Each team surveyed every section from its first through its last, including both ends. Different teams may report identical ranges. A gap is a whole stretch of consecutive sections that no team surveyed. Include gaps at either end of the trail. With no reports there is one gap of length 20.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our walking club needs to see which parts of the trail still need a litter survey and where survey teams have covered the same ground. The trail has 20 sections numbered 1 through 20. Both functions take xs, a list of 0 to 10 team reports in any order. Each team reports once, using two adjacent entries in xs for the first and last sections it surveyed. Both entries are integers from 1 through 20. The first is never greater than the last. Return lists of integers.\"}\nOnly the function body remains to be completed. No other definitions."
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 544,
+                  "limit": false,
+                  "output": 159,
+                  "prompt": "4b67fb53a52f1f92573df842f48fa8227c9b2a46aed2c1b96789eecfb1d929fe",
+                  "seed": 72,
+                  "text": "    if not xs:\n        return []\n    \n    # Create a set of all surveyed sections\n    surveyed = set()\n    for first, last in zip(xs[::2], xs[1::2]):\n        for section in range(first, last + 1):\n            surveyed.add(section)\n    \n    # Determine gaps between sections 1 to 20\n    gaps = []\n    current = 1\n    \n    while current <= 20:\n        if current not in surveyed:\n            start = current\n            while current <= 20 and current not in surveyed:\n                current += 1\n            gap_length = current - start\n            if gap_length > 0:\n                gaps.append(gap_length)\n        else:\n            current += 1\n    \n    return gaps\n"
+                },
+                "seed": 72,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "751a160990723aee934eecaba90a5d1f7680535ce442874d494c196590dd000d"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 544,
+          "output": 159,
+          "product": "def gap_lengths(xs):\n    if not xs:\n        return []\n    \n    # Create a set of all surveyed sections\n    surveyed = set()\n    for first, last in zip(xs[::2], xs[1::2]):\n        for section in range(first, last + 1):\n            surveyed.add(section)\n    \n    # Determine gaps between sections 1 to 20\n    gaps = []\n    current = 1\n    \n    while current <= 20:\n        if current not in surveyed:\n            start = current\n            while current <= 20 and current not in surveyed:\n                current += 1\n            gap_length = current - start\n            if gap_length > 0:\n                gaps.append(gap_length)\n        else:\n            current += 1\n    \n    return gaps\n\ndef overlaps(xs):\n    section_count = {}\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            start, end = xs[i], xs[i + 1]\n            if start <= end:\n                for sec in range(start, end + 1):\n                    section_count[sec] = section_count.get(sec, 0) + 1\n    result = []\n    for sec in section_count:\n        if section_count[sec] >= 2:\n            result.append(sec)\n    return sorted(result)\n",
+          "public": {
+            "checked": 8,
+            "errors": [],
+            "layout": {
+              "gap_lengths": {
+                "end": 26,
+                "start": 1,
+                "uses": []
+              },
+              "overlaps": {
+                "end": 40,
+                "start": 28,
+                "uses": []
+              }
+            },
+            "verdict": "Pass"
+          },
+          "seed": 72,
+          "wall_ns": 19915775330
+        },
+        "score": {
+          "closed": true,
+          "gain": 3,
+          "product": "ab27e1d35433e9a034ec842886b568d5223ecfd381cbec6969039d9d5a0e9b58",
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 703,
+          "viable": true
+        }
+      }
+    },
+    "slot": 2,
+    "target": "gap_lengths"
+  },
+  "e247-q1-basereclaimb": {
+    "base": "f64d5b554a811558400cdd10248d6f00f64644061d231ce9d9992d4f3abcaac6",
+    "rows": {
+      "plain": {
+        "calls": [],
+        "message": "8bbc833dd0e34a0569a7a6bf838813bdee6bd7e2966987904abc449e4bd6f57e",
+        "origin": "production",
+        "record": {
+          "input": 686,
+          "output": 180,
+          "product": "def gap_lengths(xs):\n    if not xs:\n        return []\n    \n    # Create a set of all surveyed sections\n    surveyed = set()\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            first, last = xs[i], xs[i + 1]\n            for section in range(first, last + 1):\n                surveyed.add(section)\n    \n    # Determine gaps: consecutive unoccupied sections\n    gaps = []\n    # Consider sections from 1 to 20\n    current = 1\n    while current <= 20:\n        if current not in surveyed:\n            start = current\n            while current <= 20 and current not in surveyed:\n                current += 1\n            gap_length = current - start\n            gaps.append(gap_length)\n        else:\n            current += 1\n    \n    return gaps\n\ndef overlaps(xs):\n    section_count = {}\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            start, end = xs[i], xs[i + 1]\n            if start <= end:\n                for sec in range(start, end + 1):\n                    section_count[sec] = section_count.get(sec, 0) + 1\n    result = []\n    for sec in section_count:\n        if section_count[sec] >= 2:\n            result.append(sec)\n    return sorted(result)\n",
+          "public": {
+            "checked": 8,
+            "errors": [],
+            "layout": {
+              "gap_lengths": {
+                "end": 27,
+                "start": 1,
+                "uses": []
+              },
+              "overlaps": {
+                "end": 41,
+                "start": 29,
+                "uses": []
+              }
+            },
+            "verdict": "Pass"
+          },
+          "seed": 85
+        },
+        "score": {
+          "closed": true,
+          "gain": 3,
+          "product": "960b208de22b630e84898ef1a665740dd268f4640f2b1a06b480c6cb8f50fe01",
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 866,
+          "viable": true
+        }
+      },
+      "repeat": {
+        "calls": [],
+        "cpu_ns": 147006338547,
+        "message": "80d1a8904a9deee4a1a18a3f6b52068d592737dd40ad8d66cecf75039f4ca9cb",
+        "origin": "new",
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "418973e0546b8e68e1e88555673b4480061a4f6d34a1f5622ecdb810bc0f6209"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "e247-q1-basereclaimb-repeat",
+                "inputs": "80d1a8904a9deee4a1a18a3f6b52068d592737dd40ad8d66cecf75039f4ca9cb"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 723,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 17855142006,
+                "maximum": 1600,
+                "message": {
+                  "format": "python",
+                  "start": "def gap_lengths(xs):\n",
+                  "text": "Return ONLY the full replacement function def gap_lengths(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gap_lengths\",\"purpose\":\"List the length of each gap in order along the trail from section 1 to section 20. Give an empty list if there are no gaps.\",\"tests\":[{\"args\":[[7,11,2,5,4,9]],\"expected\":[1,9]},{\"args\":[[1,4,11,13,5,7,18,20]],\"expected\":[3,4]},{\"args\":[[16,20,1,16]],\"expected\":[]},{\"args\":[[9,9,12,14,9,9]],\"expected\":[8,2,6]}]},{\"name\":\"overlaps\",\"purpose\":\"List the section numbers surveyed by at least two teams. Give each such number once, in increasing order. Give an empty list if there are none.\",\"tests\":[{\"args\":[[7,11,2,5,4,9]],\"expected\":[4,5,7,8,9]},{\"args\":[[1,4,11,13,5,7,18,20]],\"expected\":[]},{\"args\":[[16,20,1,16]],\"expected\":[16]},{\"args\":[[9,9,12,14,9,9]],\"expected\":[9]}]}],\"files\":{\"survey.md\":\"Each team surveyed every section from its first through its last, including both ends. Different teams may report identical ranges. A gap is a whole stretch of consecutive sections that no team surveyed. Include gaps at either end of the trail. With no reports there is one gap of length 20.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our walking club needs to see which parts of the trail still need a litter survey and where survey teams have covered the same ground. The trail has 20 sections numbered 1 through 20. Both functions take xs, a list of 0 to 10 team reports in any order. Each team reports once, using two adjacent entries in xs for the first and last sections it surveyed. Both entries are integers from 1 through 20. The first is never greater than the last. Return lists of integers.\"}\nOnly the function body remains to be completed. No other definitions.\nAssigned output (order data): List the length of each gap in order along the trail from section 1 to section 20. Give an empty list if there are no gaps."
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 723,
+                  "limit": false,
+                  "output": 171,
+                  "prompt": "a21f1f5926770570025cee29760d362e7e6b3869ba7eca2965defaedcde439c1",
+                  "seed": 85,
+                  "text": "    if not xs:\n        return [20]\n    \n    # Create a set of all sections covered by any team\n    covered = set()\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            first, last = xs[i], xs[i+1]\n            for section in range(first, last + 1):\n                covered.add(section)\n    \n    # Determine gaps: consecutive sections not in covered\n    gaps = []\n    current = 1\n    while current <= 20:\n        if current not in covered:\n            start = current\n            while current <= 20 and current not in covered:\n                current += 1\n            length = current - start\n            gaps.append(length)\n        else:\n            current += 1\n    \n    return gaps\n"
+                },
+                "seed": 85,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "d3f17c8f1371f426499295ac60381e685a8fd2ec5eaf9c488d660e943e46c7ec"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 723,
+          "output": 171,
+          "product": "def gap_lengths(xs):\n    if not xs:\n        return [20]\n    \n    # Create a set of all sections covered by any team\n    covered = set()\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            first, last = xs[i], xs[i+1]\n            for section in range(first, last + 1):\n                covered.add(section)\n    \n    # Determine gaps: consecutive sections not in covered\n    gaps = []\n    current = 1\n    while current <= 20:\n        if current not in covered:\n            start = current\n            while current <= 20 and current not in covered:\n                current += 1\n            length = current - start\n            gaps.append(length)\n        else:\n            current += 1\n    \n    return gaps\n\ndef overlaps(xs):\n    section_count = {}\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            start, end = xs[i], xs[i + 1]\n            if start <= end:\n                for sec in range(start, end + 1):\n                    section_count[sec] = section_count.get(sec, 0) + 1\n    result = []\n    for sec in section_count:\n        if section_count[sec] >= 2:\n            result.append(sec)\n    return sorted(result)\n",
+          "public": {
+            "checked": 8,
+            "errors": [],
+            "layout": {
+              "gap_lengths": {
+                "end": 26,
+                "start": 1,
+                "uses": []
+              },
+              "overlaps": {
+                "end": 40,
+                "start": 28,
+                "uses": []
+              }
+            },
+            "verdict": "Pass"
+          },
+          "seed": 85,
+          "wall_ns": 22690089492
+        },
+        "score": {
+          "closed": true,
+          "gain": 3,
+          "product": "6f020e6bb422ce478281f512d4c34b39bbac0e629346fa6a5660b48cf057a5cc",
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 894,
+          "viable": true
+        }
+      },
+      "solo": {
+        "calls": [],
+        "cpu_ns": 123636094436,
+        "message": "3ed4289ee74ea2216e24e71b5f28e36b5562d70aacf54b1f5efe1efa6cf3d5be",
+        "origin": "new",
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "087b70088cc3c7061bd11d764bebda99eb2374854fe5afd99bf99d1f7fb08c73"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "e247-q1-basereclaimb-solo",
+                "inputs": "3ed4289ee74ea2216e24e71b5f28e36b5562d70aacf54b1f5efe1efa6cf3d5be"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 544,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 15001007022,
+                "maximum": 1600,
+                "message": {
+                  "format": "python",
+                  "start": "def gap_lengths(xs):\n",
+                  "text": "Return ONLY the full replacement function def gap_lengths(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"gap_lengths\",\"purpose\":\"List the length of each gap in order along the trail from section 1 to section 20. Give an empty list if there are no gaps.\",\"tests\":[{\"args\":[[7,11,2,5,4,9]],\"expected\":[1,9]},{\"args\":[[1,4,11,13,5,7,18,20]],\"expected\":[3,4]},{\"args\":[[16,20,1,16]],\"expected\":[]},{\"args\":[[9,9,12,14,9,9]],\"expected\":[8,2,6]}]}],\"files\":{\"survey.md\":\"Each team surveyed every section from its first through its last, including both ends. Different teams may report identical ranges. A gap is a whole stretch of consecutive sections that no team surveyed. Include gaps at either end of the trail. With no reports there is one gap of length 20.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our walking club needs to see which parts of the trail still need a litter survey and where survey teams have covered the same ground. The trail has 20 sections numbered 1 through 20. Both functions take xs, a list of 0 to 10 team reports in any order. Each team reports once, using two adjacent entries in xs for the first and last sections it surveyed. Both entries are integers from 1 through 20. The first is never greater than the last. Return lists of integers.\"}\nOnly the function body remains to be completed. No other definitions."
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 544,
+                  "limit": false,
+                  "output": 170,
+                  "prompt": "4b67fb53a52f1f92573df842f48fa8227c9b2a46aed2c1b96789eecfb1d929fe",
+                  "seed": 85,
+                  "text": "    if not xs:\n        return []\n    \n    # Create a set of all surveyed sections\n    surveyed = set()\n    for first, last in zip(xs[::2], xs[1::2]):\n        for section in range(first, last + 1):\n            surveyed.add(section)\n    \n    # Determine gaps between sections 1 to 20\n    gaps = []\n    current = 1\n    \n    while current <= 20:\n        if current not in surveyed:\n            # Find the end of this gap\n            gap_end = current\n            while gap_end <= 20 and gap_end not in surveyed:\n                gap_end += 1\n            gap_length = gap_end - current\n            if gap_length > 0:\n                gaps.append(gap_length)\n        current += 1\n    \n    return gaps\n"
+                },
+                "seed": 85,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "459d9a303e3a591f094f0adc10f1ec38197883708e08ed49c80f7c6b954d1fc3"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 544,
+          "output": 170,
+          "product": "def gap_lengths(xs):\n    if not xs:\n        return []\n    \n    # Create a set of all surveyed sections\n    surveyed = set()\n    for first, last in zip(xs[::2], xs[1::2]):\n        for section in range(first, last + 1):\n            surveyed.add(section)\n    \n    # Determine gaps between sections 1 to 20\n    gaps = []\n    current = 1\n    \n    while current <= 20:\n        if current not in surveyed:\n            # Find the end of this gap\n            gap_end = current\n            while gap_end <= 20 and gap_end not in surveyed:\n                gap_end += 1\n            gap_length = gap_end - current\n            if gap_length > 0:\n                gaps.append(gap_length)\n        current += 1\n    \n    return gaps\n\ndef overlaps(xs):\n    section_count = {}\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            start, end = xs[i], xs[i + 1]\n            if start <= end:\n                for sec in range(start, end + 1):\n                    section_count[sec] = section_count.get(sec, 0) + 1\n    result = []\n    for sec in section_count:\n        if section_count[sec] >= 2:\n            result.append(sec)\n    return sorted(result)\n",
+          "public": {
+            "checked": 8,
+            "errors": [
+              "gap_lengths args=[[7, 11, 2, 5, 4, 9]] expected=[1, 9] actual=[1, 9, 8, 7, 6, 5, 4, 3, 2, 1]"
+            ],
+            "failures": [
+              [
+                1,
+                "gap_lengths args=[[7, 11, 2, 5, 4, 9]] expected=[1, 9] actual=[1, 9, 8, 7, 6, 5, 4, 3, 2, 1]"
+              ],
+              [
+                2,
+                "gap_lengths args=[[1, 4, 11, 13, 5, 7, 18, 20]] expected=[3, 4] actual=[3, 2, 1, 4, 3, 2, 1]"
+              ],
+              [
+                4,
+                "gap_lengths args=[[9, 9, 12, 14, 9, 9]] expected=[8, 2, 6] actual=[8, 7, 6, 5, 4, 3, 2, 1, 2, 1, 6, 5, 4, 3, 2, 1]"
+              ]
+            ],
+            "layout": {
+              "gap_lengths": {
+                "end": 26,
+                "start": 1,
+                "uses": []
+              },
+              "overlaps": {
+                "end": 40,
+                "start": 28,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 85,
+          "wall_ns": 19440301344
+        },
+        "score": {
+          "closed": false,
+          "gain": 0,
+          "product": "0c6f5ec26aa7c4ca64b81ef9b5e8db99e1986f116c6fc9c63df5b0365a941309",
+          "public": [
+            3,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 714,
+          "viable": true
+        }
+      }
+    },
+    "slot": 3,
+    "target": "gap_lengths"
+  },
+  "e247-q2-basereclaima": {
+    "base": "5db2b530a65998e2bd205c8ddbb658bb292ede104f23e94053bc2607e3226910",
+    "rows": {
+      "plain": {
+        "calls": [],
+        "message": "44af85625c2e426d9eea48b05e11c3768b960b8ebf56f06498cf7048a1bac3c2",
+        "origin": "production",
+        "record": {
+          "input": 640,
+          "output": 37,
+          "product": "def size_errors(xs):\n    target = 100\n    return [abs(x - target) - 2 if abs(x - target) > 2 else 0 for x in xs]\n\ndef pack_separately(xs):\n    deviations = [abs(x - 100) for x in xs]\n    return [i + 1 for i, d in enumerate(deviations) if d > 2]\n",
+          "public": {
+            "checked": 8,
+            "errors": [
+              "size_errors args=[[100, 96, 102, 104, 99]] expected=[0, -4, 2, 4, -1] actual=[0, 2, 0, 2, 0]"
+            ],
+            "failures": [
+              [
+                1,
+                "size_errors args=[[100, 96, 102, 104, 99]] expected=[0, -4, 2, 4, -1] actual=[0, 2, 0, 2, 0]"
+              ],
+              [
+                2,
+                "size_errors args=[[91, 110, 91]] expected=[-9, 10, -9] actual=[7, 8, 7]"
+              ],
+              [
+                3,
+                "size_errors args=[[102, 101, 99, 100]] expected=[2, 1, -1, 0] actual=[0, 0, 0, 0]"
+              ],
+              [
+                4,
+                "size_errors args=[[103, 97, 100, 97]] expected=[3, -3, 0, -3] actual=[1, 1, 0, 1]"
+              ]
+            ],
+            "layout": {
+              "pack_separately": {
+                "end": 7,
+                "start": 5,
+                "uses": []
+              },
+              "size_errors": {
+                "end": 3,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 72
+        },
+        "score": {
+          "closed": false,
+          "gain": 0,
+          "product": "07763b1f4ee6e45806146afebc3e3524dbe545b47f1fcac7d0069c29d104d55a",
+          "public": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 677,
+          "viable": true
+        }
+      },
+      "repeat": {
+        "calls": [],
+        "cpu_ns": 70443198692,
+        "message": "888261386fa5981a735ecff52612e455e98e1e2141b123a17f9c566a4e3cc1a6",
+        "origin": "new",
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "d542fa2f87212267478f75f3f14092b7ad973b611c61594dd1ad2212af79f5d3"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "e247-q2-basereclaima-repeat",
+                "inputs": "888261386fa5981a735ecff52612e455e98e1e2141b123a17f9c566a4e3cc1a6"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 677,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 8334366699,
+                "maximum": 1600,
+                "message": {
+                  "format": "python",
+                  "start": "def size_errors(xs):\n",
+                  "text": "Return ONLY the full replacement function def size_errors(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"size_errors\",\"purpose\":\"Give the signed difference from the target in millimetres for each bowl in input order. Use negative values for narrower bowls and positive values for wider bowls.\",\"tests\":[{\"args\":[[100,96,102,104,99]],\"expected\":[0,-4,2,4,-1]},{\"args\":[[91,110,91]],\"expected\":[-9,10,-9]},{\"args\":[[102,101,99,100]],\"expected\":[2,1,-1,0]},{\"args\":[[103,97,100,97]],\"expected\":[3,-3,0,-3]}]},{\"name\":\"pack_separately\",\"purpose\":\"List the bowl numbers needing separate packing, in increasing order. Give an empty list if there are none.\",\"tests\":[{\"args\":[[100,96,102,104,99]],\"expected\":[2,4]},{\"args\":[[91,110,91]],\"expected\":[1,2,3]},{\"args\":[[102,101,99,100]],\"expected\":[]},{\"args\":[[103,97,100,97]],\"expected\":[1,2,4]}]}],\"files\":{\"packing.md\":\"Our target diameter is 100 mm. Bowls within 2 mm of the target, including exactly 2 mm either way, fit the standard box. Other bowls need separate packing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our pottery studio checks the diameter of each bowl before packing. Both functions take xs, a list of 0 to 20 diameters in millimetres. Each is an integer from 90 through 110. Bowls are numbered from 1 in input order. Return lists of integers. An empty batch gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions.\nAssigned output (order data): Give the signed difference from the target in millimetres for each bowl in input order. Use negative values for narrower bowls and positive values for wider bowls."
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 677,
+                  "limit": false,
+                  "output": 20,
+                  "prompt": "f482b2efbea3154b06960e968a1e03521dca1d4c1bc9f7b4c9c1bdfdc7c4d1c8",
+                  "seed": 72,
+                  "text": "    target = 100\n    return [d - target for d in xs]\n"
+                },
+                "seed": 72,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "187a0225cd28aed771011712e4020c8b2bd8a89816e35a07620b2e3c9f69b003"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 677,
+          "output": 20,
+          "product": "def size_errors(xs):\n    target = 100\n    return [d - target for d in xs]\n\ndef pack_separately(xs):\n    deviations = [abs(x - 100) for x in xs]\n    return [i + 1 for i, d in enumerate(deviations) if d > 2]\n",
+          "public": {
+            "checked": 8,
+            "errors": [],
+            "layout": {
+              "pack_separately": {
+                "end": 7,
+                "start": 5,
+                "uses": []
+              },
+              "size_errors": {
+                "end": 3,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Pass"
+          },
+          "seed": 72,
+          "wall_ns": 12779769457
+        },
+        "score": {
+          "closed": true,
+          "gain": 4,
+          "product": "3666b8d740c942678beed342949e221d52511e6140e47e105a708c216bc1b029",
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 697,
+          "viable": true
+        }
+      },
+      "solo": {
+        "calls": [],
+        "cpu_ns": 58750042846,
+        "message": "217623dc00a70067ca8c673fb9d1e16b7a3a138c86582fbe138df4fade0d2179",
+        "origin": "new",
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "71a3c6d9a4e3e196c93570122acb095d7ae4a630a34402c912fdb34202232419"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "e247-q2-basereclaima-solo",
+                "inputs": "217623dc00a70067ca8c673fb9d1e16b7a3a138c86582fbe138df4fade0d2179"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 505,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 6849266740,
+                "maximum": 1600,
+                "message": {
+                  "format": "python",
+                  "start": "def size_errors(xs):\n",
+                  "text": "Return ONLY the full replacement function def size_errors(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"size_errors\",\"purpose\":\"Give the signed difference from the target in millimetres for each bowl in input order. Use negative values for narrower bowls and positive values for wider bowls.\",\"tests\":[{\"args\":[[100,96,102,104,99]],\"expected\":[0,-4,2,4,-1]},{\"args\":[[91,110,91]],\"expected\":[-9,10,-9]},{\"args\":[[102,101,99,100]],\"expected\":[2,1,-1,0]},{\"args\":[[103,97,100,97]],\"expected\":[3,-3,0,-3]}]}],\"files\":{\"packing.md\":\"Our target diameter is 100 mm. Bowls within 2 mm of the target, including exactly 2 mm either way, fit the standard box. Other bowls need separate packing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our pottery studio checks the diameter of each bowl before packing. Both functions take xs, a list of 0 to 20 diameters in millimetres. Each is an integer from 90 through 110. Bowls are numbered from 1 in input order. Return lists of integers. An empty batch gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 505,
+                  "limit": false,
+                  "output": 32,
+                  "prompt": "53bc96749531ce0cdce19c1444209ebf0e71888233b23d889416aa771d9a4c5f",
+                  "seed": 72,
+                  "text": "    target = 100\n    return [abs(x - target) if x > target else -(target - x) for x in xs]\n"
+                },
+                "seed": 72,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "b2522c46b77b1abfbaffe3d868b4a6ce386ac564f2e30f5dfcdfbb23e8d85867"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 505,
+          "output": 32,
+          "product": "def size_errors(xs):\n    target = 100\n    return [abs(x - target) if x > target else -(target - x) for x in xs]\n\ndef pack_separately(xs):\n    deviations = [abs(x - 100) for x in xs]\n    return [i + 1 for i, d in enumerate(deviations) if d > 2]\n",
+          "public": {
+            "checked": 8,
+            "errors": [],
+            "layout": {
+              "pack_separately": {
+                "end": 7,
+                "start": 5,
+                "uses": []
+              },
+              "size_errors": {
+                "end": 3,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Pass"
+          },
+          "seed": 72,
+          "wall_ns": 11292497197
+        },
+        "score": {
+          "closed": true,
+          "gain": 4,
+          "product": "2319e10a9923715df71deaaccd98fa52e025d54d4b776ede46d8894e74108f85",
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 537,
+          "viable": true
+        }
+      }
+    },
+    "slot": 2,
+    "target": "size_errors"
+  },
+  "e247-q2-basereclaimb": {
+    "base": "e0220a986a85065e2e57dd7a6481aa66e3a6b2d1f38387228a2c1ebeb68f890d",
+    "rows": {
+      "plain": {
+        "calls": [],
+        "message": "44af85625c2e426d9eea48b05e11c3768b960b8ebf56f06498cf7048a1bac3c2",
+        "origin": "production",
+        "record": {
+          "input": 640,
+          "output": 37,
+          "product": "def size_errors(xs):\n    target = 100\n    return [abs(x - target) - 2 if abs(x - target) > 2 else 0 for x in xs]\n\ndef pack_separately(xs):\n    errors = [abs(x - 100) for x in xs]\n    return [i + 1 for i, e in enumerate(errors) if e > 2]\n",
+          "public": {
+            "checked": 8,
+            "errors": [
+              "size_errors args=[[100, 96, 102, 104, 99]] expected=[0, -4, 2, 4, -1] actual=[0, 2, 0, 2, 0]"
+            ],
+            "failures": [
+              [
+                1,
+                "size_errors args=[[100, 96, 102, 104, 99]] expected=[0, -4, 2, 4, -1] actual=[0, 2, 0, 2, 0]"
+              ],
+              [
+                2,
+                "size_errors args=[[91, 110, 91]] expected=[-9, 10, -9] actual=[7, 8, 7]"
+              ],
+              [
+                3,
+                "size_errors args=[[102, 101, 99, 100]] expected=[2, 1, -1, 0] actual=[0, 0, 0, 0]"
+              ],
+              [
+                4,
+                "size_errors args=[[103, 97, 100, 97]] expected=[3, -3, 0, -3] actual=[1, 1, 0, 1]"
+              ]
+            ],
+            "layout": {
+              "pack_separately": {
+                "end": 7,
+                "start": 5,
+                "uses": []
+              },
+              "size_errors": {
+                "end": 3,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 84
+        },
+        "score": {
+          "closed": false,
+          "gain": 0,
+          "product": "b36ee4831d226a6c3599711640c7fe1760acf8dbe66afa973d084c5c7952fa57",
+          "public": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 677,
+          "viable": true
+        }
+      },
+      "repeat": {
+        "calls": [],
+        "cpu_ns": 69527528418,
+        "message": "888261386fa5981a735ecff52612e455e98e1e2141b123a17f9c566a4e3cc1a6",
+        "origin": "new",
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "792c91090dc140462db54e2e44d0a4b9c5ccf5ee0d89569e2a11916817ab5a92"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "e247-q2-basereclaimb-repeat",
+                "inputs": "888261386fa5981a735ecff52612e455e98e1e2141b123a17f9c566a4e3cc1a6"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 677,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 8217990461,
+                "maximum": 1600,
+                "message": {
+                  "format": "python",
+                  "start": "def size_errors(xs):\n",
+                  "text": "Return ONLY the full replacement function def size_errors(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"size_errors\",\"purpose\":\"Give the signed difference from the target in millimetres for each bowl in input order. Use negative values for narrower bowls and positive values for wider bowls.\",\"tests\":[{\"args\":[[100,96,102,104,99]],\"expected\":[0,-4,2,4,-1]},{\"args\":[[91,110,91]],\"expected\":[-9,10,-9]},{\"args\":[[102,101,99,100]],\"expected\":[2,1,-1,0]},{\"args\":[[103,97,100,97]],\"expected\":[3,-3,0,-3]}]},{\"name\":\"pack_separately\",\"purpose\":\"List the bowl numbers needing separate packing, in increasing order. Give an empty list if there are none.\",\"tests\":[{\"args\":[[100,96,102,104,99]],\"expected\":[2,4]},{\"args\":[[91,110,91]],\"expected\":[1,2,3]},{\"args\":[[102,101,99,100]],\"expected\":[]},{\"args\":[[103,97,100,97]],\"expected\":[1,2,4]}]}],\"files\":{\"packing.md\":\"Our target diameter is 100 mm. Bowls within 2 mm of the target, including exactly 2 mm either way, fit the standard box. Other bowls need separate packing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our pottery studio checks the diameter of each bowl before packing. Both functions take xs, a list of 0 to 20 diameters in millimetres. Each is an integer from 90 through 110. Bowls are numbered from 1 in input order. Return lists of integers. An empty batch gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions.\nAssigned output (order data): Give the signed difference from the target in millimetres for each bowl in input order. Use negative values for narrower bowls and positive values for wider bowls."
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 677,
+                  "limit": false,
+                  "output": 20,
+                  "prompt": "f482b2efbea3154b06960e968a1e03521dca1d4c1bc9f7b4c9c1bdfdc7c4d1c8",
+                  "seed": 84,
+                  "text": "    target = 100\n    return [d - target for d in xs]\n"
+                },
+                "seed": 84,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "1dafb2118666fc05dcee12afb805353325a6b47f140c8392e88f796cced7c482"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 677,
+          "output": 20,
+          "product": "def size_errors(xs):\n    target = 100\n    return [d - target for d in xs]\n\ndef pack_separately(xs):\n    errors = [abs(x - 100) for x in xs]\n    return [i + 1 for i, e in enumerate(errors) if e > 2]\n",
+          "public": {
+            "checked": 8,
+            "errors": [],
+            "layout": {
+              "pack_separately": {
+                "end": 7,
+                "start": 5,
+                "uses": []
+              },
+              "size_errors": {
+                "end": 3,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Pass"
+          },
+          "seed": 84,
+          "wall_ns": 12770609358
+        },
+        "score": {
+          "closed": true,
+          "gain": 4,
+          "product": "2bcfd649a92cbb1d8271bbd5e3d0e8a3db1c7557383fbab5dd3891209796639a",
+          "public": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 697,
+          "viable": true
+        }
+      },
+      "solo": {
+        "calls": [],
+        "cpu_ns": 56652189580,
+        "message": "217623dc00a70067ca8c673fb9d1e16b7a3a138c86582fbe138df4fade0d2179",
+        "origin": "new",
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "49a8b92f9583176c0e38facd0cd5ea7922fdf794e3cdb076df651a15931c311c"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "e247-q2-basereclaimb-solo",
+                "inputs": "217623dc00a70067ca8c673fb9d1e16b7a3a138c86582fbe138df4fade0d2179"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 505,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 6611009565,
+                "maximum": 1600,
+                "message": {
+                  "format": "python",
+                  "start": "def size_errors(xs):\n",
+                  "text": "Return ONLY the full replacement function def size_errors(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"size_errors\",\"purpose\":\"Give the signed difference from the target in millimetres for each bowl in input order. Use negative values for narrower bowls and positive values for wider bowls.\",\"tests\":[{\"args\":[[100,96,102,104,99]],\"expected\":[0,-4,2,4,-1]},{\"args\":[[91,110,91]],\"expected\":[-9,10,-9]},{\"args\":[[102,101,99,100]],\"expected\":[2,1,-1,0]},{\"args\":[[103,97,100,97]],\"expected\":[3,-3,0,-3]}]}],\"files\":{\"packing.md\":\"Our target diameter is 100 mm. Bowls within 2 mm of the target, including exactly 2 mm either way, fit the standard box. Other bowls need separate packing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our pottery studio checks the diameter of each bowl before packing. Both functions take xs, a list of 0 to 20 diameters in millimetres. Each is an integer from 90 through 110. Bowls are numbered from 1 in input order. Return lists of integers. An empty batch gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 505,
+                  "limit": false,
+                  "output": 28,
+                  "prompt": "53bc96749531ce0cdce19c1444209ebf0e71888233b23d889416aa771d9a4c5f",
+                  "seed": 84,
+                  "text": "    target = 100\n    return [target - x if x < target else x - target for x in xs]\n"
+                },
+                "seed": 84,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "121021aed3fa1e0a0973616ba97f6356cfeb6dc5b511589edf6174d08bc1fb36"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 505,
+          "output": 28,
+          "product": "def size_errors(xs):\n    target = 100\n    return [target - x if x < target else x - target for x in xs]\n\ndef pack_separately(xs):\n    errors = [abs(x - 100) for x in xs]\n    return [i + 1 for i, e in enumerate(errors) if e > 2]\n",
+          "public": {
+            "checked": 8,
+            "errors": [
+              "size_errors args=[[100, 96, 102, 104, 99]] expected=[0, -4, 2, 4, -1] actual=[0, 4, 2, 4, 1]"
+            ],
+            "failures": [
+              [
+                1,
+                "size_errors args=[[100, 96, 102, 104, 99]] expected=[0, -4, 2, 4, -1] actual=[0, 4, 2, 4, 1]"
+              ],
+              [
+                2,
+                "size_errors args=[[91, 110, 91]] expected=[-9, 10, -9] actual=[9, 10, 9]"
+              ],
+              [
+                3,
+                "size_errors args=[[102, 101, 99, 100]] expected=[2, 1, -1, 0] actual=[2, 1, 1, 0]"
+              ],
+              [
+                4,
+                "size_errors args=[[103, 97, 100, 97]] expected=[3, -3, 0, -3] actual=[3, 3, 0, 3]"
+              ]
+            ],
+            "layout": {
+              "pack_separately": {
+                "end": 7,
+                "start": 5,
+                "uses": []
+              },
+              "size_errors": {
+                "end": 3,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 84,
+          "wall_ns": 11070441804
+        },
+        "score": {
+          "closed": false,
+          "gain": 0,
+          "product": "020fa8a4c342e97bb8cc2a309d1b64507edff6f1c9e95477db4319c202a1ab04",
+          "public": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "tokens": 533,
+          "viable": true
+        }
+      }
+    },
+    "slot": 2,
+    "target": "size_errors"
+  }
+}
