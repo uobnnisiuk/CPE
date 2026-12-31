@@ -688,6 +688,15 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         if choice:
             name,provider = choice
         packet,trial,summary = "",None,None
+        if getattr(cell,"style",None)=="refocus" and previous_trial and task and not inspected:
+            from .resolution import redirect
+            option = redirect(order,d,task,previous_trial)
+            if option:
+                name,packet = option
+                inspected = True
+                trial = put("attention",dict(base=d["number"],target=name,packet=version(packet),
+                            source=previous_trial[1]["number"]),
+                            previous_trial[0]["decision"],previous_trial[1]["decision"],d["decision"])
         subject = next_subject(d,history,compared) if select and task and history else None
         if subject:
             subject.update(active=d["number"],ordinary=name or "all")

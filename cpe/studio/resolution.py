@@ -66,3 +66,31 @@ def prompt(report, active, message):
     if len(note.encode())<=1000 and len((message["text"]+note).encode())<=5800:
         return note
     return ""
+
+
+def redirect(order, live, task, previous):
+    from . import branching, construct
+    before,attempt = previous
+    evidence = attempt.get("comparison",{})
+    decision = evidence.get("decision")
+    if (live["number"]!=attempt["selected"] or attempt["base"]!=before["number"]
+            or decision not in ("protect","mixed","same")):
+        return
+    if decision=="same":
+        facts = construct.repair_facts(order,task,previous)
+        if not facts:
+            return
+        name = task[0]
+        note = ("\nBoth attempts failed this example. Reconsider the general computation. "
+                "Installed outputs are observations only. Do not fit examples. Data: "+
+                instruments.compact(facts).replace("<|","< |"))
+    else:
+        name = evidence["focus"]["name"]
+        msg = branching.instructions(order,plan=dict(route="local",target=name))
+        active = "proposal" if attempt["number"]==live["number"] else "prior"
+        note = prompt(evidence,active,msg)
+    if name not in live["units"] or not note:
+        return
+    msg = branching.instructions(order,plan=dict(route="local",target=name))
+    if len((msg["text"]+note).encode())<=5800:
+        return name,note

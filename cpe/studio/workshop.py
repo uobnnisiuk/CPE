@@ -86,6 +86,14 @@ def run(cell, order, infer, dispatch, exercise):
     scratch, history = {}, []
     objective = brief(order)
     focus = ""
+    views = {}
+
+    def sample(order, source):
+        from . import crosscheck
+        if source not in views:
+            views[source] = crosscheck.observe(cell,order,source,dispatch)
+        return views[source]
+
     transfer = None
     inquiries_view = inquiries.Inquiries() if cell.mode in ("steer","bound") else None
 
@@ -188,6 +196,23 @@ def run(cell, order, infer, dispatch, exercise):
             if route=="graft":
                 keep = keep or not after>before or not any(t["candidate"]==parent and
                         t["text"]==text and t["screen"]==check for t in drafts)
+            if style in ("watch","refocus"):
+                from . import resolution, salvage
+                if route=="fragment":
+                    keep = keep or not salvage.observed(item)
+                if old and old["units"] and not parts:
+                    keep = True
+                if old and not keep and before==after and check["verdict"]!="Pass":
+                    from .session import allowance
+                    remaining = allowance(cell)["calls"]
+                    if reinvest.fits(cell,[1600]*remaining,2+remaining):
+                        result = resolution.compare(order,old,item,sample)
+                        hold = result["decision"]=="protect"
+                        item["comparison"] = result
+                        put("resolution",dict(base=old["number"],step=n,hold=hold,report=result),
+                            old["decision"],ref)
+                        item["tools"] = cell.totals["tools"]
+                        keep = hold
         keep = keep or route=="side"
         selected = old["number"] if keep else n
         if not keep:
@@ -200,6 +225,17 @@ def run(cell, order, infer, dispatch, exercise):
             cell.totals["repairs"] += 1
         if getattr(cell, "times", None) is not None:
             cell.times.append(monotonic_ns())
+        if (style in ("watch","refocus") and not target and not current()["units"]
+                and not any(d["plan"]["route"]=="fragment" for d in drafts)):
+            from . import fragments
+            from .session import allowance
+            remaining = allowance(cell)["calls"]
+            if len(drafts)+remaining<LIMIT and reinvest.fits(cell,[1600]*remaining,1+remaining):
+                part = fragments.first(order,text,check)
+                if part is not None:
+                    proof = put("extraction",dict(source=version(text),result=version(part),
+                                reserved=remaining),item["decision"])
+                    return integrate(part,"fragment",parent=proof)
         if (style in ("fit","fold","emit","pool","adapt","compose","falsify","reapply",*PARTIAL) and check["errors"]==["ValueError unused helper"]
                 # A discretionary join has one tool slot. Refuse an invalid
                 # join instead of spending the reserved local repair on cleanup.

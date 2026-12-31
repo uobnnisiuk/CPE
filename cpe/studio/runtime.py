@@ -141,7 +141,7 @@ class Studio(Meter):
         if mode in ("catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly"):
             for device in tables.DEVICES.values():
                 self.bank.items[device.identity] = device
-        if mode in library.LINKED:
+        if mode in library.LINKED or self.style in ("watch","refocus"):
             from . import crosscheck
             self.bank.items[crosscheck.DEVICE.identity] = crosscheck.DEVICE
         if mode in library.MODES:
