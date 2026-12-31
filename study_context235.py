@@ -20,10 +20,10 @@ def cases():
             yield f"e234/baseunit{b}/{key}"
 
 
-def run(raw,old,calls,mode):
+def run(raw,old,calls,mode,*,inspection="opportunity",action="transplant"):
     book,r = replay(raw,mode,calls)
     history = book["attempts"]
-    extra = {"transplant","reclaim","reuse"}
+    extra = {action,"reclaim","reuse"}
     ordinary = [d for d in history if d["plan"]["route"] not in extra]
     prefix = [d for d in old["attempts"] if d["calls"]<=len(r["matched"])]
     for a,b in zip(ordinary,prefix,strict=True):
@@ -35,13 +35,13 @@ def run(raw,old,calls,mode):
     for n in ordered(Lineage(**book["trial_graph"])):
         if n["kind"]=="retention":
             trial += 1
-        if n["kind"] not in extra | {"opportunity"}:
+        if n["kind"] not in extra | {inspection}:
             continue
         plan = n["value"]
         require(plan["active"]==history[trial-1]["selected"] and
                 all(1<=i<=trial and history[i-1]["decision"] in n["parents"]
                     for i in [plan["active"],*plan["inputs"]]),"unbound prefix")
-        if n["kind"]=="opportunity":
+        if n["kind"]==inspection:
             reviews.append(dict(plan,after=trial))
             continue
         d = history[trial]
@@ -54,10 +54,10 @@ def run(raw,old,calls,mode):
     return book,r
 
 
-def study():
+def study(cohort=cases,*,method="contextual",inspection="opportunity",action="transplant"):
     rows,material = {},{}
-    totals = {k:Counter() for k in ("reclaim","immediate","contextual")}
-    for name in cases():
+    totals = {k:Counter() for k in (("reclaim","immediate",method) if method=="contextual" else ("reclaim",method))}
+    for name in cohort():
         era,mode,key = name.split("/")
         root = Path("records")/era
         data = decode(read(root/"results.json"))
@@ -75,14 +75,16 @@ def study():
             product = read(root/"products"/mode/key/"runs/dispatch"/grade["file"])
             require(old["current"].encode()==product,"changed delivery")
         row = rows[name] = dict(prior=describe(old),delivered=delivered,arms={})
-        target = "basecontextual"+mode[-1]
+        target = "base"+method+mode[-1]
         for arm in (target,"basereclaim"+mode[-1]):
             require(obj["limits"]==runtime.allocation(arm) and obj["installation"]==
                     runtime.adapter(arm).profile and obj["seed"]==runtime.OPERATING[arm][2],
                     "different conditions")
-        arms = dict(reclaim=run(raw,old,calls,"basereclaim"+mode[-1]),
-                    contextual=run(raw,old,calls,target))
-        if any(o["decision"]=="defer" for o in arms["contextual"][1]["opportunities"]):
+        arms = {"reclaim":run(raw,old,calls,"basereclaim"+mode[-1]),
+                method:run(raw,old,calls,target,action=action,inspection=inspection)}
+        if method!="contextual":
+            require(method!="reclaim","invalid comparison")
+        elif any(o["decision"]=="defer" for o in arms["contextual"][1]["opportunities"]):
             with patch.object(contextual,"defer",return_value=False):
                 arms["immediate"] = run(raw,old,calls,target)
         else:
@@ -90,7 +92,7 @@ def study():
         for style,(book,r) in arms.items():
             row["arms"][style] = r
             c = totals[style]
-            actions = [p for p in r["proposals"] if p["route"]=="transplant"]
+            actions = [p for p in r["proposals"] if p["route"]==action]
             require(len(actions)<=1,"too many interventions")
             c.update(runs=1,earlier_deliveries=int(delivered),
                      same_delivery=int(delivered and book["current"]==old["current"]),
@@ -123,15 +125,24 @@ def assess(material,exams):
             trials = book["attempts"]
             def hit(i):
                 return measure(trials[i-1]["text"])
-            base,donor = map(hit,a["inputs"])
+            base = hit(a["active"])
             variant = hit(a["step"])
             earlier = [hit(i) for i in range(1,a["step"])]
             known = set().union(*(s for s in earlier if s is not None))
-            r["change"] = dict(base=count(base),donor=count(donor),result=count(variant),
+            r["change"] = dict(base=count(base),result=count(variant),
                     unobserved=earlier.count(None),union=len(known),
                     over_observed=None if variant is None else len(variant-known),
                     gain=None if variant is None else len(variant-base),
                     loss=None if variant is None else len(base-variant))
+            if a["route"]=="transplant":
+                require(a["active"]==a["inputs"][0],"different base")
+                r["change"]["donor"] = count(hit(a["inputs"][1]))
+            else:
+                all_old = [measure(d["text"]) for d in old["attempts"]]
+                original = set().union(*(s for s in all_old if s is not None))
+                r["change"].update(original_union=len(original),original_unobserved=all_old.count(None),
+                        original_best=max((len(s) for s in all_old if s is not None),default=None),
+                        over_original=None if variant is None else len(variant-original))
         rows.setdefault(name,{})[style] = r
     return rows
 
