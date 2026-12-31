@@ -113,7 +113,15 @@ def survey(root,exam):
               for xs in [[]]+[[i] for i in range(1000)]] for j,a in enumerate(order["api"])}
     sizes,rows = {},{}
     for pin,text in versions.items():
-        extra = set(range(1,2003))-outcomes(order,text,probes)
+        extra = set()
+        # Respect the unmodified instruction budget for each extra observation.
+        for start in range(0,1001,64):
+            batch = {k:seq[start:start+64] for k,seq in probes.items()}
+            n = len(next(iter(batch.values())))
+            results = outcomes(order,text,batch)
+            require(results is not None,"unobserved coverage block")
+            extra.update(j*1001+start+i for j in range(2) for i in range(1,n+1)
+                         if j*n+i not in results)
         sizes[pin] = dict(passed=len(measure(text)),extra_lists=1001,extra_failures=sorted(extra))
     for mode,trial in public["rows"].items():
         _,book,_ = receipts(root,mode,"q1")
