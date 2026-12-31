@@ -697,11 +697,18 @@ def check(era, private=None):
         elif era in ("e125","e126","e127","e128"):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e234":
+            from cpe.plant import decode,version
+            parts = decode((destination/"parts.json").read_bytes())
+            proposal, = [s for row in parts["rows"].values() for s in row.get("steps",[]) if s["full"]]
+            if version((destination/"diagnostic-only/q2.py.txt").read_text())!=proposal["product"]:
+                raise ValueError("changed post-seal product")
             scripts = dict(production=["study_production234.py",destination],
+                           parts=["study_parts234.py"],
                            challenges=["challenge_revision.py",era])
             if private:
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["production-score"] = ["study_production234.py",destination,*exams]
+                scripts["parts-score"] = ["study_parts234.py",destination/"parts.json",private]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e232":
             scripts = dict(capacity=["study_components224.py",destination],

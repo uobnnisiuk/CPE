@@ -1,0 +1,21 @@
+def visit_fees(xs):
+    fees = []
+    for duration in xs:
+        if duration <= 20:
+            fees.append(0)
+        else:
+            # Free first 20 minutes, then 150 cents per 30-minute block
+            remaining = duration - 20
+            blocks = (remaining + 30 - 1) // 30
+            fee = blocks * 150
+            # Cap at 600 cents
+            fees.append(min(fee, 600))
+    return fees
+
+def maximum_visits(xs):
+    result = []
+    for i, duration in enumerate(xs):
+        fee = visit_fees([duration])[0]
+        if fee == 600:
+            result.append(i + 1)
+    return result
