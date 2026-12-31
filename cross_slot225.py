@@ -41,6 +41,11 @@ def run(era,folder,prior=None,exam=None):
         call = calls[slot-1]
         d = next(t for t in book["attempts"] if t["calls"]==slot)
         base = book["attempts"][d["base"]-1]
+        # JSON sorts mapping keys. Live workshop.combine uses the source order
+        # from the parser, so recover that order before assembling either arm.
+        units = branching.files(base["text"],base["trace"]["calls"])
+        require(units==base["units"],"installed definitions drift")
+        base = dict(base,units=units)
         name = d["plan"]["target"]
         msg = branching.instructions(order,plan=dict(route="local",target=name))
         msg["text"] = msg["text"].replace("<|","< |")
