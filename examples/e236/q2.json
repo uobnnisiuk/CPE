@@ -1,0 +1,138 @@
+{
+  "api": [
+    {
+      "name": "arrival_gaps",
+      "purpose": "Return the minutes elapsed between each consecutive pair of sign-ins. Fewer than two sign-ins gives an empty list.",
+      "tests": [
+        {
+          "args": [
+            [
+              75,
+              80,
+              121,
+              123
+            ]
+          ],
+          "expected": [
+            5,
+            41,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              12,
+              12,
+              13,
+              42,
+              73
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            29,
+            31
+          ]
+        },
+        {
+          "args": [
+            [
+              301
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              700,
+              760,
+              800,
+              810,
+              810,
+              875
+            ]
+          ],
+          "expected": [
+            60,
+            40,
+            10,
+            0,
+            65
+          ]
+        }
+      ]
+    },
+    {
+      "name": "session_starts",
+      "purpose": "Return the sign-in times at which sessions start.",
+      "tests": [
+        {
+          "args": [
+            [
+              75,
+              80,
+              121,
+              123
+            ]
+          ],
+          "expected": [
+            75,
+            121
+          ]
+        },
+        {
+          "args": [
+            [
+              12,
+              12,
+              13,
+              42,
+              73
+            ]
+          ],
+          "expected": [
+            12,
+            73
+          ]
+        },
+        {
+          "args": [
+            [
+              301
+            ]
+          ],
+          "expected": [
+            301
+          ]
+        },
+        {
+          "args": [
+            [
+              700,
+              760,
+              800,
+              810,
+              810,
+              875
+            ]
+          ],
+          "expected": [
+            700,
+            760,
+            800,
+            875
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "sessions.md": "The first sign-in starts a session. Each later sign-in starts another session if at least 30 minutes have elapsed since the immediately preceding sign-in."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our community centre needs two daily sign-in reports. Both functions take xs, a list of 0 to 20 sign-in times in chronological order. Each is a whole minute from 0 to 1439 after midnight. Simultaneous sign-ins are separate entries. Return integer lists in chronological order. An empty day gives two empty lists."
+}
