@@ -1,0 +1,719 @@
+{
+  "attempts": 370,
+  "cohort": 88,
+  "rows": {
+    "e190/baseunita/q2": {
+      "flagged": [
+        2,
+        3
+      ],
+      "methods": {
+        "nested": [
+          {
+            "action": "transfer",
+            "body": "def bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        if day_washes == 0:\n            daily_bills.append(0)\n            continue\n        paid = day_washes\n        if paid >= 6:\n            paid -= 1\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    if any(day_washes >= 6 for day_washes in xs):\n        total -= 50\n    return total\n\ndef paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        paid = day_washes\n        if stamps >= 4:\n            paid -= 1\n            stamps -= 4\n        else:\n            stamps += day_washes\n        result.append(paid)\n    return result\n",
+            "edit": {
+              "kind": "transfer",
+              "retain": [
+                "bill_cents"
+              ],
+              "roots": [
+                "paid_cycles"
+              ],
+              "take": [
+                "paid_cycles"
+              ]
+            },
+            "observed": true,
+            "public": [
+              1,
+              2,
+              5
+            ],
+            "source": 4,
+            "take": true
+          }
+        ],
+        "original": [
+          {
+            "action": "transfer",
+            "body": "def bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        if day_washes == 0:\n            daily_bills.append(0)\n            continue\n        paid = day_washes\n        if paid >= 6:\n            paid -= 1\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    if any(day_washes >= 6 for day_washes in xs):\n        total -= 50\n    return total\n\ndef paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        paid = day_washes\n        if stamps >= 4:\n            paid -= 1\n            stamps -= 4\n        else:\n            stamps += day_washes\n        result.append(paid)\n    return result\n",
+            "edit": {
+              "kind": "transfer",
+              "retain": [
+                "bill_cents"
+              ],
+              "roots": [
+                "paid_cycles"
+              ],
+              "take": [
+                "paid_cycles"
+              ]
+            },
+            "observed": true,
+            "public": [
+              1,
+              2,
+              5
+            ],
+            "source": 4,
+            "take": true
+          }
+        ],
+        "single": [
+          {
+            "action": "local",
+            "body": "def paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        paid = day_washes\n        if paid >= 6:\n            paid -= 1\n        stamps += paid\n        if stamps >= 4:\n            stamps -= 4\n        result.append(paid)\n    return result\n\ndef bill_cents(xs):\n    total_bill = 0\n    stamps = 0\n    day_washes = []\n    for day in xs:\n        local_paid_cycles = 0\n        washes = day\n        if washes == 0:\n            local_paid_cycles = 0\n        elif stamps >= 4:\n            free_cycle = 1\n            local_paid_cycles = washes - free_cycle\n            stamps -= 4\n        else:\n            local_paid_cycles = washes\n            stamps += local_paid_cycles\n        if local_paid_cycles >= 6:\n            total_bill += local_paid_cycles * 250 - 50\n        else:\n            total_bill += local_paid_cycles * 250\n        if washes > 0 and stamps < 4:\n            stamps += local_paid_cycles - (1 if stamps >= 4 else 0)\n    return total_bill\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "bill_cents",
+                  "new": "local_paid_cycles",
+                  "old": "paid_cycles"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              1,
+              6,
+              8
+            ],
+            "source": 2,
+            "take": false
+          },
+          {
+            "action": "transfer",
+            "body": "def bill_cents(xs):\n    daily_bills = []\n    for day_washes in xs:\n        if day_washes == 0:\n            daily_bills.append(0)\n            continue\n        paid = day_washes\n        if paid >= 6:\n            paid -= 1\n        daily_bills.append(paid * 250)\n    total = sum(daily_bills)\n    if any(day_washes >= 6 for day_washes in xs):\n        total -= 50\n    return total\n\ndef paid_cycles(xs):\n    stamps = 0\n    result = []\n    for day_washes in xs:\n        if day_washes == 0:\n            result.append(0)\n            continue\n        paid = day_washes\n        if stamps >= 4:\n            paid -= 1\n            stamps -= 4\n        else:\n            stamps += day_washes\n        result.append(paid)\n    return result\n",
+            "edit": {
+              "kind": "transfer",
+              "retain": [
+                "bill_cents"
+              ],
+              "roots": [
+                "paid_cycles"
+              ],
+              "take": [
+                "paid_cycles"
+              ]
+            },
+            "observed": true,
+            "public": [
+              1,
+              2,
+              5
+            ],
+            "source": 4,
+            "take": true
+          }
+        ]
+      },
+      "observable": true
+    },
+    "e193/baseunita/q3": {
+      "flagged": [
+        2,
+        3
+      ],
+      "methods": {
+        "nested": [
+          {
+            "action": "local",
+            "body": "def queue_sizes(xs):\n    sizes = []\n    queue = 0\n    for i in range(len(xs)):\n        passengers = xs[i]\n        if passengers <= 6:\n            remaining = 0\n        else:\n            remaining = passengers - 6\n        sizes.append(remaining)\n        if i > 0 and queue >= 5:\n            pass\n        queue = remaining\n    return sizes\n\ndef extra_sailings(xs):\n    if not xs:\n        return []\n    local_queue_sizes = []\n    current_queue = 0\n    for i, arrivals in enumerate(xs):\n        current_queue += arrivals\n        boat_size = 6 if (i + 1) % 3 != 0 else 4\n        boarded = min(current_queue, boat_size)\n        current_queue -= boarded\n        local_queue_sizes.append(current_queue)\n    extra_sailings_list = []\n    for i in range(len(local_queue_sizes)):\n        if local_queue_sizes[i] >= 5:\n            extra_sailings_list.append(i + 1)\n    return extra_sailings_list\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "extra_sailings",
+                  "new": "local_queue_sizes",
+                  "old": "queue_sizes"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              2,
+              5
+            ],
+            "source": 2,
+            "take": false
+          },
+          {
+            "action": "transfer",
+            "body": "def extra_sailings(xs):\n    sailings = []\n    queue = 0\n    for i, arrivals in enumerate(xs):\n        # After this departure, how many are still waiting?\n        current_queue = queue + arrivals\n        if current_queue <= 6:\n            remaining = 0\n        else:\n            remaining = current_queue - 6\n        # Check if second boat should be sent after this departure\n        # Only if at least 5 were waiting just after the previous departure\n        if i > 0 and queue >= 5:\n            sailings.append(i + 1)\n        queue = remaining\n    return sailings\n\ndef queue_sizes(xs):\n    sizes = []\n    queue = 0\n    for i, arrivals in enumerate(xs):\n        # Current departure: regular boat (6 seats) or small boat (4 seats)\n        if i % 3 == 2:  # Every third departure uses 4-seat boat\n            seats = 4\n        else:\n            seats = 6\n        \n        # People who can board\n        on_board = min(arrivals, seats)\n        remaining = arrivals - on_board\n        \n        # After this departure, the number waiting is the remaining\n        # plus any people who were waiting from previous departures\n        # But note: only those who didn't board in this trip are waiting\n        # and the queue resets after each departure\n        # So the number waiting immediately after this departure is:\n        # (previous queue + new arrivals) - (people who boarded)\n        # But we don't track full queue, instead we track what's left\n        # After boarding, the remaining passengers are in queue\n        # So after this departure, the number waiting is 'remaining'\n        sizes.append(remaining)\n    \n    return sizes\n",
+            "edit": {
+              "kind": "transfer",
+              "retain": [
+                "queue_sizes"
+              ],
+              "roots": [
+                "extra_sailings"
+              ],
+              "take": [
+                "extra_sailings"
+              ]
+            },
+            "observed": true,
+            "public": [
+              2,
+              5,
+              6,
+              7,
+              8
+            ],
+            "source": 4,
+            "take": true
+          }
+        ],
+        "original": [
+          {
+            "action": "transfer",
+            "body": "def extra_sailings(xs):\n    sailings = []\n    queue = 0\n    for i, arrivals in enumerate(xs):\n        # After this departure, how many are still waiting?\n        current_queue = queue + arrivals\n        if current_queue <= 6:\n            remaining = 0\n        else:\n            remaining = current_queue - 6\n        # Check if second boat should be sent after this departure\n        # Only if at least 5 were waiting just after the previous departure\n        if i > 0 and queue >= 5:\n            sailings.append(i + 1)\n        queue = remaining\n    return sailings\n\ndef queue_sizes(xs):\n    sizes = []\n    queue = 0\n    for i, arrivals in enumerate(xs):\n        # Current departure: regular boat (6 seats) or small boat (4 seats)\n        if i % 3 == 2:  # Every third departure uses 4-seat boat\n            seats = 4\n        else:\n            seats = 6\n        \n        # People who can board\n        on_board = min(arrivals, seats)\n        remaining = arrivals - on_board\n        \n        # After this departure, the number waiting is the remaining\n        # plus any people who were waiting from previous departures\n        # But note: only those who didn't board in this trip are waiting\n        # and the queue resets after each departure\n        # So the number waiting immediately after this departure is:\n        # (previous queue + new arrivals) - (people who boarded)\n        # But we don't track full queue, instead we track what's left\n        # After boarding, the remaining passengers are in queue\n        # So after this departure, the number waiting is 'remaining'\n        sizes.append(remaining)\n    \n    return sizes\n",
+            "edit": {
+              "kind": "transfer",
+              "retain": [
+                "queue_sizes"
+              ],
+              "roots": [
+                "extra_sailings"
+              ],
+              "take": [
+                "extra_sailings"
+              ]
+            },
+            "observed": true,
+            "public": [
+              2,
+              5,
+              6,
+              7,
+              8
+            ],
+            "source": 4,
+            "take": true
+          }
+        ],
+        "single": [
+          {
+            "action": "local",
+            "body": "def queue_sizes(xs):\n    sizes = []\n    queue = 0\n    for i in range(len(xs)):\n        passengers = xs[i]\n        if passengers <= 6:\n            remaining = 0\n        else:\n            remaining = passengers - 6\n        sizes.append(remaining)\n        if i > 0 and queue >= 5:\n            pass\n        queue = remaining\n    return sizes\n\ndef extra_sailings(xs):\n    if not xs:\n        return []\n    local_queue_sizes = []\n    current_queue = 0\n    for i, arrivals in enumerate(xs):\n        current_queue += arrivals\n        boat_size = 6 if (i + 1) % 3 != 0 else 4\n        boarded = min(current_queue, boat_size)\n        current_queue -= boarded\n        local_queue_sizes.append(current_queue)\n    extra_sailings_list = []\n    for i in range(len(local_queue_sizes)):\n        if local_queue_sizes[i] >= 5:\n            extra_sailings_list.append(i + 1)\n    return extra_sailings_list\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "extra_sailings",
+                  "new": "local_queue_sizes",
+                  "old": "queue_sizes"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              2,
+              5
+            ],
+            "source": 2,
+            "take": false
+          },
+          {
+            "action": "transfer",
+            "body": "def extra_sailings(xs):\n    sailings = []\n    queue = 0\n    for i, arrivals in enumerate(xs):\n        # After this departure, how many are still waiting?\n        current_queue = queue + arrivals\n        if current_queue <= 6:\n            remaining = 0\n        else:\n            remaining = current_queue - 6\n        # Check if second boat should be sent after this departure\n        # Only if at least 5 were waiting just after the previous departure\n        if i > 0 and queue >= 5:\n            sailings.append(i + 1)\n        queue = remaining\n    return sailings\n\ndef queue_sizes(xs):\n    sizes = []\n    queue = 0\n    for i, arrivals in enumerate(xs):\n        # Current departure: regular boat (6 seats) or small boat (4 seats)\n        if i % 3 == 2:  # Every third departure uses 4-seat boat\n            seats = 4\n        else:\n            seats = 6\n        \n        # People who can board\n        on_board = min(arrivals, seats)\n        remaining = arrivals - on_board\n        \n        # After this departure, the number waiting is the remaining\n        # plus any people who were waiting from previous departures\n        # But note: only those who didn't board in this trip are waiting\n        # and the queue resets after each departure\n        # So the number waiting immediately after this departure is:\n        # (previous queue + new arrivals) - (people who boarded)\n        # But we don't track full queue, instead we track what's left\n        # After boarding, the remaining passengers are in queue\n        # So after this departure, the number waiting is 'remaining'\n        sizes.append(remaining)\n    \n    return sizes\n",
+            "edit": {
+              "kind": "transfer",
+              "retain": [
+                "queue_sizes"
+              ],
+              "roots": [
+                "extra_sailings"
+              ],
+              "take": [
+                "extra_sailings"
+              ]
+            },
+            "observed": true,
+            "public": [
+              2,
+              5,
+              6,
+              7,
+              8
+            ],
+            "source": 4,
+            "take": true
+          }
+        ]
+      },
+      "observable": true
+    },
+    "e193/baseunitb/q3": {
+      "flagged": [
+        2,
+        3
+      ],
+      "methods": {
+        "nested": [
+          {
+            "action": "local",
+            "body": "def queue_sizes(xs):\n    sizes = []\n    queue = 0\n    for i in range(len(xs)):\n        passengers = xs[i]\n        boarded = min(passengers, 6)\n        remaining = passengers - boarded\n        if i % 3 == 2:\n            boarded = min(passengers, 4)\n            remaining = passengers - boarded\n        sizes.append(remaining)\n    return sizes\n\ndef extra_sailings(xs):\n    if not xs:\n        return []\n    local_queue_sizes = []\n    current_queue = 0\n    for i, arrivals in enumerate(xs):\n        boarded = min(arrivals, 6)\n        remaining = arrivals - boarded\n        current_queue = remaining\n        local_queue_sizes.append(current_queue)\n    local_extra_sailings = []\n    for i in range(len(local_queue_sizes)):\n        if i > 0 and local_queue_sizes[i] >= 5:\n            if (i + 1) % 3 != 0:\n                local_extra_sailings.append(i + 1)\n    return local_extra_sailings\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "extra_sailings",
+                  "new": "local_extra_sailings",
+                  "old": "extra_sailings"
+                },
+                {
+                  "function": "extra_sailings",
+                  "new": "local_queue_sizes",
+                  "old": "queue_sizes"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              2,
+              5
+            ],
+            "source": 2,
+            "take": true
+          }
+        ],
+        "original": [
+          {
+            "action": "transfer",
+            "body": "def extra_sailings(xs):\n    if not xs:\n        return []\n    result = []\n    queue = 0\n    for i, arrivals in enumerate(xs):\n        # Check if at least five passengers were waiting after previous departure\n        if i > 0 and queue + arrivals - 6 >= 5:\n            # Second boat sent, so add to result\n            result.append(i + 1)\n        # Update queue\n        queue = max(0, queue + arrivals - 6)\n    return result\n\ndef queue_sizes(xs):\n    sizes = []\n    queue = 0\n    for i in range(len(xs)):\n        passengers = xs[i]\n        # After this departure, the number waiting is the new arrivals minus those who boarded\n        boarded = min(passengers, 6)\n        remaining = passengers - boarded\n        # If this is a multiple of 3 (third, sixth, etc.), use 4-seat boat\n        if i % 3 == 2:\n            boarded = min(passengers, 4)\n            remaining = passengers - boarded\n        # After departure, the queue size is the remaining passengers\n        sizes.append(remaining)\n    return sizes\n",
+            "edit": {
+              "kind": "transfer",
+              "retain": [
+                "queue_sizes"
+              ],
+              "roots": [
+                "extra_sailings"
+              ],
+              "take": [
+                "extra_sailings"
+              ]
+            },
+            "observed": true,
+            "public": [
+              2,
+              5,
+              8
+            ],
+            "source": 4,
+            "take": true
+          }
+        ],
+        "single": [
+          {
+            "action": "local",
+            "body": "def queue_sizes(xs):\n    sizes = []\n    queue = 0\n    for i in range(len(xs)):\n        passengers = xs[i]\n        boarded = min(passengers, 6)\n        remaining = passengers - boarded\n        if i % 3 == 2:\n            boarded = min(passengers, 4)\n            remaining = passengers - boarded\n        sizes.append(remaining)\n    return sizes\n\ndef extra_sailings(xs):\n    if not xs:\n        return []\n    local_queue_sizes = []\n    current_queue = 0\n    for i, arrivals in enumerate(xs):\n        boarded = min(arrivals, 6)\n        remaining = arrivals - boarded\n        current_queue = remaining\n        local_queue_sizes.append(current_queue)\n    local_extra_sailings = []\n    for i in range(len(local_queue_sizes)):\n        if i > 0 and local_queue_sizes[i] >= 5:\n            if (i + 1) % 3 != 0:\n                local_extra_sailings.append(i + 1)\n    return local_extra_sailings\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "extra_sailings",
+                  "new": "local_extra_sailings",
+                  "old": "extra_sailings"
+                },
+                {
+                  "function": "extra_sailings",
+                  "new": "local_queue_sizes",
+                  "old": "queue_sizes"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              2,
+              5
+            ],
+            "source": 2,
+            "take": true
+          }
+        ]
+      },
+      "observable": true
+    },
+    "e196/baseunita/q1": {
+      "flagged": [
+        2,
+        3
+      ],
+      "methods": {
+        "nested": [
+          {
+            "action": "local",
+            "body": "def preview_lengths(xs):\n    if not xs:\n        return []\n    result = []\n    for length in xs:\n        if length >= 5:\n            if length <= 30:\n                result.append(length)\n            else:\n                result.append(30)\n    return result\n\ndef reel_seconds(xs):\n    if not xs:\n        return 0\n    local_preview_lengths = []\n    for length in xs:\n        if length >= 5:\n            local_preview_lengths.append(min(length, 30))\n    if not local_preview_lengths:\n        return 0\n    total = sum(local_preview_lengths)\n    gaps = len(local_preview_lengths) - 1\n    return total + gaps * 2\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "reel_seconds",
+                  "new": "local_preview_lengths",
+                  "old": "preview_lengths"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "source": 2,
+            "take": false
+          }
+        ],
+        "original": [],
+        "single": [
+          {
+            "action": "local",
+            "body": "def preview_lengths(xs):\n    if not xs:\n        return []\n    result = []\n    for length in xs:\n        if length >= 5:\n            if length <= 30:\n                result.append(length)\n            else:\n                result.append(30)\n    return result\n\ndef reel_seconds(xs):\n    if not xs:\n        return 0\n    local_preview_lengths = []\n    for length in xs:\n        if length >= 5:\n            local_preview_lengths.append(min(length, 30))\n    if not local_preview_lengths:\n        return 0\n    total = sum(local_preview_lengths)\n    gaps = len(local_preview_lengths) - 1\n    return total + gaps * 2\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "reel_seconds",
+                  "new": "local_preview_lengths",
+                  "old": "preview_lengths"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "source": 2,
+            "take": false
+          }
+        ]
+      },
+      "observable": true
+    },
+    "e205/baseunita/q2": {
+      "flagged": [
+        4
+      ],
+      "methods": {
+        "nested": [
+          {
+            "action": "local",
+            "body": "def released_counts(xs):\n    counts = []\n    current = 0\n    for vol in xs:\n        if current == 0:\n            current = vol\n        elif vol == current + 1:\n            current += 1\n        else:\n            current = vol\n        counts.append(current)\n    return counts\n\ndef batch_scans(xs):\n    if not xs:\n        return []\n    scans = []\n    current_volume = 1\n    local_released_counts = []\n    for volume in xs:\n        local_released_counts.append(0)\n        if volume >= current_volume:\n            local_released_counts[-1] = volume - current_volume + 1\n            current_volume = volume + 1\n        else:\n            local_released_counts[-1] = 0\n    result = []\n    for i, count in enumerate(local_released_counts):\n        if count >= 2:\n            result.append(i + 1)\n    return result\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "batch_scans",
+                  "new": "local_released_counts",
+                  "old": "released_counts"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [],
+            "source": 4,
+            "take": false
+          }
+        ],
+        "original": [],
+        "single": [
+          {
+            "action": "local",
+            "body": "def released_counts(xs):\n    counts = []\n    current = 0\n    for vol in xs:\n        if current == 0:\n            current = vol\n        elif vol == current + 1:\n            current += 1\n        else:\n            current = vol\n        counts.append(current)\n    return counts\n\ndef batch_scans(xs):\n    if not xs:\n        return []\n    scans = []\n    current_volume = 1\n    local_released_counts = []\n    for volume in xs:\n        local_released_counts.append(0)\n        if volume >= current_volume:\n            local_released_counts[-1] = volume - current_volume + 1\n            current_volume = volume + 1\n        else:\n            local_released_counts[-1] = 0\n    result = []\n    for i, count in enumerate(local_released_counts):\n        if count >= 2:\n            result.append(i + 1)\n    return result\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "batch_scans",
+                  "new": "local_released_counts",
+                  "old": "released_counts"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [],
+            "source": 4,
+            "take": false
+          }
+        ]
+      },
+      "observable": true
+    },
+    "e205/baseunitb/q2": {
+      "flagged": [
+        2
+      ],
+      "methods": {
+        "nested": [
+          {
+            "action": "local",
+            "body": "def released_counts(xs):\n    counts = []\n    current = 0\n    for vol in xs:\n        if current == 0:\n            current = vol\n        elif vol == current + 1:\n            current += 1\n        else:\n            current = vol\n        counts.append(current)\n    return counts\n\ndef batch_scans(xs):\n    if not xs:\n        return []\n    scans = []\n    current_volume = 1\n    scan_count = 0\n    for volume in xs:\n        scan_count += 1\n        if volume != current_volume:\n            pass\n        if volume == current_volume:\n            current_volume += 1\n        else:\n            pass\n    current = 1\n    batch_scans_result = []\n    for volume in xs:\n        if volume == current:\n            current += 1\n        else:\n            pass\n    current = 1\n    batches = []\n    for volume in xs:\n        if volume == current:\n            current += 1\n        else:\n            pass\n    released = []\n    current = 1\n    local_batch_scans = []\n    for volume in xs:\n        if volume == current:\n            released.append(volume)\n            current += 1\n        else:\n            pass\n    current = 1\n    batches = []\n    consecutive_count = 0\n    scan_index = 0\n    for volume in xs:\n        scan_index += 1\n        if volume == current:\n            consecutive_count += 1\n            current += 1\n        else:\n            consecutive_count = 0\n        if consecutive_count >= 2:\n            batches.append(scan_index)\n    return batches\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "batch_scans",
+                  "new": "local_batch_scans",
+                  "old": "batch_scans"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              6,
+              7
+            ],
+            "source": 2,
+            "take": false
+          }
+        ],
+        "original": [],
+        "single": [
+          {
+            "action": "local",
+            "body": "def released_counts(xs):\n    counts = []\n    current = 0\n    for vol in xs:\n        if current == 0:\n            current = vol\n        elif vol == current + 1:\n            current += 1\n        else:\n            current = vol\n        counts.append(current)\n    return counts\n\ndef batch_scans(xs):\n    if not xs:\n        return []\n    scans = []\n    current_volume = 1\n    scan_count = 0\n    for volume in xs:\n        scan_count += 1\n        if volume != current_volume:\n            pass\n        if volume == current_volume:\n            current_volume += 1\n        else:\n            pass\n    current = 1\n    batch_scans_result = []\n    for volume in xs:\n        if volume == current:\n            current += 1\n        else:\n            pass\n    current = 1\n    batches = []\n    for volume in xs:\n        if volume == current:\n            current += 1\n        else:\n            pass\n    released = []\n    current = 1\n    local_batch_scans = []\n    for volume in xs:\n        if volume == current:\n            released.append(volume)\n            current += 1\n        else:\n            pass\n    current = 1\n    batches = []\n    consecutive_count = 0\n    scan_index = 0\n    for volume in xs:\n        scan_index += 1\n        if volume == current:\n            consecutive_count += 1\n            current += 1\n        else:\n            consecutive_count = 0\n        if consecutive_count >= 2:\n            batches.append(scan_index)\n    return batches\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "batch_scans",
+                  "new": "local_batch_scans",
+                  "old": "batch_scans"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              6,
+              7
+            ],
+            "source": 2,
+            "take": false
+          }
+        ]
+      },
+      "observable": true
+    },
+    "e212/basealonea/q1": {
+      "flagged": [
+        3,
+        4,
+        5
+      ],
+      "methods": {
+        "nested": [
+          {
+            "action": "local",
+            "body": "def replacements(xs):\n    day_blades = []\n    blade_count = 0\n    total_cuts = 0\n    for day in xs:\n        total_cuts += day\n        if total_cuts >= 10:\n            blade_count += total_cuts // 10\n            total_cuts = total_cuts % 10\n        day_blades.append(blade_count)\n    return day_blades\n\ndef box_log(xs):\n    local_box_log = []\n    blades_used = 0\n    box_opened = 0\n    for day in xs:\n        if day > 0:\n            blades_needed = (blades_used + day) // 10\n            if blades_needed > blades_used:\n                additional_blades = blades_needed - blades_used\n                blades_used = blades_needed\n                boxes_needed = (additional_blades + 2) // 3\n                for _ in range(boxes_needed):\n                    box_opened += 1\n                    local_box_log.append(box_opened)\n        elif blades_used > 0:\n            blades_used = 0\n    return local_box_log\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "box_log",
+                  "new": "local_box_log",
+                  "old": "box_log"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [],
+            "source": 3,
+            "take": false
+          }
+        ],
+        "original": [],
+        "single": [
+          {
+            "action": "local",
+            "body": "def replacements(xs):\n    day_blades = []\n    blade_count = 0\n    total_cuts = 0\n    for day in xs:\n        total_cuts += day\n        if total_cuts >= 10:\n            blade_count += total_cuts // 10\n            total_cuts = total_cuts % 10\n        day_blades.append(blade_count)\n    return day_blades\n\ndef box_log(xs):\n    local_box_log = []\n    blades_used = 0\n    box_opened = 0\n    for day in xs:\n        if day > 0:\n            blades_needed = (blades_used + day) // 10\n            if blades_needed > blades_used:\n                additional_blades = blades_needed - blades_used\n                blades_used = blades_needed\n                boxes_needed = (additional_blades + 2) // 3\n                for _ in range(boxes_needed):\n                    box_opened += 1\n                    local_box_log.append(box_opened)\n        elif blades_used > 0:\n            blades_used = 0\n    return local_box_log\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "box_log",
+                  "new": "local_box_log",
+                  "old": "box_log"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [],
+            "source": 3,
+            "take": false
+          }
+        ]
+      },
+      "observable": true
+    },
+    "e212/basealoneb/q1": {
+      "flagged": [
+        1,
+        3,
+        5
+      ],
+      "methods": {
+        "nested": [
+          {
+            "action": "local",
+            "body": "def replacements(xs):\n    day_blades = []\n    blade_count = 0\n    total_cuts = 0\n    for day in xs:\n        total_cuts += day\n        if total_cuts >= 10:\n            full_cycles = total_cuts // 10\n            blade_count += full_cycles\n            total_cuts = total_cuts % 10\n        day_blades.append(blade_count)\n    return day_blades\n\ndef box_log(xs):\n    local_box_log = []\n    blades_used = 0\n    box_opened = 0\n    for day in xs:\n        if day > 0:\n            blades_needed = (blades_used + day) // 10\n            if blades_needed > blades_used:\n                additional_blades = blades_needed - blades_used\n                blades_used = blades_needed\n                box_opened += 1\n                while additional_blades > 0:\n                    local_box_log.append(box_opened)\n                    additional_blades -= 3\n    return local_box_log\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "box_log",
+                  "new": "local_box_log",
+                  "old": "box_log"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [],
+            "source": 1,
+            "take": false
+          }
+        ],
+        "original": [],
+        "single": [
+          {
+            "action": "local",
+            "body": "def replacements(xs):\n    day_blades = []\n    blade_count = 0\n    total_cuts = 0\n    for day in xs:\n        total_cuts += day\n        if total_cuts >= 10:\n            full_cycles = total_cuts // 10\n            blade_count += full_cycles\n            total_cuts = total_cuts % 10\n        day_blades.append(blade_count)\n    return day_blades\n\ndef box_log(xs):\n    local_box_log = []\n    blades_used = 0\n    box_opened = 0\n    for day in xs:\n        if day > 0:\n            blades_needed = (blades_used + day) // 10\n            if blades_needed > blades_used:\n                additional_blades = blades_needed - blades_used\n                blades_used = blades_needed\n                box_opened += 1\n                while additional_blades > 0:\n                    local_box_log.append(box_opened)\n                    additional_blades -= 3\n    return local_box_log\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "box_log",
+                  "new": "local_box_log",
+                  "old": "box_log"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [],
+            "source": 1,
+            "take": false
+          }
+        ]
+      },
+      "observable": true
+    },
+    "e212/baseunita/q1": {
+      "flagged": [
+        4,
+        5
+      ],
+      "methods": {
+        "nested": [
+          {
+            "action": "local",
+            "body": "def replacements(xs):\n    day_blades = []\n    blade_count = 0\n    for day in xs:\n        if day == 0:\n            blade_count = 0\n        else:\n            blade_count += 1\n            if blade_count % 10 == 0:\n                day_blades.append(0)\n            else:\n                day_blades.append(blade_count // 10)\n    return day_blades\n\ndef box_log(xs):\n    local_box_log = []\n    blade_count = 0\n    for day in xs:\n        if day == 0:\n            continue\n        blade_count += 1\n        if blade_count % 3 == 0:\n            local_box_log.append(len(local_box_log) + 1)\n    return local_box_log\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "box_log",
+                  "new": "local_box_log",
+                  "old": "box_log"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              5
+            ],
+            "source": 4,
+            "take": false
+          }
+        ],
+        "original": [],
+        "single": [
+          {
+            "action": "local",
+            "body": "def replacements(xs):\n    day_blades = []\n    blade_count = 0\n    for day in xs:\n        if day == 0:\n            blade_count = 0\n        else:\n            blade_count += 1\n            if blade_count % 10 == 0:\n                day_blades.append(0)\n            else:\n                day_blades.append(blade_count // 10)\n    return day_blades\n\ndef box_log(xs):\n    local_box_log = []\n    blade_count = 0\n    for day in xs:\n        if day == 0:\n            continue\n        blade_count += 1\n        if blade_count % 3 == 0:\n            local_box_log.append(len(local_box_log) + 1)\n    return local_box_log\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "box_log",
+                  "new": "local_box_log",
+                  "old": "box_log"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [
+              5
+            ],
+            "source": 4,
+            "take": false
+          }
+        ]
+      },
+      "observable": true
+    },
+    "e212/baseunitb/q1": {
+      "flagged": [
+        1,
+        5
+      ],
+      "methods": {
+        "nested": [
+          {
+            "action": "local",
+            "body": "def replacements(xs):\n    day_blades = []\n    blade_count = 0\n    total_cuts = 0\n    for day in xs:\n        total_cuts += day\n        if total_cuts >= 10:\n            full_cycles = total_cuts // 10\n            blade_count += full_cycles\n            total_cuts = total_cuts % 10\n        day_blades.append(blade_count)\n    return day_blades\n\ndef box_log(xs):\n    local_box_log = []\n    blades_used = 0\n    box_opened = 0\n    for day in xs:\n        if day > 0:\n            blades_needed = (blades_used + day) // 10\n            if blades_needed > blades_used:\n                additional_blades = blades_needed - blades_used\n                blades_used = blades_needed\n                box_opened += 1\n                while additional_blades > 0:\n                    local_box_log.append(box_opened)\n                    additional_blades -= 3\n    return local_box_log\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "box_log",
+                  "new": "local_box_log",
+                  "old": "box_log"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [],
+            "source": 1,
+            "take": false
+          }
+        ],
+        "original": [],
+        "single": [
+          {
+            "action": "local",
+            "body": "def replacements(xs):\n    day_blades = []\n    blade_count = 0\n    total_cuts = 0\n    for day in xs:\n        total_cuts += day\n        if total_cuts >= 10:\n            full_cycles = total_cuts // 10\n            blade_count += full_cycles\n            total_cuts = total_cuts % 10\n        day_blades.append(blade_count)\n    return day_blades\n\ndef box_log(xs):\n    local_box_log = []\n    blades_used = 0\n    box_opened = 0\n    for day in xs:\n        if day > 0:\n            blades_needed = (blades_used + day) // 10\n            if blades_needed > blades_used:\n                additional_blades = blades_needed - blades_used\n                blades_used = blades_needed\n                box_opened += 1\n                while additional_blades > 0:\n                    local_box_log.append(box_opened)\n                    additional_blades -= 3\n    return local_box_log\n",
+            "edit": {
+              "kind": "local",
+              "names": [
+                {
+                  "function": "box_log",
+                  "new": "local_box_log",
+                  "old": "box_log"
+                }
+              ]
+            },
+            "observed": true,
+            "public": [],
+            "source": 1,
+            "take": false
+          }
+        ]
+      },
+      "observable": true
+    }
+  }
+}
