@@ -1,0 +1,184 @@
+{
+  "api": [
+    {
+      "name": "counts",
+      "purpose": "Return the six sales totals, one per product in code order from 1 through 6. Use zero for a product with no sales.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              2,
+              0,
+              2,
+              5,
+              5,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              1,
+              1,
+              3,
+              1,
+              4,
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            2,
+            0,
+            2,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              6,
+              6,
+              6,
+              0,
+              4,
+              0,
+              0,
+              3,
+              2,
+              2
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              3,
+              2,
+              2,
+              3,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            0,
+            3,
+            4,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reorders",
+      "purpose": "List the product codes in the order their refill requests were triggered. Return an empty list if there are none.",
+      "tests": [
+        {
+          "args": [
+            [
+              2,
+              2,
+              0,
+              2,
+              5,
+              5,
+              1
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              4,
+              1,
+              1,
+              3,
+              1,
+              4,
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            1,
+            4,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              6,
+              6,
+              6,
+              0,
+              4,
+              0,
+              0,
+              3,
+              2,
+              2
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              3,
+              2,
+              2,
+              3,
+              2,
+              3
+            ]
+          ],
+          "expected": [
+            3,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "checkout.md": "One pin can produce several consecutive readings. A continuous run of the same positive code records exactly one sale. A different code or a clear reading ends the run. Zero itself never records a sale. Count the last run even when there is no final clear reading.",
+    "restock.md": "The stockroom requests one refill of a product when the second pin of that type is sold in the shift. Further sales of that type do not trigger another refill. Refills do not change the sales report."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Please update the kiosk reports for our six types of souvenir pin. Both functions take xs, the checkout scanner log for one shift. It is a chronological list of 0 to 20 integers. Each reading is a product code from 1 to 6 or a zero when the scanner is clear. Each shift starts with a clear scanner and no sales. Return lists of integers."
+}

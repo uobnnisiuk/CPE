@@ -1,0 +1,144 @@
+{
+  "api": [
+    {
+      "name": "visit_fees",
+      "purpose": "Give the fee in cents for every visit in receipt order, including free visits.",
+      "tests": [
+        {
+          "args": [
+            [
+              0,
+              20,
+              21,
+              50,
+              51
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            150,
+            150,
+            300
+          ]
+        },
+        {
+          "args": [
+            [
+              149,
+              75,
+              160,
+              4
+            ]
+          ],
+          "expected": [
+            600,
+            300,
+            600,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              80,
+              81,
+              110,
+              1440
+            ]
+          ],
+          "expected": [
+            300,
+            450,
+            450,
+            600
+          ]
+        },
+        {
+          "args": [
+            [
+              30,
+              140,
+              140,
+              10,
+              65
+            ]
+          ],
+          "expected": [
+            150,
+            600,
+            600,
+            0,
+            300
+          ]
+        }
+      ]
+    },
+    {
+      "name": "maximum_visits",
+      "purpose": "Return the visit numbers charged exactly 600 cents, in receipt order. The first visit is number 1.",
+      "tests": [
+        {
+          "args": [
+            [
+              0,
+              20,
+              21,
+              50,
+              51
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              149,
+              75,
+              160,
+              4
+            ]
+          ],
+          "expected": [
+            1,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              80,
+              81,
+              110,
+              1440
+            ]
+          ],
+          "expected": [
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              30,
+              140,
+              140,
+              10,
+              65
+            ]
+          ],
+          "expected": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "tariff.md": "The first 20 minutes of each visit are free. Beyond those free minutes, charge 150 cents for each started block of 30 minutes. A visit costs at most 600 cents, including when it lasts all day."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our visitor car park needs an update to its receipts and daily summary. Both functions take xs, a list of 0 to 20 completed visits in receipt order. Each entry is a visit duration in whole minutes from 0 to 1440 inclusive. Apply the tariff separately to each visit. Both reports are lists of integers. An empty day gives two empty lists."
+}
