@@ -15,6 +15,19 @@ def check(era, private=None):
         blob = run(["git","archive","refs/tags/"+tag],stdout=-1,check=True).stdout
         run(["tar","-xf","-"],cwd=tmp,check=True,input=blob)
 
+        if era=="e234":
+            # G1 pins all source bytes, including the symbol-table adapter.
+            # Restore the exact frozen 3.12 production file in the disposable copy.
+            from hashlib import sha256
+            path = "cpe/studio/binding.py"
+            frozen = "ff96bd1388aa6156645fbb77a19c77fc3001c7e1"
+            target = Path(tmp)/path
+            original = run(["git","show",frozen+":"+path],stdout=-1,check=True).stdout
+            if (sha256(target.read_bytes()).hexdigest()!="08bbdce1afb9d097ee2e5d229590b60a3682930d0b74597bec4ba1d14a307639"
+                    or sha256(original).hexdigest()!="162a882b7263f22e2907bdb4b98760d2710d384b2af0fc2ed39eae9604f246cf"):
+                raise ValueError("unexpected E234 source history")
+            target.write_bytes(original)
+
         def execute(*args):
             return run(["python3","-B",*args],cwd=tmp,check=True,stdout=-1).stdout
 
