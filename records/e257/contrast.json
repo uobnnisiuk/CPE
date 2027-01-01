@@ -1,0 +1,842 @@
+{
+  "locala": {
+    "body": "5e70d22e1ecd811af6cf228d82fa4bd6df21166078847bb08a322ff66f937d2d",
+    "cpu_ns": 230123474194,
+    "message": "a63f3b034733a6bd49645fc66cf92c213b30b877fad6988ada57a48e1260143b",
+    "mode": "basepairworka",
+    "origin": "b1e751d22a0c0ef444e67dfbe4bad189dcf55fb445fe6f6165d8558af78a3aa0",
+    "slot": 4,
+    "supplier": "sign_text",
+    "target": "shared_cards",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "48ce0da381dd46c5aa35854502846ae1b483445bc6a3449fcfc68bb9f6e735d3"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "locala",
+            "inputs": "a63f3b034733a6bd49645fc66cf92c213b30b877fad6988ada57a48e1260143b"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 764,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 28260676031,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def shared_cards(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def shared_cards(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"sign_text\",\"purpose\":\"Give the sign wording as a list of strings in card order. Keep a place for every card, using an empty string when no letters remain.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[\"River Road\",\"Hill\",\"river ROAD\",\"Mill\"]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[\"WESTEND\",\"\",\"west end\",\"WestEnd\"]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[\"North Park\",\"North Park\",\"East\",\"NORTh park\"]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[\"Dock A\",\"\",\"\",\"Main Street\"]}]},{\"name\":\"shared_cards\",\"purpose\":\"List the numbers of all cards whose nonempty sign wording also appears on another card, ignoring letter case. Include every such card once, in increasing number order. Give a list of integers, empty if none qualify.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[1,3]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[1,4]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[1,2,4]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[]}]}],\"files\":{\"cards.md\":\"Square brackets enclose curators' notes. They always match within a card. Notes may be empty or contain further notes. No bracket or text inside a note is part of the sign.\",\"wording.md\":\"Keep the letters outside the notes in their original order and case. Omit notes without adding spaces. In the remaining text omit leading and trailing spaces and use just one space for each run of spaces between words.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our tram museum is preparing a display of destination signs. We need the wording shown on each sign and a list of cards that need extra identification because the wording is shared. Both functions take xs, a list of 0 to 12 catalogue cards numbered from 1 in list order. Each card is a string of 1 to 32 characters drawn from ASCII letters, ordinary spaces and square brackets. With no cards both functions return empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 764,
+              "limit": false,
+              "output": 329,
+              "prompt": "5a32ec60dadc856090ab943f0ebc98e7eefec1e900524fe3afab61a28e9c771e",
+              "seed": 75,
+              "text": "    if not xs:\n        return []\n    \n    # Extract sign wording from each card, ignoring notes in brackets\n    sign_wording = []\n    for card in xs:\n        result = \"\"\n        i = 0\n        while i < len(card):\n            if card[i] == '[':\n                i += 1\n                while i < len(card) and card[i] != ']':\n                    i += 1\n                # Skip the bracket content, do not include it in sign\n                continue\n            else:\n                result += card[i]\n                i += 1\n        # Normalize: remove leading/trailing spaces, collapse multiple spaces\n        cleaned = result.strip()\n        # Replace multiple spaces with single space\n        while '  ' in cleaned:\n            cleaned = cleaned.replace('  ', ' ')\n        sign_wording.append(cleaned)\n    \n    # For each card, check if its non-empty wording appears (case-insensitively) in any other card\n    shared = []\n    n = len(xs)\n    for i in range(n):\n        if not sign_wording[i]:\n            continue\n        # Convert to lowercase for comparison\n        lower_i = sign_wording[i].lower()\n        for j in range(n):\n            if i == j:\n                continue\n            if sign_wording[j] and sign_wording[j].lower() == lower_i:\n                # Found a shared non-empty wording\n                if i + 1 not in shared:\n                    shared.append(i + 1)\n                break\n    \n    # Return in increasing order (already sorted by index)\n    return sorted(shared)\n"
+            },
+            "seed": 75,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "dc3f80852716685eba07fa5db90976d76160d9ccf332b6f6ba9941ef61fbef08"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 764,
+      "output": 329,
+      "product": "def sign_text(xs):\n    # For each card in xs (0-indexed), extract the sign wording by removing all text inside square brackets,\n    # preserving outer text and its original casing and spacing; collapse multiple spaces into single space,\n    # trim leading/trailing spaces. If no non-bracket text remains, return empty string.\n    result = []\n    for card in xs:\n        # Start with the full card string\n        text = card\n        # Extract parts outside square brackets by splitting on '[' and ']' and collecting non-bracket content\n        parts = []\n        i = 0\n        while i < len(text):\n            if text[i] == '[':\n                # Find matching closing bracket\n                j = i + 1\n                depth = 1\n                while j < len(text) and depth > 0:\n                    if text[j] == '[':\n                        depth += 1\n                    elif text[j] == ']':\n                        depth -= 1\n                    j += 1\n                # The content between [ and ] is skipped; we now have the text up to i, then skip from i to j-1\n                parts.append(text[:i])\n                i = j\n            else:\n                i += 1\n        # After processing, if we have parts, join them; otherwise, just use original\n        # Actually, simpler: walk through and build result without bracket content\n        sign = \"\"\n        i = 0\n        while i < len(card):\n            if card[i] == '[':\n                # Skip until matching closing bracket\n                j = i + 1\n                depth = 1\n                while j < len(card) and depth > 0:\n                    if card[j] == '[':\n                        depth += 1\n                    elif card[j] == ']':\n                        depth -= 1\n                    j += 1\n                i = j\n            else:\n                sign += card[i]\n                i += 1\n        # Now clean up the sign: remove leading/trailing spaces, collapse internal runs of spaces\n        # We do this by splitting on space and joining with single space\n        words = sign.strip().split()\n        if not words:\n            result.append(\"\")\n        else:\n            result.append(\" \".join(words))\n    return result\n\ndef shared_cards(xs):\n    if not xs:\n        return []\n    \n    # Extract sign wording from each card, ignoring notes in brackets\n    sign_wording = []\n    for card in xs:\n        result = \"\"\n        i = 0\n        while i < len(card):\n            if card[i] == '[':\n                i += 1\n                while i < len(card) and card[i] != ']':\n                    i += 1\n                # Skip the bracket content, do not include it in sign\n                continue\n            else:\n                result += card[i]\n                i += 1\n        # Normalize: remove leading/trailing spaces, collapse multiple spaces\n        cleaned = result.strip()\n        # Replace multiple spaces with single space\n        while '  ' in cleaned:\n            cleaned = cleaned.replace('  ', ' ')\n        sign_wording.append(cleaned)\n    \n    # For each card, check if its non-empty wording appears (case-insensitively) in any other card\n    shared = []\n    n = len(xs)\n    for i in range(n):\n        if not sign_wording[i]:\n            continue\n        # Convert to lowercase for comparison\n        lower_i = sign_wording[i].lower()\n        for j in range(n):\n            if i == j:\n                continue\n            if sign_wording[j] and sign_wording[j].lower() == lower_i:\n                # Found a shared non-empty wording\n                if i + 1 not in shared:\n                    shared.append(i + 1)\n                break\n    \n    # Return in increasing order (already sorted by index)\n    return sorted(shared)\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "shared_cards args=[['River [old] Road', 'Hill', 'river ROAD', 'Mill']] expected=[1, 3] actual=[]"
+        ],
+        "failures": [
+          [
+            5,
+            "shared_cards args=[['River [old] Road', 'Hill', 'river ROAD', 'Mill']] expected=[1, 3] actual=[]"
+          ],
+          [
+            6,
+            "shared_cards args=[['WEST[blue]END', ' [missing] ', 'west end', 'WestEnd']] expected=[1, 4] actual=[]"
+          ],
+          [
+            7,
+            "shared_cards args=[[' [copy] North  Park ', 'North [paper] Park', 'East', 'NORTh park']] expected=[1, 2, 4] actual=[]"
+          ],
+          [
+            8,
+            "shared_cards args=[[' Dock[old] A ', '[lost]', '[unknown]', 'Main [x] Street']] expected=[] actual=[2, 3]"
+          ]
+        ],
+        "layout": {
+          "shared_cards": {
+            "end": 100,
+            "start": 56,
+            "uses": []
+          },
+          "sign_text": {
+            "end": 54,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 75,
+      "wall_ns": 33532472379
+    }
+  },
+  "localb": {
+    "body": "1f93dc45def4ff09d5c5d3b728f59a057dda9ec31904b5d8917ae65f6975ce54",
+    "cpu_ns": 298022049773,
+    "message": "a63f3b034733a6bd49645fc66cf92c213b30b877fad6988ada57a48e1260143b",
+    "mode": "basepairworkb",
+    "origin": "cc449b04dfbdf8b0834f610e13ddb638da187c921ae989d3f1692a255ce474dd",
+    "slot": 3,
+    "supplier": "sign_text",
+    "target": "shared_cards",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "dec5d1aeb5c6ca10199d06df797c5441ad7dd1f2bbbe45d09dd4a614f8cc5a6d"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "localb",
+            "inputs": "a63f3b034733a6bd49645fc66cf92c213b30b877fad6988ada57a48e1260143b"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 764,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 36832102365,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def shared_cards(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def shared_cards(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"sign_text\",\"purpose\":\"Give the sign wording as a list of strings in card order. Keep a place for every card, using an empty string when no letters remain.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[\"River Road\",\"Hill\",\"river ROAD\",\"Mill\"]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[\"WESTEND\",\"\",\"west end\",\"WestEnd\"]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[\"North Park\",\"North Park\",\"East\",\"NORTh park\"]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[\"Dock A\",\"\",\"\",\"Main Street\"]}]},{\"name\":\"shared_cards\",\"purpose\":\"List the numbers of all cards whose nonempty sign wording also appears on another card, ignoring letter case. Include every such card once, in increasing number order. Give a list of integers, empty if none qualify.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[1,3]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[1,4]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[1,2,4]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[]}]}],\"files\":{\"cards.md\":\"Square brackets enclose curators' notes. They always match within a card. Notes may be empty or contain further notes. No bracket or text inside a note is part of the sign.\",\"wording.md\":\"Keep the letters outside the notes in their original order and case. Omit notes without adding spaces. In the remaining text omit leading and trailing spaces and use just one space for each run of spaces between words.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our tram museum is preparing a display of destination signs. We need the wording shown on each sign and a list of cards that need extra identification because the wording is shared. Both functions take xs, a list of 0 to 12 catalogue cards numbered from 1 in list order. Each card is a string of 1 to 32 characters drawn from ASCII letters, ordinary spaces and square brackets. With no cards both functions return empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 764,
+              "limit": false,
+              "output": 465,
+              "prompt": "5a32ec60dadc856090ab943f0ebc98e7eefec1e900524fe3afab61a28e9c771e",
+              "seed": 87,
+              "text": "    if not xs:\n        return []\n    \n    # Extract sign wording from each card, ignoring notes in brackets\n    sign_list = []\n    for card in xs:\n        result = \"\"\n        i = 0\n        while i < len(card):\n            if card[i] == '[':\n                i += 1\n                while i < len(card) and card[i] != ']':\n                    i += 1\n                # Skip the bracket content, do not include it in sign\n                continue\n            else:\n                result += card[i]\n                i += 1\n        # Normalize: trim leading/trailing spaces, collapse multiple spaces\n        cleaned = \"\"\n        j = 0\n        while j < len(result):\n            if result[j] == ' ':\n                # Skip leading space\n                while j < len(result) and result[j] == ' ':\n                    j += 1\n                if j >= len(result):\n                    break\n                # Now process non-space parts\n                cleaned += result[j]\n                while j < len(result) and result[j] != ' ':\n                    j += 1\n                while j < len(result) and result[j] == ' ':\n                    j += 1\n            else:\n                cleaned += result[j]\n                j += 1\n        # Rebuild with single spaces between words\n        parts = []\n        current = \"\"\n        for char in cleaned:\n            if char == ' ':\n                if current:\n                    parts.append(current)\n                    current = \"\"\n                if not parts:\n                    parts.append(\"\")\n            else:\n                current += char\n        if current:\n            parts.append(current)\n        # Join with single space\n        sign = \" \".join(parts).strip()\n        sign_list.append(sign.lower() if sign else \"\")\n    \n    # Find shared non-empty sign wordings\n    shared = []\n    n = len(xs)\n    for i in range(n):\n        if not sign_list[i]:\n            continue\n        for j in range(i + 1, n):\n            if sign_list[i] == sign_list[j]:\n                # Mark card i+1 and j+1 as shared\n                if i + 1 not in shared:\n                    shared.append(i + 1)\n                break\n    \n    return sorted(shared)\n"
+            },
+            "seed": 87,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8b91d0c0bc3a3d6efb5eff99c27efca7d1c896232d2d65ee2b6b9aea02bb5bf9"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 764,
+      "output": 465,
+      "product": "def sign_text(xs):\n    # For each card, extract the sign wording by removing content inside square brackets (notes),\n    # keeping outer text in original order and case; collapse multiple spaces into single space,\n    # trim leading/trailing spaces. Empty strings where no text remains.\n    result = []\n    for card in xs:\n        parts = []\n        i = 0\n        while i < len(card):\n            if card[i] == '[':\n                i += 1\n                # Skip everything inside brackets until closing bracket\n                while i < len(card) and card[i] != ']':\n                    i += 1\n                # Skip the closing bracket\n                if i < len(card) and card[i] == ']':\n                    i += 1\n            else:\n                parts.append(card[i])\n                i += 1\n        # Join non-space parts with single spaces, remove leading/trailing spaces\n        text = ''.join(parts).strip()\n        # Replace multiple spaces with single space\n        while '  ' in text:\n            text = text.replace('  ', ' ')\n        result.append(text)\n    return result\n\ndef shared_cards(xs):\n    if not xs:\n        return []\n    \n    # Extract sign wording from each card, ignoring notes in brackets\n    sign_list = []\n    for card in xs:\n        result = \"\"\n        i = 0\n        while i < len(card):\n            if card[i] == '[':\n                i += 1\n                while i < len(card) and card[i] != ']':\n                    i += 1\n                # Skip the bracket content, do not include it in sign\n                continue\n            else:\n                result += card[i]\n                i += 1\n        # Normalize: trim leading/trailing spaces, collapse multiple spaces\n        cleaned = \"\"\n        j = 0\n        while j < len(result):\n            if result[j] == ' ':\n                # Skip leading space\n                while j < len(result) and result[j] == ' ':\n                    j += 1\n                if j >= len(result):\n                    break\n                # Now process non-space parts\n                cleaned += result[j]\n                while j < len(result) and result[j] != ' ':\n                    j += 1\n                while j < len(result) and result[j] == ' ':\n                    j += 1\n            else:\n                cleaned += result[j]\n                j += 1\n        # Rebuild with single spaces between words\n        parts = []\n        current = \"\"\n        for char in cleaned:\n            if char == ' ':\n                if current:\n                    parts.append(current)\n                    current = \"\"\n                if not parts:\n                    parts.append(\"\")\n            else:\n                current += char\n        if current:\n            parts.append(current)\n        # Join with single space\n        sign = \" \".join(parts).strip()\n        sign_list.append(sign.lower() if sign else \"\")\n    \n    # Find shared non-empty sign wordings\n    shared = []\n    n = len(xs)\n    for i in range(n):\n        if not sign_list[i]:\n            continue\n        for j in range(i + 1, n):\n            if sign_list[i] == sign_list[j]:\n                # Mark card i+1 and j+1 as shared\n                if i + 1 not in shared:\n                    shared.append(i + 1)\n                break\n    \n    return sorted(shared)\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "shared_cards args=[['River [old] Road', 'Hill', 'river ROAD', 'Mill']] expected=[1, 3] actual=[]"
+        ],
+        "failures": [
+          [
+            5,
+            "shared_cards args=[['River [old] Road', 'Hill', 'river ROAD', 'Mill']] expected=[1, 3] actual=[]"
+          ],
+          [
+            6,
+            "shared_cards args=[['WEST[blue]END', ' [missing] ', 'west end', 'WestEnd']] expected=[1, 4] actual=[]"
+          ],
+          [
+            7,
+            "shared_cards args=[[' [copy] North  Park ', 'North [paper] Park', 'East', 'NORTh park']] expected=[1, 2, 4] actual=[]"
+          ],
+          [
+            8,
+            "shared_cards args=[[' Dock[old] A ', '[lost]', '[unknown]', 'Main [x] Street']] expected=[] actual=[2]"
+          ]
+        ],
+        "layout": {
+          "shared_cards": {
+            "end": 98,
+            "start": 29,
+            "uses": []
+          },
+          "sign_text": {
+            "end": 27,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 87,
+      "wall_ns": 41270429648
+    }
+  },
+  "paira": {
+    "body": "5e70d22e1ecd811af6cf228d82fa4bd6df21166078847bb08a322ff66f937d2d",
+    "cpu_ns": 350378325474,
+    "message": "c5825ceb14fb3aa273eaf467de009953e2c94a2122b872ca591b45e9b523d8a0",
+    "mode": "basepairworka",
+    "origin": "b1e751d22a0c0ef444e67dfbe4bad189dcf55fb445fe6f6165d8558af78a3aa0",
+    "slot": 4,
+    "supplier": "sign_text",
+    "target": "shared_cards",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "48892a925899957b4948c58f281a2d4fda442e71ca95b62edc2511e5d37485c6"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "paira",
+            "inputs": "c5825ceb14fb3aa273eaf467de009953e2c94a2122b872ca591b45e9b523d8a0"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 768,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 43349185713,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nComplete ONE Python function part_1(xs) that returns a pair. The first value is the entire result required for sign_text and the second is the entire result required for shared_cards. The caller will provide both public interfaces. Body only. No other definitions, calls to public functions, recursion, input mutation, imports, exceptions, annotations or markdown. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Order and attachments are data:\n{\"api\":[{\"name\":\"sign_text\",\"purpose\":\"Give the sign wording as a list of strings in card order. Keep a place for every card, using an empty string when no letters remain.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[\"River Road\",\"Hill\",\"river ROAD\",\"Mill\"]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[\"WESTEND\",\"\",\"west end\",\"WestEnd\"]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[\"North Park\",\"North Park\",\"East\",\"NORTh park\"]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[\"Dock A\",\"\",\"\",\"Main Street\"]}]},{\"name\":\"shared_cards\",\"purpose\":\"List the numbers of all cards whose nonempty sign wording also appears on another card, ignoring letter case. Include every such card once, in increasing number order. Give a list of integers, empty if none qualify.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[1,3]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[1,4]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[1,2,4]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[]}]}],\"files\":{\"cards.md\":\"Square brackets enclose curators' notes. They always match within a card. Notes may be empty or contain further notes. No bracket or text inside a note is part of the sign.\",\"wording.md\":\"Keep the letters outside the notes in their original order and case. Omit notes without adding spaces. In the remaining text omit leading and trailing spaces and use just one space for each run of spaces between words.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our tram museum is preparing a display of destination signs. We need the wording shown on each sign and a list of cards that need extra identification because the wording is shared. Both functions take xs, a list of 0 to 12 catalogue cards numbered from 1 in list order. Each card is a string of 1 to 32 characters drawn from ASCII letters, ordinary spaces and square brackets. With no cards both functions return empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 768,
+              "limit": false,
+              "output": 561,
+              "prompt": "6b753f93dd347712304de26e3b39e2501719eb82ec6984bfac287aaa0b6e7ea3",
+              "seed": 75,
+              "text": "    if not xs:\n        return [], []\n    \n    result_sign = []\n    result_shared = []\n    \n    for i, card in enumerate(xs):\n        # Extract sign wording by removing content inside square brackets\n        sign = \"\"\n        parts = []\n        current = \"\"\n        in_bracket = False\n        \n        for char in card:\n            if char == '[':\n                in_bracket = True\n                current = \"\"\n            elif char == ']':\n                in_bracket = False\n                if current:\n                    parts.append(current)\n                current = \"\"\n            elif in_bracket:\n                current += char\n            else:\n                if char != ' ' or not current:\n                    current += char\n                else:\n                    if current and current.strip():\n                        parts.append(current)\n                        current = \"\"\n        \n        # If we have leftover text after processing, add it\n        if current.strip():\n            parts.append(current)\n        \n        # Reconstruct sign: keep only the text outside brackets in original order and case\n        sign_text = \"\"\n        temp_parts = []\n        for part in parts:\n            if part:\n                temp_parts.append(part)\n        \n        # Build sign from original string, skipping bracketed parts\n        sign = \"\"\n        j = 0\n        while j < len(card):\n            if card[j] == '[':\n                # Skip everything until the matching ']'\n                bracket_level = 1\n                j += 1\n                while j < len(card) and bracket_level > 0:\n                    if card[j] == '[':\n                        bracket_level += 1\n                    elif card[j] == ']':\n                        bracket_level -= 1\n                    j += 1\n            else:\n                sign += card[j]\n                j += 1\n        \n        # Normalize: remove leading/trailing spaces, collapse internal spaces\n        sign = sign.strip()\n        if sign:\n            # Replace multiple spaces with single space\n            while '  ' in sign:\n                sign = sign.replace('  ', ' ')\n        else:\n            sign = \"\"\n        \n        result_sign.append(sign)\n    \n    # Now compute shared_cards: find cards where non-empty sign appears on another card (case insensitive)\n    sign_list = [s.lower() for s in result_sign]\n    shared = []\n    \n    for i in range(len(sign_list)):\n        if not sign_list[i]:\n            continue\n        for j in range(len(sign_list)):\n            if i != j and sign_list[i] == sign_list[j]:\n                # Add card number (i+1) to shared list if not already present\n                if i + 1 not in shared:\n                    shared.append(i + 1)\n    \n    # Sort shared cards in increasing order\n    shared.sort()\n    \n    return result_sign, shared\n"
+            },
+            "seed": 75,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ab457c4c0d2d5517d119149bafc50bddcb244862921a50fc2da3a02a294f1713"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 768,
+      "output": 561,
+      "product": "def part_1(xs):\n    if not xs:\n        return [], []\n    \n    result_sign = []\n    result_shared = []\n    \n    for i, card in enumerate(xs):\n        # Extract sign wording by removing content inside square brackets\n        sign = \"\"\n        parts = []\n        current = \"\"\n        in_bracket = False\n        \n        for char in card:\n            if char == '[':\n                in_bracket = True\n                current = \"\"\n            elif char == ']':\n                in_bracket = False\n                if current:\n                    parts.append(current)\n                current = \"\"\n            elif in_bracket:\n                current += char\n            else:\n                if char != ' ' or not current:\n                    current += char\n                else:\n                    if current and current.strip():\n                        parts.append(current)\n                        current = \"\"\n        \n        # If we have leftover text after processing, add it\n        if current.strip():\n            parts.append(current)\n        \n        # Reconstruct sign: keep only the text outside brackets in original order and case\n        sign_text = \"\"\n        temp_parts = []\n        for part in parts:\n            if part:\n                temp_parts.append(part)\n        \n        # Build sign from original string, skipping bracketed parts\n        sign = \"\"\n        j = 0\n        while j < len(card):\n            if card[j] == '[':\n                # Skip everything until the matching ']'\n                bracket_level = 1\n                j += 1\n                while j < len(card) and bracket_level > 0:\n                    if card[j] == '[':\n                        bracket_level += 1\n                    elif card[j] == ']':\n                        bracket_level -= 1\n                    j += 1\n            else:\n                sign += card[j]\n                j += 1\n        \n        # Normalize: remove leading/trailing spaces, collapse internal spaces\n        sign = sign.strip()\n        if sign:\n            # Replace multiple spaces with single space\n            while '  ' in sign:\n                sign = sign.replace('  ', ' ')\n        else:\n            sign = \"\"\n        \n        result_sign.append(sign)\n    \n    # Now compute shared_cards: find cards where non-empty sign appears on another card (case insensitive)\n    sign_list = [s.lower() for s in result_sign]\n    shared = []\n    \n    for i in range(len(sign_list)):\n        if not sign_list[i]:\n            continue\n        for j in range(len(sign_list)):\n            if i != j and sign_list[i] == sign_list[j]:\n                # Add card number (i+1) to shared list if not already present\n                if i + 1 not in shared:\n                    shared.append(i + 1)\n    \n    # Sort shared cards in increasing order\n    shared.sort()\n    \n    return result_sign, shared\n\ndef sign_text(xs):\n    return part_1(xs)[0]\n\ndef shared_cards(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function reference"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 75,
+      "wall_ns": 47798903085
+    }
+  },
+  "pairb": {
+    "body": "1f93dc45def4ff09d5c5d3b728f59a057dda9ec31904b5d8917ae65f6975ce54",
+    "cpu_ns": 487450548317,
+    "message": "c5825ceb14fb3aa273eaf467de009953e2c94a2122b872ca591b45e9b523d8a0",
+    "mode": "basepairworkb",
+    "origin": "cc449b04dfbdf8b0834f610e13ddb638da187c921ae989d3f1692a255ce474dd",
+    "slot": 3,
+    "supplier": "sign_text",
+    "target": "shared_cards",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "77adac5927d5246eb34db6d81a0b73469db66ed20e254a87968f817089450ab0"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "pairb",
+            "inputs": "c5825ceb14fb3aa273eaf467de009953e2c94a2122b872ca591b45e9b523d8a0"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 768,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 60487699476,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nComplete ONE Python function part_1(xs) that returns a pair. The first value is the entire result required for sign_text and the second is the entire result required for shared_cards. The caller will provide both public interfaces. Body only. No other definitions, calls to public functions, recursion, input mutation, imports, exceptions, annotations or markdown. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Order and attachments are data:\n{\"api\":[{\"name\":\"sign_text\",\"purpose\":\"Give the sign wording as a list of strings in card order. Keep a place for every card, using an empty string when no letters remain.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[\"River Road\",\"Hill\",\"river ROAD\",\"Mill\"]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[\"WESTEND\",\"\",\"west end\",\"WestEnd\"]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[\"North Park\",\"North Park\",\"East\",\"NORTh park\"]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[\"Dock A\",\"\",\"\",\"Main Street\"]}]},{\"name\":\"shared_cards\",\"purpose\":\"List the numbers of all cards whose nonempty sign wording also appears on another card, ignoring letter case. Include every such card once, in increasing number order. Give a list of integers, empty if none qualify.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[1,3]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[1,4]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[1,2,4]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[]}]}],\"files\":{\"cards.md\":\"Square brackets enclose curators' notes. They always match within a card. Notes may be empty or contain further notes. No bracket or text inside a note is part of the sign.\",\"wording.md\":\"Keep the letters outside the notes in their original order and case. Omit notes without adding spaces. In the remaining text omit leading and trailing spaces and use just one space for each run of spaces between words.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our tram museum is preparing a display of destination signs. We need the wording shown on each sign and a list of cards that need extra identification because the wording is shared. Both functions take xs, a list of 0 to 12 catalogue cards numbered from 1 in list order. Each card is a string of 1 to 32 characters drawn from ASCII letters, ordinary spaces and square brackets. With no cards both functions return empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 768,
+              "limit": false,
+              "output": 817,
+              "prompt": "6b753f93dd347712304de26e3b39e2501719eb82ec6984bfac287aaa0b6e7ea3",
+              "seed": 87,
+              "text": "    if not xs:\n        return [], []\n    \n    result_sign = []\n    result_shared = []\n    \n    for i, card in enumerate(xs):\n        # Extract the sign wording by removing content inside square brackets\n        sign = \"\"\n        parts = []\n        current = \"\"\n        in_bracket = False\n        \n        for char in card:\n            if char == '[':\n                in_bracket = True\n                current = \"\"\n            elif char == ']':\n                in_bracket = False\n                if current:\n                    parts.append(current)\n                current = \"\"\n            else:\n                if not in_bracket:\n                    current += char\n                else:\n                    current += char\n        \n        # If we have content after the last bracket, add it\n        if current and not in_bracket:\n            parts.append(current)\n        \n        # Reconstruct sign: keep only text outside brackets, preserve original casing and spacing\n        sign_text = \"\"\n        temp_parts = []\n        current_part = \"\"\n        \n        for char in card:\n            if char == '[' or char == ']':\n                if current_part:\n                    temp_parts.append(current_part)\n                    current_part = \"\"\n            else:\n                current_part += char\n        \n        if current_part:\n            temp_parts.append(current_part)\n        \n        # Now build the sign text: remove leading/trailing spaces, collapse internal spaces\n        sign_text = \" \".join(temp_parts).strip()\n        \n        # Normalize to preserve original casing but remove extra spaces\n        final_sign = \"\"\n        words = []\n        word = \"\"\n        \n        for char in card:\n            if char == '[' or char == ']':\n                if word:\n                    words.append(word)\n                    word = \"\"\n            else:\n                if word and (char == ' ' or char == '\\t'):\n                    # Only add space if not already added\n                    if not word.endswith(' '):\n                        words.append(word)\n                        word = \"\"\n                elif char != ' ':\n                    word += char\n                else:\n                    if word:\n                        words.append(word)\n                        word = \"\"\n        \n        if word:\n            words.append(word)\n        \n        # Reconstruct with original spacing and casing, but collapse internal spaces\n        sign_text = \" \".join(words).strip()\n        \n        # Correct approach: extract only non-bracket content, preserve order and case\n        sign_text = \"\"\n        in_note = False\n        current = \"\"\n        \n        for char in card:\n            if char == '[':\n                in_note = True\n                current = \"\"\n            elif char == ']':\n                in_note = False\n                if current:\n                    # Add the content of the note (but don't add to sign)\n                    pass\n                current = \"\"\n            else:\n                if not in_note:\n                    sign_text += char\n        \n        # Now, after extraction, clean up the sign text: remove leading/trailing spaces, collapse internal\n        sign_text = sign_text.strip()\n        while '  ' in sign_text:\n            sign_text = sign_text.replace('  ', ' ')\n        \n        result_sign.append(sign_text)\n    \n    # Now compute shared cards: find cards where non-empty sign appears on another card (case-insensitive)\n    non_empty_signs = []\n    for i, sign in enumerate(result_sign):\n        if sign.strip():\n            non_empty_signs.append((i, sign.lower()))\n    \n    shared_cards = []\n    seen = {}\n    \n    for i, (idx, lower_sign) in enumerate(non_empty_signs):\n        for j, (other_idx, other_lower) in enumerate(non_empty_signs):\n            if i != j and lower_sign == other_lower:\n                # Add the smaller index to shared_cards\n                if idx < other_idx:\n                    if idx + 1 not in shared_cards:\n                        shared_cards.append(idx + 1)\n                else:\n                    if other_idx + 1 not in shared_cards:\n                        shared_cards.append(other_idx + 1)\n    \n    # Sort in increasing order\n    shared_cards.sort()\n    \n    return result_sign, shared_cards\n"
+            },
+            "seed": 87,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "4fd158c3590c4c02656d5feb391d39d43e8dd4ac1f79e109e6b7bf5adbbdc674"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 768,
+      "output": 817,
+      "product": "def part_1(xs):\n    if not xs:\n        return [], []\n    \n    result_sign = []\n    result_shared = []\n    \n    for i, card in enumerate(xs):\n        # Extract the sign wording by removing content inside square brackets\n        sign = \"\"\n        parts = []\n        current = \"\"\n        in_bracket = False\n        \n        for char in card:\n            if char == '[':\n                in_bracket = True\n                current = \"\"\n            elif char == ']':\n                in_bracket = False\n                if current:\n                    parts.append(current)\n                current = \"\"\n            else:\n                if not in_bracket:\n                    current += char\n                else:\n                    current += char\n        \n        # If we have content after the last bracket, add it\n        if current and not in_bracket:\n            parts.append(current)\n        \n        # Reconstruct sign: keep only text outside brackets, preserve original casing and spacing\n        sign_text = \"\"\n        temp_parts = []\n        current_part = \"\"\n        \n        for char in card:\n            if char == '[' or char == ']':\n                if current_part:\n                    temp_parts.append(current_part)\n                    current_part = \"\"\n            else:\n                current_part += char\n        \n        if current_part:\n            temp_parts.append(current_part)\n        \n        # Now build the sign text: remove leading/trailing spaces, collapse internal spaces\n        sign_text = \" \".join(temp_parts).strip()\n        \n        # Normalize to preserve original casing but remove extra spaces\n        final_sign = \"\"\n        words = []\n        word = \"\"\n        \n        for char in card:\n            if char == '[' or char == ']':\n                if word:\n                    words.append(word)\n                    word = \"\"\n            else:\n                if word and (char == ' ' or char == '\\t'):\n                    # Only add space if not already added\n                    if not word.endswith(' '):\n                        words.append(word)\n                        word = \"\"\n                elif char != ' ':\n                    word += char\n                else:\n                    if word:\n                        words.append(word)\n                        word = \"\"\n        \n        if word:\n            words.append(word)\n        \n        # Reconstruct with original spacing and casing, but collapse internal spaces\n        sign_text = \" \".join(words).strip()\n        \n        # Correct approach: extract only non-bracket content, preserve order and case\n        sign_text = \"\"\n        in_note = False\n        current = \"\"\n        \n        for char in card:\n            if char == '[':\n                in_note = True\n                current = \"\"\n            elif char == ']':\n                in_note = False\n                if current:\n                    # Add the content of the note (but don't add to sign)\n                    pass\n                current = \"\"\n            else:\n                if not in_note:\n                    sign_text += char\n        \n        # Now, after extraction, clean up the sign text: remove leading/trailing spaces, collapse internal\n        sign_text = sign_text.strip()\n        while '  ' in sign_text:\n            sign_text = sign_text.replace('  ', ' ')\n        \n        result_sign.append(sign_text)\n    \n    # Now compute shared cards: find cards where non-empty sign appears on another card (case-insensitive)\n    non_empty_signs = []\n    for i, sign in enumerate(result_sign):\n        if sign.strip():\n            non_empty_signs.append((i, sign.lower()))\n    \n    shared_cards = []\n    seen = {}\n    \n    for i, (idx, lower_sign) in enumerate(non_empty_signs):\n        for j, (other_idx, other_lower) in enumerate(non_empty_signs):\n            if i != j and lower_sign == other_lower:\n                # Add the smaller index to shared_cards\n                if idx < other_idx:\n                    if idx + 1 not in shared_cards:\n                        shared_cards.append(idx + 1)\n                else:\n                    if other_idx + 1 not in shared_cards:\n                        shared_cards.append(other_idx + 1)\n    \n    # Sort in increasing order\n    shared_cards.sort()\n    \n    return result_sign, shared_cards\n\ndef sign_text(xs):\n    return part_1(xs)[0]\n\ndef shared_cards(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function reference"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 87,
+      "wall_ns": 64931413443
+    }
+  },
+  "usea": {
+    "body": "5e70d22e1ecd811af6cf228d82fa4bd6df21166078847bb08a322ff66f937d2d",
+    "cpu_ns": 129192845252,
+    "message": "c8b72070279ff11b84174dc644f0b24be333285993992d4f57ae7d38513fac84",
+    "mode": "basepairworka",
+    "origin": "b1e751d22a0c0ef444e67dfbe4bad189dcf55fb445fe6f6165d8558af78a3aa0",
+    "slot": 4,
+    "supplier": "sign_text",
+    "target": "shared_cards",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "779ea05cb71bba999844d7cd0f9edbc7b0d4cd53c09b7dfff185452b5a297005"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "usea",
+            "inputs": "c8b72070279ff11b84174dc644f0b24be333285993992d4f57ae7d38513fac84"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 804,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 15771457373,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def shared_cards(xs):\n    shared_value = sign_text(xs)\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def shared_cards(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"sign_text\",\"purpose\":\"Give the sign wording as a list of strings in card order. Keep a place for every card, using an empty string when no letters remain.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[\"River Road\",\"Hill\",\"river ROAD\",\"Mill\"]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[\"WESTEND\",\"\",\"west end\",\"WestEnd\"]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[\"North Park\",\"North Park\",\"East\",\"NORTh park\"]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[\"Dock A\",\"\",\"\",\"Main Street\"]}]},{\"name\":\"shared_cards\",\"purpose\":\"List the numbers of all cards whose nonempty sign wording also appears on another card, ignoring letter case. Include every such card once, in increasing number order. Give a list of integers, empty if none qualify.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[1,3]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[1,4]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[1,2,4]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[]}]}],\"files\":{\"cards.md\":\"Square brackets enclose curators' notes. They always match within a card. Notes may be empty or contain further notes. No bracket or text inside a note is part of the sign.\",\"wording.md\":\"Keep the letters outside the notes in their original order and case. Omit notes without adding spaces. In the remaining text omit leading and trailing spaces and use just one space for each run of spaces between words.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our tram museum is preparing a display of destination signs. We need the wording shown on each sign and a list of cards that need extra identification because the wording is shared. Both functions take xs, a list of 0 to 12 catalogue cards numbered from 1 in list order. Each card is a string of 1 to 32 characters drawn from ASCII letters, ordinary spaces and square brackets. With no cards both functions return empty lists.\"}\nOnly the function body remains to be completed. No other definitions.\nThe first assignment already obtains sign_text(xs) as shared_value. Use this value directly. Complete only the remaining indented body. Do not repeat the header."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 804,
+              "limit": false,
+              "output": 116,
+              "prompt": "770a0f92a3146601c9dc66dd78ad9f1b38914615ba0f86cf0fb260cc243a9916",
+              "seed": 75,
+              "text": "    if not shared_value:\n        return []\n    result = []\n    for i in range(len(shared_value)):\n        card_sign = shared_value[i]\n        if not card_sign:\n            continue\n        lower_card = card_sign.lower()\n        for j in range(len(shared_value)):\n            if i == j:\n                continue\n            other_sign = shared_value[j]\n            if not other_sign:\n                continue\n            if other_sign.lower() == lower_card:\n                if i + 1 not in result:\n                    result.append(i + 1)\n    return sorted(result)\n"
+            },
+            "seed": 75,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "da956effe81d386d83a8deb7246c8c7ada4a73a18bad7567e477a897d4314e72"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 804,
+      "output": 116,
+      "product": "def sign_text(xs):\n    # For each card in xs (0-indexed), extract the sign wording by removing all text inside square brackets,\n    # preserving outer text and its original casing and spacing; collapse multiple spaces into single space,\n    # trim leading/trailing spaces. If no non-bracket text remains, return empty string.\n    result = []\n    for card in xs:\n        # Start with the full card string\n        text = card\n        # Extract parts outside square brackets by splitting on '[' and ']' and collecting non-bracket content\n        parts = []\n        i = 0\n        while i < len(text):\n            if text[i] == '[':\n                # Find matching closing bracket\n                j = i + 1\n                depth = 1\n                while j < len(text) and depth > 0:\n                    if text[j] == '[':\n                        depth += 1\n                    elif text[j] == ']':\n                        depth -= 1\n                    j += 1\n                # The content between [ and ] is skipped; we now have the text up to i, then skip from i to j-1\n                parts.append(text[:i])\n                i = j\n            else:\n                i += 1\n        # After processing, if we have parts, join them; otherwise, just use original\n        # Actually, simpler: walk through and build result without bracket content\n        sign = \"\"\n        i = 0\n        while i < len(card):\n            if card[i] == '[':\n                # Skip until matching closing bracket\n                j = i + 1\n                depth = 1\n                while j < len(card) and depth > 0:\n                    if card[j] == '[':\n                        depth += 1\n                    elif card[j] == ']':\n                        depth -= 1\n                    j += 1\n                i = j\n            else:\n                sign += card[i]\n                i += 1\n        # Now clean up the sign: remove leading/trailing spaces, collapse internal runs of spaces\n        # We do this by splitting on space and joining with single space\n        words = sign.strip().split()\n        if not words:\n            result.append(\"\")\n        else:\n            result.append(\" \".join(words))\n    return result\n\ndef shared_cards(xs):\n    shared_value = sign_text(xs)\n    if not shared_value:\n        return []\n    result = []\n    for i in range(len(shared_value)):\n        card_sign = shared_value[i]\n        if not card_sign:\n            continue\n        lower_card = card_sign.lower()\n        for j in range(len(shared_value)):\n            if i == j:\n                continue\n            other_sign = shared_value[j]\n            if not other_sign:\n                continue\n            if other_sign.lower() == lower_card:\n                if i + 1 not in result:\n                    result.append(i + 1)\n    return sorted(result)\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "shared_cards": {
+            "end": 75,
+            "start": 56,
+            "uses": [
+              "sign_text"
+            ]
+          },
+          "sign_text": {
+            "end": 54,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 75,
+      "wall_ns": 20312786902
+    }
+  },
+  "useb": {
+    "body": "1f93dc45def4ff09d5c5d3b728f59a057dda9ec31904b5d8917ae65f6975ce54",
+    "cpu_ns": 130017374872,
+    "message": "c8b72070279ff11b84174dc644f0b24be333285993992d4f57ae7d38513fac84",
+    "mode": "basepairworkb",
+    "origin": "cc449b04dfbdf8b0834f610e13ddb638da187c921ae989d3f1692a255ce474dd",
+    "slot": 3,
+    "supplier": "sign_text",
+    "target": "shared_cards",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "01d91d44f01c12567734a02a8383bc76e64ec82cab760213a73cd0da8c993bee"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "useb",
+            "inputs": "c8b72070279ff11b84174dc644f0b24be333285993992d4f57ae7d38513fac84"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 804,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 15830321210,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def shared_cards(xs):\n    shared_value = sign_text(xs)\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def shared_cards(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"sign_text\",\"purpose\":\"Give the sign wording as a list of strings in card order. Keep a place for every card, using an empty string when no letters remain.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[\"River Road\",\"Hill\",\"river ROAD\",\"Mill\"]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[\"WESTEND\",\"\",\"west end\",\"WestEnd\"]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[\"North Park\",\"North Park\",\"East\",\"NORTh park\"]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[\"Dock A\",\"\",\"\",\"Main Street\"]}]},{\"name\":\"shared_cards\",\"purpose\":\"List the numbers of all cards whose nonempty sign wording also appears on another card, ignoring letter case. Include every such card once, in increasing number order. Give a list of integers, empty if none qualify.\",\"tests\":[{\"args\":[[\"River [old] Road\",\"Hill\",\"river ROAD\",\"Mill\"]],\"expected\":[1,3]},{\"args\":[[\"WEST[blue]END\",\" [missing] \",\"west end\",\"WestEnd\"]],\"expected\":[1,4]},{\"args\":[[\" [copy] North  Park \",\"North [paper] Park\",\"East\",\"NORTh park\"]],\"expected\":[1,2,4]},{\"args\":[[\" Dock[old] A \",\"[lost]\",\"[unknown]\",\"Main [x] Street\"]],\"expected\":[]}]}],\"files\":{\"cards.md\":\"Square brackets enclose curators' notes. They always match within a card. Notes may be empty or contain further notes. No bracket or text inside a note is part of the sign.\",\"wording.md\":\"Keep the letters outside the notes in their original order and case. Omit notes without adding spaces. In the remaining text omit leading and trailing spaces and use just one space for each run of spaces between words.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our tram museum is preparing a display of destination signs. We need the wording shown on each sign and a list of cards that need extra identification because the wording is shared. Both functions take xs, a list of 0 to 12 catalogue cards numbered from 1 in list order. Each card is a string of 1 to 32 characters drawn from ASCII letters, ordinary spaces and square brackets. With no cards both functions return empty lists.\"}\nOnly the function body remains to be completed. No other definitions.\nThe first assignment already obtains sign_text(xs) as shared_value. Use this value directly. Complete only the remaining indented body. Do not repeat the header."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 804,
+              "limit": false,
+              "output": 116,
+              "prompt": "770a0f92a3146601c9dc66dd78ad9f1b38914615ba0f86cf0fb260cc243a9916",
+              "seed": 87,
+              "text": "    if not shared_value:\n        return []\n    result = []\n    for i in range(len(shared_value)):\n        card_sign = shared_value[i]\n        if not card_sign:\n            continue\n        lower_card = card_sign.lower()\n        for j in range(len(shared_value)):\n            if i == j:\n                continue\n            other_sign = shared_value[j]\n            if not other_sign:\n                continue\n            if other_sign.lower() == lower_card:\n                if i + 1 not in result:\n                    result.append(i + 1)\n    return sorted(result)\n"
+            },
+            "seed": 87,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6139d57a5a63bf1a9fc3f0932d71d255b72d77e2a29c6f10f4d96b2b8bd8d02d"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 804,
+      "output": 116,
+      "product": "def sign_text(xs):\n    # For each card, extract the sign wording by removing content inside square brackets (notes),\n    # keeping outer text in original order and case; collapse multiple spaces into single space,\n    # trim leading/trailing spaces. Empty strings where no text remains.\n    result = []\n    for card in xs:\n        parts = []\n        i = 0\n        while i < len(card):\n            if card[i] == '[':\n                i += 1\n                # Skip everything inside brackets until closing bracket\n                while i < len(card) and card[i] != ']':\n                    i += 1\n                # Skip the closing bracket\n                if i < len(card) and card[i] == ']':\n                    i += 1\n            else:\n                parts.append(card[i])\n                i += 1\n        # Join non-space parts with single spaces, remove leading/trailing spaces\n        text = ''.join(parts).strip()\n        # Replace multiple spaces with single space\n        while '  ' in text:\n            text = text.replace('  ', ' ')\n        result.append(text)\n    return result\n\ndef shared_cards(xs):\n    shared_value = sign_text(xs)\n    if not shared_value:\n        return []\n    result = []\n    for i in range(len(shared_value)):\n        card_sign = shared_value[i]\n        if not card_sign:\n            continue\n        lower_card = card_sign.lower()\n        for j in range(len(shared_value)):\n            if i == j:\n                continue\n            other_sign = shared_value[j]\n            if not other_sign:\n                continue\n            if other_sign.lower() == lower_card:\n                if i + 1 not in result:\n                    result.append(i + 1)\n    return sorted(result)\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "shared_cards": {
+            "end": 48,
+            "start": 29,
+            "uses": [
+              "sign_text"
+            ]
+          },
+          "sign_text": {
+            "end": 27,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 87,
+      "wall_ns": 20387750934
+    }
+  }
+}
