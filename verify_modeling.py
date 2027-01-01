@@ -825,7 +825,20 @@ def check(era, private=None):
             scripts = dict(production=["study_assignment249.py","report",destination],
                            decisions=["study_assignment249.py","audit",destination],
                            challenges=["challenge_revision.py",era])
+            import json
+            retry = destination/"retry.json"
+            products = {name+".py.txt":row["product"].encode()
+                        for name,row in json.loads(retry.read_bytes()).items()
+                        if row["public"]["verdict"]=="Pass"}
+            files = destination/"diagnostics"
+            if products!={f.name:f.read_bytes() for f in files.iterdir()}:
+                raise ValueError("different diagnostic products")
+            scripts["retry"] = ["cross_retry249.py","check",retry]
+            duties = destination/"duties.json"
+            scripts["duties"] = ["cross_duties249.py","check",duties]
             if private:
+                scripts["retry-score"] = ["cross_retry249.py","assess",retry,private]
+                scripts["duties-score"] = ["cross_duties249.py","assess",duties,private]
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["production-score"] = ["study_assignment249.py","report",destination,*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]

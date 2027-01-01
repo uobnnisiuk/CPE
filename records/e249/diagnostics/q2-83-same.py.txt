@@ -1,0 +1,62 @@
+def title_cards(xs):
+    # For each title, extract filing text by removing at most the first word (A, An, The) if it follows another word;
+    # preserve original capitalization and order; return list of titles in screening order with filing text or
+    # (filing_text, "set aside") if a word was removed
+    result = []
+    for title in xs:
+        words = title.split()
+        if len(words) == 0:
+            result.append(title)
+            continue
+        first_word = words[0].lower()
+        if first_word in ["a", "an", "the"] and len(words) > 1:
+            # Set aside the first word (preserve original capitalization)
+            set_aside = words[0]
+            filing_text = " ".join(words[1:])
+            result.append(filing_text + ", " + set_aside)
+        else:
+            result.append(title)
+    return result
+
+def programme(xs):
+    # For each title, compute its filing text by removing at most the first word (A, An, The) if it follows a word; 
+    # then sort titles by lowercase filing text, preserving original order for ties
+    filing_texts = []
+    titles = []
+    
+    for title in xs:
+        words = title.split()
+        if not words:
+            filing_texts.append("")
+            titles.append(title)
+            continue
+            
+        first_word = words[0].lower()
+        if first_word in ["a", "an", "the"] and len(words) > 1:
+            filing_texts.append(" ".join(words[1:]))
+            titles.append(title)
+        else:
+            filing_texts.append(" ".join(words))
+            titles.append(title)
+    
+    # Sort by lowercase filing text, then by original index (screening order for ties)
+    sorted_titles = []
+    for i, title in enumerate(xs):
+        filing_text = None
+        words = title.split()
+        if not words:
+            filing_text = ""
+        else:
+            first_word = words[0].lower()
+            if first_word in ["a", "an", "the"] and len(words) > 1:
+                filing_text = " ".join(words[1:])
+            else:
+                filing_text = " ".join(words)
+        
+        # Create a key for sorting: (lowercase filing text, original index)
+        key = (filing_text.lower(), i)
+        sorted_titles.append((key, title))
+    
+    # Sort by key and return the titles in order
+    sorted_titles.sort(key=lambda x: x[0])
+    return [title for _, title in sorted_titles]
