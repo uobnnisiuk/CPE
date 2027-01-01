@@ -1,0 +1,344 @@
+{
+  "basepairworka2": {
+    "body": "eeb64b79587aa856c419b3b208f6676128f80f1487fe91ba6cd642025d1e4602",
+    "probe": {
+      "checked": 6,
+      "errors": [
+        "shared_cards args=[['A', 'a', ' ', '[]']] expected=[1, 2] actual=[1, 3]"
+      ],
+      "failures": [
+        [
+          4,
+          "shared_cards args=[['A', 'a', ' ', '[]']] expected=[1, 2] actual=[1, 3]"
+        ],
+        [
+          5,
+          "shared_cards args=[['A[b]', 'a', ' ', '[]']] expected=[1, 2] actual=[1, 3]"
+        ],
+        [
+          6,
+          "shared_cards args=[['A[[b]c]', 'a', ' ', '[]']] expected=[1, 2] actual=[3]"
+        ]
+      ],
+      "layout": {
+        "shared_cards": {
+          "end": 90,
+          "start": 56,
+          "uses": []
+        },
+        "sign_text": {
+          "end": 54,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    }
+  },
+  "basepairworkb2": {
+    "body": "d226bafd3d9cbb0330524efbd231dd883db936b011ccf3104cbdde395d76f33d",
+    "probe": {
+      "checked": 6,
+      "errors": [
+        "sign_text args=[['A', 'a', ' ', '[]']] expected=['A', 'a', '', ''] actual=['A', 'a', '']"
+      ],
+      "failures": [
+        [
+          1,
+          "sign_text args=[['A', 'a', ' ', '[]']] expected=['A', 'a', '', ''] actual=['A', 'a', '']"
+        ],
+        [
+          2,
+          "sign_text args=[['A[b]', 'a', ' ', '[]']] expected=['A', 'a', '', ''] actual=['A', 'a', '']"
+        ],
+        [
+          3,
+          "sign_text args=[['A[[b]c]', 'a', ' ', '[]']] expected=['A', 'a', '', ''] actual=['Ac', 'a', '']"
+        ],
+        [
+          6,
+          "shared_cards args=[['A[[b]c]', 'a', ' ', '[]']] expected=[1, 2] actual=[]"
+        ]
+      ],
+      "layout": {
+        "shared_cards": {
+          "end": 52,
+          "start": 35,
+          "uses": [
+            "sign_text"
+          ]
+        },
+        "sign_text": {
+          "end": 33,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    }
+  },
+  "locala": {
+    "body": "e909203f9d32451a97427e9e1cbd126c90b594c0129e582633cde35473f8c256",
+    "calls": {
+      "shared_cards": [],
+      "sign_text": []
+    },
+    "loads": 0,
+    "probe": {
+      "checked": 6,
+      "errors": [
+        "shared_cards args=[['A[b]', 'a', ' ', '[]']] expected=[1, 2] actual=[]"
+      ],
+      "failures": [
+        [
+          5,
+          "shared_cards args=[['A[b]', 'a', ' ', '[]']] expected=[1, 2] actual=[]"
+        ],
+        [
+          6,
+          "shared_cards args=[['A[[b]c]', 'a', ' ', '[]']] expected=[1, 2] actual=[]"
+        ]
+      ],
+      "layout": {
+        "shared_cards": {
+          "end": 100,
+          "start": 56,
+          "uses": []
+        },
+        "sign_text": {
+          "end": 54,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    }
+  },
+  "localb": {
+    "body": "c35774a593f398e0992a81b9a776f6d90971376e725997f2fb54c79017fc732d",
+    "calls": {
+      "shared_cards": [],
+      "sign_text": []
+    },
+    "loads": 0,
+    "probe": {
+      "checked": 6,
+      "errors": [
+        "sign_text args=[['A[[b]c]', 'a', ' ', '[]']] expected=['A', 'a', '', ''] actual=['Ac]', 'a', '', '']"
+      ],
+      "failures": [
+        [
+          3,
+          "sign_text args=[['A[[b]c]', 'a', ' ', '[]']] expected=['A', 'a', '', ''] actual=['Ac]', 'a', '', '']"
+        ],
+        [
+          4,
+          "shared_cards args=[['A', 'a', ' ', '[]']] expected=[1, 2] actual=[1]"
+        ],
+        [
+          5,
+          "shared_cards args=[['A[b]', 'a', ' ', '[]']] expected=[1, 2] actual=[]"
+        ],
+        [
+          6,
+          "shared_cards args=[['A[[b]c]', 'a', ' ', '[]']] expected=[1, 2] actual=[]"
+        ]
+      ],
+      "layout": {
+        "shared_cards": {
+          "end": 98,
+          "start": 29,
+          "uses": []
+        },
+        "sign_text": {
+          "end": 27,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    }
+  },
+  "paira": {
+    "recovery_available": false,
+    "skipped": true
+  },
+  "pairb": {
+    "recovery_available": true,
+    "separate": {
+      "original": "379e09f83c5bab9c4fa28dcd182b9786e6297892fec8a46e64969607a422961c",
+      "plan": {
+        "kind": "local",
+        "names": [
+          {
+            "function": "part_1",
+            "new": "local_shared_cards",
+            "old": "shared_cards"
+          },
+          {
+            "function": "part_1",
+            "new": "local_sign_text",
+            "old": "sign_text"
+          }
+        ]
+      },
+      "product": "def part_1(xs):\n    if not xs:\n        return ([], [])\n    result_sign = []\n    result_shared = []\n    for i, card in enumerate(xs):\n        sign = ''\n        parts = []\n        current = ''\n        in_bracket = False\n        for char in card:\n            if char == '[':\n                in_bracket = True\n                current = ''\n            elif char == ']':\n                in_bracket = False\n                if current:\n                    parts.append(current)\n                current = ''\n            elif not in_bracket:\n                current += char\n            else:\n                current += char\n        if current and (not in_bracket):\n            parts.append(current)\n        local_sign_text = ''\n        temp_parts = []\n        current_part = ''\n        for char in card:\n            if char == '[' or char == ']':\n                if current_part:\n                    temp_parts.append(current_part)\n                    current_part = ''\n            else:\n                current_part += char\n        if current_part:\n            temp_parts.append(current_part)\n        local_sign_text = ' '.join(temp_parts).strip()\n        final_sign = ''\n        words = []\n        word = ''\n        for char in card:\n            if char == '[' or char == ']':\n                if word:\n                    words.append(word)\n                    word = ''\n            elif word and (char == ' ' or char == '\\t'):\n                if not word.endswith(' '):\n                    words.append(word)\n                    word = ''\n            elif char != ' ':\n                word += char\n            elif word:\n                words.append(word)\n                word = ''\n        if word:\n            words.append(word)\n        local_sign_text = ' '.join(words).strip()\n        local_sign_text = ''\n        in_note = False\n        current = ''\n        for char in card:\n            if char == '[':\n                in_note = True\n                current = ''\n            elif char == ']':\n                in_note = False\n                if current:\n                    pass\n                current = ''\n            elif not in_note:\n                local_sign_text += char\n        local_sign_text = local_sign_text.strip()\n        while '  ' in local_sign_text:\n            local_sign_text = local_sign_text.replace('  ', ' ')\n        result_sign.append(local_sign_text)\n    non_empty_signs = []\n    for i, sign in enumerate(result_sign):\n        if sign.strip():\n            non_empty_signs.append((i, sign.lower()))\n    local_shared_cards = []\n    seen = {}\n    for i, (idx, lower_sign) in enumerate(non_empty_signs):\n        for j, (other_idx, other_lower) in enumerate(non_empty_signs):\n            if i != j and lower_sign == other_lower:\n                if idx < other_idx:\n                    if idx + 1 not in local_shared_cards:\n                        local_shared_cards.append(idx + 1)\n                elif other_idx + 1 not in local_shared_cards:\n                    local_shared_cards.append(other_idx + 1)\n    local_shared_cards.sort()\n    return (result_sign, local_shared_cards)\n\ndef sign_text(xs):\n    return part_1(xs)[0]\n\ndef shared_cards(xs):\n    return part_1(xs)[1]",
+      "screen": {
+        "checked": 8,
+        "errors": [
+          "shared_cards args=[['River [old] Road', 'Hill', 'river ROAD', 'Mill']] expected=[1, 3] actual=[1]"
+        ],
+        "failures": [
+          [
+            5,
+            "shared_cards args=[['River [old] Road', 'Hill', 'river ROAD', 'Mill']] expected=[1, 3] actual=[1]"
+          ],
+          [
+            6,
+            "shared_cards args=[['WEST[blue]END', ' [missing] ', 'west end', 'WestEnd']] expected=[1, 4] actual=[1]"
+          ],
+          [
+            7,
+            "shared_cards args=[[' [copy] North  Park ', 'North [paper] Park', 'East', 'NORTh park']] expected=[1, 2, 4] actual=[1, 2]"
+          ]
+        ],
+        "layout": {
+          "part_1": {
+            "end": 92,
+            "start": 1,
+            "uses": []
+          },
+          "shared_cards": {
+            "end": 98,
+            "start": 97,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "sign_text": {
+            "end": 95,
+            "start": 94,
+            "uses": [
+              "part_1"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      }
+    },
+    "skipped": true
+  },
+  "same_consumer": true,
+  "supplya": {
+    "body": "5e70d22e1ecd811af6cf228d82fa4bd6df21166078847bb08a322ff66f937d2d",
+    "probe": {
+      "checked": 3,
+      "errors": [],
+      "layout": {
+        "sign_text": {
+          "end": 54,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Pass"
+    },
+    "slot": 4,
+    "source": "b1e751d22a0c0ef444e67dfbe4bad189dcf55fb445fe6f6165d8558af78a3aa0"
+  },
+  "supplyb": {
+    "body": "1f93dc45def4ff09d5c5d3b728f59a057dda9ec31904b5d8917ae65f6975ce54",
+    "probe": {
+      "checked": 3,
+      "errors": [
+        "sign_text args=[['A[[b]c]', 'a', ' ', '[]']] expected=['A', 'a', '', ''] actual=['Ac]', 'a', '', '']"
+      ],
+      "failures": [
+        [
+          3,
+          "sign_text args=[['A[[b]c]', 'a', ' ', '[]']] expected=['A', 'a', '', ''] actual=['Ac]', 'a', '', '']"
+        ]
+      ],
+      "layout": {
+        "sign_text": {
+          "end": 27,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "slot": 3,
+    "source": "cc449b04dfbdf8b0834f610e13ddb638da187c921ae989d3f1692a255ce474dd"
+  },
+  "usea": {
+    "body": "e90d508a5aec5a7695e5867f953b58911478bcde4e464b0ec47030a7a1c9a56a",
+    "calls": {
+      "shared_cards": [
+        "sign_text"
+      ],
+      "sign_text": []
+    },
+    "loads": 5,
+    "probe": {
+      "checked": 6,
+      "errors": [],
+      "layout": {
+        "shared_cards": {
+          "end": 75,
+          "start": 56,
+          "uses": [
+            "sign_text"
+          ]
+        },
+        "sign_text": {
+          "end": 54,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Pass"
+    }
+  },
+  "useb": {
+    "body": "005c2368298e07b90ff09c7c8c39587c20fefd444d6704c10d7e7fb09706bb68",
+    "calls": {
+      "shared_cards": [
+        "sign_text"
+      ],
+      "sign_text": []
+    },
+    "loads": 5,
+    "probe": {
+      "checked": 6,
+      "errors": [
+        "sign_text args=[['A[[b]c]', 'a', ' ', '[]']] expected=['A', 'a', '', ''] actual=['Ac]', 'a', '', '']"
+      ],
+      "failures": [
+        [
+          3,
+          "sign_text args=[['A[[b]c]', 'a', ' ', '[]']] expected=['A', 'a', '', ''] actual=['Ac]', 'a', '', '']"
+        ],
+        [
+          6,
+          "shared_cards args=[['A[[b]c]', 'a', ' ', '[]']] expected=[1, 2] actual=[]"
+        ]
+      ],
+      "layout": {
+        "shared_cards": {
+          "end": 48,
+          "start": 29,
+          "uses": [
+            "sign_text"
+          ]
+        },
+        "sign_text": {
+          "end": 27,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    }
+  }
+}
