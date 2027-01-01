@@ -1,0 +1,155 @@
+{
+  "api": [
+    {
+      "name": "duty_rota",
+      "purpose": "Give a list of strings, one per shift in time order. Use the duty volunteer's letter or a dash (-) for a vacancy. With no shifts give an empty list.",
+      "tests": [
+        {
+          "args": [
+            [
+              "AB",
+              "ABC",
+              "BC",
+              "AC"
+            ]
+          ],
+          "expected": [
+            "A",
+            "B",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "args": [
+            [
+              "C",
+              "CA",
+              "-",
+              "B"
+            ]
+          ],
+          "expected": [
+            "C",
+            "A",
+            "-",
+            "B"
+          ]
+        },
+        {
+          "args": [
+            [
+              "A",
+              "A",
+              "AB",
+              "ABC",
+              "BC"
+            ]
+          ],
+          "expected": [
+            "A",
+            "A",
+            "B",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "args": [
+            [
+              "-",
+              "AC",
+              "-",
+              "AC",
+              "A",
+              "CA"
+            ]
+          ],
+          "expected": [
+            "-",
+            "A",
+            "-",
+            "C",
+            "A",
+            "C"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "standby_totals",
+      "purpose": "Give a list of three integers, the total number of shifts each volunteer spent on standby in A, B, C order. Include zero counts even with no shifts.",
+      "tests": [
+        {
+          "args": [
+            [
+              "AB",
+              "ABC",
+              "BC",
+              "AC"
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              "C",
+              "CA",
+              "-",
+              "B"
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "A",
+              "A",
+              "AB",
+              "ABC",
+              "BC"
+            ]
+          ],
+          "expected": [
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "-",
+              "AC",
+              "-",
+              "AC",
+              "A",
+              "CA"
+            ]
+          ],
+          "expected": [
+            2,
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "rota.md": "Everyone starts with zero duty shifts. Each shift goes to the available volunteer with the fewest earlier duty shifts. Break ties in alphabetical order. The other available volunteers are on standby for this shift. Standby does not count as duty. If nobody is available the shift stays vacant."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our community radio station needs a duty rota and a count of standby shifts for three volunteers, A, B and C. Both functions take xs, a list of 0 to 12 shifts in time order. Each shift is a string listing the available volunteers by letter in any order, with no spaces or repeated letters. A single dash (-) means nobody is available."
+}
