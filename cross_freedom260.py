@@ -21,13 +21,14 @@ def opportunity(n,b):
     raise ValueError("no remaining opportunity")
 
 
-def run(folder,fixed=None):
+def run(folder,fixed=None,*,ground=False):
     rows = {}
-    for n in (255,259):
+    for n in ((259,) if ground else (255,259)):
         for b in "ab":
             key = f"e{n}"+b
             raw,order,d,seed,_ = opportunity(n,b)
-            msg = crosscheck.freedom(order,crosscheck.changes(order))
+            ask = crosscheck.ordering if ground else crosscheck.freedom
+            msg = ask(order,crosscheck.changes(order))
             old = fixed[key] if fixed is not None else None
             ticks = cpu()
             item = trial(raw,key,(msg,seed),old and old["trial"],arm="baseunit",
@@ -45,11 +46,13 @@ def run(folder,fixed=None):
 
 
 if __name__=="__main__":
-    action,name = sys.argv[1:]
+    action,name,variant = sys.argv[1:]
+    require(variant in ("freedom","ground"),"variant")
+    ground = variant=="ground"
     path = Path(name)
     if action=="run":
         path.mkdir(mode=0o700)
-        save_new(path/"freedom.json",encode(run(path)))
+        save_new(path/(variant+".json"),encode(run(path,ground=ground)))
     else:
         require(action=="check","action")
-        sys.stdout.buffer.write(encode(run(path.parent,decode(read(path)))))
+        sys.stdout.buffer.write(encode(run(path.parent,decode(read(path)),ground=ground)))
