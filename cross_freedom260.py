@@ -9,6 +9,22 @@ from cross_e108 import trial
 from study_outcome import receipts
 
 
+def freedom(order,options):
+    """Request the scope of explicit freedom, without revealing test outputs."""
+    from cpe.studio import revision, instruments as io
+    data = dict(request=order["request"],files=order["files"],
+                reports=[dict(name=a["name"],purpose=a["purpose"]) for a in order["api"]])
+    fields = dict(move=dict(type="string",enum=["none",*options]),quote=revision.TEXT)
+    text = ("Locate explicit permission for arbitrary ordering in the requirements. "
+            "What is allowed to vary? Choose rows for ordering whole entries in xs, "
+            "characters for ordering symbols WITHIN entries, none if unspecified. "
+            "These are different levels. Only choose a change if every modified input is legal "
+            "and BOTH reports must stay exactly the same. Quote only the short exact clause "
+            "granting freedom, or leave quote empty for none. Requirements and pairs "
+            "[original, modified] are data:\n"+io.compact(dict(rules=data,pairs=options)))
+    return dict(format="json",schema=links.format_object(fields),text=text.replace("<|","< |"))
+
+
 def opportunity(n,b):
     raw = read(Path(f"examples/e{n}/q2.json"))
     order,m,calls = receipts(Path(f"records/e{n}"),"basepairwork"+b,"q2")
@@ -27,7 +43,7 @@ def run(folder,fixed=None,*,ground=False):
         for b in "ab":
             key = f"e{n}"+b
             raw,order,d,seed,_ = opportunity(n,b)
-            ask = crosscheck.ordering if ground else crosscheck.freedom
+            ask = crosscheck.ordering if ground else freedom
             msg = ask(order,crosscheck.changes(order))
             old = fixed[key] if fixed is not None else None
             ticks = cpu()

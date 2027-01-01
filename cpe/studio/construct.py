@@ -572,7 +572,7 @@ def excerpts(live, other, choice, message):
     return "omitted",""
 
 
-def replicate(cell, order, current, put, integrate, infer, observe=None, *, room=None, history=None):
+def replicate(cell, order, current, put, integrate, infer, observe=None, *, room=None, history=None, dispatch=None):
     """Charge production and experiments to the same order. Stop on public success."""
     asked = False
     stalled = 0
@@ -608,8 +608,16 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         pair = shared_pair(order,infer)
         left -= 1
         put("dependency",dict(request=version(order),proposal=pair),current()["candidate"])
+    questioned = False
     while left:
         d = current()
+        if (getattr(cell,"style",None)=="relation" and not questioned and room()
+                and dispatch is not None):
+            from . import crosscheck
+            prior = cell.totals["calls"]
+            questioned = crosscheck.reconsider(cell,order,d,put,infer,dispatch,integrate)
+            left -= cell.totals["calls"]-prior
+            d = current()
         if d["screen"]["verdict"] == "Pass":
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):

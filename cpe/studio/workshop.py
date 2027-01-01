@@ -169,6 +169,8 @@ def run(cell, order, infer, dispatch, exercise):
                         keep = keep or check["verdict"]!="Pass"
                 elif old["units"] and not parts:
                     keep = True
+            if route=="relation":
+                keep = keep or style!="relation" or not parts or check["verdict"]!="Pass"
             if route=="handoff":
                 # Replacing a local opportunity can affect every recipient.
                 from . import salvage
@@ -534,7 +536,7 @@ def run(cell, order, infer, dispatch, exercise):
     elif cell.mode in ("retrywhole","omittrial","isolateunit","tracepair","comparetrial","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput"):
         from . import construct
         outcome = construct.replicate(cell,order,current,put,integrate,infer,observe,
-                                          room=lambda: LIMIT-len(drafts),history=drafts)
+                                          room=lambda: LIMIT-len(drafts),history=drafts,dispatch=dispatch)
         if style in ("join","weave","bridge","span","block") and code and current()["screen"]["verdict"]!="Pass":
             from . import salvage
             outcome = salvage.finish(cell,order,drafts,current,put,integrate,LIMIT) or outcome

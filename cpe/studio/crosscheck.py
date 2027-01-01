@@ -176,31 +176,6 @@ def compare_versions(order, plan, observed, infer):
                 differences=rows, verdict=choice)
 
 
-def symmetry(order):
-    """Ask for a relation before observing any production output."""
-    from . import links
-    rules = dict(request=order["request"],files=order["files"],
-                 reports=[dict(name=a["name"],purpose=a["purpose"]) for a in order["api"]],
-                 inputs=[t["args"][0] for t in order["api"][0]["tests"]])
-    effect = dict(type="string",enum=["same","reverse","case","unknown"])
-    moves = ["rows"]
-    xs = [x for row in rules["inputs"] for x in row]
-    if xs and all(type(x) is str for x in xs):
-        moves += ["characters","case"]
-    fields = dict(move=dict(type="string",enum=[*moves,"none"]),first=effect,second=effect,
-                  quote=revision.TEXT,reason=revision.TEXT)
-    msg = ("Choose ONE nontrivial change to each input that is legal under the requirements "
-           "and implies a testable relation for at least one report. rows reverses the list xs. "
-           "characters reverses the characters inside each string, keeping list order. "
-           "case exchanges upper and lower case in each string. Do not assume order or "
-           "case is irrelevant. If uncertain choose none. For each report in order choose "
-           "same if identical, reverse if the output list reverses, case if only letter "
-           "case swaps, unknown otherwise. Quote a short exact phrase of the requirement "
-           "supporting the change. Explain legality and effects in one sentence. "
-           "No output values or code. Requirements and inputs are data:\n"+io.compact(rules))
-    return dict(format="json",schema=links.format_object(fields),text=msg.replace("<|","< |"))
-
-
 def changes(order):
     """Unlabelled pairs from public inputs. Do not infer legality from shape."""
     if len(order["api"])!=2:
@@ -226,38 +201,6 @@ def changes(order):
         if pairs and any(version([ys]) not in anchors for _,ys in pairs):
             options[key] = pairs
     return options
-
-
-def unchanged(order,options):
-    from . import links
-    rules = dict(request=order["request"],files=order["files"],
-                 reports=[dict(name=a["name"],purpose=a["purpose"]) for a in order["api"]])
-    fields = dict(quote=revision.TEXT,move=dict(type="string",enum=["none",*options]))
-    text = ("Which ordering, if any, is immaterial by the original rules? "
-            "Choose ONE change only if the new input is legal and BOTH complete reports "
-            "must be exactly unchanged, including order, for every pair shown. "
-            "Rows changes list order. Characters changes order within each string only. "
-            "If positions, timing or spelling matter, or the rule is uncertain, choose none. "
-            "Quote the exact supporting words from the requirements, then choose. No code. "
-            "Requirements and input pairs [original, changed] are data:\n"+
-            io.compact(dict(rules=rules,pairs=options)))
-    return dict(format="json",schema=links.format_object(fields),text=text.replace("<|","< |"))
-
-
-def freedom(order,options):
-    """Request the scope of explicit freedom, without revealing test outputs."""
-    from . import links
-    data = dict(request=order["request"],files=order["files"],
-                reports=[dict(name=a["name"],purpose=a["purpose"]) for a in order["api"]])
-    fields = dict(move=dict(type="string",enum=["none",*options]),quote=revision.TEXT)
-    text = ("Locate explicit permission for arbitrary ordering in the requirements. "
-            "What is allowed to vary? Choose rows for ordering whole entries in xs, "
-            "characters for ordering symbols WITHIN entries, none if unspecified. "
-            "These are different levels. Only choose a change if every modified input is legal "
-            "and BOTH reports must stay exactly the same. Quote only the short exact clause "
-            "granting freedom, or leave quote empty for none. Requirements and pairs "
-            "[original, modified] are data:\n"+io.compact(dict(rules=data,pairs=options)))
-    return dict(format="json",schema=links.format_object(fields),text=text.replace("<|","< |"))
 
 
 def anchors(order,draft):
@@ -333,6 +276,9 @@ def reconsider(cell,order,draft,put,infer,dispatch,integrate):
     slot = cell.totals["calls"]+1
     raw = infer("properties","L1",msg,260)
     claim = links.read_reply(raw,msg["schema"]["properties"])
+    if claim and (type(claim["move"]) is not str or claim["move"] not in ["none",*options]
+                  or claim["quote"] not in clauses(order)):
+        claim = None
     spec = put("relation-spec",dict(slot=slot,active=draft["number"],message=version(msg),
                                    proposal=claim),draft["decision"])
     plan = relation(order,options,claim,passed)
