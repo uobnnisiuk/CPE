@@ -273,7 +273,7 @@ def run(cell, order, infer, dispatch, exercise):
         return item
 
     def prepare(node, instructions, target="", independent=False):
-        request = objective
+        request = branching.stable_request(order, style, objective)
         if cell.mode in ("audiencefirst","readback") and node == "draft" and not drafts:
             from .factsheet import audience
             request = audience(order) + " Keep source wording when it already meets the request."

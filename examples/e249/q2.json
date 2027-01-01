@@ -1,0 +1,142 @@
+{
+  "api": [
+    {
+      "name": "title_cards",
+      "purpose": "List the cards in screening order. Print the filing text followed by a comma, a space and the word set aside, if any. Otherwise print just the filing text. Preserve original capitalization.",
+      "tests": [
+        {
+          "args": [
+            [
+              "The River",
+              "An Island",
+              "Winter",
+              "A Garden"
+            ]
+          ],
+          "expected": [
+            "River, The",
+            "Island, An",
+            "Winter",
+            "Garden, A"
+          ]
+        },
+        {
+          "args": [
+            [
+              "the Sun",
+              "SUN",
+              "A sun",
+              "Moon"
+            ]
+          ],
+          "expected": [
+            "Sun, the",
+            "SUN",
+            "sun, A",
+            "Moon"
+          ]
+        },
+        {
+          "args": [
+            [
+              "After Rain",
+              "An Old Map",
+              "After Rain"
+            ]
+          ],
+          "expected": [
+            "After Rain",
+            "Old Map, An",
+            "After Rain"
+          ]
+        },
+        {
+          "args": [
+            [
+              "THE Last Train",
+              "Tales of the Sea",
+              "a Blue Sky"
+            ]
+          ],
+          "expected": [
+            "Last Train, THE",
+            "Tales of the Sea",
+            "Blue Sky, a"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "programme",
+      "purpose": "List the original titles in ascending order of the filing text using standard string order after converting the filing text to lowercase. Keep screening order for ties. Return each title unchanged.",
+      "tests": [
+        {
+          "args": [
+            [
+              "The River",
+              "An Island",
+              "Winter",
+              "A Garden"
+            ]
+          ],
+          "expected": [
+            "A Garden",
+            "An Island",
+            "The River",
+            "Winter"
+          ]
+        },
+        {
+          "args": [
+            [
+              "the Sun",
+              "SUN",
+              "A sun",
+              "Moon"
+            ]
+          ],
+          "expected": [
+            "Moon",
+            "the Sun",
+            "SUN",
+            "A sun"
+          ]
+        },
+        {
+          "args": [
+            [
+              "After Rain",
+              "An Old Map",
+              "After Rain"
+            ]
+          ],
+          "expected": [
+            "After Rain",
+            "After Rain",
+            "An Old Map"
+          ]
+        },
+        {
+          "args": [
+            [
+              "THE Last Train",
+              "Tales of the Sea",
+              "a Blue Sky"
+            ]
+          ],
+          "expected": [
+            "a Blue Sky",
+            "THE Last Train",
+            "Tales of the Sea"
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "filing.md": "We set aside the first word of a title if it is A, An or The in any letter case and another word follows. Set aside at most one word. The rest of the title is its filing text. If no word was set aside, the filing text is the whole title."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our film society prints title cards for each screening and an alphabetical programme for the season. Both functions take xs, a list of 0 to 12 film titles in screening order. Each title is a string of 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Return lists of strings. Keep repeated screenings. With no screenings both lists are empty."
+}

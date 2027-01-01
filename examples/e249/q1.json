@@ -1,0 +1,124 @@
+{
+  "api": [
+    {
+      "name": "shared_topics",
+      "purpose": "List each topic mentioned in at least one Desk comment and at least one Web comment. Give each label once in report order.",
+      "tests": [
+        {
+          "args": [
+            [
+              "Desk New lamps please",
+              "Web Fix the LAMP near the bench",
+              "Desk More bins",
+              "Desk Benches need paint"
+            ]
+          ],
+          "expected": [
+            "seating",
+            "lighting"
+          ]
+        },
+        {
+          "args": [
+            [
+              "Web The footpath floods",
+              "Desk Clear both paths",
+              "Web Path blocked",
+              "Web Longer hours",
+              "Web Longer hours"
+            ]
+          ],
+          "expected": [
+            "access"
+          ]
+        },
+        {
+          "args": [
+            [
+              "Desk Broken bench",
+              "Desk Two benches",
+              "Web New lamps"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              "Web More shade",
+              "Desk No parking",
+              "Web shade"
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "name": "editor_queue",
+      "purpose": "List the original entries whose comments have no topic. Keep the channel, spelling, order and any repeats exactly as received.",
+      "tests": [
+        {
+          "args": [
+            [
+              "Desk New lamps please",
+              "Web Fix the LAMP near the bench",
+              "Desk More bins",
+              "Desk Benches need paint"
+            ]
+          ],
+          "expected": [
+            "Desk More bins"
+          ]
+        },
+        {
+          "args": [
+            [
+              "Web The footpath floods",
+              "Desk Clear both paths",
+              "Web Path blocked",
+              "Web Longer hours",
+              "Web Longer hours"
+            ]
+          ],
+          "expected": [
+            "Web The footpath floods",
+            "Web Longer hours",
+            "Web Longer hours"
+          ]
+        },
+        {
+          "args": [
+            [
+              "Desk Broken bench",
+              "Desk Two benches",
+              "Web New lamps"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              "Web More shade",
+              "Desk No parking",
+              "Web shade"
+            ]
+          ],
+          "expected": [
+            "Web More shade",
+            "Desk No parking",
+            "Web shade"
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "coding.md": "Use only the listed keywords in the comment. Match whole words and ignore letter case. A comment can have several topics. It has no topic if none of its words match. Repeated entries are allowed.",
+    "topics.md": "Our three topic labels in report order are seating, lighting and access. The words bench and benches indicate seating. The words lamp and lamps indicate lighting. The words path and paths indicate access."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our park office wants to compare visitor comments from the front desk and the web form, and pass uncategorized comments to an editor. Both functions take xs, a list of 0 to 12 entries in the order received. Each entry is a string starting with Desk or Web followed by one space and a comment. A comment has 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Each function returns a list of strings, empty if nothing qualifies."
+}

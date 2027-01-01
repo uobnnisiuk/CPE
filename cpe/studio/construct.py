@@ -806,6 +806,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             packet += ("\nThe observations describe this code, not guaranteed answers. "
                        "If the cause is elsewhere, change the repair scope now.")
         msg = branching.instructions(order, plan=plan)
+        msg["text"] = branching.stable_request(order,getattr(cell,"style",None),msg["text"])
         if subject:
             other = history[subject["source"]-1]
             shown = "none"
