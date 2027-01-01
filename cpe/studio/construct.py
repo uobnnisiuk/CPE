@@ -609,6 +609,8 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         left -= 1
         put("dependency",dict(request=version(order),proposal=pair),current()["candidate"])
     questioned = False
+    tested = False
+    remade = False
     while left:
         d = current()
         if (getattr(cell,"style",None)=="relation" and not questioned and room()
@@ -622,6 +624,31 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
+        if getattr(cell,"style",None)=="locate" and room():
+            from . import components, interventions
+            if not tested:
+                tested = interventions.challenge(cell,order,d,room,put,dispatch,integrate)
+                if current() is not d:
+                    continue
+            reason = interventions.unresolved(order,d,history) if not remade else None
+            if reason:
+                name = reason["target"]
+                msg = components.commission(order,name,"front")
+            if reason and len(msg["text"].encode())<=6100:
+                remade = True
+                ref = put("restart-duty",dict(reason,slot=cell.totals["calls"]+1,message=version(msg)),
+                          d["decision"],history[reason["tried"]-1]["decision"],
+                          history[reason["base"]-1]["decision"])
+                reply = infer("retry","L1",msg,900)
+                left -= 1
+                try:
+                    integrate(content(msg["start"]+reply,order),"isolated",name,parent=ref)
+                except Halt as exc:
+                    if str(exc)!="unusable draft":
+                        raise
+                    put("discard",dict(reason=str(exc)),ref)
+                stalled = 0 if current() is not d else stalled+1
+                continue
         if (falsify or reapply or partial) and not room():
             return "version limit"
         if getattr(cell,"style",None) in ("adapt","compose","falsify","reapply") and not retained and reinvest.fits(cell,[1600],2):

@@ -169,6 +169,11 @@ def run(cell, order, infer, dispatch, exercise):
                         keep = keep or check["verdict"]!="Pass"
                 elif old["units"] and not parts:
                     keep = True
+            if route in ("ablation","isolated"):
+                from . import salvage
+                keep = keep or not (style=="locate" and changed==[target] and after>before
+                                    and salvage.observed(item)
+                                    and (route=="isolated" or check["verdict"]=="Pass"))
             if route=="relation":
                 keep = keep or style!="relation" or not parts or check["verdict"]!="Pass"
             if route=="handoff":

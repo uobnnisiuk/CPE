@@ -331,3 +331,73 @@ def reductions(order,draft,name):
                 return
     except (ValueError,SyntaxError,RecursionError,OverflowError,TypeError):
         return
+
+
+def challenge(cell,order,draft,room,put,dispatch,integrate):
+    """Observe the whole product with one contribution removed, at most once per run."""
+    from . import reinvest, session, workshop
+    from .work import CHECK
+    from ..plant import version
+    name = focus(order,draft)
+    pending = session.allowance(cell)["calls"]
+    if not name or not pending or room()<=pending:
+        return False
+    observed = False
+    for edit,body in reductions(order,draft,name):
+        if not reinvest.fits(cell,[1600]*pending,pending+2):
+            break
+        try:
+            unit = content(body,order)
+            text = content(workshop.combine(draft,name,unit),order)
+        except Halt as exc:
+            if str(exc)!="unusable draft":
+                raise
+            observed = True
+            put("discard",dict(reason=str(exc),edit=edit),draft["decision"],draft["sources"][name])
+            continue
+        screen = dispatch("intervention-check","L1",lambda:cell.tool("L1",CHECK,order,text),text)
+        observed = True
+        proof = put("counterfactual",dict(active=draft["number"],target=name,edit=edit,
+                    origin=version(draft["text"]),product=text,screen=screen,reserved=pending),
+                    draft["decision"],draft["sources"][name])
+        if screen["verdict"]=="Pass":
+            integrate(unit,"ablation",name,parent=proof)
+            break
+    return observed
+
+
+def unresolved(order,draft,history):
+    """A local change failed to remove a specific observed disagreement.
+
+    A repeated symptom motivates trying an independent design. It does not
+    establish an internal cause. Keep enough evidence to replay the decision.
+    """
+    name = focus(order,draft)
+    if not name:
+        return
+    from ..generative.worker import short
+    tests = next(a["tests"] for a in order["api"] if a["name"]==name)
+    def errors(item):
+        observed = {}
+        for r in item["trace"]["conditions"]:
+            if r["name"]!=name:
+                continue
+            test = tests[r["case"]-1]
+            prefix = f'{name} args={short(test["args"])} expected={short(test["expected"])} actual='
+            raw = r["result"]
+            if raw.startswith(prefix) and 0<len(raw)-len(prefix)<140:
+                observed[r["id"]] = raw
+        return observed
+    current = errors(draft)
+    for other in reversed(history):
+        if other["plan"]!=dict(route="isolateunit",target=name) or not other["base"]:
+            continue
+        before = history[other["base"]-1]
+        if focus(order,before)!=name or focus(order,other)!=name:
+            continue
+        if other["added"] or set(before["trace"]["passed"])!=set(draft["trace"]["passed"]):
+            continue
+        overlap = current.items() & errors(other).items() & errors(before).items()
+        if overlap:
+            return dict(active=draft["number"],target=name,base=before["number"],
+                        tried=other["number"],persistent=sorted(i for i,_ in overlap))
