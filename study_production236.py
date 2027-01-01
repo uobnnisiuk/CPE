@@ -44,6 +44,9 @@ def activity(book, row):
             completed += 1
         if kind not in (*ROUTES,"opportunity"):
             continue
+        if kind=="opportunity" and "retry" in plan:
+            # E252 routes an inference, not a transplant. Audited by study_regroup253.
+            continue
         active,inputs = plan["active"],plan["inputs"]
         require(completed and active==drafts[completed-1]["selected"]
                 and all(1<=n<=completed for n in inputs),"wrong planning prefix")
