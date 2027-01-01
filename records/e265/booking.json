@@ -1,0 +1,228 @@
+{
+  "alternative": {
+    "call": "ed67523779836fe1fcecacff0839c0b37b64a569a73c8496512fe11f920ab069",
+    "measurement": {
+      "counts": {
+        "connected": 8,
+        "recovered": 4
+      }
+    },
+    "products": {
+      "connected": "def headcounts(xs):\n    # Initialize headcount list with current total (starts at 0), update after each message\n    # Each message: if digit, add (adult + children) to total; if '-', subtract previous booking\n    # Total is cumulative and updated in time order, including unchanged totals\n    total = 0\n    headcounts_list = []\n    \n    for msg in xs:\n        family = msg[0]\n        char = msg[1]\n        \n        if char == '-':\n            # Cancel booking: find the previous booking for this family and remove it\n            # Since we don't store per-family state, we simulate by tracking only current total\n            # But we must know what was previously booked — so we need to track per-family\n            # Instead, we track per-family booking size (adults + children) and update total\n            # We must maintain a mapping from family to current booking size\n            pass  # This approach fails without state — we need to track per-family\n    \n    # Actually, we must track per-family booking size to know what to cancel\n    # But we are not allowed to use sets or recursion or external state\n    # So we reframe: simulate with a dictionary of family -> current size\n    # But no sets, so we can't use dict — wait, dict is allowed as a builtin\n    # We are allowed to use builtins, and dict is a builtin\n    \n    # Revised plan: use a dict to track current booking size per family (0 if cancelled)\n    # Start with empty dict\n    # For each message:\n    #   if char == '-', then subtract the previous size of that family (if any)\n    #   else, digit d: add (d + 1) for adult and d children → total += (d+1 + d) = 2*d + 1\n    # But wait: \"a digit books one adult and that many children\" → adult=1, children=d → total += 1 + d\n    # So increment total by (1 + int(char))\n    \n    # So we need to track per-family current size\n    # We'll use a dict: family -> current booking count (0 if cancelled)\n    booking_size = {}\n    headcounts_list = []\n    total = 0\n    \n    for msg in xs:\n        family = msg[0]\n        char = msg[1]\n        \n        if char == '-':\n            # Cancel: remove the previous booking\n            if family in booking_size:\n                prev_size = booking_size[family]\n                total -= prev_size\n                booking_size[family] = 0\n        else:\n            # Book: new size is (1 + int(char)) because one adult and char children\n            new_size = 1 + int(char)\n            if family in booking_size:\n                # Remove previous booking from total\n                old_size = booking_size[family]\n                total -= old_size\n                # Update to new size\n                total += new_size\n                booking_size[family] = new_size\n            else:\n                # First time booking\n                total += new_size\n                booking_size[family] = new_size\n        \n        # Append current total after this message\n        headcounts_list.append(total)\n    \n    return headcounts_list\n\ndef seating_order(xs):\n    bookings = {}\n    for msg in xs:\n        family = msg[0]\n        count = int(msg[1]) if msg[1] != '-' else 0\n        if msg[1] == '-':\n            if family in bookings:\n                bookings.pop(family)\n        else:\n            bookings[family] = count + 1\n    result = []\n    for family in sorted(bookings.keys(), key=lambda x: (-bookings[x], x)):\n        result.append(family)\n    return result\n",
+      "recovered": "def headcounts(xs):\n    counts = [0] * len(xs)\n    total = 0\n    for i in range(len(xs)):\n        msg = xs[i]\n        family = msg[0]\n        count = int(msg[1]) if msg[1] != '-' else 0\n        if msg[1] == '-':\n            total -= 1\n        else:\n            total += count + 1\n        counts[i] = total\n    return counts\n\ndef seating_order(xs):\n    bookings = {}\n    for msg in xs:\n        family = msg[0]\n        count = int(msg[1]) if msg[1] != '-' else 0\n        if msg[1] == '-':\n            if family in bookings:\n                bookings.pop(family)\n        else:\n            bookings[family] = count + 1\n    result = []\n    for family in sorted(bookings.keys(), key=lambda x: (-bookings[x], x)):\n        result.append(family)\n    return result\n"
+    },
+    "screen": {
+      "checked": 4,
+      "errors": [],
+      "layout": {
+        "headcounts": {
+          "end": 68,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Pass"
+    },
+    "screens": {
+      "connected": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "headcounts": {
+            "end": 68,
+            "start": 1,
+            "uses": []
+          },
+          "seating_order": {
+            "end": 83,
+            "start": 70,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "recovered": {
+        "checked": 8,
+        "errors": [
+          "headcounts args=[['B2', 'A1', 'B0', 'C3']] expected=[3, 5, 3, 7] actual=[3, 5, 6, 10]"
+        ],
+        "failures": [
+          [
+            1,
+            "headcounts args=[['B2', 'A1', 'B0', 'C3']] expected=[3, 5, 3, 7] actual=[3, 5, 6, 10]"
+          ],
+          [
+            2,
+            "headcounts args=[['D0', 'C0', 'A2', 'A-']] expected=[1, 2, 5, 2] actual=[1, 2, 5, 4]"
+          ],
+          [
+            3,
+            "headcounts args=[['A-', 'C4', 'B2', 'C1', 'D2']] expected=[0, 5, 8, 5, 8] actual=[-1, 4, 7, 9, 12]"
+          ],
+          [
+            4,
+            "headcounts args=[['A3', 'A3', 'A-', 'B0', 'B-']] expected=[4, 4, 0, 1, 0] actual=[4, 8, 7, 8, 7]"
+          ]
+        ],
+        "layout": {
+          "headcounts": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          },
+          "seating_order": {
+            "end": 28,
+            "start": 15,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    },
+    "slot": 2,
+    "source": "cec4c6da45d64350cf1e6577242351b64453a4f83e950892c15ce4621f6ddeac"
+  },
+  "changes": {
+    "measurement": {
+      "counts": {
+        "A": 4,
+        "AB": 8,
+        "B": 6,
+        "base": 4
+      },
+      "lost": 0,
+      "lost_base": 0,
+      "net_interaction": 2,
+      "novel": 2,
+      "restored": 0
+    },
+    "products": {
+      "A": "def headcounts(xs):\n    counts = []\n    current = {}\n    for msg in xs:\n        family = msg[0]\n        action = msg[1]\n        if action == '-':\n            if family in current:\n                current.pop(family)\n        else:\n            digit = int(action)\n            if family in current:\n                old_count = current[family]\n                current[family] = old_count - old_count + 1 + digit\n            else:\n                current[family] = digit + digit\n        total = sum(current.values())\n        counts.append(total)\n    return counts\n\ndef seating_order(xs):\n    bookings = {}\n    for msg in xs:\n        fam = msg[0]\n        val = msg[1]\n        if val == '-':\n            bookings.pop(fam, None)\n        else:\n            count = int(val)\n            bookings[fam] = count + 1\n    result = []\n    for fam in sorted(bookings.keys(), key=lambda x: (-bookings[x], x)):\n        result.append(fam)\n    return result\n",
+      "AB": "def headcounts(xs):\n    counts = []\n    current = {}\n    for msg in xs:\n        family = msg[0]\n        action = msg[1]\n        if action == '-':\n            if family in current:\n                current.pop(family)\n        else:\n            digit = int(action)\n            if family in current:\n                old_count = current[family]\n                current[family] = old_count - old_count + 1 + digit\n            else:\n                current[family] = 1 + digit\n        total = sum(current.values())\n        counts.append(total)\n    return counts\n\ndef seating_order(xs):\n    bookings = {}\n    for msg in xs:\n        fam = msg[0]\n        val = msg[1]\n        if val == '-':\n            bookings.pop(fam, None)\n        else:\n            count = int(val)\n            bookings[fam] = count + 1\n    result = []\n    for fam in sorted(bookings.keys(), key=lambda x: (-bookings[x], x)):\n        result.append(fam)\n    return result\n",
+      "B": "def headcounts(xs):\n    counts = []\n    current = {}\n    for msg in xs:\n        family = msg[0]\n        action = msg[1]\n        if action == '-':\n            if family in current:\n                current.pop(family)\n        else:\n            digit = int(action)\n            if family in current:\n                old_count = current[family]\n                current[family] = old_count - old_count + digit + digit\n            else:\n                current[family] = 1 + digit\n        total = sum(current.values())\n        counts.append(total)\n    return counts\n\ndef seating_order(xs):\n    bookings = {}\n    for msg in xs:\n        fam = msg[0]\n        val = msg[1]\n        if val == '-':\n            bookings.pop(fam, None)\n        else:\n            count = int(val)\n            bookings[fam] = count + 1\n    result = []\n    for fam in sorted(bookings.keys(), key=lambda x: (-bookings[x], x)):\n        result.append(fam)\n    return result\n",
+      "base": "def headcounts(xs):\n    counts = []\n    current = {}\n    for msg in xs:\n        family = msg[0]\n        action = msg[1]\n        if action == '-':\n            if family in current:\n                current.pop(family)\n        else:\n            digit = int(action)\n            if family in current:\n                old_count = current[family]\n                current[family] = old_count - old_count + digit + digit\n            else:\n                current[family] = digit + digit\n        total = sum(current.values())\n        counts.append(total)\n    return counts\n\ndef seating_order(xs):\n    bookings = {}\n    for msg in xs:\n        fam = msg[0]\n        val = msg[1]\n        if val == '-':\n            bookings.pop(fam, None)\n        else:\n            count = int(val)\n            bookings[fam] = count + 1\n    result = []\n    for fam in sorted(bookings.keys(), key=lambda x: (-bookings[x], x)):\n        result.append(fam)\n    return result\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "headcounts args=[['B2', 'A1', 'B0', 'C3']] expected=[3, 5, 3, 7] actual=[4, 6, 3, 9]"
+        ],
+        "failures": [
+          [
+            1,
+            "headcounts args=[['B2', 'A1', 'B0', 'C3']] expected=[3, 5, 3, 7] actual=[4, 6, 3, 9]"
+          ],
+          [
+            2,
+            "headcounts args=[['D0', 'C0', 'A2', 'A-']] expected=[1, 2, 5, 2] actual=[0, 0, 4, 0]"
+          ],
+          [
+            3,
+            "headcounts args=[['A-', 'C4', 'B2', 'C1', 'D2']] expected=[0, 5, 8, 5, 8] actual=[0, 8, 12, 6, 10]"
+          ],
+          [
+            4,
+            "headcounts args=[['A3', 'A3', 'A-', 'B0', 'B-']] expected=[4, 4, 0, 1, 0] actual=[6, 4, 0, 0, 0]"
+          ]
+        ],
+        "layout": {
+          "headcounts": {
+            "end": 19,
+            "start": 1,
+            "uses": []
+          },
+          "seating_order": {
+            "end": 34,
+            "start": 21,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "headcounts": {
+            "end": 19,
+            "start": 1,
+            "uses": []
+          },
+          "seating_order": {
+            "end": 34,
+            "start": 21,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "headcounts args=[['B2', 'A1', 'B0', 'C3']] expected=[3, 5, 3, 7] actual=[3, 5, 2, 6]"
+        ],
+        "failures": [
+          [
+            1,
+            "headcounts args=[['B2', 'A1', 'B0', 'C3']] expected=[3, 5, 3, 7] actual=[3, 5, 2, 6]"
+          ],
+          [
+            4,
+            "headcounts args=[['A3', 'A3', 'A-', 'B0', 'B-']] expected=[4, 4, 0, 1, 0] actual=[4, 6, 0, 1, 0]"
+          ]
+        ],
+        "layout": {
+          "headcounts": {
+            "end": 19,
+            "start": 1,
+            "uses": []
+          },
+          "seating_order": {
+            "end": 34,
+            "start": 21,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "headcounts args=[['B2', 'A1', 'B0', 'C3']] expected=[3, 5, 3, 7] actual=[4, 6, 2, 8]"
+        ],
+        "failures": [
+          [
+            1,
+            "headcounts args=[['B2', 'A1', 'B0', 'C3']] expected=[3, 5, 3, 7] actual=[4, 6, 2, 8]"
+          ],
+          [
+            2,
+            "headcounts args=[['D0', 'C0', 'A2', 'A-']] expected=[1, 2, 5, 2] actual=[0, 0, 4, 0]"
+          ],
+          [
+            3,
+            "headcounts args=[['A-', 'C4', 'B2', 'C1', 'D2']] expected=[0, 5, 8, 5, 8] actual=[0, 8, 12, 6, 10]"
+          ],
+          [
+            4,
+            "headcounts args=[['A3', 'A3', 'A-', 'B0', 'B-']] expected=[4, 4, 0, 1, 0] actual=[6, 6, 0, 0, 0]"
+          ]
+        ],
+        "layout": {
+          "headcounts": {
+            "end": 19,
+            "start": 1,
+            "uses": []
+          },
+          "seating_order": {
+            "end": 34,
+            "start": 21,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  }
+}
