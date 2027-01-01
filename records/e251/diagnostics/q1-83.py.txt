@@ -1,0 +1,58 @@
+def part_1(xs):
+    # For each row, count open seats (O) that are on an aisle (adjacent left or right is '.'), 
+    # and have clear view (no post in same column above them). A seat has clear view if no post 
+    # exists in the same column in any row closer to stage. Count each such open seat once.
+    result = []
+    for row in xs:
+        count = 0
+        row_len = len(row)
+        for col in range(row_len):
+            # Check if seat is on aisle: left or right neighbor is aisle space (.)
+            on_aisle = (col > 0 and row[col-1] == '.') or (col < row_len-1 and row[col+1] == '.')
+            if not on_aisle:
+                continue
+            # Check clear view: no post in same column in any row above (closer to stage)
+            has_post_above = False
+            for r in range(len(xs)):
+                if r < len(xs) and xs[r][col] == 'P':
+                    has_post_above = True
+                    break
+            if not has_post_above:
+                # Seat is open (O) and has clear view and is on aisle
+                if row[col] == 'O':
+                    count += 1
+        result.append(count)
+    return result
+
+def aisle_counts(xs):
+    result = []
+    for i in range(len(xs)):
+        result.append(part_1(xs[:i+1])[-1])
+    return result
+
+def part_2(xs):
+    # For each row, iterate through each position; if the seat is 'R' and there's a post (P) in any row above it (closer to stage), mark it with 'X'; otherwise use '.'.
+    result = []
+    for row in xs:
+        row_result = []
+        row_len = len(row)
+        for col in range(row_len):
+            # Check if current seat is reserved (R)
+            if row[col] == 'R':
+                # Check if there's a post (P) in the same column in any row above (closer to stage)
+                has_post_above = False
+                for r in range(len(xs)):
+                    if r < len(xs) and xs[r][col] == 'P':
+                        has_post_above = True
+                        break
+                row_result.append('X' if has_post_above else '.')
+            else:
+                row_result.append('.')
+        result.append(''.join(row_result))
+    return result
+
+def contact_map(xs):
+    result = []
+    for i in range(len(xs)):
+        result.append(part_2(xs[:i+1])[-1])
+    return result

@@ -834,7 +834,12 @@ def check(era, private=None):
         elif era in ("e125","e126","e127","e128"):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e251":
-            scripts = dict(production=["study_duties251.py",destination],
+            import json
+            boundary = destination/"boundary.json"
+            example = destination/"diagnostics"/"q1-83.py.txt"
+            if json.loads(boundary.read_bytes())["orders"]["b3"]["text"].encode()!=example.read_bytes():
+                raise ValueError("changed scope diagnostic")
+            scripts = dict(boundary=["study_boundary251.py"],production=["study_duties251.py",destination],
                            duties=["check_duties251.py",destination],
                            repeat=["cross_repeat251.py","check",destination/"repeat.json"],
                            challenges=["challenge_revision.py",era])
@@ -842,6 +847,7 @@ def check(era, private=None):
                 scripts["movement"] = ["study_movement153.py",*exams,era]
                 scripts["production-score"] = ["study_duties251.py",destination,*exams]
                 scripts["duties-score"] = ["check_duties251.py",destination,*exams]
+                scripts["boundary-score"] = ["study_boundary251.py",boundary,*exams]
                 scripts["repeat-score"] = ["cross_repeat251.py","assess",destination/"repeat.json",*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e249":
