@@ -1,6 +1,10 @@
 """Historical replay on previously issued orders. Keep the production phase blind."""
 from pathlib import Path
 import sys
+from zipfile import ZipFile
+
+from cpe.studio import runtime
+from study_preservation229 import describe
 
 from cpe.plant import decode,digest,encode,read,require,version
 from cpe.studio.lineage import Lineage
@@ -24,6 +28,23 @@ def study(exams=None):
         label = f"{era}/{key}/{b}"
         src = read(Path("examples")/era/(key+".json"))
         original,prior = replay(src,"basepairwork"+b,calls)
+        # Post-seal verification of the control. No selection uses these data.
+        root = Path("records/e253")
+        if arm=="preserve":
+            saved = decode(read(root/"preserve.json"))["pairwork"]
+            require(saved["g1"]==version(decode(src)) and saved["terminal"]==describe(original)
+                    and saved["trace"]==prior,"preservation control drift")
+        else:
+            archive = root/(arm+".zip")
+            require(digest(read(archive))==decode(read(root/"results.json"))["archives"][arm],
+                    "archive drift")
+            with ZipFile(archive) as z:
+                obj = decode(z.read(key+"/runs/job/objective.json"))
+                require(z.read(key+"/input.json")==src and
+                        obj["installation"]==runtime.adapter(arm).profile and
+                        obj["limits"]==runtime.allocation(arm) and
+                        obj["seed"]==runtime.OPERATING[arm][2],"control drift")
+            require(receipts(root,arm,key)[1]==original,"control G3 drift")
         book,trace = replay(src,"basereceiver"+b,calls)
         require(trace["matched"]==prior["matched"][:len(trace["matched"])] and
                 book["first"]==original["first"] and not prior["omitted"],"different calls")
