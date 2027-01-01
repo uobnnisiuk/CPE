@@ -9,9 +9,9 @@ SELECTED = "both"  # E242 public selection, research comparisons only.
 ANALOGY = ("exemplar","selective")
 BRIEFING = "front"  # Frozen E248 public selection for the research arm only.
 EXAMPLE = "source"  # Candidate for the frozen comparison.
-DUTIES = ("unitfirst","retune","ifblocked")
+DUTIES = ("unitfirst","retune","ifblocked","linkwork")
 SHARING = ("cohere","concise")
-PAIRED = ("pairwork","receiver",*SHARING)
+PAIRED = ("pairwork","receiver","adaptwork",*SHARING)
 REGROUP = ("regroup",*PAIRED)
 RECOVERY = (*REGROUP,"legacy","reclaim","contextual","composemap","reframe",*FACTORIAL,*ANALOGY,"handoff","briefing",*DUTIES)
 

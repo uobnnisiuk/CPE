@@ -152,6 +152,99 @@ def commission(order, name, position):
     return msg
 
 
+def scope(order,provider,target):
+    """Look for an observable relation, not proof of a dependency."""
+    from . import reframe
+    tests = {a["name"]:a["tests"] for a in order["api"]}
+    values = tests[provider]
+    keys = [{version(t["args"]) for t in tests[k]} for k in (provider,target)]
+    if (keys[0]!=keys[1] or any(len(key)!=len(tests[k])
+            for key,k in zip(keys,(provider,target))) or len(keys[0])<2):
+        return dict(reason="unaligned")
+    clash = reframe.insufficiency(order,provider,target)
+    if clash:
+        return dict(reason="insufficient",cases=clash)
+    width = len({version(t["expected"]) for t in values})
+    if width<2 or len({version(t["expected"]) for t in tests[target]})<2:
+        return dict(reason="no contrast")
+    indexed = all(type(t["expected"]) is list and len(t["expected"])==len(t["args"][0])
+                  for t in values)
+    repeated = width<len(values)
+    return dict(reason="possible" if indexed or repeated else "uncertain",
+                indexed=indexed,repeated=repeated)
+
+
+def use_result(order,provider,target):
+    """The E257 local commission. The original input remains available."""
+    if "shared_value" in (provider,target):
+        return
+    msg = branching.instructions(order,plan=dict(route="local",target=target))
+    msg["text"] = branching.stable_request(order,"cohere",msg["text"])
+    msg["text"] += ("\nOnly the function body remains to be completed. No other definitions."
+                    "\nThe first assignment already obtains "+provider+
+                    "(xs) as shared_value. Use this value directly. Complete "
+                    "only the remaining indented body. Do not repeat the header.")
+    msg["start"] = "def "+target+"(xs):\n    shared_value = "+provider+"(xs)\n"
+    if len(msg["text"].encode())<=6100:
+        return msg
+
+
+def redirect(cell,order,api,selected,evidence,target,reserve,put,integrate,infer,dispatch):
+    """Consider replacing one repeat commission. A failed link keeps the parts."""
+    from .work import CHECK,content
+    provider, = api.keys()-{target}
+    supply = selected.get(provider)
+    if not supply or len(supply["passed"])!=len(api[provider]["tests"]):
+        return False
+    prior = selected.get(target)
+    relation = scope(order,provider,target)
+    msg = use_result(order,provider,target)
+    ready = relation["reason"]=="possible" and msg and reinvest.fits(cell,[900]+reserve,4)
+    spec = put("duty-review",dict(provider=provider,target=target,relation=relation,
+               prior=prior and prior["passed"],slot=cell.totals["calls"]+1,
+               action="link" if ready else "continue"),supply["ref"],evidence[target])
+    if not ready:
+        return False
+
+    def try_link(body,ref,automatic):
+        try:
+            text = content(supply["body"]+"\n"+content(body,order),order)
+        except Halt as exc:
+            if str(exc)!="unusable draft":
+                raise
+            put("discard",dict(reason=str(exc)),ref)
+            return False
+        # Preflight before replacing either a standalone incumbent or the
+        # remaining model opportunity. Never relax the normal whole-product gate.
+        check = dispatch("link-check","L1",lambda:cell.tool("L1",CHECK,order,text),text)
+        trace = branching.trace(order,check)
+        hits = {k:{r["case"] for r in trace["conditions"]
+                   if r["name"]==k and r["result"]=="passed"} for k in api}
+        gain = hits[target]>set(prior["passed"] if prior else [])
+        install = (check["verdict"]=="Pass" or (not automatic and gain
+                   and hits[provider]==set(supply["passed"]) and set(trace["calls"])==set(api)
+                   and all(r["result"]!="unobserved" for r in trace["conditions"])))
+        link = put("duty-link",dict(provider=provider,target=target,automatic=automatic,
+                   screen=check,product=text,install=install),ref,supply["ref"])
+        if install:
+            integrate(text,"dependent",parent=link)
+        return install
+
+    option = consumer(order,provider,target)
+    if option and len(option[0])==1:
+        plan = put("composition",dict(provider=provider,target=target,candidates=option[0]),spec)
+        if try_link(option[1],plan,True):
+            return True
+    if not reinvest.fits(cell,[900]+reserve,3):
+        return False
+    raw = msg["start"]+infer("retry","L1",msg,900)
+    ref = put("duty-consumer",dict(message=version(msg),body=raw),spec)
+    if not try_link(raw,ref,False):
+        # The retry was spent. Assemble the original two parts if possible.
+        return None
+    return True
+
+
 def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole):
     """Two explicitly specified outputs. One incumbent per duty, one bounded retry.
 
@@ -178,6 +271,13 @@ def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole):
                 continue
             if not reinvest.fits(cell,[900]+reserve,2+len(reserve)):
                 break
+            if repeat and name in evidence and cell.style in ("linkwork","adaptwork"):
+                result = redirect(cell,order,api,selected,evidence,name,reserve,put,
+                                  integrate,infer,dispatch)
+                if result is True:
+                    return
+                if result is None:
+                    break
             position = BRIEFING if repeat and cell.style!="unitfirst" else ""
             msg = commission(order,name,position)
             if len(msg["text"].encode())>6100:
