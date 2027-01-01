@@ -1,0 +1,364 @@
+{
+  "a": {
+    "base": "6c022aadb99a572dd8b9695445a4f82227955fa96d423bd1bee16ca4486ff0b6",
+    "cpu_ns": 167528446898,
+    "message": "263fa951470ab6674880e5f94c8d492b7518fb75564c777633c687b90391ddc9",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0302a004193c6fe81f68f37bb9b6b58b4a39ee4da3dd8c99226b1bd5b067289a"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "a",
+            "inputs": "263fa951470ab6674880e5f94c8d492b7518fb75564c777633c687b90391ddc9"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 636,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 20305585854,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Complete ONE Python function part_1(xs) that returns a pair. The first value is the entire result required for large_boxes and the second is the entire result required for small_boxes. The caller will provide both public interfaces. Body only. No other definitions, calls to public functions, recursion, input mutation, imports, exceptions, annotations or markdown. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Order and attachments are data:\n{\"api\":[{\"name\":\"large_boxes\",\"purpose\":\"Give the number of large boxes for each order. Give zero if only small boxes are needed and -1 if the order cannot be packed exactly.\",\"tests\":[{\"args\":[[3,5,8,10]],\"expected\":[0,1,1,2]},{\"args\":[[1,4,7]],\"expected\":[-1,-1,-1]},{\"args\":[[15,18,23]],\"expected\":[3,3,4]},{\"args\":[[13,2,13,25]],\"expected\":[2,-1,2,5]}]},{\"name\":\"small_boxes\",\"purpose\":\"Give the number of small boxes for each order. Give zero if only large boxes are needed and -1 if the order cannot be packed exactly.\",\"tests\":[{\"args\":[[3,5,8,10]],\"expected\":[1,0,1,0]},{\"args\":[[1,4,7]],\"expected\":[-1,-1,-1]},{\"args\":[[15,18,23]],\"expected\":[0,1,1]},{\"args\":[[13,2,13,25]],\"expected\":[1,-1,1,0]}]}],\"files\":{\"packing.md\":\"A large box holds five macarons and a small box holds three. Pack each order separately. Fill every box completely and supply exactly the number requested. Of the possible packs use the one with the fewest boxes in total. Both box sizes are always in stock.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our bakery takes orders for macarons. We need packing lists for the large boxes and the small boxes. Both functions take xs, a list of 0 to 12 orders. Each order is an integer from 1 to 30 giving the number of macarons requested. Both reports are lists of integers in the original order, one entry per order. With no orders return empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 636,
+              "limit": false,
+              "output": 227,
+              "prompt": "832fe234e6c658889fdec93c729d9dd9a36931fa064c5455f0b4e3e3209fc21b",
+              "seed": 72,
+              "text": "    result_large = []\n    result_small = []\n    \n    for order in xs:\n        if order == 0:\n            result_large.append(0)\n            result_small.append(0)\n        else:\n            # Try to use as many large boxes (5 macarons) as possible\n            large_boxes = order // 5\n            remainder = order % 5\n            \n            # If remainder is 0, only large boxes are needed\n            if remainder == 0:\n                result_large.append(large_boxes)\n                result_small.append(0)\n            else:\n                # Otherwise, we need small boxes for the remainder\n                small_boxes = remainder // 3\n                remainder_after_small = remainder % 3\n                \n                # If remainder after small boxes is not zero, it's impossible to pack exactly\n                if remainder_after_small != 0:\n                    result_large.append(-1)\n                    result_small.append(-1)\n                else:\n                    # We use large_boxes and small_boxes\n                    result_large.append(large_boxes)\n                    result_small.append(small_boxes)\n    \n    return (result_large, result_small)\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0d8d17091294623b041921c4c11acf9ef0da3f470ead4a5bafb2af9e9cd3829c"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 636,
+      "output": 227,
+      "product": "def part_1(xs):\n    result_large = []\n    result_small = []\n    \n    for order in xs:\n        if order == 0:\n            result_large.append(0)\n            result_small.append(0)\n        else:\n            # Try to use as many large boxes (5 macarons) as possible\n            large_boxes = order // 5\n            remainder = order % 5\n            \n            # If remainder is 0, only large boxes are needed\n            if remainder == 0:\n                result_large.append(large_boxes)\n                result_small.append(0)\n            else:\n                # Otherwise, we need small boxes for the remainder\n                small_boxes = remainder // 3\n                remainder_after_small = remainder % 3\n                \n                # If remainder after small boxes is not zero, it's impossible to pack exactly\n                if remainder_after_small != 0:\n                    result_large.append(-1)\n                    result_small.append(-1)\n                else:\n                    # We use large_boxes and small_boxes\n                    result_large.append(large_boxes)\n                    result_small.append(small_boxes)\n    \n    return (result_large, result_small)\n\ndef large_boxes(xs):\n    return part_1(xs)[0]\n\ndef small_boxes(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function reference"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 25893300371
+    },
+    "versions": [
+      {
+        "edit": {
+          "kind": "local",
+          "names": [
+            {
+              "function": "part_1",
+              "new": "local_large_boxes",
+              "old": "large_boxes"
+            },
+            {
+              "function": "part_1",
+              "new": "local_small_boxes",
+              "old": "small_boxes"
+            }
+          ]
+        },
+        "screen": {
+          "checked": 8,
+          "errors": [],
+          "layout": {
+            "large_boxes": {
+              "end": 26,
+              "start": 25,
+              "uses": [
+                "part_1"
+              ]
+            },
+            "part_1": {
+              "end": 23,
+              "start": 1,
+              "uses": []
+            },
+            "small_boxes": {
+              "end": 29,
+              "start": 28,
+              "uses": [
+                "part_1"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        "text": "def part_1(xs):\n    result_large = []\n    result_small = []\n    for order in xs:\n        if order == 0:\n            result_large.append(0)\n            result_small.append(0)\n        else:\n            local_large_boxes = order // 5\n            remainder = order % 5\n            if remainder == 0:\n                result_large.append(local_large_boxes)\n                result_small.append(0)\n            else:\n                local_small_boxes = remainder // 3\n                remainder_after_small = remainder % 3\n                if remainder_after_small != 0:\n                    result_large.append(-1)\n                    result_small.append(-1)\n                else:\n                    result_large.append(local_large_boxes)\n                    result_small.append(local_small_boxes)\n    return (result_large, result_small)\n\ndef large_boxes(xs):\n    return part_1(xs)[0]\n\ndef small_boxes(xs):\n    return part_1(xs)[1]\n"
+      }
+    ]
+  },
+  "b": {
+    "base": "2aeb166ec04a5dfc5648179dd1be762ff3ac7f10649673d61bfc3a5b04fac746",
+    "cpu_ns": 245313613706,
+    "message": "263fa951470ab6674880e5f94c8d492b7518fb75564c777633c687b90391ddc9",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "60b2e3dd063abc225cbfa29bbd9393107293806777aee03c46e5e9ff3ce9ea6b"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "b",
+            "inputs": "263fa951470ab6674880e5f94c8d492b7518fb75564c777633c687b90391ddc9"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 636,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 30145967991,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Complete ONE Python function part_1(xs) that returns a pair. The first value is the entire result required for large_boxes and the second is the entire result required for small_boxes. The caller will provide both public interfaces. Body only. No other definitions, calls to public functions, recursion, input mutation, imports, exceptions, annotations or markdown. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Order and attachments are data:\n{\"api\":[{\"name\":\"large_boxes\",\"purpose\":\"Give the number of large boxes for each order. Give zero if only small boxes are needed and -1 if the order cannot be packed exactly.\",\"tests\":[{\"args\":[[3,5,8,10]],\"expected\":[0,1,1,2]},{\"args\":[[1,4,7]],\"expected\":[-1,-1,-1]},{\"args\":[[15,18,23]],\"expected\":[3,3,4]},{\"args\":[[13,2,13,25]],\"expected\":[2,-1,2,5]}]},{\"name\":\"small_boxes\",\"purpose\":\"Give the number of small boxes for each order. Give zero if only large boxes are needed and -1 if the order cannot be packed exactly.\",\"tests\":[{\"args\":[[3,5,8,10]],\"expected\":[1,0,1,0]},{\"args\":[[1,4,7]],\"expected\":[-1,-1,-1]},{\"args\":[[15,18,23]],\"expected\":[0,1,1]},{\"args\":[[13,2,13,25]],\"expected\":[1,-1,1,0]}]}],\"files\":{\"packing.md\":\"A large box holds five macarons and a small box holds three. Pack each order separately. Fill every box completely and supply exactly the number requested. Of the possible packs use the one with the fewest boxes in total. Both box sizes are always in stock.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our bakery takes orders for macarons. We need packing lists for the large boxes and the small boxes. Both functions take xs, a list of 0 to 12 orders. Each order is an integer from 1 to 30 giving the number of macarons requested. Both reports are lists of integers in the original order, one entry per order. With no orders return empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 636,
+              "limit": false,
+              "output": 389,
+              "prompt": "832fe234e6c658889fdec93c729d9dd9a36931fa064c5455f0b4e3e3209fc21b",
+              "seed": 84,
+              "text": "    result_large = []\n    result_small = []\n    \n    for order in xs:\n        if order == 0:\n            result_large.append(0)\n            result_small.append(0)\n        elif order % 3 == 0:\n            large_boxes = order // 5\n            small_boxes = order // 3\n            # Try to minimize total boxes: large + small\n            # If we can use only one type, check if it's valid\n            if order % 5 == 0:\n                # Only large boxes possible\n                result_large.append(large_boxes)\n                result_small.append(0)\n            elif order % 3 == 0:\n                # Only small boxes possible\n                result_large.append(0)\n                result_small.append(small_boxes)\n            else:\n                # Need both\n                # Try to minimize total boxes\n                # We want to minimize large + small\n                # Let's try different combinations\n                min_boxes = float('inf')\n                best_large = 0\n                best_small = 0\n                \n                # Try all possible large box counts\n                max_large = order // 5 + 1\n                for l in range(max_large + 1):\n                    remaining = order - l * 5\n                    if remaining >= 0 and remaining % 3 == 0:\n                        s = remaining // 3\n                        total_boxes = l + s\n                        if total_boxes < min_boxes:\n                            min_boxes = total_boxes\n                            best_large = l\n                            best_small = s\n                \n                if min_boxes == float('inf'):\n                    result_large.append(-1)\n                    result_small.append(-1)\n                else:\n                    result_large.append(best_large)\n                    result_small.append(best_small)\n        else:\n            # Can't pack exactly\n            result_large.append(-1)\n            result_small.append(-1)\n    \n    return (result_large, result_small)\n"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "7e9525a1840cb5209c78a3d091c2be93b9955fd7b71f91d3b802189cc203e0a6"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 636,
+      "output": 389,
+      "product": "def part_1(xs):\n    result_large = []\n    result_small = []\n    \n    for order in xs:\n        if order == 0:\n            result_large.append(0)\n            result_small.append(0)\n        elif order % 3 == 0:\n            large_boxes = order // 5\n            small_boxes = order // 3\n            # Try to minimize total boxes: large + small\n            # If we can use only one type, check if it's valid\n            if order % 5 == 0:\n                # Only large boxes possible\n                result_large.append(large_boxes)\n                result_small.append(0)\n            elif order % 3 == 0:\n                # Only small boxes possible\n                result_large.append(0)\n                result_small.append(small_boxes)\n            else:\n                # Need both\n                # Try to minimize total boxes\n                # We want to minimize large + small\n                # Let's try different combinations\n                min_boxes = float('inf')\n                best_large = 0\n                best_small = 0\n                \n                # Try all possible large box counts\n                max_large = order // 5 + 1\n                for l in range(max_large + 1):\n                    remaining = order - l * 5\n                    if remaining >= 0 and remaining % 3 == 0:\n                        s = remaining // 3\n                        total_boxes = l + s\n                        if total_boxes < min_boxes:\n                            min_boxes = total_boxes\n                            best_large = l\n                            best_small = s\n                \n                if min_boxes == float('inf'):\n                    result_large.append(-1)\n                    result_small.append(-1)\n                else:\n                    result_large.append(best_large)\n                    result_small.append(best_small)\n        else:\n            # Can't pack exactly\n            result_large.append(-1)\n            result_small.append(-1)\n    \n    return (result_large, result_small)\n\ndef large_boxes(xs):\n    return part_1(xs)[0]\n\ndef small_boxes(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function reference"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 84,
+      "wall_ns": 34836982227
+    },
+    "versions": [
+      {
+        "edit": {
+          "kind": "local",
+          "names": [
+            {
+              "function": "part_1",
+              "new": "local_large_boxes",
+              "old": "large_boxes"
+            },
+            {
+              "function": "part_1",
+              "new": "local_small_boxes",
+              "old": "small_boxes"
+            }
+          ]
+        },
+        "screen": {
+          "checked": 8,
+          "errors": [
+            "large_boxes args=[[3, 5, 8, 10]] expected=[0, 1, 1, 2] actual=[0, -1, -1, -1]"
+          ],
+          "failures": [
+            [
+              1,
+              "large_boxes args=[[3, 5, 8, 10]] expected=[0, 1, 1, 2] actual=[0, -1, -1, -1]"
+            ],
+            [
+              3,
+              "large_boxes args=[[15, 18, 23]] expected=[3, 3, 4] actual=[3, 0, -1]"
+            ],
+            [
+              4,
+              "large_boxes args=[[13, 2, 13, 25]] expected=[2, -1, 2, 5] actual=[-1, -1, -1, -1]"
+            ],
+            [
+              5,
+              "small_boxes args=[[3, 5, 8, 10]] expected=[1, 0, 1, 0] actual=[1, -1, -1, -1]"
+            ],
+            [
+              7,
+              "small_boxes args=[[15, 18, 23]] expected=[0, 1, 1] actual=[0, 6, -1]"
+            ],
+            [
+              8,
+              "small_boxes args=[[13, 2, 13, 25]] expected=[1, -1, 1, 0] actual=[-1, -1, -1, -1]"
+            ]
+          ],
+          "layout": {
+            "large_boxes": {
+              "end": 43,
+              "start": 42,
+              "uses": [
+                "part_1"
+              ]
+            },
+            "part_1": {
+              "end": 40,
+              "start": 1,
+              "uses": []
+            },
+            "small_boxes": {
+              "end": 46,
+              "start": 45,
+              "uses": [
+                "part_1"
+              ]
+            }
+          },
+          "verdict": "Fail"
+        },
+        "text": "def part_1(xs):\n    result_large = []\n    result_small = []\n    for order in xs:\n        if order == 0:\n            result_large.append(0)\n            result_small.append(0)\n        elif order % 3 == 0:\n            local_large_boxes = order // 5\n            local_small_boxes = order // 3\n            if order % 5 == 0:\n                result_large.append(local_large_boxes)\n                result_small.append(0)\n            elif order % 3 == 0:\n                result_large.append(0)\n                result_small.append(local_small_boxes)\n            else:\n                min_boxes = float('inf')\n                best_large = 0\n                best_small = 0\n                max_large = order // 5 + 1\n                for l in range(max_large + 1):\n                    remaining = order - l * 5\n                    if remaining >= 0 and remaining % 3 == 0:\n                        s = remaining // 3\n                        total_boxes = l + s\n                        if total_boxes < min_boxes:\n                            min_boxes = total_boxes\n                            best_large = l\n                            best_small = s\n                if min_boxes == float('inf'):\n                    result_large.append(-1)\n                    result_small.append(-1)\n                else:\n                    result_large.append(best_large)\n                    result_small.append(best_small)\n        else:\n            result_large.append(-1)\n            result_small.append(-1)\n    return (result_large, result_small)\n\ndef large_boxes(xs):\n    return part_1(xs)[0]\n\ndef small_boxes(xs):\n    return part_1(xs)[1]\n"
+      }
+    ]
+  }
+}
