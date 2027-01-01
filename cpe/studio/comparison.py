@@ -10,7 +10,8 @@ ANALOGY = ("exemplar","selective")
 BRIEFING = "front"  # Frozen E248 public selection for the research arm only.
 EXAMPLE = "source"  # Candidate for the frozen comparison.
 DUTIES = ("unitfirst","retune","ifblocked")
-RECOVERY = ("legacy","reclaim","contextual","composemap","reframe",*FACTORIAL,*ANALOGY,"handoff","briefing",*DUTIES)
+REGROUP = ("regroup","pairwork")
+RECOVERY = (*REGROUP,"legacy","reclaim","contextual","composemap","reframe",*FACTORIAL,*ANALOGY,"handoff","briefing",*DUTIES)
 
 DEVICES = {
     "base": STATIONS["q40-8k"],

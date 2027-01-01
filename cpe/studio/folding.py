@@ -55,6 +55,11 @@ def render(order,model,*,finish=None,lengths=False):
     init,event,*outputs = parts
     body = ("def part_1(xs):\n"+indent(init,"    ")+"\n    for i, x in enumerate(xs):\n"
             +indent(event,"        ")+"\n"+tail+"    return ("+", ".join(outputs)+",)\n")
+    return project(order,body)
+
+
+def project(order,body):
+    """Expose the fields of an ordered result through the original interfaces."""
     for index,api in enumerate(order["api"]):
         body += f'\ndef {api["name"]}(xs):\n    return part_1(xs)[{index}]\n'
     return body
