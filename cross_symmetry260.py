@@ -18,11 +18,13 @@ def product(n,k,b):
     return receipts(Path(f"records/e{n}"),"basepairwork"+b,k)[1]["current"]
 
 
-def pilot(folder,fixed=None):
+def pilot(folder,fixed=None,*,pairs=False):
     rows = {}
     for n,k in CASES:
         raw = read(Path(f"examples/e{n}/{k}.json"))
-        msg = crosscheck.symmetry(decode(raw))
+        order = decode(raw)
+        options = crosscheck.changes(order)
+        msg = crosscheck.unchanged(order,options) if pairs else crosscheck.symmetry(order)
         for b,seed in zip("ab",(71,83)):
             label = f"e{n}"+k+b
             body = product(n,k,b)
@@ -43,11 +45,13 @@ def pilot(folder,fixed=None):
 
 
 if __name__=="__main__":
-    action,name = sys.argv[1:]
+    action,name,variant = sys.argv[1:]
+    require(variant in ("pilot","pairs"),"variant")
+    pairs = variant=="pairs"
     path = Path(name)
     if action=="run":
         path.mkdir(mode=0o700)
-        save_new(path/"pilot.json",encode(pilot(path)))
+        save_new(path/(variant+".json"),encode(pilot(path,pairs=pairs)))
     else:
         require(action=="check","action")
-        sys.stdout.buffer.write(encode(pilot(path.parent,decode(read(path)))))
+        sys.stdout.buffer.write(encode(pilot(path.parent,decode(read(path)),pairs=pairs)))
