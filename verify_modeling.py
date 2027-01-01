@@ -46,6 +46,14 @@ def check(era, private=None):
             comparison = destination/"writing.json"
             if execute("cross_writing248.py","check",comparison)!=comparison.read_bytes():
                 raise ValueError("changed passage or responsibility")
+            if execute("study_writing248.py","check",destination)!=(destination/"readings.json").read_bytes():
+                raise ValueError("disconnected document review")
+            proposal = destination/"preserve.json"
+            if execute("cross_preserve248.py","check",proposal)!=proposal.read_bytes():
+                raise ValueError("changed known production")
+            if private and execute("cross_preserve248.py","assess",proposal,private)!=(
+                    destination/"preserve-score.json").read_bytes():
+                raise ValueError("changed preservation result")
             for v in ("312","314"):
                 if not (destination/("python"+v+".txt")).read_text().rstrip().endswith("\nOK"):
                     raise ValueError("missing regression")
