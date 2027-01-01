@@ -884,6 +884,21 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             put("derive-use",dict(base=d["candidate"],target=name,provider=provider,
                                   source=d["sources"][provider] if provider else None),
                 d["candidate"],*([d["sources"][provider]] if provider else []))
+        if name and not consulted and getattr(cell,"style",None)=="briefing":
+            from . import conditions, salvage
+            from .comparison import BRIEFING
+            consulted = True
+            failures = [c["id"] for c in d["trace"]["conditions"]
+                        if c["name"]==name and c["result"] not in ("passed","unobserved")]
+            if failures and salvage.observed(d):
+                changed = conditions.assignment(msg,order,name,BRIEFING)
+                if changed!=msg and len(changed["text"].encode())<=6100:
+                    api, = [a for a in order["api"] if a["name"]==name]
+                    trial = put("assignment",dict(active=d["number"],slot=cell.totals["calls"]+1,
+                                target=name,order=version(order),purpose=version(api["purpose"]),
+                                failures=failures,position=BRIEFING,plain=version(msg),message=version(changed)),
+                                d["decision"],d["sources"][name])
+                    msg = changed
         preparing = False
         if name and not consulted and getattr(cell,"style",None)=="handoff":
             from . import shape

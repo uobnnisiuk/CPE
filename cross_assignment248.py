@@ -115,6 +115,7 @@ if __name__=="__main__":
     path = Path(filename)
     if action=="run":
         path.mkdir(exist_ok=True)
+        require(not (path/"trials.json").exists(),"already recorded")
         save_new(path/"trials.json",encode(run(path)))
     else:
         prior = decode(read(path))
