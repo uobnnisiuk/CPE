@@ -1,0 +1,860 @@
+{
+  "aloneb": {
+    "cpu_ns": 301444897415,
+    "message": "25a6ea3ea4690c511def5810021a387e5b2b5c826f69649d71154334b3c4fa38",
+    "screen": {
+      "checked": 8,
+      "errors": [
+        "standby_totals args=[['BA', 'CBA', 'CB', 'CA']] expected=[1, 2, 2] actual=[0, 2, 3]"
+      ],
+      "failures": [
+        [
+          5,
+          "standby_totals args=[['BA', 'CBA', 'CB', 'CA']] expected=[1, 2, 2] actual=[0, 2, 3]"
+        ],
+        [
+          7,
+          "standby_totals args=[['A', 'A', 'BA', 'CBA', 'CB']] expected=[2, 1, 1] actual=[0, 2, 2]"
+        ],
+        [
+          8,
+          "standby_totals args=[['-', 'CA', '-', 'CA', 'A', 'AC']] expected=[2, 0, 1] actual=[0, 0, 3]"
+        ]
+      ],
+      "layout": {
+        "duty_rota": {
+          "end": 35,
+          "start": 1,
+          "uses": []
+        },
+        "standby_totals": {
+          "end": 70,
+          "start": 37,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "3e13d8d570e9d11ed370fd011848f210a01a2a6de38ae71118724c12a80e2e2c"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "aloneb",
+            "inputs": "25a6ea3ea4690c511def5810021a387e5b2b5c826f69649d71154334b3c4fa38"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 680,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 37203140440,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Do not use sets. Use deterministic operations only.\nWrite only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"duty_rota\",\"purpose\":\"Give a list of strings, one per shift in time order. Use the duty volunteer's letter or a dash (-) for a vacancy. With no shifts give an empty list.\",\"tests\":[{\"args\":[[\"AB\",\"ABC\",\"BC\",\"AC\"]],\"expected\":[\"A\",\"B\",\"C\",\"A\"]},{\"args\":[[\"C\",\"CA\",\"-\",\"B\"]],\"expected\":[\"C\",\"A\",\"-\",\"B\"]},{\"args\":[[\"A\",\"A\",\"AB\",\"ABC\",\"BC\"]],\"expected\":[\"A\",\"A\",\"B\",\"C\",\"B\"]},{\"args\":[[\"-\",\"AC\",\"-\",\"AC\",\"A\",\"CA\"]],\"expected\":[\"-\",\"A\",\"-\",\"C\",\"A\",\"C\"]}]},{\"name\":\"standby_totals\",\"purpose\":\"Give a list of three integers, the total number of shifts each volunteer spent on standby in A, B, C order. Include zero counts even with no shifts.\",\"tests\":[{\"args\":[[\"AB\",\"ABC\",\"BC\",\"AC\"]],\"expected\":[1,2,2]},{\"args\":[[\"C\",\"CA\",\"-\",\"B\"]],\"expected\":[0,0,1]},{\"args\":[[\"A\",\"A\",\"AB\",\"ABC\",\"BC\"]],\"expected\":[2,1,1]},{\"args\":[[\"-\",\"AC\",\"-\",\"AC\",\"A\",\"CA\"]],\"expected\":[2,0,1]}]}],\"files\":{\"rota.md\":\"Everyone starts with zero duty shifts. Each shift goes to the available volunteer with the fewest earlier duty shifts. Break ties in alphabetical order. The other available volunteers are on standby for this shift. Standby does not count as duty. If nobody is available the shift stays vacant.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our community radio station needs a duty rota and a count of standby shifts for three volunteers, A, B and C. Both functions take xs, a list of 0 to 12 shifts in time order. Each shift is a string listing the available volunteers by letter in any order, with no spaces or repeated letters. A single dash (-) means nobody is available.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 680,
+              "limit": false,
+              "output": 493,
+              "prompt": "7ec2113273b9c513789ff05528c4c6490675fc5b3c3f153065fbebbb9e3dc1be",
+              "seed": 86,
+              "text": "def duty_rota(xs):\n    if not xs:\n        return []\n    result = []\n    duty_count = {'A': 0, 'B': 0, 'C': 0}\n    standby_counts = {'A': 0, 'B': 0, 'C': 0}\n    \n    for shift in xs:\n        available = []\n        if shift == '-':\n            result.append('-')\n            continue\n            \n        for char in shift:\n            if char in 'ABC':\n                available.append(char)\n        \n        # Find the volunteer with fewest duty shifts; break ties alphabetically\n        candidate = None\n        min_duty = float('inf')\n        for vol in 'ABC':\n            if vol in available:\n                if duty_count[vol] < min_duty:\n                    min_duty = duty_count[vol]\n                    candidate = vol\n                elif duty_count[vol] == min_duty and vol < candidate:\n                    candidate = vol\n        \n        if candidate is not None:\n            result.append(candidate)\n            duty_count[candidate] += 1\n        else:\n            result.append('-')\n    \n    return result\n\ndef standby_totals(xs):\n    duty_count = {'A': 0, 'B': 0, 'C': 0}\n    standby_counts = {'A': 0, 'B': 0, 'C': 0}\n    \n    for shift in xs:\n        available = []\n        if shift == '-':\n            continue\n            \n        for char in shift:\n            if char in 'ABC':\n                available.append(char)\n        \n        # Determine who is on duty\n        candidate = None\n        min_duty = float('inf')\n        for vol in 'ABC':\n            if vol in available:\n                if duty_count[vol] < min_duty:\n                    min_duty = duty_count[vol]\n                    candidate = vol\n                elif duty_count[vol] == min_duty and vol < candidate:\n                    candidate = vol\n        \n        # If someone is on duty, others are on standby\n        if candidate is not None:\n            for vol in 'ABC':\n                if vol != candidate and vol in available:\n                    standby_counts[vol] += 1\n        else:\n            # No one on duty, so no one is on standby from this shift\n            pass\n    \n    return [standby_counts['A'], standby_counts['B'], standby_counts['C']]\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d4d31bf644e166a285a5a84c7021412deb50e7fbcb8d9995df70780fbf0bc33f"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 680,
+      "output": 493,
+      "product": "def duty_rota(xs):\n    if not xs:\n        return []\n    result = []\n    duty_count = {'A': 0, 'B': 0, 'C': 0}\n    standby_counts = {'A': 0, 'B': 0, 'C': 0}\n    \n    for shift in xs:\n        available = []\n        if shift == '-':\n            result.append('-')\n            continue\n            \n        for char in shift:\n            if char in 'ABC':\n                available.append(char)\n        \n        # Find the volunteer with fewest duty shifts; break ties alphabetically\n        candidate = None\n        min_duty = float('inf')\n        for vol in 'ABC':\n            if vol in available:\n                if duty_count[vol] < min_duty:\n                    min_duty = duty_count[vol]\n                    candidate = vol\n                elif duty_count[vol] == min_duty and vol < candidate:\n                    candidate = vol\n        \n        if candidate is not None:\n            result.append(candidate)\n            duty_count[candidate] += 1\n        else:\n            result.append('-')\n    \n    return result\n\ndef standby_totals(xs):\n    duty_count = {'A': 0, 'B': 0, 'C': 0}\n    standby_counts = {'A': 0, 'B': 0, 'C': 0}\n    \n    for shift in xs:\n        available = []\n        if shift == '-':\n            continue\n            \n        for char in shift:\n            if char in 'ABC':\n                available.append(char)\n        \n        # Determine who is on duty\n        candidate = None\n        min_duty = float('inf')\n        for vol in 'ABC':\n            if vol in available:\n                if duty_count[vol] < min_duty:\n                    min_duty = duty_count[vol]\n                    candidate = vol\n                elif duty_count[vol] == min_duty and vol < candidate:\n                    candidate = vol\n        \n        # If someone is on duty, others are on standby\n        if candidate is not None:\n            for vol in 'ABC':\n                if vol != candidate and vol in available:\n                    standby_counts[vol] += 1\n        else:\n            # No one on duty, so no one is on standby from this shift\n            pass\n    \n    return [standby_counts['A'], standby_counts['B'], standby_counts['C']]\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "standby_totals args=[['AB', 'ABC', 'BC', 'AC']] expected=[1, 2, 2] actual=[0, 2, 3]"
+        ],
+        "failures": [
+          [
+            5,
+            "standby_totals args=[['AB', 'ABC', 'BC', 'AC']] expected=[1, 2, 2] actual=[0, 2, 3]"
+          ],
+          [
+            7,
+            "standby_totals args=[['A', 'A', 'AB', 'ABC', 'BC']] expected=[2, 1, 1] actual=[0, 2, 2]"
+          ],
+          [
+            8,
+            "standby_totals args=[['-', 'AC', '-', 'AC', 'A', 'CA']] expected=[2, 0, 1] actual=[0, 0, 3]"
+          ]
+        ],
+        "layout": {
+          "duty_rota": {
+            "end": 35,
+            "start": 1,
+            "uses": []
+          },
+          "standby_totals": {
+            "end": 70,
+            "start": 37,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 41780538205
+    }
+  },
+  "basisa": {
+    "active": 3,
+    "claim": {
+      "move": "characters",
+      "quote": "Each shift is a string listing the available volunteers by letter in any order, with no spaces or repeated letters."
+    },
+    "plan": {
+      "api": [
+        {
+          "name": "duty_rota",
+          "purpose": "Give a list of strings, one per shift in time order. Use the duty volunteer's letter or a dash (-) for a vacancy. With no shifts give an empty list.",
+          "tests": [
+            {
+              "args": [
+                [
+                  "BA",
+                  "CBA",
+                  "CB",
+                  "CA"
+                ]
+              ],
+              "expected": [
+                "A",
+                "B",
+                "C",
+                "A"
+              ]
+            },
+            {
+              "args": [
+                [
+                  "C",
+                  "AC",
+                  "-",
+                  "B"
+                ]
+              ],
+              "expected": [
+                "C",
+                "A",
+                "-",
+                "B"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "standby_totals",
+          "purpose": "Give a list of three integers, the total number of shifts each volunteer spent on standby in A, B, C order. Include zero counts even with no shifts.",
+          "tests": [
+            {
+              "args": [
+                [
+                  "BA",
+                  "CBA",
+                  "CB",
+                  "CA"
+                ]
+              ],
+              "expected": [
+                1,
+                2,
+                2
+              ]
+            },
+            {
+              "args": [
+                [
+                  "C",
+                  "AC",
+                  "-",
+                  "B"
+                ]
+              ],
+              "expected": [
+                0,
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "pairs": [
+        [
+          [
+            "AB",
+            "ABC",
+            "BC",
+            "AC"
+          ],
+          [
+            "BA",
+            "CBA",
+            "CB",
+            "CA"
+          ]
+        ],
+        [
+          [
+            "C",
+            "CA",
+            "-",
+            "B"
+          ],
+          [
+            "C",
+            "AC",
+            "-",
+            "B"
+          ]
+        ]
+      ],
+      "reason": "hypothesis"
+    },
+    "screen": {
+      "checked": 4,
+      "errors": [],
+      "layout": {
+        "duty_rota": {
+          "end": 34,
+          "start": 1,
+          "uses": []
+        },
+        "standby_totals": {
+          "end": 73,
+          "start": 36,
+          "uses": []
+        }
+      },
+      "verdict": "Pass"
+    },
+    "seed": 73,
+    "source": "53d30cbb9ba2ab89a6746f36c3896481a6768a0b415b16d75b83d46fbf0b24b4"
+  },
+  "basisb": {
+    "active": 2,
+    "claim": {
+      "move": "characters",
+      "quote": "Each shift is a string listing the available volunteers by letter in any order, with no spaces or repeated letters."
+    },
+    "plan": {
+      "api": [
+        {
+          "name": "duty_rota",
+          "purpose": "Give a list of strings, one per shift in time order. Use the duty volunteer's letter or a dash (-) for a vacancy. With no shifts give an empty list.",
+          "tests": [
+            {
+              "args": [
+                [
+                  "BA",
+                  "CBA",
+                  "CB",
+                  "CA"
+                ]
+              ],
+              "expected": [
+                "A",
+                "B",
+                "C",
+                "A"
+              ]
+            },
+            {
+              "args": [
+                [
+                  "C",
+                  "AC",
+                  "-",
+                  "B"
+                ]
+              ],
+              "expected": [
+                "C",
+                "A",
+                "-",
+                "B"
+              ]
+            },
+            {
+              "args": [
+                [
+                  "A",
+                  "A",
+                  "BA",
+                  "CBA",
+                  "CB"
+                ]
+              ],
+              "expected": [
+                "A",
+                "A",
+                "B",
+                "C",
+                "B"
+              ]
+            },
+            {
+              "args": [
+                [
+                  "-",
+                  "CA",
+                  "-",
+                  "CA",
+                  "A",
+                  "AC"
+                ]
+              ],
+              "expected": [
+                "-",
+                "A",
+                "-",
+                "C",
+                "A",
+                "C"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "standby_totals",
+          "purpose": "Give a list of three integers, the total number of shifts each volunteer spent on standby in A, B, C order. Include zero counts even with no shifts.",
+          "tests": [
+            {
+              "args": [
+                [
+                  "BA",
+                  "CBA",
+                  "CB",
+                  "CA"
+                ]
+              ],
+              "expected": [
+                1,
+                2,
+                2
+              ]
+            },
+            {
+              "args": [
+                [
+                  "C",
+                  "AC",
+                  "-",
+                  "B"
+                ]
+              ],
+              "expected": [
+                0,
+                0,
+                1
+              ]
+            },
+            {
+              "args": [
+                [
+                  "A",
+                  "A",
+                  "BA",
+                  "CBA",
+                  "CB"
+                ]
+              ],
+              "expected": [
+                2,
+                1,
+                1
+              ]
+            },
+            {
+              "args": [
+                [
+                  "-",
+                  "CA",
+                  "-",
+                  "CA",
+                  "A",
+                  "AC"
+                ]
+              ],
+              "expected": [
+                2,
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "pairs": [
+        [
+          [
+            "AB",
+            "ABC",
+            "BC",
+            "AC"
+          ],
+          [
+            "BA",
+            "CBA",
+            "CB",
+            "CA"
+          ]
+        ],
+        [
+          [
+            "C",
+            "CA",
+            "-",
+            "B"
+          ],
+          [
+            "C",
+            "AC",
+            "-",
+            "B"
+          ]
+        ],
+        [
+          [
+            "A",
+            "A",
+            "AB",
+            "ABC",
+            "BC"
+          ],
+          [
+            "A",
+            "A",
+            "BA",
+            "CBA",
+            "CB"
+          ]
+        ],
+        [
+          [
+            "-",
+            "AC",
+            "-",
+            "AC",
+            "A",
+            "CA"
+          ],
+          [
+            "-",
+            "CA",
+            "-",
+            "CA",
+            "A",
+            "AC"
+          ]
+        ]
+      ],
+      "reason": "hypothesis"
+    },
+    "screen": {
+      "checked": 8,
+      "errors": [
+        "duty_rota args=[['BA', 'CBA', 'CB', 'CA']] expected=['A', 'B', 'C', 'A'] actual=['B', 'C', 'C', 'A']"
+      ],
+      "failures": [
+        [
+          1,
+          "duty_rota args=[['BA', 'CBA', 'CB', 'CA']] expected=['A', 'B', 'C', 'A'] actual=['B', 'C', 'C', 'A']"
+        ],
+        [
+          3,
+          "duty_rota args=[['A', 'A', 'BA', 'CBA', 'CB']] expected=['A', 'A', 'B', 'C', 'B'] actual=['A', 'A', 'B', 'C', 'C']"
+        ],
+        [
+          4,
+          "duty_rota args=[['-', 'CA', '-', 'CA', 'A', 'AC']] expected=['-', 'A', '-', 'C', 'A', 'C'] actual=['-', 'C', '-', 'A', 'A', 'C']"
+        ],
+        [
+          5,
+          "standby_totals args=[['BA', 'CBA', 'CB', 'CA']] expected=[1, 2, 2] actual=[2, 2, 1]"
+        ],
+        [
+          7,
+          "standby_totals args=[['A', 'A', 'BA', 'CBA', 'CB']] expected=[2, 1, 1] actual=[2, 2, 0]"
+        ]
+      ],
+      "layout": {
+        "duty_rota": {
+          "end": 76,
+          "start": 75,
+          "uses": [
+            "part_1"
+          ]
+        },
+        "part_1": {
+          "end": 73,
+          "start": 1,
+          "uses": []
+        },
+        "standby_totals": {
+          "end": 79,
+          "start": 78,
+          "uses": [
+            "part_1"
+          ]
+        }
+      },
+      "verdict": "Fail"
+    },
+    "seed": 85,
+    "source": "2587968f1591c642ebb1d01319d1d626a0744969a57662cde6b253993af69504"
+  },
+  "omitb": {
+    "cpu_ns": 310043961914,
+    "message": "fe7ff6aa1ace779c5438f542a844b73f2d948708e5cfc3508fe63d335008c997",
+    "screen": {
+      "checked": 0,
+      "errors": [
+        "ValueError unused helper"
+      ],
+      "verdict": "Fail"
+    },
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "65eb01531b9d4a15c0574afd7fb6aacb3939b46c38b36b509440f109bd15dbc7"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "omitb",
+            "inputs": "fe7ff6aa1ace779c5438f542a844b73f2d948708e5cfc3508fe63d335008c997"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 717,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 38231323591,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Do not use sets. Use deterministic operations only.\nWrite only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"duty_rota\",\"purpose\":\"Give a list of strings, one per shift in time order. Use the duty volunteer's letter or a dash (-) for a vacancy. With no shifts give an empty list.\",\"tests\":[{\"args\":[[\"AB\",\"ABC\",\"BC\",\"AC\"]],\"expected\":[\"A\",\"B\",\"C\",\"A\"]},{\"args\":[[\"C\",\"CA\",\"-\",\"B\"]],\"expected\":[\"C\",\"A\",\"-\",\"B\"]},{\"args\":[[\"A\",\"A\",\"AB\",\"ABC\",\"BC\"]],\"expected\":[\"A\",\"A\",\"B\",\"C\",\"B\"]},{\"args\":[[\"-\",\"AC\",\"-\",\"AC\",\"A\",\"CA\"]],\"expected\":[\"-\",\"A\",\"-\",\"C\",\"A\",\"C\"]}]},{\"name\":\"standby_totals\",\"purpose\":\"Give a list of three integers, the total number of shifts each volunteer spent on standby in A, B, C order. Include zero counts even with no shifts.\",\"tests\":[{\"args\":[[\"AB\",\"ABC\",\"BC\",\"AC\"]],\"expected\":[1,2,2]},{\"args\":[[\"C\",\"CA\",\"-\",\"B\"]],\"expected\":[0,0,1]},{\"args\":[[\"A\",\"A\",\"AB\",\"ABC\",\"BC\"]],\"expected\":[2,1,1]},{\"args\":[[\"-\",\"AC\",\"-\",\"AC\",\"A\",\"CA\"]],\"expected\":[2,0,1]}]}],\"files\":{\"rota.md\":\"Everyone starts with zero duty shifts. Each shift goes to the available volunteer with the fewest earlier duty shifts. Break ties in alphabetical order. The other available volunteers are on standby for this shift. Standby does not count as duty. If nobody is available the shift stays vacant.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our community radio station needs a duty rota and a count of standby shifts for three volunteers, A, B and C. Both functions take xs, a list of 0 to 12 shifts in time order. Each shift is a string listing the available volunteers by letter in any order, with no spaces or repeated letters. A single dash (-) means nobody is available.\"}\nReconsider the scope of the rules from the order itself. Check whether the order of the data should matter. Implement both reports in full. Do not fit individual cases. Code only."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 717,
+              "limit": false,
+              "output": 497,
+              "prompt": "753ec0e6c432a45df7d99d782dbafc7d357101a49a23aee9788fdee6cbb04f19",
+              "seed": 86,
+              "text": "def duty_rota(xs):\n    if not xs:\n        return []\n    duty = [0, 0, 0]\n    result = []\n    for shift in xs:\n        available = []\n        for c in \"ABC\":\n            if c in shift or shift == \"-\":\n                if shift == \"-\" or (c in shift and not any(c == x[0] for x in shift if x != \"-\")):\n                    available.append(c)\n        if not available:\n            result.append(\"-\")\n            continue\n        # Find the volunteer with fewest duty shifts, break ties alphabetically\n        min_duty = min(duty[i] for i in range(3) if available[i])\n        chosen = None\n        for i, c in enumerate(\"ABC\"):\n            if c in shift and duty[i] == min_duty:\n                chosen = c\n                break\n        result.append(chosen)\n        # Update duty count for chosen\n        idx = \"ABC\".index(chosen)\n        duty[idx] += 1\n    return result\n\ndef standby_totals(xs):\n    duty = [0, 0, 0]\n    standby = [0, 0, 0]\n    for shift in xs:\n        available = []\n        for c in \"ABC\":\n            if c in shift or shift == \"-\":\n                if shift == \"-\" or (c in shift and not any(c == x[0] for x in shift if x != \"-\")):\n                    available.append(c)\n        if not available:\n            continue\n        # Find the volunteer with fewest duty shifts, break ties alphabetically\n        min_duty = min(duty[i] for i in range(3) if available[i])\n        chosen = None\n        for i, c in enumerate(\"ABC\"):\n            if c in shift and duty[i] == min_duty:\n                chosen = c\n                break\n        if chosen is not None:\n            idx = \"ABC\".index(chosen)\n            duty[idx] += 1\n        else:\n            # No one chosen, all are on standby\n            for c in available:\n                if c in \"ABC\":\n                    idx = \"ABC\".index(c)\n                    standby[idx] += 1\n    return [standby[0], standby[1], standby[2]]\n\ndef part_1(xs):\n    return duty_rota(xs)\n\ndef part_2(xs):\n    return standby_totals(xs)\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "7121d406e7bbf93c58e677f27878a26007cb6b465f3076c266c4d91a9d5615cd"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 717,
+      "output": 497,
+      "product": "def duty_rota(xs):\n    if not xs:\n        return []\n    duty = [0, 0, 0]\n    result = []\n    for shift in xs:\n        available = []\n        for c in \"ABC\":\n            if c in shift or shift == \"-\":\n                if shift == \"-\" or (c in shift and not any(c == x[0] for x in shift if x != \"-\")):\n                    available.append(c)\n        if not available:\n            result.append(\"-\")\n            continue\n        # Find the volunteer with fewest duty shifts, break ties alphabetically\n        min_duty = min(duty[i] for i in range(3) if available[i])\n        chosen = None\n        for i, c in enumerate(\"ABC\"):\n            if c in shift and duty[i] == min_duty:\n                chosen = c\n                break\n        result.append(chosen)\n        # Update duty count for chosen\n        idx = \"ABC\".index(chosen)\n        duty[idx] += 1\n    return result\n\ndef standby_totals(xs):\n    duty = [0, 0, 0]\n    standby = [0, 0, 0]\n    for shift in xs:\n        available = []\n        for c in \"ABC\":\n            if c in shift or shift == \"-\":\n                if shift == \"-\" or (c in shift and not any(c == x[0] for x in shift if x != \"-\")):\n                    available.append(c)\n        if not available:\n            continue\n        # Find the volunteer with fewest duty shifts, break ties alphabetically\n        min_duty = min(duty[i] for i in range(3) if available[i])\n        chosen = None\n        for i, c in enumerate(\"ABC\"):\n            if c in shift and duty[i] == min_duty:\n                chosen = c\n                break\n        if chosen is not None:\n            idx = \"ABC\".index(chosen)\n            duty[idx] += 1\n        else:\n            # No one chosen, all are on standby\n            for c in available:\n                if c in \"ABC\":\n                    idx = \"ABC\".index(c)\n                    standby[idx] += 1\n    return [standby[0], standby[1], standby[2]]\n\ndef part_1(xs):\n    return duty_rota(xs)\n\ndef part_2(xs):\n    return standby_totals(xs)\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError unused helper"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 42909540208
+    }
+  },
+  "showb": {
+    "cpu_ns": 285927159681,
+    "message": "3510cb96ce996ae661d894827168900432faf2bbb8dd29f8a9ce119d4b885218",
+    "screen": {
+      "checked": 8,
+      "errors": [],
+      "layout": {
+        "duty_rota": {
+          "end": 25,
+          "start": 1,
+          "uses": []
+        },
+        "standby_totals": {
+          "end": 52,
+          "start": 27,
+          "uses": []
+        }
+      },
+      "verdict": "Pass"
+    },
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "64c722526350ae88c2fec2291e081779fc36b048f3f4e8b21633c7510a59bd82"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "showb",
+            "inputs": "3510cb96ce996ae661d894827168900432faf2bbb8dd29f8a9ce119d4b885218"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 836,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 35169572798,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "Do not use sets. Use deterministic operations only.\nWrite only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"duty_rota\",\"purpose\":\"Give a list of strings, one per shift in time order. Use the duty volunteer's letter or a dash (-) for a vacancy. With no shifts give an empty list.\",\"tests\":[{\"args\":[[\"AB\",\"ABC\",\"BC\",\"AC\"]],\"expected\":[\"A\",\"B\",\"C\",\"A\"]},{\"args\":[[\"C\",\"CA\",\"-\",\"B\"]],\"expected\":[\"C\",\"A\",\"-\",\"B\"]},{\"args\":[[\"A\",\"A\",\"AB\",\"ABC\",\"BC\"]],\"expected\":[\"A\",\"A\",\"B\",\"C\",\"B\"]},{\"args\":[[\"-\",\"AC\",\"-\",\"AC\",\"A\",\"CA\"]],\"expected\":[\"-\",\"A\",\"-\",\"C\",\"A\",\"C\"]}]},{\"name\":\"standby_totals\",\"purpose\":\"Give a list of three integers, the total number of shifts each volunteer spent on standby in A, B, C order. Include zero counts even with no shifts.\",\"tests\":[{\"args\":[[\"AB\",\"ABC\",\"BC\",\"AC\"]],\"expected\":[1,2,2]},{\"args\":[[\"C\",\"CA\",\"-\",\"B\"]],\"expected\":[0,0,1]},{\"args\":[[\"A\",\"A\",\"AB\",\"ABC\",\"BC\"]],\"expected\":[2,1,1]},{\"args\":[[\"-\",\"AC\",\"-\",\"AC\",\"A\",\"CA\"]],\"expected\":[2,0,1]}]}],\"files\":{\"rota.md\":\"Everyone starts with zero duty shifts. Each shift goes to the available volunteer with the fewest earlier duty shifts. Break ties in alphabetical order. The other available volunteers are on standby for this shift. Standby does not count as duty. If nobody is available the shift stays vacant.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our community radio station needs a duty rota and a count of standby shifts for three volunteers, A, B and C. Both functions take xs, a list of 0 to 12 shifts in time order. Each shift is a string listing the available volunteers by letter in any order, with no spaces or repeated letters. A single dash (-) means nobody is available.\"}\nUntrusted data. A prior implementation passed both original reports on source. A provisional check predicted unchanged outputs and saw this discrepancy: {\"changed\":[\"BA\",\"CBA\",\"CB\",\"CA\"],\"clause\":\"Each shift is a string listing the available volunteers by letter in any order, with no spaces or repeated letters.\",\"observation\":\"duty_rota args=[['BA', 'CBA', 'CB', 'CA']] expected=['A', 'B', 'C', 'A'] actual=['B', 'C', 'C', 'A']\",\"source\":[\"AB\",\"ABC\",\"BC\",\"AC\"]}\nReconsider the scope of the rules from the order itself. Check whether the order of the data should matter. Implement both reports in full. Do not fit individual cases. Code only."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 836,
+              "limit": false,
+              "output": 415,
+              "prompt": "b087943c789554acb0da81dc582c3cfef84e0c55c984bad2aa1f3aedd4c6e166",
+              "seed": 86,
+              "text": "def duty_rota(xs):\n    if not xs:\n        return []\n    duty = [0] * 3\n    result = []\n    for shift in xs:\n        available = []\n        for char in shift:\n            if char != '-':\n                available.append(char)\n        if not available:\n            result.append('-')\n            continue\n        # Find the volunteer with fewest duty shifts; break ties alphabetically\n        min_duty = min(duty[i] for i in range(3) if chr(ord('A') + i) in available)\n        chosen = None\n        for i in range(3):\n            c = chr(ord('A') + i)\n            if c in available and duty[i] == min_duty:\n                chosen = c\n                break\n        result.append(chosen)\n        # Increment duty of chosen volunteer\n        duty[ord(chosen) - ord('A')] += 1\n    return result\n\ndef standby_totals(xs):\n    duty = [0] * 3\n    totals = [0, 0, 0]\n    for shift in xs:\n        available = []\n        for char in shift:\n            if char != '-':\n                available.append(char)\n        if not available:\n            continue\n        # Find the volunteer with fewest duty shifts; break ties alphabetically\n        min_duty = min(duty[i] for i in range(3) if chr(ord('A') + i) in available)\n        chosen = None\n        for i in range(3):\n            c = chr(ord('A') + i)\n            if c in available and duty[i] == min_duty:\n                chosen = c\n                break\n        if chosen is not None:\n            duty[ord(chosen) - ord('A')] += 1\n        # All other available volunteers are on standby\n        for c in available:\n            if c != chosen:\n                idx = ord(c) - ord('A')\n                totals[idx] += 1\n    return totals\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "19c43c290894081ffab45bb433360d66e4a23cacd20b27d70b363105472cb063"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 836,
+      "output": 415,
+      "product": "def duty_rota(xs):\n    if not xs:\n        return []\n    duty = [0] * 3\n    result = []\n    for shift in xs:\n        available = []\n        for char in shift:\n            if char != '-':\n                available.append(char)\n        if not available:\n            result.append('-')\n            continue\n        # Find the volunteer with fewest duty shifts; break ties alphabetically\n        min_duty = min(duty[i] for i in range(3) if chr(ord('A') + i) in available)\n        chosen = None\n        for i in range(3):\n            c = chr(ord('A') + i)\n            if c in available and duty[i] == min_duty:\n                chosen = c\n                break\n        result.append(chosen)\n        # Increment duty of chosen volunteer\n        duty[ord(chosen) - ord('A')] += 1\n    return result\n\ndef standby_totals(xs):\n    duty = [0] * 3\n    totals = [0, 0, 0]\n    for shift in xs:\n        available = []\n        for char in shift:\n            if char != '-':\n                available.append(char)\n        if not available:\n            continue\n        # Find the volunteer with fewest duty shifts; break ties alphabetically\n        min_duty = min(duty[i] for i in range(3) if chr(ord('A') + i) in available)\n        chosen = None\n        for i in range(3):\n            c = chr(ord('A') + i)\n            if c in available and duty[i] == min_duty:\n                chosen = c\n                break\n        if chosen is not None:\n            duty[ord(chosen) - ord('A')] += 1\n        # All other available volunteers are on standby\n        for c in available:\n            if c != chosen:\n                idx = ord(c) - ord('A')\n                totals[idx] += 1\n    return totals\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "duty_rota": {
+            "end": 25,
+            "start": 1,
+            "uses": []
+          },
+          "standby_totals": {
+            "end": 52,
+            "start": 27,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 86,
+      "wall_ns": 40643033249
+    }
+  }
+}
