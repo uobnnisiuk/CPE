@@ -1,0 +1,352 @@
+{
+  "decisions": {
+    "q1-a": {
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "retained": 3,
+      "same_product": true,
+      "shared_calls": 5,
+      "switched": false
+    },
+    "q1-b": {
+      "observed": [
+        1,
+        2,
+        3
+      ],
+      "retained": 2,
+      "same_product": true,
+      "shared_calls": 5,
+      "switched": false
+    },
+    "q2-a": {
+      "observed": [
+        1
+      ],
+      "retained": 1,
+      "same_product": true,
+      "shared_calls": 1,
+      "switched": false
+    },
+    "q2-b": {
+      "observed": [
+        2
+      ],
+      "retained": 1,
+      "same_product": false,
+      "shared_calls": 1,
+      "switched": true
+    }
+  },
+  "orders": {
+    "a0": {
+      "g1": "c65684ff0269ffe539dc34387fa2bcbc486386d3d62f5a8f5205444f230e5adb",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "aisle_counts args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=[2, 1, 1, 1] actual=[1, 1, 1, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "aisle_counts args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=[2, 1, 1, 1] actual=[1, 1, 1, 1]"
+          ],
+          [
+            2,
+            "aisle_counts args=[['OO.RO', 'OP.OO', 'RO.OR']] expected=[1, 1, 1] actual=[0, 1, 1]"
+          ],
+          [
+            5,
+            "contact_map args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=['....', '...X', '...X', 'X..X'] actual=['....', 'X..X', '...X', 'X..X']"
+          ]
+        ],
+        "layout": {
+          "aisle_counts": {
+            "end": 31,
+            "start": 1,
+            "uses": []
+          },
+          "contact_map": {
+            "end": 50,
+            "start": 33,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "source": "62a3d700030cddc34913f550cef120704f4988b204b094e46bab558a80d32dae",
+      "text": "def aisle_counts(xs):\n    # For each row, count open seats (O) that are on an aisle (adjacent left or right is '.'), \n    # and have clear view (no post in same column above them). A seat has clear view if no post \n    # exists in any row closer to stage. Only count open seats once per row.\n    result = []\n    for row in xs:\n        row_len = len(row)\n        aisle_seats = 0\n        for col in range(row_len):\n            # Check if this seat is on an aisle (adjacent cell is aisle space)\n            left_is_aisle = (col > 0 and row[col-1] == '.')\n            right_is_aisle = (col < row_len - 1 and row[col+1] == '.')\n            on_aisle = left_is_aisle or right_is_aisle\n            \n            # If not on aisle, skip\n            if not on_aisle:\n                continue\n                \n            # Check if seat has clear view: no post in any row above (closer to stage)\n            has_clear_view = True\n            for r in range(len(xs)):\n                if r < len(xs) and r != 0:  # Skip first row (closest to stage)\n                    if xs[r][col] == 'P':\n                        has_clear_view = False\n                        break\n            \n            # If on aisle and has clear view, count this open seat\n            if row[col] == 'O' and has_clear_view:\n                aisle_seats += 1\n        result.append(aisle_seats)\n    return result\n\ndef contact_map(xs):\n    # For each row, create a string of same length: 'X' at reserved seats with restricted view (post in same column above), '.' elsewhere\n    result = []\n    for row in xs:\n        row_out = []\n        for col in range(len(row)):\n            # Check if this seat is reserved (R) and has restricted view (post in same column in a row closer to stage)\n            has_post_above = False\n            for r in range(len(xs)):  # check all rows from stage (top) to back\n                if r < len(xs) and xs[r][col] == 'P':\n                    has_post_above = True\n                    break\n            if row[col] == 'R' and has_post_above:\n                row_out.append('X')\n            else:\n                row_out.append('.')\n        result.append(''.join(row_out))\n    return result\n"
+    },
+    "a1": {
+      "g1": "c65684ff0269ffe539dc34387fa2bcbc486386d3d62f5a8f5205444f230e5adb",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "contact_map args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=['....', '...X', '...X', 'X..X'] actual=['....', 'X..X', '...X', 'X..X']"
+        ],
+        "failures": [
+          [
+            5,
+            "contact_map args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=['....', '...X', '...X', 'X..X'] actual=['....', 'X..X', '...X', 'X..X']"
+          ]
+        ],
+        "layout": {
+          "aisle_counts": {
+            "end": 37,
+            "start": 33,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "contact_map": {
+            "end": 56,
+            "start": 39,
+            "uses": []
+          },
+          "part_1": {
+            "end": 31,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "source": "62a3d700030cddc34913f550cef120704f4988b204b094e46bab558a80d32dae",
+      "text": "def part_1(xs):\n    # For each row, count open seats (O) that are on an aisle (adjacent left or right is '.'), \n    # and have clear view (no post in same column above them). A seat has clear view if no post \n    # exists in any row closer to stage. Only count open seats once per row.\n    result = []\n    for row in xs:\n        row_len = len(row)\n        aisle_seats = 0\n        for col in range(row_len):\n            # Check if this seat is on an aisle (adjacent cell is aisle space)\n            left_is_aisle = (col > 0 and row[col-1] == '.')\n            right_is_aisle = (col < row_len - 1 and row[col+1] == '.')\n            on_aisle = left_is_aisle or right_is_aisle\n            \n            # If not on aisle, skip\n            if not on_aisle:\n                continue\n                \n            # Check if seat has clear view: no post in any row above (closer to stage)\n            has_clear_view = True\n            for r in range(len(xs)):\n                if r < len(xs) and r != 0:  # Skip first row (closest to stage)\n                    if xs[r][col] == 'P':\n                        has_clear_view = False\n                        break\n            \n            # If on aisle and has clear view, count this open seat\n            if row[col] == 'O' and has_clear_view:\n                aisle_seats += 1\n        result.append(aisle_seats)\n    return result\n\ndef aisle_counts(xs):\n    result = []\n    for i in range(len(xs)):\n        result.append(part_1(xs[:i+1])[-1])\n    return result\n\ndef contact_map(xs):\n    # For each row, create a string of same length: 'X' at reserved seats with restricted view (post in same column above), '.' elsewhere\n    result = []\n    for row in xs:\n        row_out = []\n        for col in range(len(row)):\n            # Check if this seat is reserved (R) and has restricted view (post in same column in a row closer to stage)\n            has_post_above = False\n            for r in range(len(xs)):  # check all rows from stage (top) to back\n                if r < len(xs) and xs[r][col] == 'P':\n                    has_post_above = True\n                    break\n            if row[col] == 'R' and has_post_above:\n                row_out.append('X')\n            else:\n                row_out.append('.')\n        result.append(''.join(row_out))\n    return result\n"
+    },
+    "a2": {
+      "g1": "c65684ff0269ffe539dc34387fa2bcbc486386d3d62f5a8f5205444f230e5adb",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "aisle_counts args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=[2, 1, 1, 1] actual=[1, 1, 1, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "aisle_counts args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=[2, 1, 1, 1] actual=[1, 1, 1, 1]"
+          ],
+          [
+            2,
+            "aisle_counts args=[['OO.RO', 'OP.OO', 'RO.OR']] expected=[1, 1, 1] actual=[0, 1, 1]"
+          ]
+        ],
+        "layout": {
+          "aisle_counts": {
+            "end": 31,
+            "start": 1,
+            "uses": []
+          },
+          "contact_map": {
+            "end": 56,
+            "start": 52,
+            "uses": [
+              "part_2"
+            ]
+          },
+          "part_2": {
+            "end": 50,
+            "start": 33,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "source": "62a3d700030cddc34913f550cef120704f4988b204b094e46bab558a80d32dae",
+      "text": "def aisle_counts(xs):\n    # For each row, count open seats (O) that are on an aisle (adjacent left or right is '.'), \n    # and have clear view (no post in same column above them). A seat has clear view if no post \n    # exists in any row closer to stage. Only count open seats once per row.\n    result = []\n    for row in xs:\n        row_len = len(row)\n        aisle_seats = 0\n        for col in range(row_len):\n            # Check if this seat is on an aisle (adjacent cell is aisle space)\n            left_is_aisle = (col > 0 and row[col-1] == '.')\n            right_is_aisle = (col < row_len - 1 and row[col+1] == '.')\n            on_aisle = left_is_aisle or right_is_aisle\n            \n            # If not on aisle, skip\n            if not on_aisle:\n                continue\n                \n            # Check if seat has clear view: no post in any row above (closer to stage)\n            has_clear_view = True\n            for r in range(len(xs)):\n                if r < len(xs) and r != 0:  # Skip first row (closest to stage)\n                    if xs[r][col] == 'P':\n                        has_clear_view = False\n                        break\n            \n            # If on aisle and has clear view, count this open seat\n            if row[col] == 'O' and has_clear_view:\n                aisle_seats += 1\n        result.append(aisle_seats)\n    return result\n\ndef part_2(xs):\n    # For each row, create a string of same length: 'X' at reserved seats with restricted view (post in same column above), '.' elsewhere\n    result = []\n    for row in xs:\n        row_out = []\n        for col in range(len(row)):\n            # Check if this seat is reserved (R) and has restricted view (post in same column in a row closer to stage)\n            has_post_above = False\n            for r in range(len(xs)):  # check all rows from stage (top) to back\n                if r < len(xs) and xs[r][col] == 'P':\n                    has_post_above = True\n                    break\n            if row[col] == 'R' and has_post_above:\n                row_out.append('X')\n            else:\n                row_out.append('.')\n        result.append(''.join(row_out))\n    return result\n\ndef contact_map(xs):\n    result = []\n    for i in range(len(xs)):\n        result.append(part_2(xs[:i+1])[-1])\n    return result\n"
+    },
+    "a3": {
+      "g1": "c65684ff0269ffe539dc34387fa2bcbc486386d3d62f5a8f5205444f230e5adb",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "aisle_counts": {
+            "end": 37,
+            "start": 33,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "contact_map": {
+            "end": 62,
+            "start": 58,
+            "uses": [
+              "part_2"
+            ]
+          },
+          "part_1": {
+            "end": 31,
+            "start": 1,
+            "uses": []
+          },
+          "part_2": {
+            "end": 56,
+            "start": 39,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "source": "62a3d700030cddc34913f550cef120704f4988b204b094e46bab558a80d32dae",
+      "text": "def part_1(xs):\n    # For each row, count open seats (O) that are on an aisle (adjacent left or right is '.'), \n    # and have clear view (no post in same column above them). A seat has clear view if no post \n    # exists in any row closer to stage. Only count open seats once per row.\n    result = []\n    for row in xs:\n        row_len = len(row)\n        aisle_seats = 0\n        for col in range(row_len):\n            # Check if this seat is on an aisle (adjacent cell is aisle space)\n            left_is_aisle = (col > 0 and row[col-1] == '.')\n            right_is_aisle = (col < row_len - 1 and row[col+1] == '.')\n            on_aisle = left_is_aisle or right_is_aisle\n            \n            # If not on aisle, skip\n            if not on_aisle:\n                continue\n                \n            # Check if seat has clear view: no post in any row above (closer to stage)\n            has_clear_view = True\n            for r in range(len(xs)):\n                if r < len(xs) and r != 0:  # Skip first row (closest to stage)\n                    if xs[r][col] == 'P':\n                        has_clear_view = False\n                        break\n            \n            # If on aisle and has clear view, count this open seat\n            if row[col] == 'O' and has_clear_view:\n                aisle_seats += 1\n        result.append(aisle_seats)\n    return result\n\ndef aisle_counts(xs):\n    result = []\n    for i in range(len(xs)):\n        result.append(part_1(xs[:i+1])[-1])\n    return result\n\ndef part_2(xs):\n    # For each row, create a string of same length: 'X' at reserved seats with restricted view (post in same column above), '.' elsewhere\n    result = []\n    for row in xs:\n        row_out = []\n        for col in range(len(row)):\n            # Check if this seat is reserved (R) and has restricted view (post in same column in a row closer to stage)\n            has_post_above = False\n            for r in range(len(xs)):  # check all rows from stage (top) to back\n                if r < len(xs) and xs[r][col] == 'P':\n                    has_post_above = True\n                    break\n            if row[col] == 'R' and has_post_above:\n                row_out.append('X')\n            else:\n                row_out.append('.')\n        result.append(''.join(row_out))\n    return result\n\ndef contact_map(xs):\n    result = []\n    for i in range(len(xs)):\n        result.append(part_2(xs[:i+1])[-1])\n    return result\n"
+    },
+    "b0": {
+      "g1": "c65684ff0269ffe539dc34387fa2bcbc486386d3d62f5a8f5205444f230e5adb",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "aisle_counts args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=[2, 1, 1, 1] actual=[1, 1, 1, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "aisle_counts args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=[2, 1, 1, 1] actual=[1, 1, 1, 1]"
+          ],
+          [
+            2,
+            "aisle_counts args=[['OO.RO', 'OP.OO', 'RO.OR']] expected=[1, 1, 1] actual=[0, 1, 1]"
+          ],
+          [
+            5,
+            "contact_map args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=['....', '...X', '...X', 'X..X'] actual=['....', 'X..X', '...X', 'X..X']"
+          ]
+        ],
+        "layout": {
+          "aisle_counts": {
+            "end": 25,
+            "start": 1,
+            "uses": []
+          },
+          "contact_map": {
+            "end": 46,
+            "start": 27,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "source": "3a26cf801c78735edbb0591130fbe6266341cf2ef486826df64028c1d7e33af4",
+      "text": "def aisle_counts(xs):\n    # For each row, count open seats (O) that are on an aisle (adjacent left or right is '.'), \n    # and have clear view (no post in same column above them). A seat has clear view if no post \n    # exists in the same column in any row closer to stage. Count each such open seat once.\n    result = []\n    for row in xs:\n        count = 0\n        row_len = len(row)\n        for col in range(row_len):\n            # Check if seat is on aisle: left or right neighbor is aisle space (.)\n            on_aisle = (col > 0 and row[col-1] == '.') or (col < row_len-1 and row[col+1] == '.')\n            if not on_aisle:\n                continue\n            # Check clear view: no post in same column in any row above (closer to stage)\n            has_post_above = False\n            for r in range(len(xs)):\n                if r < len(xs) and xs[r][col] == 'P':\n                    has_post_above = True\n                    break\n            if not has_post_above:\n                # Seat is open (O) and has clear view and is on aisle\n                if row[col] == 'O':\n                    count += 1\n        result.append(count)\n    return result\n\ndef contact_map(xs):\n    # For each row, iterate through each position; if the seat is 'R' and there's a post (P) in any row above it (closer to stage), mark it with 'X'; otherwise use '.'.\n    result = []\n    for row in xs:\n        row_result = []\n        row_len = len(row)\n        for col in range(row_len):\n            # Check if current seat is reserved (R)\n            if row[col] == 'R':\n                # Check if there's a post (P) in the same column in any row above (closer to stage)\n                has_post_above = False\n                for r in range(len(xs)):\n                    if r < len(xs) and xs[r][col] == 'P':\n                        has_post_above = True\n                        break\n                row_result.append('X' if has_post_above else '.')\n            else:\n                row_result.append('.')\n        result.append(''.join(row_result))\n    return result\n"
+    },
+    "b1": {
+      "g1": "c65684ff0269ffe539dc34387fa2bcbc486386d3d62f5a8f5205444f230e5adb",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "contact_map args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=['....', '...X', '...X', 'X..X'] actual=['....', 'X..X', '...X', 'X..X']"
+        ],
+        "failures": [
+          [
+            5,
+            "contact_map args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=['....', '...X', '...X', 'X..X'] actual=['....', 'X..X', '...X', 'X..X']"
+          ]
+        ],
+        "layout": {
+          "aisle_counts": {
+            "end": 31,
+            "start": 27,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "contact_map": {
+            "end": 52,
+            "start": 33,
+            "uses": []
+          },
+          "part_1": {
+            "end": 25,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "source": "3a26cf801c78735edbb0591130fbe6266341cf2ef486826df64028c1d7e33af4",
+      "text": "def part_1(xs):\n    # For each row, count open seats (O) that are on an aisle (adjacent left or right is '.'), \n    # and have clear view (no post in same column above them). A seat has clear view if no post \n    # exists in the same column in any row closer to stage. Count each such open seat once.\n    result = []\n    for row in xs:\n        count = 0\n        row_len = len(row)\n        for col in range(row_len):\n            # Check if seat is on aisle: left or right neighbor is aisle space (.)\n            on_aisle = (col > 0 and row[col-1] == '.') or (col < row_len-1 and row[col+1] == '.')\n            if not on_aisle:\n                continue\n            # Check clear view: no post in same column in any row above (closer to stage)\n            has_post_above = False\n            for r in range(len(xs)):\n                if r < len(xs) and xs[r][col] == 'P':\n                    has_post_above = True\n                    break\n            if not has_post_above:\n                # Seat is open (O) and has clear view and is on aisle\n                if row[col] == 'O':\n                    count += 1\n        result.append(count)\n    return result\n\ndef aisle_counts(xs):\n    result = []\n    for i in range(len(xs)):\n        result.append(part_1(xs[:i+1])[-1])\n    return result\n\ndef contact_map(xs):\n    # For each row, iterate through each position; if the seat is 'R' and there's a post (P) in any row above it (closer to stage), mark it with 'X'; otherwise use '.'.\n    result = []\n    for row in xs:\n        row_result = []\n        row_len = len(row)\n        for col in range(row_len):\n            # Check if current seat is reserved (R)\n            if row[col] == 'R':\n                # Check if there's a post (P) in the same column in any row above (closer to stage)\n                has_post_above = False\n                for r in range(len(xs)):\n                    if r < len(xs) and xs[r][col] == 'P':\n                        has_post_above = True\n                        break\n                row_result.append('X' if has_post_above else '.')\n            else:\n                row_result.append('.')\n        result.append(''.join(row_result))\n    return result\n"
+    },
+    "b2": {
+      "g1": "c65684ff0269ffe539dc34387fa2bcbc486386d3d62f5a8f5205444f230e5adb",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "aisle_counts args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=[2, 1, 1, 1] actual=[1, 1, 1, 1]"
+        ],
+        "failures": [
+          [
+            1,
+            "aisle_counts args=[['O.OP', 'RO.R', 'P.OR', 'R.OR']] expected=[2, 1, 1, 1] actual=[1, 1, 1, 1]"
+          ],
+          [
+            2,
+            "aisle_counts args=[['OO.RO', 'OP.OO', 'RO.OR']] expected=[1, 1, 1] actual=[0, 1, 1]"
+          ]
+        ],
+        "layout": {
+          "aisle_counts": {
+            "end": 25,
+            "start": 1,
+            "uses": []
+          },
+          "contact_map": {
+            "end": 52,
+            "start": 48,
+            "uses": [
+              "part_2"
+            ]
+          },
+          "part_2": {
+            "end": 46,
+            "start": 27,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "source": "3a26cf801c78735edbb0591130fbe6266341cf2ef486826df64028c1d7e33af4",
+      "text": "def aisle_counts(xs):\n    # For each row, count open seats (O) that are on an aisle (adjacent left or right is '.'), \n    # and have clear view (no post in same column above them). A seat has clear view if no post \n    # exists in the same column in any row closer to stage. Count each such open seat once.\n    result = []\n    for row in xs:\n        count = 0\n        row_len = len(row)\n        for col in range(row_len):\n            # Check if seat is on aisle: left or right neighbor is aisle space (.)\n            on_aisle = (col > 0 and row[col-1] == '.') or (col < row_len-1 and row[col+1] == '.')\n            if not on_aisle:\n                continue\n            # Check clear view: no post in same column in any row above (closer to stage)\n            has_post_above = False\n            for r in range(len(xs)):\n                if r < len(xs) and xs[r][col] == 'P':\n                    has_post_above = True\n                    break\n            if not has_post_above:\n                # Seat is open (O) and has clear view and is on aisle\n                if row[col] == 'O':\n                    count += 1\n        result.append(count)\n    return result\n\ndef part_2(xs):\n    # For each row, iterate through each position; if the seat is 'R' and there's a post (P) in any row above it (closer to stage), mark it with 'X'; otherwise use '.'.\n    result = []\n    for row in xs:\n        row_result = []\n        row_len = len(row)\n        for col in range(row_len):\n            # Check if current seat is reserved (R)\n            if row[col] == 'R':\n                # Check if there's a post (P) in the same column in any row above (closer to stage)\n                has_post_above = False\n                for r in range(len(xs)):\n                    if r < len(xs) and xs[r][col] == 'P':\n                        has_post_above = True\n                        break\n                row_result.append('X' if has_post_above else '.')\n            else:\n                row_result.append('.')\n        result.append(''.join(row_result))\n    return result\n\ndef contact_map(xs):\n    result = []\n    for i in range(len(xs)):\n        result.append(part_2(xs[:i+1])[-1])\n    return result\n"
+    },
+    "b3": {
+      "g1": "c65684ff0269ffe539dc34387fa2bcbc486386d3d62f5a8f5205444f230e5adb",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "aisle_counts": {
+            "end": 31,
+            "start": 27,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "contact_map": {
+            "end": 58,
+            "start": 54,
+            "uses": [
+              "part_2"
+            ]
+          },
+          "part_1": {
+            "end": 25,
+            "start": 1,
+            "uses": []
+          },
+          "part_2": {
+            "end": 52,
+            "start": 33,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "source": "3a26cf801c78735edbb0591130fbe6266341cf2ef486826df64028c1d7e33af4",
+      "text": "def part_1(xs):\n    # For each row, count open seats (O) that are on an aisle (adjacent left or right is '.'), \n    # and have clear view (no post in same column above them). A seat has clear view if no post \n    # exists in the same column in any row closer to stage. Count each such open seat once.\n    result = []\n    for row in xs:\n        count = 0\n        row_len = len(row)\n        for col in range(row_len):\n            # Check if seat is on aisle: left or right neighbor is aisle space (.)\n            on_aisle = (col > 0 and row[col-1] == '.') or (col < row_len-1 and row[col+1] == '.')\n            if not on_aisle:\n                continue\n            # Check clear view: no post in same column in any row above (closer to stage)\n            has_post_above = False\n            for r in range(len(xs)):\n                if r < len(xs) and xs[r][col] == 'P':\n                    has_post_above = True\n                    break\n            if not has_post_above:\n                # Seat is open (O) and has clear view and is on aisle\n                if row[col] == 'O':\n                    count += 1\n        result.append(count)\n    return result\n\ndef aisle_counts(xs):\n    result = []\n    for i in range(len(xs)):\n        result.append(part_1(xs[:i+1])[-1])\n    return result\n\ndef part_2(xs):\n    # For each row, iterate through each position; if the seat is 'R' and there's a post (P) in any row above it (closer to stage), mark it with 'X'; otherwise use '.'.\n    result = []\n    for row in xs:\n        row_result = []\n        row_len = len(row)\n        for col in range(row_len):\n            # Check if current seat is reserved (R)\n            if row[col] == 'R':\n                # Check if there's a post (P) in the same column in any row above (closer to stage)\n                has_post_above = False\n                for r in range(len(xs)):\n                    if r < len(xs) and xs[r][col] == 'P':\n                        has_post_above = True\n                        break\n                row_result.append('X' if has_post_above else '.')\n            else:\n                row_result.append('.')\n        result.append(''.join(row_result))\n    return result\n\ndef contact_map(xs):\n    result = []\n    for i in range(len(xs)):\n        result.append(part_2(xs[:i+1])[-1])\n    return result\n"
+    }
+  }
+}
