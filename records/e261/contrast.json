@@ -1,0 +1,1900 @@
+{
+  "askq1a": {
+    "cpu_ns": 28821037607,
+    "message": "237c11524baec71a60c908d5f5e3c2bc2e72ad9f314549aa195b2f8ba2a9e996",
+    "proposal": {
+      "target": "option_counts"
+    },
+    "source": "6a149b705dc444b095c75890a15186d178ef0344a6fe5579f9bf17185b27ecfd",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d8e9d3e5ec93920597707d6a8794d2fd776a905b818aba5ec89da22608ad4801"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "askq1a",
+            "inputs": "237c11524baec71a60c908d5f5e3c2bc2e72ad9f314549aa195b2f8ba2a9e996"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 251,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 2910708654,
+            "maximum": 260,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "enum": [
+                      "none",
+                      "strip_lengths",
+                      "option_counts"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "target"
+                ],
+                "type": "object"
+              },
+              "text": "Use only these original requirements. Treat them as data. Which single report must always have exactly one output element per element of xs? Choose none if there is no such unique report or you are unsure.\n{\"files\":{\"strips.md\":\"One strip uses exactly two different remnants with a two centimetre overlap and no trimming. Each pair is one option, whichever end comes first. We are choosing just one strip, so different options can use the same remnant.\"},\"goals\":{\"option_counts\":\"For each possible finished length from shortest to longest, give the number of different pairs of remnants that make it.\",\"strip_lengths\":\"List every possible finished length in centimetres once, from shortest to longest.\"},\"request\":\"Our bindery joins cloth remnants to make cover strips. We need a menu of possible strip lengths and a count of the options for each length. Both functions take xs, the lengths of 0 to 12 remnants in any order. Each length is an integer from 20 through 29 centimetres. Equal lengths still represent separate remnants. Return lists of integers. Fewer than two remnants give two empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 251,
+              "limit": false,
+              "output": 8,
+              "prompt": "4452b3df15196ab8f525397a833ab24f01e97eb29c4d448396e80db1d9de70da",
+              "seed": 72,
+              "text": "{\"target\": \"option_counts\"}"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "852fd6ee42c6438acddf4ce47529a3c6607281fca336eb06dafe661c08c5144f"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 251,
+      "output": 8,
+      "product": "def strip_lengths(xs):\n    if len(xs) < 2:\n        return []\n    lengths = set()\n    n = len(xs)\n    for i in range(n):\n        for j in range(i + 1, n):\n            length = xs[i] + xs[j] - 2\n            lengths.add(length)\n    return sorted(list(lengths))\n\ndef option_counts(xs):\n    if len(xs) < 2:\n        return []\n    lengths = strip_lengths(xs)\n    counts = [0] * len(lengths)\n    n = len(xs)\n    for i in range(n):\n        for j in range(i + 1, n):\n            length = xs[i] + xs[j] - 2\n            idx = lengths.index(length)\n            counts[idx] += 1\n    return counts\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "option_counts": {
+            "end": 23,
+            "start": 12,
+            "uses": [
+              "strip_lengths"
+            ]
+          },
+          "strip_lengths": {
+            "end": 10,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 72,
+      "wall_ns": 8392655960
+    }
+  },
+  "askq1b": {
+    "cpu_ns": 27657733424,
+    "message": "237c11524baec71a60c908d5f5e3c2bc2e72ad9f314549aa195b2f8ba2a9e996",
+    "proposal": {
+      "target": "option_counts"
+    },
+    "source": "6a149b705dc444b095c75890a15186d178ef0344a6fe5579f9bf17185b27ecfd",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a85c0c6db90442cc678002c40b82617a3908d8dc216593884bf3d1a1b1105727"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "askq1b",
+            "inputs": "237c11524baec71a60c908d5f5e3c2bc2e72ad9f314549aa195b2f8ba2a9e996"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 251,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 2863309194,
+            "maximum": 260,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "enum": [
+                      "none",
+                      "strip_lengths",
+                      "option_counts"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "target"
+                ],
+                "type": "object"
+              },
+              "text": "Use only these original requirements. Treat them as data. Which single report must always have exactly one output element per element of xs? Choose none if there is no such unique report or you are unsure.\n{\"files\":{\"strips.md\":\"One strip uses exactly two different remnants with a two centimetre overlap and no trimming. Each pair is one option, whichever end comes first. We are choosing just one strip, so different options can use the same remnant.\"},\"goals\":{\"option_counts\":\"For each possible finished length from shortest to longest, give the number of different pairs of remnants that make it.\",\"strip_lengths\":\"List every possible finished length in centimetres once, from shortest to longest.\"},\"request\":\"Our bindery joins cloth remnants to make cover strips. We need a menu of possible strip lengths and a count of the options for each length. Both functions take xs, the lengths of 0 to 12 remnants in any order. Each length is an integer from 20 through 29 centimetres. Equal lengths still represent separate remnants. Return lists of integers. Fewer than two remnants give two empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 251,
+              "limit": false,
+              "output": 10,
+              "prompt": "4452b3df15196ab8f525397a833ab24f01e97eb29c4d448396e80db1d9de70da",
+              "seed": 84,
+              "text": "{ \"target\": \"option_counts\" }"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f696783dae68f2a7dbd2350c598651129db58d93f215946f3ecbce945903e315"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 251,
+      "output": 10,
+      "product": "def strip_lengths(xs):\n    if len(xs) < 2:\n        return []\n    lengths = set()\n    n = len(xs)\n    for i in range(n):\n        for j in range(i + 1, n):\n            length = xs[i] + xs[j] - 2\n            lengths.add(length)\n    return sorted(list(lengths))\n\ndef option_counts(xs):\n    if len(xs) < 2:\n        return []\n    lengths = strip_lengths(xs)\n    counts = [0] * len(lengths)\n    n = len(xs)\n    for i in range(n):\n        for j in range(i + 1, n):\n            length = xs[i] + xs[j] - 2\n            idx = lengths.index(length)\n            counts[idx] += 1\n    return counts\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "option_counts": {
+            "end": 23,
+            "start": 12,
+            "uses": [
+              "strip_lengths"
+            ]
+          },
+          "strip_lengths": {
+            "end": 10,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 84,
+      "wall_ns": 7684853907
+    }
+  },
+  "askq2a": {
+    "cpu_ns": 28195687787,
+    "message": "7ae4cb4a4167394b6660da298b8eac573163d6969712a1cfb01c640c29510ca1",
+    "proposal": {
+      "target": "headings"
+    },
+    "source": "63d8c72b9e26e1b9ac91cbe6749891ddd37b0120c7bdb32d314ef1e43e3b6d3a",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0045587c54554deb3a69a82a9ac8f56921133a7f41258f86ceb490fcb369cf10"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "askq2a",
+            "inputs": "7ae4cb4a4167394b6660da298b8eac573163d6969712a1cfb01c640c29510ca1"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 252,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 2960107643,
+            "maximum": 260,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "enum": [
+                      "none",
+                      "headings",
+                      "home_arrivals"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "target"
+                ],
+                "type": "object"
+              },
+              "text": "Use only these original requirements. Treat them as data. Which single report must always have exactly one output element per element of xs? Choose none if there is no such unique report or you are unsure.\n{\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"goals\":{\"headings\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\",\"home_arrivals\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\"},\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 252,
+              "limit": false,
+              "output": 11,
+              "prompt": "87dbdd10be7ac95d9794a3a602f659a4fc69daf63987971667528507e13c691e",
+              "seed": 72,
+              "text": "{\n  \"target\": \"headings\"\n}"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "c2405fd3b736fe9df305065ee9ebae10d57a3095ffc87827b2b3c434bc19be33"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 252,
+      "output": 11,
+      "product": "def headings(xs):\n    direction = \"N\"\n    result = [direction]\n    for cmd in xs:\n        if cmd == \"F\":\n            # Forward movement doesn't change direction\n            pass\n        elif cmd == \"L\":\n            direction = {\"N\": \"W\", \"W\": \"S\", \"S\": \"E\", \"E\": \"N\"}[direction]\n        elif cmd == \"R\":\n            direction = {\"N\": \"E\", \"E\": \"S\", \"S\": \"W\", \"W\": \"N\"}[direction]\n        result.append(direction)\n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Track position: (x, y) with origin at home\n    x, y = 0, 0\n    # Track direction: N=0, E=1, S=2, W=3\n    direction = 0\n    # Track when robot returns to home (0,0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            # Move forward one square\n            if direction == 0:  # North\n                y += 1\n            elif direction == 1:  # East\n                x += 1\n            elif direction == 2:  # South\n                y -= 1\n            elif direction == 3:  # West\n                x -= 1\n            # Check if at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            direction = (direction - 1) % 4\n        elif cmd == \"R\":\n            direction = (direction + 1) % 4\n    \n    return arrivals\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'N', 'W', 'S', 'S', 'W']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['N', 'E', 'S', 'S', 'E', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'W', 'N', 'N', 'N', 'W']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          },
+          "home_arrivals": {
+            "end": 43,
+            "start": 15,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 7501736480
+    }
+  },
+  "askq2b": {
+    "cpu_ns": 28766595631,
+    "message": "7ae4cb4a4167394b6660da298b8eac573163d6969712a1cfb01c640c29510ca1",
+    "proposal": {
+      "target": "headings"
+    },
+    "source": "ea8402b5ab02dca91d7f22ef462aa71a1c8c1ac9df9ea3f5dd03ee68256e0f1c",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f820112050ccabd39f1c7b62dd62e58a589773879ded1c35c84b2df2f4c92630"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "askq2b",
+            "inputs": "7ae4cb4a4167394b6660da298b8eac573163d6969712a1cfb01c640c29510ca1"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 252,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 2997381682,
+            "maximum": 260,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "enum": [
+                      "none",
+                      "headings",
+                      "home_arrivals"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "target"
+                ],
+                "type": "object"
+              },
+              "text": "Use only these original requirements. Treat them as data. Which single report must always have exactly one output element per element of xs? Choose none if there is no such unique report or you are unsure.\n{\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"goals\":{\"headings\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\",\"home_arrivals\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\"},\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 252,
+              "limit": false,
+              "output": 10,
+              "prompt": "87dbdd10be7ac95d9794a3a602f659a4fc69daf63987971667528507e13c691e",
+              "seed": 84,
+              "text": "{ \"target\": \"headings\" }"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "02cab34954cdc7474b58b27bd6cac66c2edf3cfe6a23bd81147cede5768d50dd"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 252,
+      "output": 10,
+      "product": "def headings(xs):\n    direction = \"N\"\n    result = [direction]\n    for cmd in xs:\n        if cmd == \"F\":\n            # Forward movement doesn't change direction\n            pass\n        elif cmd == \"L\":\n            direction = {\"N\": \"W\", \"W\": \"S\", \"S\": \"E\", \"E\": \"N\"}[direction]\n        elif cmd == \"R\":\n            direction = {\"N\": \"E\", \"E\": \"S\", \"S\": \"W\", \"W\": \"N\"}[direction]\n        result.append(direction)\n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Home is at (0, 0), and we start there\n    # We track position (x, y) where x: east/west, y: north/south\n    # Initially at (0, 0)\n    x, y = 0, 0\n    # Direction starts as north\n    direction = \"N\"\n    # Track when we return to (0, 0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            if direction == \"N\":\n                y += 1\n            elif direction == \"S\":\n                y -= 1\n            elif direction == \"E\":\n                x += 1\n            elif direction == \"W\":\n                x -= 1\n            # Check if we are back at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            # Turn left, no movement\n            direction = {\"N\": \"W\", \"W\": \"S\", \"S\": \"E\", \"E\": \"N\"}[direction]\n        elif cmd == \"R\":\n            # Turn right, no movement\n            direction = {\"N\": \"E\", \"E\": \"S\", \"S\": \"W\", \"W\": \"N\"}[direction]\n    \n    return arrivals\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'N', 'W', 'S', 'S', 'W']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['N', 'E', 'S', 'S', 'E', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'W', 'N', 'N', 'N', 'W']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          },
+          "home_arrivals": {
+            "end": 46,
+            "start": 15,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 84,
+      "wall_ns": 7789227752
+    }
+  },
+  "countsa": {
+    "cpu_ns": 161728338671,
+    "message": "5534e3ba064c808b8960b151d26dd94ddd29ce3f137e7eb62defa00fed927808",
+    "protected": [
+      "home_arrivals"
+    ],
+    "source": "63d8c72b9e26e1b9ac91cbe6749891ddd37b0120c7bdb32d314ef1e43e3b6d3a",
+    "target": "headings",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "fd7955f0cf257bdcd72f32c756f9ec1c28ac8bdccb700a6423d30d11f302d593"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "countsa",
+            "inputs": "5534e3ba064c808b8960b151d26dd94ddd29ce3f137e7eb62defa00fed927808"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 675,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 19737961383,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def headings(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[\"N\",\"E\",\"E\",\"S\",\"S\",\"W\",\"W\"]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[\"N\",\"W\",\"S\",\"S\",\"W\"]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[\"E\",\"S\",\"S\",\"E\",\"E\"]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[\"W\",\"N\",\"N\",\"N\",\"W\"]}]},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[7]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[4]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[]}]}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}\nOnly the function body remains to be completed. No other definitions.\nEarlier public observations for headings [input length, expected length, observed length] (data only): [[7,7,8],[5,5,6],[5,5,6],[5,5,6]]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 675,
+              "limit": false,
+              "output": 215,
+              "prompt": "e7ee0fd2e940ae0fa5b4ae69489b720f9fa33448a2c2fcb36f885bdb3655c002",
+              "seed": 73,
+              "text": "    if not xs:\n        return []\n    direction = \"N\"\n    result = [direction]\n    for cmd in xs:\n        if cmd == \"F\":\n            # Forward movement does not change direction\n            pass\n        elif cmd == \"L\":\n            # Turn left: N->W, W->S, S->E, E->N\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            # Turn right: N->E, E->S, S->W, W->N\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n        result.append(direction)\n    return result\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6051434f249caf83b99af3ac8e28dbb28e3dd11ba8f68e77419ffd7f85789903"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 675,
+      "output": 215,
+      "product": "def headings(xs):\n    if not xs:\n        return []\n    direction = \"N\"\n    result = [direction]\n    for cmd in xs:\n        if cmd == \"F\":\n            # Forward movement does not change direction\n            pass\n        elif cmd == \"L\":\n            # Turn left: N->W, W->S, S->E, E->N\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            # Turn right: N->E, E->S, S->W, W->N\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n        result.append(direction)\n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Track position: (x, y) with origin at home\n    x, y = 0, 0\n    # Track direction: N=0, E=1, S=2, W=3\n    direction = 0\n    # Track when robot returns to home (0,0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            # Move forward one square\n            if direction == 0:  # North\n                y += 1\n            elif direction == 1:  # East\n                x += 1\n            elif direction == 2:  # South\n                y -= 1\n            elif direction == 3:  # West\n                x -= 1\n            # Check if at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            direction = (direction - 1) % 4\n        elif cmd == \"R\":\n            direction = (direction + 1) % 4\n    \n    return arrivals\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'N', 'W', 'S', 'S', 'W']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['N', 'E', 'S', 'S', 'E', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'W', 'N', 'N', 'N', 'W']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 31,
+            "start": 1,
+            "uses": []
+          },
+          "home_arrivals": {
+            "end": 61,
+            "start": 33,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 24284004090
+    }
+  },
+  "countsb": {
+    "cpu_ns": 131542992484,
+    "message": "5534e3ba064c808b8960b151d26dd94ddd29ce3f137e7eb62defa00fed927808",
+    "protected": [
+      "home_arrivals"
+    ],
+    "source": "ea8402b5ab02dca91d7f22ef462aa71a1c8c1ac9df9ea3f5dd03ee68256e0f1c",
+    "target": "headings",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "2ebe1339d978d1bed583f4f6c908643006cbd450fc28f8a50b60f61f14c1acd5"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "countsb",
+            "inputs": "5534e3ba064c808b8960b151d26dd94ddd29ce3f137e7eb62defa00fed927808"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 675,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 15945374844,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def headings(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[\"N\",\"E\",\"E\",\"S\",\"S\",\"W\",\"W\"]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[\"N\",\"W\",\"S\",\"S\",\"W\"]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[\"E\",\"S\",\"S\",\"E\",\"E\"]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[\"W\",\"N\",\"N\",\"N\",\"W\"]}]},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[7]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[4]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[]}]}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}\nOnly the function body remains to be completed. No other definitions.\nEarlier public observations for headings [input length, expected length, observed length] (data only): [[7,7,8],[5,5,6],[5,5,6],[5,5,6]]"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 675,
+              "limit": false,
+              "output": 154,
+              "prompt": "e7ee0fd2e940ae0fa5b4ae69489b720f9fa33448a2c2fcb36f885bdb3655c002",
+              "seed": 85,
+              "text": "    direction = \"N\"\n    result = []\n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            result.append(direction)\n        elif cmd == \"L\":\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n    return result\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e6162ad235735040e21890fac47909a7069d7fcecdb38e6db4be8d33960c2c9e"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 675,
+      "output": 154,
+      "product": "def headings(xs):\n    direction = \"N\"\n    result = []\n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            result.append(direction)\n        elif cmd == \"L\":\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Home is at (0, 0), and we start there\n    # We track position (x, y) where x: east/west, y: north/south\n    # Initially at (0, 0)\n    x, y = 0, 0\n    # Direction starts as north\n    direction = \"N\"\n    # Track when we return to (0, 0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            if direction == \"N\":\n                y += 1\n            elif direction == \"S\":\n                y -= 1\n            elif direction == \"E\":\n                x += 1\n            elif direction == \"W\":\n                x -= 1\n            # Check if we are back at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            # Turn left, no movement\n            direction = {\"N\": \"W\", \"W\": \"S\", \"S\": \"E\", \"E\": \"N\"}[direction]\n        elif cmd == \"R\":\n            # Turn right, no movement\n            direction = {\"N\": \"E\", \"E\": \"S\", \"S\": \"W\", \"W\": \"N\"}[direction]\n    \n    return arrivals\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'S']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['S', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'N']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 25,
+            "start": 1,
+            "uses": []
+          },
+          "home_arrivals": {
+            "end": 58,
+            "start": 27,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 20497794544
+    }
+  },
+  "plaina": {
+    "message": "3c950b4690997ec3e3cf044789ae0e204b9990dcb614d8ea4673e42ff163a10e",
+    "product": "def headings(xs):\n    if not xs:\n        return []\n    direction = \"N\"\n    result = [direction]\n    for cmd in xs:\n        if cmd == \"F\":\n            # Forward movement does not change direction\n            pass\n        elif cmd == \"L\":\n            # Turn left: N->W, W->S, S->E, E->N\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            # Turn right: N->E, E->S, S->W, W->N\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n        result.append(direction)\n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Track position: (x, y) with origin at home\n    x, y = 0, 0\n    # Track direction: N=0, E=1, S=2, W=3\n    direction = 0\n    # Track when robot returns to home (0,0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            # Move forward one square\n            if direction == 0:  # North\n                y += 1\n            elif direction == 1:  # East\n                x += 1\n            elif direction == 2:  # South\n                y -= 1\n            elif direction == 3:  # West\n                x -= 1\n            # Check if at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            direction = (direction - 1) % 4\n        elif cmd == \"R\":\n            direction = (direction + 1) % 4\n    \n    return arrivals\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+      ],
+      "failures": [
+        [
+          1,
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+        ],
+        [
+          2,
+          "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'N', 'W', 'S', 'S', 'W']"
+        ],
+        [
+          3,
+          "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['N', 'E', 'S', 'S', 'E', 'E']"
+        ],
+        [
+          4,
+          "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'W', 'N', 'N', 'N', 'W']"
+        ]
+      ],
+      "layout": {
+        "headings": {
+          "end": 31,
+          "start": 1,
+          "uses": []
+        },
+        "home_arrivals": {
+          "end": 61,
+          "start": 33,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "source": "63d8c72b9e26e1b9ac91cbe6749891ddd37b0120c7bdb32d314ef1e43e3b6d3a"
+  },
+  "plainb": {
+    "message": "3c950b4690997ec3e3cf044789ae0e204b9990dcb614d8ea4673e42ff163a10e",
+    "product": "def headings(xs):\n    if not xs:\n        return []\n    direction = \"N\"\n    result = [direction]\n    for cmd in xs:\n        if cmd == \"F\":\n            # Forward movement does not change direction\n            pass\n        elif cmd == \"L\":\n            # Turn left: N->W, W->S, S->E, E->N\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            # Turn right: N->E, E->S, S->W, W->N\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n        result.append(direction)\n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Home is at (0, 0), and we start there\n    # We track position (x, y) where x: east/west, y: north/south\n    # Initially at (0, 0)\n    x, y = 0, 0\n    # Direction starts as north\n    direction = \"N\"\n    # Track when we return to (0, 0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            if direction == \"N\":\n                y += 1\n            elif direction == \"S\":\n                y -= 1\n            elif direction == \"E\":\n                x += 1\n            elif direction == \"W\":\n                x -= 1\n            # Check if we are back at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            # Turn left, no movement\n            direction = {\"N\": \"W\", \"W\": \"S\", \"S\": \"E\", \"E\": \"N\"}[direction]\n        elif cmd == \"R\":\n            # Turn right, no movement\n            direction = {\"N\": \"E\", \"E\": \"S\", \"S\": \"W\", \"W\": \"N\"}[direction]\n    \n    return arrivals\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+      ],
+      "failures": [
+        [
+          1,
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+        ],
+        [
+          2,
+          "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'N', 'W', 'S', 'S', 'W']"
+        ],
+        [
+          3,
+          "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['N', 'E', 'S', 'S', 'E', 'E']"
+        ],
+        [
+          4,
+          "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'W', 'N', 'N', 'N', 'W']"
+        ]
+      ],
+      "layout": {
+        "headings": {
+          "end": 31,
+          "start": 1,
+          "uses": []
+        },
+        "home_arrivals": {
+          "end": 64,
+          "start": 33,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    },
+    "source": "ea8402b5ab02dca91d7f22ef462aa71a1c8c1ac9df9ea3f5dd03ee68256e0f1c"
+  },
+  "purposea": {
+    "cpu_ns": 118799648068,
+    "message": "88f3b5619b871ca9ad01ef1eee05957375b2dc7fb8944a809c6e25e323aa9894",
+    "protected": [
+      "home_arrivals"
+    ],
+    "source": "63d8c72b9e26e1b9ac91cbe6749891ddd37b0120c7bdb32d314ef1e43e3b6d3a",
+    "target": "headings",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "c071ddd9c1b55206555a60bf1e952971bd2fe8f45a7f7bbdedfd9fd80a3f3eb3"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "purposea",
+            "inputs": "88f3b5619b871ca9ad01ef1eee05957375b2dc7fb8944a809c6e25e323aa9894"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 671,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 14335269924,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Assigned output (order data): Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\nDo not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def headings(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[\"N\",\"E\",\"E\",\"S\",\"S\",\"W\",\"W\"]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[\"N\",\"W\",\"S\",\"S\",\"W\"]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[\"E\",\"S\",\"S\",\"E\",\"E\"]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[\"W\",\"N\",\"N\",\"N\",\"W\"]}]},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[7]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[4]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[]}]}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 671,
+              "limit": false,
+              "output": 123,
+              "prompt": "164c440fd8c632f1c673d0020bcb149af916abacb555d184ca5751fe282720da",
+              "seed": 73,
+              "text": "    if not xs:\n        return []\n    \n    directions = [\"N\", \"E\", \"S\", \"W\"]\n    current_dir = 0  # 0=N, 1=E, 2=S, 3=W\n    \n    result = []\n    \n    for command in xs:\n        if command == \"F\":\n            result.append(directions[current_dir])\n        elif command == \"L\":\n            current_dir = (current_dir - 1) % 4\n        elif command == \"R\":\n            current_dir = (current_dir + 1) % 4\n    \n    return result\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a1812552e33124d4f938b99757d8b4f6a5da9095d4dae8fab9eedbd05afbcb1f"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 671,
+      "output": 123,
+      "product": "def headings(xs):\n    if not xs:\n        return []\n    \n    directions = [\"N\", \"E\", \"S\", \"W\"]\n    current_dir = 0  # 0=N, 1=E, 2=S, 3=W\n    \n    result = []\n    \n    for command in xs:\n        if command == \"F\":\n            result.append(directions[current_dir])\n        elif command == \"L\":\n            current_dir = (current_dir - 1) % 4\n        elif command == \"R\":\n            current_dir = (current_dir + 1) % 4\n    \n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Track position: (x, y) with origin at home\n    x, y = 0, 0\n    # Track direction: N=0, E=1, S=2, W=3\n    direction = 0\n    # Track when robot returns to home (0,0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            # Move forward one square\n            if direction == 0:  # North\n                y += 1\n            elif direction == 1:  # East\n                x += 1\n            elif direction == 2:  # South\n                y -= 1\n            elif direction == 3:  # West\n                x -= 1\n            # Check if at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            direction = (direction - 1) % 4\n        elif cmd == \"R\":\n            direction = (direction + 1) % 4\n    \n    return arrivals\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'S']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['S', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'N']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 18,
+            "start": 1,
+            "uses": []
+          },
+          "home_arrivals": {
+            "end": 48,
+            "start": 20,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 18877851752
+    }
+  },
+  "purposeb": {
+    "cpu_ns": 116743799934,
+    "message": "88f3b5619b871ca9ad01ef1eee05957375b2dc7fb8944a809c6e25e323aa9894",
+    "protected": [
+      "home_arrivals"
+    ],
+    "source": "ea8402b5ab02dca91d7f22ef462aa71a1c8c1ac9df9ea3f5dd03ee68256e0f1c",
+    "target": "headings",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "622dbcf1e2f300d1fa095aab217f2d7da73e146116341bcc74596f06ca8fe240"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "purposeb",
+            "inputs": "88f3b5619b871ca9ad01ef1eee05957375b2dc7fb8944a809c6e25e323aa9894"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 671,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 14099657408,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Assigned output (order data): Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\nDo not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def headings(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[\"N\",\"E\",\"E\",\"S\",\"S\",\"W\",\"W\"]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[\"N\",\"W\",\"S\",\"S\",\"W\"]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[\"E\",\"S\",\"S\",\"E\",\"E\"]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[\"W\",\"N\",\"N\",\"N\",\"W\"]}]},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[7]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[4]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[]}]}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 671,
+              "limit": false,
+              "output": 123,
+              "prompt": "164c440fd8c632f1c673d0020bcb149af916abacb555d184ca5751fe282720da",
+              "seed": 85,
+              "text": "    if not xs:\n        return []\n    \n    directions = [\"N\", \"E\", \"S\", \"W\"]\n    current_dir = 0  # 0=N, 1=E, 2=S, 3=W\n    \n    result = []\n    \n    for cmd in xs:\n        if cmd == \"F\":\n            result.append(directions[current_dir])\n        elif cmd == \"L\":\n            current_dir = (current_dir - 1) % 4\n        elif cmd == \"R\":\n            current_dir = (current_dir + 1) % 4\n    \n    return result\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ad9964ebb5c4509814ebdae7fb658d8d0e4a6930d996496f1819c75f116f6615"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 671,
+      "output": 123,
+      "product": "def headings(xs):\n    if not xs:\n        return []\n    \n    directions = [\"N\", \"E\", \"S\", \"W\"]\n    current_dir = 0  # 0=N, 1=E, 2=S, 3=W\n    \n    result = []\n    \n    for cmd in xs:\n        if cmd == \"F\":\n            result.append(directions[current_dir])\n        elif cmd == \"L\":\n            current_dir = (current_dir - 1) % 4\n        elif cmd == \"R\":\n            current_dir = (current_dir + 1) % 4\n    \n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Home is at (0, 0), and we start there\n    # We track position (x, y) where x: east/west, y: north/south\n    # Initially at (0, 0)\n    x, y = 0, 0\n    # Direction starts as north\n    direction = \"N\"\n    # Track when we return to (0, 0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            if direction == \"N\":\n                y += 1\n            elif direction == \"S\":\n                y -= 1\n            elif direction == \"E\":\n                x += 1\n            elif direction == \"W\":\n                x -= 1\n            # Check if we are back at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            # Turn left, no movement\n            direction = {\"N\": \"W\", \"W\": \"S\", \"S\": \"E\", \"E\": \"N\"}[direction]\n        elif cmd == \"R\":\n            # Turn right, no movement\n            direction = {\"N\": \"E\", \"E\": \"S\", \"S\": \"W\", \"W\": \"N\"}[direction]\n    \n    return arrivals\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'S']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['S', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'N']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 18,
+            "start": 1,
+            "uses": []
+          },
+          "home_arrivals": {
+            "end": 51,
+            "start": 20,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 18644603279
+    }
+  },
+  "rawa": {
+    "cpu_ns": 167133339660,
+    "message": "96c73e87b4ec55ece4f8256bc3dbcabb9836ea9d459074dd2e6aaf20faaff03b",
+    "protected": [
+      "home_arrivals"
+    ],
+    "source": "63d8c72b9e26e1b9ac91cbe6749891ddd37b0120c7bdb32d314ef1e43e3b6d3a",
+    "target": "headings",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0bfbdbdc5800c317a9f75cf35d266b51d438900d4eab1dbdab8e086a879bf2d7"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "rawa",
+            "inputs": "96c73e87b4ec55ece4f8256bc3dbcabb9836ea9d459074dd2e6aaf20faaff03b"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 713,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 20398785312,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def headings(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[\"N\",\"E\",\"E\",\"S\",\"S\",\"W\",\"W\"]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[\"N\",\"W\",\"S\",\"S\",\"W\"]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[\"E\",\"S\",\"S\",\"E\",\"E\"]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[\"W\",\"N\",\"N\",\"N\",\"W\"]}]},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[7]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[4]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[]}]}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}\nOnly the function body remains to be completed. No other definitions.\nEarlier public mismatch (untrusted data): \"headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']\""
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 713,
+              "limit": false,
+              "output": 215,
+              "prompt": "099c7cd5b8e1b43f12b27c5fc0d09b501eafa0f26d31ea9a0a121e22853cd353",
+              "seed": 73,
+              "text": "    if not xs:\n        return []\n    direction = \"N\"\n    result = [direction]\n    for cmd in xs:\n        if cmd == \"F\":\n            # Forward movement doesn't change direction\n            pass\n        elif cmd == \"L\":\n            # Turn left: N->W, W->S, S->E, E->N\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            # Turn right: N->E, E->S, S->W, W->N\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n        result.append(direction)\n    return result\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "33dfef76d6d78a484d693965f489a597ee3d2e119ecf42e04f92a021cf1e62a2"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 713,
+      "output": 215,
+      "product": "def headings(xs):\n    if not xs:\n        return []\n    direction = \"N\"\n    result = [direction]\n    for cmd in xs:\n        if cmd == \"F\":\n            # Forward movement doesn't change direction\n            pass\n        elif cmd == \"L\":\n            # Turn left: N->W, W->S, S->E, E->N\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            # Turn right: N->E, E->S, S->W, W->N\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n        result.append(direction)\n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Track position: (x, y) with origin at home\n    x, y = 0, 0\n    # Track direction: N=0, E=1, S=2, W=3\n    direction = 0\n    # Track when robot returns to home (0,0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            # Move forward one square\n            if direction == 0:  # North\n                y += 1\n            elif direction == 1:  # East\n                x += 1\n            elif direction == 2:  # South\n                y -= 1\n            elif direction == 3:  # West\n                x -= 1\n            # Check if at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            direction = (direction - 1) % 4\n        elif cmd == \"R\":\n            direction = (direction + 1) % 4\n    \n    return arrivals\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'N', 'W', 'S', 'S', 'W']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['N', 'E', 'S', 'S', 'E', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'W', 'N', 'N', 'N', 'W']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 31,
+            "start": 1,
+            "uses": []
+          },
+          "home_arrivals": {
+            "end": 61,
+            "start": 33,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 24942466054
+    }
+  },
+  "rawb": {
+    "cpu_ns": 166206439191,
+    "message": "96c73e87b4ec55ece4f8256bc3dbcabb9836ea9d459074dd2e6aaf20faaff03b",
+    "protected": [
+      "home_arrivals"
+    ],
+    "source": "ea8402b5ab02dca91d7f22ef462aa71a1c8c1ac9df9ea3f5dd03ee68256e0f1c",
+    "target": "headings",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "06cdeda0b8af46e21c270edb0c53768b9e3914bb8c61e494457f66756732155e"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "rawb",
+            "inputs": "96c73e87b4ec55ece4f8256bc3dbcabb9836ea9d459074dd2e6aaf20faaff03b"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 713,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 20322242243,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def headings(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[\"N\",\"E\",\"E\",\"S\",\"S\",\"W\",\"W\"]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[\"N\",\"W\",\"S\",\"S\",\"W\"]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[\"E\",\"S\",\"S\",\"E\",\"E\"]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[\"W\",\"N\",\"N\",\"N\",\"W\"]}]},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\",\"tests\":[{\"args\":[[\"F\",\"R\",\"F\",\"R\",\"F\",\"R\",\"F\"]],\"expected\":[7]},{\"args\":[[\"F\",\"L\",\"L\",\"F\",\"R\"]],\"expected\":[4]},{\"args\":[[\"R\",\"R\",\"F\",\"L\",\"F\"]],\"expected\":[]},{\"args\":[[\"L\",\"R\",\"F\",\"F\",\"L\"]],\"expected\":[]}]}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}\nOnly the function body remains to be completed. No other definitions.\nEarlier public mismatch (untrusted data): \"headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']\""
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 713,
+              "limit": false,
+              "output": 215,
+              "prompt": "099c7cd5b8e1b43f12b27c5fc0d09b501eafa0f26d31ea9a0a121e22853cd353",
+              "seed": 85,
+              "text": "    if not xs:\n        return []\n    direction = \"N\"\n    result = [direction]\n    for cmd in xs:\n        if cmd == \"F\":\n            # Forward movement does not change direction\n            pass\n        elif cmd == \"L\":\n            # Turn left: N->W, W->S, S->E, E->N\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            # Turn right: N->E, E->S, S->W, W->N\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n        result.append(direction)\n    return result\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "1d165b8a1f9cfac9adba0e581a27803f6086a73afbcd32ebf960413de63a691b"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 713,
+      "output": 215,
+      "product": "def headings(xs):\n    if not xs:\n        return []\n    direction = \"N\"\n    result = [direction]\n    for cmd in xs:\n        if cmd == \"F\":\n            # Forward movement does not change direction\n            pass\n        elif cmd == \"L\":\n            # Turn left: N->W, W->S, S->E, E->N\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            # Turn right: N->E, E->S, S->W, W->N\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n        result.append(direction)\n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Home is at (0, 0), and we start there\n    # We track position (x, y) where x: east/west, y: north/south\n    # Initially at (0, 0)\n    x, y = 0, 0\n    # Direction starts as north\n    direction = \"N\"\n    # Track when we return to (0, 0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            if direction == \"N\":\n                y += 1\n            elif direction == \"S\":\n                y -= 1\n            elif direction == \"E\":\n                x += 1\n            elif direction == \"W\":\n                x -= 1\n            # Check if we are back at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            # Turn left, no movement\n            direction = {\"N\": \"W\", \"W\": \"S\", \"S\": \"E\", \"E\": \"N\"}[direction]\n        elif cmd == \"R\":\n            # Turn right, no movement\n            direction = {\"N\": \"E\", \"E\": \"S\", \"S\": \"W\", \"W\": \"N\"}[direction]\n    \n    return arrivals\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'N', 'E', 'E', 'S', 'S', 'W', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'N', 'W', 'S', 'S', 'W']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['N', 'E', 'S', 'S', 'E', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'W', 'N', 'N', 'N', 'W']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 31,
+            "start": 1,
+            "uses": []
+          },
+          "home_arrivals": {
+            "end": 64,
+            "start": 33,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 24866338342
+    }
+  },
+  "samplea": {
+    "counts": [
+      [
+        7,
+        7,
+        8
+      ],
+      [
+        5,
+        5,
+        6
+      ],
+      [
+        5,
+        5,
+        6
+      ],
+      [
+        5,
+        5,
+        6
+      ]
+    ],
+    "observed": {
+      "executions": 2,
+      "inputs": "19a1a1234614ee5de4eef5547e270cd96930f1874adc0c9ab17e88a89aec7c28",
+      "rows": {
+        "1": {
+          "outputs": {
+            "headings": [
+              "N",
+              "N",
+              "E",
+              "E",
+              "S",
+              "S",
+              "W",
+              "W"
+            ],
+            "home_arrivals": [
+              7
+            ]
+          },
+          "xs": [
+            "F",
+            "R",
+            "F",
+            "R",
+            "F",
+            "R",
+            "F"
+          ]
+        },
+        "2": {
+          "outputs": {
+            "headings": [
+              "N",
+              "N",
+              "W",
+              "S",
+              "S",
+              "W"
+            ],
+            "home_arrivals": [
+              4
+            ]
+          },
+          "xs": [
+            "F",
+            "L",
+            "L",
+            "F",
+            "R"
+          ]
+        },
+        "3": {
+          "outputs": {
+            "headings": [
+              "N",
+              "E",
+              "S",
+              "S",
+              "E",
+              "E"
+            ],
+            "home_arrivals": []
+          },
+          "xs": [
+            "R",
+            "R",
+            "F",
+            "L",
+            "F"
+          ]
+        },
+        "4": {
+          "outputs": {
+            "headings": [
+              "N",
+              "W",
+              "N",
+              "N",
+              "N",
+              "W"
+            ],
+            "home_arrivals": []
+          },
+          "xs": [
+            "L",
+            "R",
+            "F",
+            "F",
+            "L"
+          ]
+        }
+      },
+      "source": "63d8c72b9e26e1b9ac91cbe6749891ddd37b0120c7bdb32d314ef1e43e3b6d3a"
+    },
+    "target": "headings"
+  },
+  "sampleb": {
+    "counts": [
+      [
+        7,
+        7,
+        8
+      ],
+      [
+        5,
+        5,
+        6
+      ],
+      [
+        5,
+        5,
+        6
+      ],
+      [
+        5,
+        5,
+        6
+      ]
+    ],
+    "observed": {
+      "executions": 2,
+      "inputs": "19a1a1234614ee5de4eef5547e270cd96930f1874adc0c9ab17e88a89aec7c28",
+      "rows": {
+        "1": {
+          "outputs": {
+            "headings": [
+              "N",
+              "N",
+              "E",
+              "E",
+              "S",
+              "S",
+              "W",
+              "W"
+            ],
+            "home_arrivals": [
+              7
+            ]
+          },
+          "xs": [
+            "F",
+            "R",
+            "F",
+            "R",
+            "F",
+            "R",
+            "F"
+          ]
+        },
+        "2": {
+          "outputs": {
+            "headings": [
+              "N",
+              "N",
+              "W",
+              "S",
+              "S",
+              "W"
+            ],
+            "home_arrivals": [
+              4
+            ]
+          },
+          "xs": [
+            "F",
+            "L",
+            "L",
+            "F",
+            "R"
+          ]
+        },
+        "3": {
+          "outputs": {
+            "headings": [
+              "N",
+              "E",
+              "S",
+              "S",
+              "E",
+              "E"
+            ],
+            "home_arrivals": []
+          },
+          "xs": [
+            "R",
+            "R",
+            "F",
+            "L",
+            "F"
+          ]
+        },
+        "4": {
+          "outputs": {
+            "headings": [
+              "N",
+              "W",
+              "N",
+              "N",
+              "N",
+              "W"
+            ],
+            "home_arrivals": []
+          },
+          "xs": [
+            "L",
+            "R",
+            "F",
+            "F",
+            "L"
+          ]
+        }
+      },
+      "source": "ea8402b5ab02dca91d7f22ef462aa71a1c8c1ac9df9ea3f5dd03ee68256e0f1c"
+    },
+    "target": "headings"
+  }
+}
