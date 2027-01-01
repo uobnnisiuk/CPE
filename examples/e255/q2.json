@@ -1,0 +1,136 @@
+{
+  "api": [
+    {
+      "name": "word_chain",
+      "purpose": "List the accepted words as strings in play order, keeping their original spelling and case. Return an empty list for no attempts.",
+      "tests": [
+        {
+          "args": [
+            [
+              "Plant",
+              "Tree",
+              "Elm",
+              "MAP"
+            ]
+          ],
+          "expected": [
+            "Plant",
+            "Tree",
+            "Elm",
+            "MAP"
+          ]
+        },
+        {
+          "args": [
+            [
+              "Hat",
+              "apple",
+              "Tee",
+              "Toy",
+              "Ear"
+            ]
+          ],
+          "expected": [
+            "Hat",
+            "Tee",
+            "Ear"
+          ]
+        },
+        {
+          "args": [
+            [
+              "Loop",
+              "Pool",
+              "LOOP",
+              "Lake",
+              "egg"
+            ]
+          ],
+          "expected": [
+            "Loop",
+            "Pool",
+            "Lake",
+            "egg"
+          ]
+        },
+        {
+          "args": [
+            [
+              "a",
+              "A",
+              "Axe",
+              "E",
+              "eye"
+            ]
+          ],
+          "expected": [
+            "a",
+            "Axe",
+            "E",
+            "eye"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "team_score",
+      "purpose": "Give the total score as one integer. Return zero for no attempts.",
+      "tests": [
+        {
+          "args": [
+            [
+              "Plant",
+              "Tree",
+              "Elm",
+              "MAP"
+            ]
+          ],
+          "expected": 12
+        },
+        {
+          "args": [
+            [
+              "Hat",
+              "apple",
+              "Tee",
+              "Toy",
+              "Ear"
+            ]
+          ],
+          "expected": 7
+        },
+        {
+          "args": [
+            [
+              "Loop",
+              "Pool",
+              "LOOP",
+              "Lake",
+              "egg"
+            ]
+          ],
+          "expected": 12
+        },
+        {
+          "args": [
+            [
+              "a",
+              "A",
+              "Axe",
+              "E",
+              "eye"
+            ]
+          ],
+          "expected": 5
+        }
+      ]
+    }
+  ],
+  "files": {
+    "rules.md": "Accept the first word. Each later word is accepted if it starts with the last letter of the most recently accepted word and has never been accepted before. Ignore letter case for both checks. A rejected attempt leaves the chain unchanged.",
+    "scoring.md": "The team earns one point per letter in the first accepted word. For each later accepted word the team earns one point per letter except for its first letter, which overlaps with the chain. Rejected attempts earn nothing."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our language club needs a record of the words in a chain and the team's score. Both functions take xs, a list of 0 to 12 attempts in play order. Each attempt is a word of 1 to 12 ASCII letters in any mix of upper and lower case. All the words are in our dictionary."
+}

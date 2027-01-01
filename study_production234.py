@@ -19,7 +19,7 @@ from study_outcome import receipts
 
 ORDERS = ("q1","q2")
 STYLES = ("baseunit","basealone","baselegacy","basereclaim")
-EXTRA = ("reclaim","reuse")
+EXTRA = ("reclaim","reuse","handover")
 
 
 def profile(order, book, calls, row, scores, limits):

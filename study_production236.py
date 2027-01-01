@@ -21,7 +21,7 @@ from study_production234 import ORDERS, contrast, profile, summary
 from study_workshop import ordered
 
 STYLES = ("baseunit","basealone","basereclaim","basecontextual")
-ROUTES = ("reclaim","reuse","transplant")
+ROUTES = ("reclaim","reuse","transplant","handover")
 
 
 def observations(draft):
