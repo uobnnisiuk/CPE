@@ -214,3 +214,120 @@ def omit(cell, order, live, subject, left, put, integrate):
         trial = integrate(text,"omission",parent=ref)
         if trial["selected"]==trial["number"]:
             break
+
+
+def focus(order,draft):
+    """One observed, failing report whose replacement cannot affect a public sibling."""
+    from . import branching, pool, salvage
+    api = {a["name"] for a in order["api"]}
+    if len(api)<2 or not salvage.observed(draft) or draft["screen"]["verdict"]!="Fail":
+        return
+    missing = api-pool.complete(draft)
+    if len(missing)!=1 or not missing<=draft["units"].keys():
+        return
+    name, = missing
+    if (set(branching.consequences(draft["trace"]["calls"],[name])) & api)==missing:
+        return name
+
+
+def discrepancy(order,draft,name):
+    """Recover only short, round-trippable measurements from a complete public run."""
+    import ast
+    from ..generative.worker import short,exact
+    tests = next(a["tests"] for a in order["api"] if a["name"]==name)
+    evidence = []
+    for r in draft["trace"]["conditions"]:
+        if r["name"]!=name or r["result"]=="passed":
+            continue
+        test = tests[r["case"]-1]
+        y = test["expected"]
+        prefix = f'{name} args={short(test["args"])} expected={short(y)} actual='
+        raw = r["result"]
+        if not isinstance(y,list) or not raw.startswith(prefix) or len(raw)-len(prefix)>=140:
+            return
+        try:
+            xs = ast.literal_eval(raw[len(prefix):])
+        except (ValueError,SyntaxError,RecursionError,OverflowError,TypeError):
+            return
+        if (type(xs) is not list or any(type(v) not in (int,str,bool) for v in xs)
+                or prefix+short(xs)!=raw or exact(y,xs) or len(xs)<len(y)):
+            return
+        if len(xs)>len(y):
+            stream = iter(xs)
+            if not all(any(exact(v,x) for x in stream) for v in y):
+                return
+        evidence.append(len(xs)-len(y))
+    if len(evidence)>=2:
+        if all(evidence):
+            return "surplus"
+        if not any(evidence):
+            return "values"
+
+
+def reductions(order,draft,name):
+    """Bounded counterfactuals at writes feeding the public result. No execution here."""
+    import ast
+    if focus(order,draft)!=name or not name:
+        return
+    kind = discrepancy(order,draft,name)
+    body = draft["units"][name]
+    if not kind or len(body.encode())>4096:
+        return
+    try:
+        fn, = ast.parse(body).body
+        if not isinstance(fn,ast.FunctionDef) or not isinstance(fn.body[-1],ast.Return):
+            return
+        output = fn.body[-1].value
+        buffer = output.id if isinstance(output,ast.Name) else None
+        nodes = list(ast.walk(fn))
+        if len(nodes)>300:
+            return
+        roots = [output] if isinstance(output,ast.ListComp) else []
+        proposals = []
+        for node in nodes:
+            if isinstance(node,ast.Assign) and len(node.targets)==1 and isinstance(node.targets[0],ast.Name):
+                if node.targets[0].id==buffer:
+                    if isinstance(node.value,ast.List) and node.value.elts and kind=="surplus":
+                        proposals.append((node.value,"[]"))
+                    if isinstance(node.value,ast.ListComp):
+                        roots.append(node.value)
+            if not (isinstance(node,ast.Expr) and isinstance(node.value,ast.Call)):
+                continue
+            f = node.value.func
+            if not (isinstance(f,ast.Attribute) and isinstance(f.value,ast.Name)
+                    and f.value.id==buffer and f.attr in ("append","extend")):
+                continue
+            if kind=="surplus":
+                proposals.append((node,"pass"))
+            elif f.attr=="append" and len(node.value.args)==1:
+                roots.append(node.value.args[0])
+        if kind=="values":
+            for term in roots:
+                expr = term.elt if isinstance(term,ast.ListComp) else term
+                # Test existing nonconstant operands, simplest first. Keep all data names.
+                def reads(e):
+                    return {v.id for v in ast.walk(e) if isinstance(v,ast.Name)}-{
+                        v.func.id for v in ast.walk(e) if isinstance(v,ast.Call) and isinstance(v.func,ast.Name)}
+                original = reads(expr)
+                if not original:
+                    continue
+                parts = {ast.unparse(e) for e in ast.walk(expr) if e is not expr and
+                         isinstance(e,(ast.BinOp,ast.Subscript,ast.UnaryOp,ast.Call)) and reads(e)==original}
+                for part in sorted(parts,key=lambda s:(len(s),s)):
+                    proposals.append((expr,part))
+        lines = body.encode().split(b"\n")
+        seen = set()
+        for site,change in proposals:
+            if site.lineno!=site.end_lineno:
+                continue
+            i = site.lineno-1
+            line = lines[i][:site.col_offset]+change.encode()+lines[i][site.end_col_offset:]
+            raw = b"\n".join(lines[:i]+[line]+lines[i+1:]).decode()
+            if raw==body or raw in seen or "<|" in raw:
+                continue
+            seen.add(raw)
+            yield dict(kind=kind,line=i+1,column=site.col_offset,change=change),raw
+            if len(seen)>=3:
+                return
+    except (ValueError,SyntaxError,RecursionError,OverflowError,TypeError):
+        return
