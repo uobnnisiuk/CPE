@@ -38,8 +38,14 @@ def decisions(book):
                                ("target", "kind", "outcome", "checked")}))
         elif kind == "composition":
             options = value["candidates"]
+            if "source" in value:
+                origin = graph.get(value["source"])["kind"]
+            else:
+                review, = [graph.get(r) for r in node["parents"] if graph.get(r)["kind"]=="duty-review"]
+                require(review["value"]["provider"]==value["provider"],"missing supplier")
+                origin = review["kind"]
             changes.append(dict(after_trial=completed, kind=kind, provider=value["provider"],
-                                target=value["target"], origin=graph.get(value["source"])["kind"],
+                                target=value["target"], origin=origin,
                                 candidates=len(options), first=options[0].get("kind", "segment")
                                 if options else None))
         elif kind == "assembly":
