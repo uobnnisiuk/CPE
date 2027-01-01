@@ -1,0 +1,98 @@
+def duty_rota(xs):
+    # Initialize duty counts for A, B, C to 0; simulate shifts in time order.
+    # For each shift, find the available volunteer(s) (from input string), 
+    # pick the one with fewest duty shifts (tie-break: alphabetical), assign them,
+    # and mark others as on standby. Return list of assigned volunteers (or dash if none).
+    duty = [0, 0, 0]  # duty[A], duty[B], duty[C]
+    result = []
+    
+    for shift in xs:
+        available = []
+        if shift == '-':
+            result.append('-')
+            continue
+        
+        # Extract available volunteers from shift string
+        for vol in 'ABC':
+            if vol in shift:
+                available.append(vol)
+        
+        # If no one available, mark as vacant
+        if not available:
+            result.append('-')
+            continue
+            
+        # Find the volunteer with minimum duty shifts; break ties alphabetically
+        min_duty = min(duty[i] for i, vol in enumerate('ABC') if vol in available)
+        candidates = [vol for vol in available if duty[ord(vol) - ord('A')] == min_duty]
+        chosen = min(candidates)  # alphabetical due to min on sorted list
+        
+        # Assign duty to chosen, add to result
+        result.append(chosen)
+        duty[ord(chosen) - ord('A')] += 1
+    
+    return result
+
+def standby_totals(xs):
+    # Initialize duty counts for A, B, C to zero
+    duty_a = 0
+    duty_b = 0
+    duty_c = 0
+    
+    # Initialize standby counts for A, B, C to zero
+    standby_a = 0
+    standby_b = 0
+    standby_c = 0
+    
+    # Process each shift in time order
+    for shift in xs:
+        # Determine the available volunteers for this shift
+        available = []
+        if shift == "-":
+            # No one available, skip to next shift
+            continue
+        for char in shift:
+            if char in "ABC":
+                available.append(char)
+        
+        # If no one is available, skip
+        if not available:
+            continue
+            
+        # Find the volunteer with the fewest duty shifts; break ties alphabetically
+        # Create a list of (duty_count, letter) for each available volunteer
+        candidates = []
+        for letter in available:
+            if letter == "A":
+                candidates.append((duty_a, "A"))
+            elif letter == "B":
+                candidates.append((duty_b, "B"))
+            else:  # letter == "C"
+                candidates.append((duty_c, "C"))
+        
+        # Sort by duty count first, then alphabetically
+        candidates.sort(key=lambda x: (x[0], x[1]))
+        
+        # The volunteer with the smallest duty count (and alphabetically first) takes the shift
+        chosen = candidates[0][1]
+        
+        # Update their duty count
+        if chosen == "A":
+            duty_a += 1
+        elif chosen == "B":
+            duty_b += 1
+        else:  # chosen == "C"
+            duty_c += 1
+        
+        # The other available volunteers are on standby for this shift
+        for letter in available:
+            if letter != chosen:
+                if letter == "A":
+                    standby_a += 1
+                elif letter == "B":
+                    standby_b += 1
+                else:  # letter == "C"
+                    standby_c += 1
+    
+    # Return the total standby shifts for A, B, C in order
+    return [standby_a, standby_b, standby_c]
