@@ -1,0 +1,414 @@
+{
+  "pair": {
+    "base": "1cb6e7d80b9033c32ec9c6388c3f0b2e8a9e96d747a843e73ca2c0c13750da90",
+    "consumer": "team_score",
+    "cpu_ns": 130465759730,
+    "message": "7eef85e788638620816f45891a18c83a0025b0f5cb49245ddf373a89a661c1ab",
+    "supplier": "word_chain",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d369993fc300ef7b36b1c6667ac6825a4ea67c6bc547ef8fe8ad58dd09d95b9d"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "pair",
+            "inputs": "7eef85e788638620816f45891a18c83a0025b0f5cb49245ddf373a89a661c1ab"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 647,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 15832317426,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nComplete ONE Python function part_1(xs) that returns a pair. The first value is the entire result required for word_chain and the second is the entire result required for team_score. The caller will provide both public interfaces. Body only. No other definitions, calls to public functions, recursion, input mutation, imports, exceptions, annotations or markdown. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Order and attachments are data:\n{\"api\":[{\"name\":\"word_chain\",\"purpose\":\"List the accepted words as strings in play order, keeping their original spelling and case. Return an empty list for no attempts.\",\"tests\":[{\"args\":[[\"Plant\",\"Tree\",\"Elm\",\"MAP\"]],\"expected\":[\"Plant\",\"Tree\",\"Elm\",\"MAP\"]},{\"args\":[[\"Hat\",\"apple\",\"Tee\",\"Toy\",\"Ear\"]],\"expected\":[\"Hat\",\"Tee\",\"Ear\"]},{\"args\":[[\"Loop\",\"Pool\",\"LOOP\",\"Lake\",\"egg\"]],\"expected\":[\"Loop\",\"Pool\",\"Lake\",\"egg\"]},{\"args\":[[\"a\",\"A\",\"Axe\",\"E\",\"eye\"]],\"expected\":[\"a\",\"Axe\",\"E\",\"eye\"]}]},{\"name\":\"team_score\",\"purpose\":\"Give the total score as one integer. Return zero for no attempts.\",\"tests\":[{\"args\":[[\"Plant\",\"Tree\",\"Elm\",\"MAP\"]],\"expected\":12},{\"args\":[[\"Hat\",\"apple\",\"Tee\",\"Toy\",\"Ear\"]],\"expected\":7},{\"args\":[[\"Loop\",\"Pool\",\"LOOP\",\"Lake\",\"egg\"]],\"expected\":12},{\"args\":[[\"a\",\"A\",\"Axe\",\"E\",\"eye\"]],\"expected\":5}]}],\"files\":{\"rules.md\":\"Accept the first word. Each later word is accepted if it starts with the last letter of the most recently accepted word and has never been accepted before. Ignore letter case for both checks. A rejected attempt leaves the chain unchanged.\",\"scoring.md\":\"The team earns one point per letter in the first accepted word. For each later accepted word the team earns one point per letter except for its first letter, which overlaps with the chain. Rejected attempts earn nothing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our language club needs a record of the words in a chain and the team's score. Both functions take xs, a list of 0 to 12 attempts in play order. Each attempt is a word of 1 to 12 ASCII letters in any mix of upper and lower case. All the words are in our dictionary.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 647,
+              "limit": false,
+              "output": 155,
+              "prompt": "1de40638aa8bf07d6235f80f38361917a2e9a7c815cd587b755bb915e82957f1",
+              "seed": 85,
+              "text": "    if not xs:\n        return [], 0\n    result_words = []\n    score = 0\n    last_letter = None\n    for word in xs:\n        if not word:\n            continue\n        word_lower = word.lower()\n        if not result_words:\n            result_words.append(word)\n            last_letter = word_lower[-1]\n            score += len(word)\n        else:\n            prev_last = result_words[-1].lower()[-1]\n            if word_lower[0].lower() == prev_last:\n                if word_lower not in [w.lower() for w in result_words]:\n                    result_words.append(word)\n                    last_letter = word_lower[-1]\n                    score += len(word) - 1\n    return result_words, score\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "96461ad35cd2ff17523d79fa2239336fc7f61b04dca8426ec9cce9e5c671be75"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 647,
+      "output": 155,
+      "product": "def part_1(xs):\n    if not xs:\n        return [], 0\n    result_words = []\n    score = 0\n    last_letter = None\n    for word in xs:\n        if not word:\n            continue\n        word_lower = word.lower()\n        if not result_words:\n            result_words.append(word)\n            last_letter = word_lower[-1]\n            score += len(word)\n        else:\n            prev_last = result_words[-1].lower()[-1]\n            if word_lower[0].lower() == prev_last:\n                if word_lower not in [w.lower() for w in result_words]:\n                    result_words.append(word)\n                    last_letter = word_lower[-1]\n                    score += len(word) - 1\n    return result_words, score\n\ndef word_chain(xs):\n    return part_1(xs)[0]\n\ndef team_score(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "part_1": {
+            "end": 22,
+            "start": 1,
+            "uses": []
+          },
+          "team_score": {
+            "end": 28,
+            "start": 27,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "word_chain": {
+            "end": 25,
+            "start": 24,
+            "uses": [
+              "part_1"
+            ]
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 85,
+      "wall_ns": 20415672576
+    }
+  },
+  "show": {
+    "base": "1cb6e7d80b9033c32ec9c6388c3f0b2e8a9e96d747a843e73ca2c0c13750da90",
+    "consumer": "team_score",
+    "cpu_ns": 101847668256,
+    "message": "d933253990b4fa26e19634efca34754eb86fd69f753596cd9cd94d2ab8fe5fb8",
+    "supplier": "word_chain",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a40631ef1753b48ac11cd0a123e65fcf5d0c09bb9cda1760ba2ee76ff9bc3d77"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "show",
+            "inputs": "d933253990b4fa26e19634efca34754eb86fd69f753596cd9cd94d2ab8fe5fb8"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 730,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 12296668475,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def team_score(xs):\n    shared_value = word_chain(xs)\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def team_score(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"word_chain\",\"purpose\":\"List the accepted words as strings in play order, keeping their original spelling and case. Return an empty list for no attempts.\",\"tests\":[{\"args\":[[\"Plant\",\"Tree\",\"Elm\",\"MAP\"]],\"expected\":[\"Plant\",\"Tree\",\"Elm\",\"MAP\"]},{\"args\":[[\"Hat\",\"apple\",\"Tee\",\"Toy\",\"Ear\"]],\"expected\":[\"Hat\",\"Tee\",\"Ear\"]},{\"args\":[[\"Loop\",\"Pool\",\"LOOP\",\"Lake\",\"egg\"]],\"expected\":[\"Loop\",\"Pool\",\"Lake\",\"egg\"]},{\"args\":[[\"a\",\"A\",\"Axe\",\"E\",\"eye\"]],\"expected\":[\"a\",\"Axe\",\"E\",\"eye\"]}]},{\"name\":\"team_score\",\"purpose\":\"Give the total score as one integer. Return zero for no attempts.\",\"tests\":[{\"args\":[[\"Plant\",\"Tree\",\"Elm\",\"MAP\"]],\"expected\":12},{\"args\":[[\"Hat\",\"apple\",\"Tee\",\"Toy\",\"Ear\"]],\"expected\":7},{\"args\":[[\"Loop\",\"Pool\",\"LOOP\",\"Lake\",\"egg\"]],\"expected\":12},{\"args\":[[\"a\",\"A\",\"Axe\",\"E\",\"eye\"]],\"expected\":5}]}],\"files\":{\"rules.md\":\"Accept the first word. Each later word is accepted if it starts with the last letter of the most recently accepted word and has never been accepted before. Ignore letter case for both checks. A rejected attempt leaves the chain unchanged.\",\"scoring.md\":\"The team earns one point per letter in the first accepted word. For each later accepted word the team earns one point per letter except for its first letter, which overlaps with the chain. Rejected attempts earn nothing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our language club needs a record of the words in a chain and the team's score. Both functions take xs, a list of 0 to 12 attempts in play order. Each attempt is a word of 1 to 12 ASCII letters in any mix of upper and lower case. All the words are in our dictionary.\"}\nOnly the function body remains to be completed. No other definitions.\nThe first assignment already obtains word_chain(xs) as shared_value. Use this value directly. Complete only the remaining indented body. Do not repeat the header.\nPublic input, installed output and required result (data): {\"function\":\"word_chain\",\"input\":[[\"Loop\",\"Pool\",\"LOOP\",\"Lake\",\"egg\"]],\"observed\":[\"Loop\",\"Pool\",\"Lake\",\"egg\"],\"required\":12}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 730,
+              "limit": false,
+              "output": 76,
+              "prompt": "bd10df45b2997e57934c283cd5ef7c6f195da3cb59adc34629d06fa43f16e499",
+              "seed": 85,
+              "text": "    if not shared_value:\n        return 0\n    score = 0\n    first_word = shared_value[0]\n    score += len(first_word)\n    for i in range(1, len(shared_value)):\n        word = shared_value[i]\n        if len(word) > 1:\n            score += len(word) - 1\n    return score\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ba6633497bd4847a249e262f240f7944f08aa73adfd04b6aca3f1be78a338add"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 730,
+      "output": 76,
+      "product": "def team_score(xs):\n    shared_value = word_chain(xs)\n    if not shared_value:\n        return 0\n    score = 0\n    first_word = shared_value[0]\n    score += len(first_word)\n    for i in range(1, len(shared_value)):\n        word = shared_value[i]\n        if len(word) > 1:\n            score += len(word) - 1\n    return score\n\ndef word_chain(xs):\n    if not xs:\n        return []\n    result = []\n    seen = {}\n    last_letter = None\n    for word in xs:\n        if not word:\n            continue\n        word_lower = word.lower()\n        if word_lower in seen:\n            continue\n        if not result:\n            result.append(word)\n            seen[word_lower] = True\n            last_letter = word_lower[-1]\n        else:\n            if word_lower[0].lower() == last_letter.lower():\n                result.append(word)\n                seen[word_lower] = True\n                last_letter = word_lower[-1]\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "team_score": {
+            "end": 12,
+            "start": 1,
+            "uses": [
+              "word_chain"
+            ]
+          },
+          "word_chain": {
+            "end": 35,
+            "start": 14,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 85,
+      "wall_ns": 16638116168
+    }
+  },
+  "use": {
+    "base": "1cb6e7d80b9033c32ec9c6388c3f0b2e8a9e96d747a843e73ca2c0c13750da90",
+    "consumer": "team_score",
+    "cpu_ns": 95447019445,
+    "message": "aab8d0754c20c97e05530a3a8b5269873e141bfd9ebb41fc889610798ada82d8",
+    "supplier": "word_chain",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0ecb63615e2e6cdafeae22fde4603ed77fdc7846d6e1560b49342b107fa03272"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "use",
+            "inputs": "aab8d0754c20c97e05530a3a8b5269873e141bfd9ebb41fc889610798ada82d8"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 683,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 11135179371,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def team_score(xs):\n    shared_value = word_chain(xs)\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def team_score(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"word_chain\",\"purpose\":\"List the accepted words as strings in play order, keeping their original spelling and case. Return an empty list for no attempts.\",\"tests\":[{\"args\":[[\"Plant\",\"Tree\",\"Elm\",\"MAP\"]],\"expected\":[\"Plant\",\"Tree\",\"Elm\",\"MAP\"]},{\"args\":[[\"Hat\",\"apple\",\"Tee\",\"Toy\",\"Ear\"]],\"expected\":[\"Hat\",\"Tee\",\"Ear\"]},{\"args\":[[\"Loop\",\"Pool\",\"LOOP\",\"Lake\",\"egg\"]],\"expected\":[\"Loop\",\"Pool\",\"Lake\",\"egg\"]},{\"args\":[[\"a\",\"A\",\"Axe\",\"E\",\"eye\"]],\"expected\":[\"a\",\"Axe\",\"E\",\"eye\"]}]},{\"name\":\"team_score\",\"purpose\":\"Give the total score as one integer. Return zero for no attempts.\",\"tests\":[{\"args\":[[\"Plant\",\"Tree\",\"Elm\",\"MAP\"]],\"expected\":12},{\"args\":[[\"Hat\",\"apple\",\"Tee\",\"Toy\",\"Ear\"]],\"expected\":7},{\"args\":[[\"Loop\",\"Pool\",\"LOOP\",\"Lake\",\"egg\"]],\"expected\":12},{\"args\":[[\"a\",\"A\",\"Axe\",\"E\",\"eye\"]],\"expected\":5}]}],\"files\":{\"rules.md\":\"Accept the first word. Each later word is accepted if it starts with the last letter of the most recently accepted word and has never been accepted before. Ignore letter case for both checks. A rejected attempt leaves the chain unchanged.\",\"scoring.md\":\"The team earns one point per letter in the first accepted word. For each later accepted word the team earns one point per letter except for its first letter, which overlaps with the chain. Rejected attempts earn nothing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our language club needs a record of the words in a chain and the team's score. Both functions take xs, a list of 0 to 12 attempts in play order. Each attempt is a word of 1 to 12 ASCII letters in any mix of upper and lower case. All the words are in our dictionary.\"}\nOnly the function body remains to be completed. No other definitions.\nThe first assignment already obtains word_chain(xs) as shared_value. Use this value directly. Complete only the remaining indented body. Do not repeat the header."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 683,
+              "limit": false,
+              "output": 67,
+              "prompt": "705ae1faf287a9c3dc9449e8f8bf917107607c3feeeb88636cbd661559456ecb",
+              "seed": 85,
+              "text": "    if not shared_value:\n        return 0\n    total = 0\n    first_word = shared_value[0]\n    total += len(first_word)\n    for i in range(1, len(shared_value)):\n        word = shared_value[i]\n        total += len(word) - 1\n    return total\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9f39026e6f4947203ba740098789f01d6bd53b1cc59e3726687a26efb5e8b2a2"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 683,
+      "output": 67,
+      "product": "def team_score(xs):\n    shared_value = word_chain(xs)\n    if not shared_value:\n        return 0\n    total = 0\n    first_word = shared_value[0]\n    total += len(first_word)\n    for i in range(1, len(shared_value)):\n        word = shared_value[i]\n        total += len(word) - 1\n    return total\n\ndef word_chain(xs):\n    if not xs:\n        return []\n    result = []\n    seen = {}\n    last_letter = None\n    for word in xs:\n        if not word:\n            continue\n        word_lower = word.lower()\n        if word_lower in seen:\n            continue\n        if not result:\n            result.append(word)\n            seen[word_lower] = True\n            last_letter = word_lower[-1]\n        else:\n            if word_lower[0].lower() == last_letter.lower():\n                result.append(word)\n                seen[word_lower] = True\n                last_letter = word_lower[-1]\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "team_score": {
+            "end": 11,
+            "start": 1,
+            "uses": [
+              "word_chain"
+            ]
+          },
+          "word_chain": {
+            "end": 34,
+            "start": 13,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 85,
+      "wall_ns": 18532349697
+    }
+  }
+}
