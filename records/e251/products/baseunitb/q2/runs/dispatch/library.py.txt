@@ -1,0 +1,101 @@
+def assignments(xs):
+    n = len(xs)
+    if n == 0:
+        return []
+    booth_map = list(range(1, n + 1))
+    wants = xs[:]
+    # Create mapping from original booth to desired booth
+    want_to = {}
+    for i in range(n):
+        want_to[i + 1] = wants[i]
+    
+    # Find swaps: two exhibitors swap if each wants the other's original booth
+    swap_pairs = []
+    original_to_want = {i + 1: wants[i] for i in range(n)}
+    for i in range(n):
+        orig = i + 1
+        want = wants[i]
+        if want in original_to_want and original_to_want[want] == orig:
+            # Found a swap pair (orig, want)
+            if orig < want:
+                swap_pairs.append((orig, want))
+    
+    # Apply swaps: update booth assignments
+    result = list(range(1, n + 1))
+    for orig, want in swap_pairs:
+        result[orig - 1] = want
+        result[want - 1] = orig
+    
+    # For any unswapped, assign original booth number
+    # But we already have the swap applied above
+    return result
+
+def call_list(xs):
+    n = len(xs)
+    if n == 0:
+        return []
+    
+    # Map each original booth to its desired booth
+    want_map = {i + 1: xs[i] for i in range(n)}
+    
+    # Find which requests were not fulfilled
+    # A request is not fulfilled if the exhibitor in booth i wants booth j, 
+    # but booth j is already taken by someone else (via swap)
+    # But we only care about requests that were made and not satisfied
+    
+    # First, determine final assignments via swaps
+    result = []
+    original_to_want = {i + 1: xs[i] for i in range(n)}
+    
+    # Find swaps
+    swap_pairs = []
+    for i in range(n):
+        orig = i + 1
+        want = xs[i]
+        if want in original_to_want and original_to_want[want] == orig:
+            if orig < want:
+                swap_pairs.append((orig, want))
+    
+    # Determine final booth assignment
+    final_assignment = list(range(1, n + 1))
+    for orig, want in swap_pairs:
+        final_assignment[orig - 1] = want
+        final_assignment[want - 1] = orig
+    
+    # Now check which original booth requests were not satisfied
+    # An exhibitor in original booth i wants to go to xs[i]
+    # But if the desired booth is now occupied by someone else, then it's not fulfilled
+    # However, the problem says: "list the original booth numbers of exhibitors who wanted to move and did not get their choice"
+    
+    # So we check: for each original booth i, if the desired booth xs[i] is not equal to i (i.e., they wanted to move),
+    # and if that desired booth is not assigned to them in the final state
+    
+    # But note: if they wanted to go to a booth that is now occupied by someone else, then they didn't get it
+    # However, the problem says "did not get their choice" — meaning they wanted a different booth and it's not theirs
+    
+    # Actually, the key is: "exhibitors who wanted to move and did not get their choice"
+    # So only those who wanted to move (i.e., wanted a different booth) and whose desired booth is not assigned to them
+    
+    # But in the final assignment, booth j is assigned to someone — we need to know who is in which booth
+    
+    # We can build the final booth occupant map
+    final_occupant = [0] * (n + 1)
+    for i in range(n):
+        orig = i + 1
+        if orig in swap_pairs:
+            # This exhibitor is swapped
+            # But we already built final_assignment
+            pass
+        final_occupant[final_assignment[i]] = orig
+    
+    # Now, for each original booth i, check if the exhibitor wanted to go to xs[i]
+    # and if that booth is not assigned to them
+    unfulfilled = []
+    for i in range(n):
+        desired = xs[i]
+        if desired != i + 1:  # wanted to move
+            # Check if the desired booth is now occupied by someone else
+            if final_occupant[desired] != i + 1:
+                unfulfilled.append(i + 1)
+    
+    return sorted(unfulfilled)

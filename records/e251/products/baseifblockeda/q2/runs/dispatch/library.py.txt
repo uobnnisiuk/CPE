@@ -1,0 +1,99 @@
+def assignments(xs):
+    n = len(xs)
+    if n == 0:
+        return []
+    booth_map = list(range(1, n + 1))
+    wants = xs[:]
+    # Find swaps: two exhibitors swap if each wants the other's original booth
+    swap_pairs = []
+    orig_to_want = {i: wants[i] for i in range(n)}
+    for i in range(n):
+        j = wants[i] - 1
+        if j < n and orig_to_want[j] == i + 1:
+            if i < j:
+                swap_pairs.append((i, j))
+    # Apply swaps: update booth assignments
+    result = list(range(1, n + 1))
+    for i, j in swap_pairs:
+        result[i], result[j] = result[j], result[i]
+    return result
+
+def call_list(xs):
+    n = len(xs)
+    if n == 0:
+        return []
+    wants = xs[:]
+    orig_to_want = {i: wants[i] for i in range(n)}
+    # Find who wanted a booth that wasn't available
+    # A request fails if the booth is taken by someone else
+    # But only if it's not part of a swap
+    # First, determine which booths are taken by swaps
+    swap_pairs = []
+    for i in range(n):
+        j = wants[i] - 1
+        if j < n and orig_to_want[j] == i + 1:
+            if i < j:
+                swap_pairs.append((i, j))
+    # Track who wanted which booth
+    wanted = {}
+    for i in range(n):
+        wanted[i] = wants[i]
+    # Booths that are taken by swaps
+    taken_by_swap = set()
+    for i, j in swap_pairs:
+        taken_by_swap.add(i)
+        taken_by_swap.add(j)
+    # Find who wanted a booth not in original position and not swapped
+    failed = []
+    for i in range(n):
+        if i not in taken_by_swap:
+            target = wants[i]
+            if target > n or target <= 0:
+                continue
+            if target - 1 not in taken_by_swap:
+                # Check if booth target is taken by someone else
+                # But only if the person who originally wanted it didn't get it
+                # Actually, we just need to know if the booth is taken by someone else
+                # and the person didn't get their choice
+                # But the rule: a request fails if the booth is not available
+                # So if booth target is occupied by someone not in the original booth
+                # Then it's a failed request
+                # But we only care about who wanted to move and didn't get their choice
+                # So if the person at position i wants booth target, and booth target is taken by someone else
+                # then they didn't get it
+                # But if booth target is taken by a swap partner, then it's already handled
+                # So we just need to check: if booth target is not in original position and not swapped
+                # Actually, the rule says: "exhibitors who wanted to move and did not get their choice"
+                # So if someone wanted booth k, and booth k is not their own, and they don't end up in it
+                # But we already know swaps happen together
+                # So if i is not in a swap pair, and wants[i] != i+1, then they didn't get their choice
+                # But wait: what if someone wanted a booth that was swapped?
+                # The rule says: "Two exhibitors swap booths if and only if each chose the other's original booth"
+                # So if someone wanted a booth that is not their own, and it's not in a swap, then they didn't get it
+                # But if it's in a swap, they might have gotten it through swap
+                # So we need to check: for each i, if wants[i] != i+1 and the booth wants[i] is not taken by a swap partner
+                # Actually, no: the booth assignment after swap is determined
+                # So if i is not in a swap pair, and wants[i] != i+1, then they didn't get their choice
+                # But what if wants[i] == k, and k is in a swap pair?
+                # Then the person at position k might have gotten it
+                # But we don't know who ends up where
+                # We need to find who wanted a booth that was not assigned to them
+                # So: for each i, if wants[i] != i+1 and the booth wants[i] is not assigned to i
+                # But after swap, booth k is assigned to whoever is in the swap
+                # So we need to know: after swaps, who ends up in booth wants[i]?
+                # Actually, we don't need that: the problem says "exhibitors who wanted to move and did not get their choice"
+                # So if i wanted booth k, and after assignment, i is not in booth k, then they didn't get it
+                # But we already know the final assignments from assignments
+                pass
+    # Instead, let's do: for each i, if wants[i] != i+1, then they wanted to move
+    # And they didn't get their choice if in final assignment, i is not in booth wants[i]
+    # So we can compute final assignments with assignments
+    # But we already have the assignments function
+    # So we can call it and check
+    final = assignments(xs)
+    failed = []
+    for i in range(n):
+        if wants[i] != i + 1:  # wanted to move
+            if final[i] != wants[i]:
+                failed.append(i + 1)
+    return sorted(failed)

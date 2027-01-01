@@ -1,0 +1,79 @@
+def assignments(xs):
+    if not xs:
+        return []
+    n = len(xs)
+    # Create a mapping from original booth to desired booth
+    desired = list(xs)
+    # Track who is in which booth after assignment
+    result = [0] * (n + 1)  # 1-indexed, result[i] = final booth of original exhibitor i
+    
+    # First, assign everyone to their desired booth unless there's a swap
+    # Find swaps: two exhibitors swap if each wants the other's original booth
+    original_to_desired = {}
+    for i in range(n):
+        original_to_desired[i] = xs[i] - 1  # convert to 0-indexed
+    
+    # Find pairs that swap
+    swap_pairs = []
+    seen = set()
+    for i in range(n):
+        if i in seen:
+            continue
+        desired_booth = original_to_desired[i]
+        if desired_booth != i and desired_booth < n and original_to_desired[desired_booth] == i:
+            # i wants booth of j, and j wants booth of i -> swap
+            swap_pairs.append((i, desired_booth))
+            seen.add(i)
+            seen.add(desired_booth)
+    
+    # Apply swaps: update the final assignment
+    result = list(range(n))  # original booth order
+    for i, j in swap_pairs:
+        result[i], result[j] = result[j], result[i]
+    
+    # Now assign the final booth numbers (1-indexed)
+    final_booths = [result[i] + 1 for i in range(n)]
+    return final_booths
+
+def call_list(xs):
+    # For each exhibitor, if their requested booth is not their own and they don't end up in it after swaps,
+    # they are on the call list; collect such original booth numbers in increasing order.
+    n = len(xs) if xs else 0
+    if n == 0:
+        return []
+    
+    # Create mapping from desired booth to original exhibitor (booth number)
+    desired = {}
+    for i, want in enumerate(xs):
+        if want != i + 1:  # not staying in original booth
+            desired[want] = i + 1
+    
+    # Find swaps: two exhibitors swap iff each wants the other's original booth
+    swap_pairs = []
+    orig_to_desired = {}
+    for i, want in enumerate(xs):
+        if want != i + 1:
+            orig_to_desired[i + 1] = want
+    
+    # Build swap pairs: if exhibitor A wants booth B and exhibitor B wants booth A, they swap
+    swaps = {}
+    for orig, des in orig_to_desired.items():
+        if des in orig_to_desired and orig_to_desired[des] == orig:
+            swaps[orig] = des
+    
+    # Determine final assignments: everyone keeps original unless in a swap
+    final_booths = list(range(1, n + 1))
+    for orig, des in swaps.items():
+        final_booths[orig - 1] = des
+        final_booths[des - 1] = orig
+    
+    # Now, for each original booth, check if the exhibitor's desired booth was not achieved
+    # (i.e., they didn't end up in their desired booth after swaps)
+    result = []
+    for i in range(n):
+        desired_booth = xs[i]
+        actual_booth = final_booths[i]
+        if desired_booth != actual_booth:
+            result.append(i + 1)
+    
+    return sorted(result)
