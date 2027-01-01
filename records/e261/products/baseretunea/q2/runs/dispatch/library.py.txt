@@ -1,0 +1,46 @@
+def headings(xs):
+    # Initialize direction as north (0), and track current direction index: 0=N, 1=E, 2=S, 3=W
+    # F: move forward (no turn), L: turn left (direction -= 1 mod 4), R: turn right (direction += 1 mod 4)
+    direction = 0  # 0=N, 1=E, 2=S, 3=W
+    result = []
+    
+    for i, cmd in enumerate(xs):
+        if cmd == 'F':
+            result.append(['N', 'E', 'S', 'W'][direction])
+        elif cmd == 'L':
+            direction = (direction - 1) % 4
+            result.append(['N', 'E', 'S', 'W'][direction])
+        elif cmd == 'R':
+            direction = (direction + 1) % 4
+            result.append(['N', 'E', 'S', 'W'][direction])
+    
+    return result
+
+def home_arrivals(xs):
+    # Start at home (0,0) facing north. Process each command in order:
+    # - F: move one step in current direction (no turn)
+    # - L: turn left 90 degrees (no movement)
+    # - R: turn right 90 degrees (no movement)
+    # Track position (x, y) and heading (0=N, 1=E, 2=S, 3=W). 
+    # Record command number when robot arrives at (0,0) after a move (F), excluding turns (L/R).
+    x, y = 0, 0
+    heading = 0  # 0=N, 1=E, 2=S, 3=W
+    arrivals = []
+    
+    for i, cmd in enumerate(xs):
+        if cmd == 'F':
+            # Move forward in current direction
+            dx, dy = {0: (0, 1), 1: (1, 0), 2: (0, -1), 3: (-1, 0)}[heading]
+            x += dx
+            y += dy
+            # Check if now at home square (0,0)
+            if x == 0 and y == 0:
+                arrivals.append(i + 1)  # command numbers are 1-indexed
+        elif cmd in 'LR':
+            # Turning doesn't move robot, so no position change
+            if cmd == 'L':
+                heading = (heading - 1) % 4
+            else:  # 'R'
+                heading = (heading + 1) % 4
+    
+    return arrivals

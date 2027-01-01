@@ -1,0 +1,44 @@
+def strip_lengths(xs):
+    # For each possible pair of remnants, compute the joined strip length: 
+    # when two strips of length a and b are joined with 2cm overlap, 
+    # the finished length is (a + b - 2). 
+    # All pairs (i,j) with i <= j are considered (order doesn't matter), 
+    # but since each pair is unique by remnant identity, we avoid duplicates. 
+    # We collect all unique finished lengths from shortest to longest.
+    if len(xs) < 2:
+        return []
+    
+    lengths = set()
+    n = len(xs)
+    for i in range(n):
+        for j in range(i + 1, n):
+            total = xs[i] + xs[j] - 2
+            lengths.add(total)
+    
+    return sorted(list(lengths))
+
+def option_counts(xs):
+    if len(xs) < 2:
+        return []
+    
+    # Generate all possible pairs of remnants
+    pairs = []
+    n = len(xs)
+    for i in range(n):
+        for j in range(i + 1, n):
+            pairs.append((xs[i], xs[j]))
+    
+    # Compute the finished length for each pair: sum - 2 (overlap)
+    lengths = sorted([a + b - 2 for a, b in pairs])
+    
+    # Count frequency of each length
+    count = {}
+    for length in lengths:
+        count[length] = count.get(length, 0) + 1
+    
+    # Return list of counts for each possible finished length from shortest to longest
+    result = []
+    for length in sorted(count.keys()):
+        result.append(count[length])
+    
+    return result

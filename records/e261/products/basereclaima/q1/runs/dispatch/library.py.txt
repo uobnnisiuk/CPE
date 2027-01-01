@@ -1,0 +1,23 @@
+def strip_lengths(xs):
+    if len(xs) < 2:
+        return []
+    lengths = set()
+    n = len(xs)
+    for i in range(n):
+        for j in range(i + 1, n):
+            length = xs[i] + xs[j] - 2
+            lengths.add(length)
+    return sorted(list(lengths))
+
+def option_counts(xs):
+    if len(xs) < 2:
+        return []
+    lengths = strip_lengths(xs)
+    counts = [0] * len(lengths)
+    n = len(xs)
+    for i in range(n):
+        for j in range(i + 1, n):
+            length = xs[i] + xs[j] - 2
+            idx = lengths.index(length)
+            counts[idx] += 1
+    return counts
