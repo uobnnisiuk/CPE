@@ -1,0 +1,1595 @@
+{
+  "234": {
+    "measurement": {
+      "counts": {
+        "A": 4,
+        "AB": 8,
+        "B": 4,
+        "base": 3
+      },
+      "lost": 0,
+      "lost_base": 0,
+      "net_interaction": 3,
+      "novel": 2,
+      "restored": 1
+    },
+    "products": {
+      "A": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        else:\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = (remaining + 30 - 1) // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(fee)\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n",
+      "AB": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        else:\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = (remaining + 30 - 1) // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(min(fee, 600))\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n",
+      "B": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        else:\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = remaining // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(min(fee, 600))\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n",
+      "base": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        else:\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = remaining // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(fee)\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "visit_fees args=[[149, 75, 160, 4]] expected=[600, 300, 600, 0] actual=[750, 300, 750, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "visit_fees args=[[149, 75, 160, 4]] expected=[600, 300, 600, 0] actual=[750, 300, 750, 0]"
+          ],
+          [
+            3,
+            "visit_fees args=[[80, 81, 110, 1440]] expected=[300, 450, 450, 600] actual=[300, 450, 450, 7200]"
+          ],
+          [
+            6,
+            "maximum_visits args=[[149, 75, 160, 4]] expected=[1, 3] actual=[]"
+          ],
+          [
+            7,
+            "maximum_visits args=[[80, 81, 110, 1440]] expected=[4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "maximum_visits": {
+            "end": 21,
+            "start": 15,
+            "uses": [
+              "visit_fees"
+            ]
+          },
+          "visit_fees": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "maximum_visits": {
+            "end": 21,
+            "start": 15,
+            "uses": [
+              "visit_fees"
+            ]
+          },
+          "visit_fees": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+        ],
+        "failures": [
+          [
+            1,
+            "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+          ],
+          [
+            2,
+            "visit_fees args=[[149, 75, 160, 4]] expected=[600, 300, 600, 0] actual=[600, 150, 600, 0]"
+          ],
+          [
+            3,
+            "visit_fees args=[[80, 81, 110, 1440]] expected=[300, 450, 450, 600] actual=[300, 300, 450, 600]"
+          ],
+          [
+            4,
+            "visit_fees args=[[30, 140, 140, 10, 65]] expected=[150, 600, 600, 0, 300] actual=[0, 600, 600, 0, 150]"
+          ]
+        ],
+        "layout": {
+          "maximum_visits": {
+            "end": 21,
+            "start": 15,
+            "uses": [
+              "visit_fees"
+            ]
+          },
+          "visit_fees": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+        ],
+        "failures": [
+          [
+            1,
+            "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+          ],
+          [
+            2,
+            "visit_fees args=[[149, 75, 160, 4]] expected=[600, 300, 600, 0] actual=[600, 150, 600, 0]"
+          ],
+          [
+            3,
+            "visit_fees args=[[80, 81, 110, 1440]] expected=[300, 450, 450, 600] actual=[300, 300, 450, 7050]"
+          ],
+          [
+            4,
+            "visit_fees args=[[30, 140, 140, 10, 65]] expected=[150, 600, 600, 0, 300] actual=[0, 600, 600, 0, 150]"
+          ],
+          [
+            7,
+            "maximum_visits args=[[80, 81, 110, 1440]] expected=[4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "maximum_visits": {
+            "end": 21,
+            "start": 15,
+            "uses": [
+              "visit_fees"
+            ]
+          },
+          "visit_fees": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "234-71": {
+    "cpu_ns": 117124118250,
+    "measurement": {
+      "counts": {
+        "A": null,
+        "AB": null,
+        "B": 4,
+        "base": 3
+      }
+    },
+    "message": "9983e6130c0a3ba93d349c5f1044017215cb2923d6dad95caa25d6bca9426f32",
+    "products": {
+      "A": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        fees.append(fee if fee <= 600 else 600)\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = remaining // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(fee)\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n",
+      "AB": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        fees.append(fee if fee <= 600 else 600)\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = remaining // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(min(fee, 600))\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n",
+      "B": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        else:\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = remaining // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(min(fee, 600))\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n",
+      "base": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        else:\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = remaining // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(fee)\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n"
+    },
+    "proposal": {
+      "codeA": "fees.append(fee if fee <= 600 else 600)",
+      "codeB": "fees.append(min(fee, 600))",
+      "lineA": "6",
+      "lineB": "12",
+      "reason": "The fee for duration 21 minutes is incorrectly calculated as 0 instead of 150. The logic misses that any duration >20 triggers the block fee after free 20 minutes."
+    },
+    "screens": {
+      "A": {
+        "checked": 0,
+        "errors": [
+          "IndentationError unexpected indent (<unknown>, line 8)"
+        ],
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 0,
+        "errors": [
+          "IndentationError unexpected indent (<unknown>, line 8)"
+        ],
+        "verdict": "Fail"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+        ],
+        "failures": [
+          [
+            1,
+            "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+          ],
+          [
+            2,
+            "visit_fees args=[[149, 75, 160, 4]] expected=[600, 300, 600, 0] actual=[600, 150, 600, 0]"
+          ],
+          [
+            3,
+            "visit_fees args=[[80, 81, 110, 1440]] expected=[300, 450, 450, 600] actual=[300, 300, 450, 600]"
+          ],
+          [
+            4,
+            "visit_fees args=[[30, 140, 140, 10, 65]] expected=[150, 600, 600, 0, 300] actual=[0, 600, 600, 0, 150]"
+          ]
+        ],
+        "layout": {
+          "maximum_visits": {
+            "end": 21,
+            "start": 15,
+            "uses": [
+              "visit_fees"
+            ]
+          },
+          "visit_fees": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+        ],
+        "failures": [
+          [
+            1,
+            "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+          ],
+          [
+            2,
+            "visit_fees args=[[149, 75, 160, 4]] expected=[600, 300, 600, 0] actual=[600, 150, 600, 0]"
+          ],
+          [
+            3,
+            "visit_fees args=[[80, 81, 110, 1440]] expected=[300, 450, 450, 600] actual=[300, 300, 450, 7050]"
+          ],
+          [
+            4,
+            "visit_fees args=[[30, 140, 140, 10, 65]] expected=[150, 600, 600, 0, 300] actual=[0, 600, 600, 0, 150]"
+          ],
+          [
+            7,
+            "maximum_visits args=[[80, 81, 110, 1440]] expected=[4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "maximum_visits": {
+            "end": 21,
+            "start": 15,
+            "uses": [
+              "visit_fees"
+            ]
+          },
+          "visit_fees": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    },
+    "target": "visit_fees",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "031b42bc96962c61696c0235566515281693163c3f321bd17a990be7f3626c39"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "234-71",
+            "inputs": "9983e6130c0a3ba93d349c5f1044017215cb2923d6dad95caa25d6bca9426f32"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 707,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 13904180062,
+            "maximum": 490,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "codeA": {
+                    "type": "string"
+                  },
+                  "codeB": {
+                    "type": "string"
+                  },
+                  "lineA": {
+                    "enum": [
+                      "0",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "8",
+                      "9",
+                      "10",
+                      "12",
+                      "13"
+                    ],
+                    "type": "string"
+                  },
+                  "lineB": {
+                    "enum": [
+                      "0",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "8",
+                      "9",
+                      "10",
+                      "12",
+                      "13"
+                    ],
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "lineA",
+                  "codeA",
+                  "lineB",
+                  "codeB"
+                ],
+                "type": "object"
+              },
+              "text": "Edit only visit_fees. Identify up to TWO single statements to replace. Each code field must be ONE line of Python without indentation. To remove a statement, replace it by pass. For an unused slot give label 0 and empty text. Do not supply a block, a newline or an entire function.\nRequirement and examples: {\"files\":{\"tariff.md\":\"The first 20 minutes of each visit are free. Beyond those free minutes, charge 150 cents for each started block of 30 minutes. A visit costs at most 600 cents, including when it lasts all day.\"},\"interface\":{\"name\":\"visit_fees\",\"purpose\":\"Give the fee in cents for every visit in receipt order, including free visits.\",\"tests\":[{\"args\":[[0,20,21,50,51]],\"expected\":[0,0,150,150,300]},{\"args\":[[149,75,160,4]],\"expected\":[600,300,600,0]},{\"args\":[[80,81,110,1440]],\"expected\":[300,450,450,600]},{\"args\":[[30,140,140,10,65]],\"expected\":[150,600,600,0,300]}]},\"request\":\"Our visitor car park needs an update to its receipts and daily summary. Both functions take xs, a list of 0 to 20 completed visits in receipt order. Each entry is a visit duration in whole minutes from 0 to 1440 inclusive. Apply the tariff separately to each visit. Both reports are lists of integers. An empty day gives two empty lists.\"}\nSuspect function, numbered lines:\n1 def visit_fees(xs):\n2     fees = []\n3     for duration in xs:\n4         if duration <= 20:\n5             fees.append(0)\n6         else:\n7             # Free first 20 minutes, then 150 cents per 30-minute block\n8             remaining = duration - 20\n9             blocks = remaining // 30\n10             fee = blocks * 150\n11             # Cap at 600 cents\n12             fees.append(fee)\n13     return fees\nHypothesis (may be wrong): null\nActual run (partial changes after line numbers if available): {\"required\":{\"args\":[[0,20,21,50,51]],\"expected\":[0,0,150,150,300]},\"result\":\"visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]\"}\nCompare what the requirement implies with the observed run. A second mistake may hide the effect of the first. Explain the first difference in 35 words or less, then provide exact replacements. Preserve unrelated behavior. No hardcoding."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 707,
+              "limit": false,
+              "output": 107,
+              "prompt": "294708e30829b2581daec433e38ed20213902fd9ee95994f037ad5d78297e103",
+              "seed": 71,
+              "text": "{ \"reason\": \"The fee for duration 21 minutes is incorrectly calculated as 0 instead of 150. The logic misses that any duration >20 triggers the block fee after free 20 minutes.\" , \"lineA\": \"6\", \"codeA\": \"fees.append(fee if fee <= 600 else 600)\" , \"lineB\": \"12\" , \"codeB\": \"fees.append(min(fee, 600))\" }"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "1d495cd038aff0922dae7c393d4fc8e1d6ccd74d55ad73b7eba963f852e97760"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 707,
+      "output": 107,
+      "product": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        else:\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = remaining // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(fee)\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+        ],
+        "failures": [
+          [
+            1,
+            "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+          ],
+          [
+            2,
+            "visit_fees args=[[149, 75, 160, 4]] expected=[600, 300, 600, 0] actual=[600, 150, 600, 0]"
+          ],
+          [
+            3,
+            "visit_fees args=[[80, 81, 110, 1440]] expected=[300, 450, 450, 600] actual=[300, 300, 450, 7050]"
+          ],
+          [
+            4,
+            "visit_fees args=[[30, 140, 140, 10, 65]] expected=[150, 600, 600, 0, 300] actual=[0, 600, 600, 0, 150]"
+          ],
+          [
+            7,
+            "maximum_visits args=[[80, 81, 110, 1440]] expected=[4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "maximum_visits": {
+            "end": 21,
+            "start": 15,
+            "uses": [
+              "visit_fees"
+            ]
+          },
+          "visit_fees": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "wall_ns": 21471286803
+    }
+  },
+  "234-83": {
+    "cpu_ns": 110735073402,
+    "measurement": {
+      "counts": {
+        "A": 4,
+        "base": 3
+      }
+    },
+    "message": "9983e6130c0a3ba93d349c5f1044017215cb2923d6dad95caa25d6bca9426f32",
+    "products": {
+      "A": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        else:\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = remaining // 30\n            fee = min(blocks * 150, 600)\n            # Cap at 600 cents\n            fees.append(fee)\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n",
+      "base": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        else:\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = remaining // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(fee)\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n"
+    },
+    "proposal": {
+      "codeA": "fee = min(blocks * 150, 600)",
+      "codeB": "fees.append(fee)",
+      "lineA": "10",
+      "lineB": "12",
+      "reason": "The function incorrectly caps fees below 150 cents for visits under 50 minutes. It misses the 30-minute block charge after 20 minutes. The cap at 600 is missing in logic."
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+        ],
+        "failures": [
+          [
+            1,
+            "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+          ],
+          [
+            2,
+            "visit_fees args=[[149, 75, 160, 4]] expected=[600, 300, 600, 0] actual=[600, 150, 600, 0]"
+          ],
+          [
+            3,
+            "visit_fees args=[[80, 81, 110, 1440]] expected=[300, 450, 450, 600] actual=[300, 300, 450, 600]"
+          ],
+          [
+            4,
+            "visit_fees args=[[30, 140, 140, 10, 65]] expected=[150, 600, 600, 0, 300] actual=[0, 600, 600, 0, 150]"
+          ]
+        ],
+        "layout": {
+          "maximum_visits": {
+            "end": 21,
+            "start": 15,
+            "uses": [
+              "visit_fees"
+            ]
+          },
+          "visit_fees": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+        ],
+        "failures": [
+          [
+            1,
+            "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+          ],
+          [
+            2,
+            "visit_fees args=[[149, 75, 160, 4]] expected=[600, 300, 600, 0] actual=[600, 150, 600, 0]"
+          ],
+          [
+            3,
+            "visit_fees args=[[80, 81, 110, 1440]] expected=[300, 450, 450, 600] actual=[300, 300, 450, 7050]"
+          ],
+          [
+            4,
+            "visit_fees args=[[30, 140, 140, 10, 65]] expected=[150, 600, 600, 0, 300] actual=[0, 600, 600, 0, 150]"
+          ],
+          [
+            7,
+            "maximum_visits args=[[80, 81, 110, 1440]] expected=[4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "maximum_visits": {
+            "end": 21,
+            "start": 15,
+            "uses": [
+              "visit_fees"
+            ]
+          },
+          "visit_fees": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    },
+    "target": "visit_fees",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "aaf6e34cddd8741f0709064e5f48d2de507f1571c7ebc4e7bd9ea206cd4eae27"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "234-83",
+            "inputs": "9983e6130c0a3ba93d349c5f1044017215cb2923d6dad95caa25d6bca9426f32"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 707,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 13423450458,
+            "maximum": 490,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "codeA": {
+                    "type": "string"
+                  },
+                  "codeB": {
+                    "type": "string"
+                  },
+                  "lineA": {
+                    "enum": [
+                      "0",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "8",
+                      "9",
+                      "10",
+                      "12",
+                      "13"
+                    ],
+                    "type": "string"
+                  },
+                  "lineB": {
+                    "enum": [
+                      "0",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "8",
+                      "9",
+                      "10",
+                      "12",
+                      "13"
+                    ],
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "lineA",
+                  "codeA",
+                  "lineB",
+                  "codeB"
+                ],
+                "type": "object"
+              },
+              "text": "Edit only visit_fees. Identify up to TWO single statements to replace. Each code field must be ONE line of Python without indentation. To remove a statement, replace it by pass. For an unused slot give label 0 and empty text. Do not supply a block, a newline or an entire function.\nRequirement and examples: {\"files\":{\"tariff.md\":\"The first 20 minutes of each visit are free. Beyond those free minutes, charge 150 cents for each started block of 30 minutes. A visit costs at most 600 cents, including when it lasts all day.\"},\"interface\":{\"name\":\"visit_fees\",\"purpose\":\"Give the fee in cents for every visit in receipt order, including free visits.\",\"tests\":[{\"args\":[[0,20,21,50,51]],\"expected\":[0,0,150,150,300]},{\"args\":[[149,75,160,4]],\"expected\":[600,300,600,0]},{\"args\":[[80,81,110,1440]],\"expected\":[300,450,450,600]},{\"args\":[[30,140,140,10,65]],\"expected\":[150,600,600,0,300]}]},\"request\":\"Our visitor car park needs an update to its receipts and daily summary. Both functions take xs, a list of 0 to 20 completed visits in receipt order. Each entry is a visit duration in whole minutes from 0 to 1440 inclusive. Apply the tariff separately to each visit. Both reports are lists of integers. An empty day gives two empty lists.\"}\nSuspect function, numbered lines:\n1 def visit_fees(xs):\n2     fees = []\n3     for duration in xs:\n4         if duration <= 20:\n5             fees.append(0)\n6         else:\n7             # Free first 20 minutes, then 150 cents per 30-minute block\n8             remaining = duration - 20\n9             blocks = remaining // 30\n10             fee = blocks * 150\n11             # Cap at 600 cents\n12             fees.append(fee)\n13     return fees\nHypothesis (may be wrong): null\nActual run (partial changes after line numbers if available): {\"required\":{\"args\":[[0,20,21,50,51]],\"expected\":[0,0,150,150,300]},\"result\":\"visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]\"}\nCompare what the requirement implies with the observed run. A second mistake may hide the effect of the first. Explain the first difference in 35 words or less, then provide exact replacements. Preserve unrelated behavior. No hardcoding."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 707,
+              "limit": false,
+              "output": 100,
+              "prompt": "294708e30829b2581daec433e38ed20213902fd9ee95994f037ad5d78297e103",
+              "seed": 83,
+              "text": "{ \"reason\": \"The function incorrectly caps fees below 150 cents for visits under 50 minutes. It misses the 30-minute block charge after 20 minutes. The cap at 600 is missing in logic.\", \"lineA\": \"10\", \"codeA\": \"fee = min(blocks * 150, 600)\", \"lineB\": \"12\", \"codeB\": \"fees.append(fee)\" }"
+            },
+            "seed": 83,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "25f1218864ed399cccad960878f0c90fd70725bf460ecd1d46a21208502acec1"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 707,
+      "output": 100,
+      "product": "def visit_fees(xs):\n    fees = []\n    for duration in xs:\n        if duration <= 20:\n            fees.append(0)\n        else:\n            # Free first 20 minutes, then 150 cents per 30-minute block\n            remaining = duration - 20\n            blocks = remaining // 30\n            fee = blocks * 150\n            # Cap at 600 cents\n            fees.append(fee)\n    return fees\n\ndef maximum_visits(xs):\n    result = []\n    for i, duration in enumerate(xs):\n        fee = visit_fees([duration])[0]\n        if fee == 600:\n            result.append(i + 1)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+        ],
+        "failures": [
+          [
+            1,
+            "visit_fees args=[[0, 20, 21, 50, 51]] expected=[0, 0, 150, 150, 300] actual=[0, 0, 0, 150, 150]"
+          ],
+          [
+            2,
+            "visit_fees args=[[149, 75, 160, 4]] expected=[600, 300, 600, 0] actual=[600, 150, 600, 0]"
+          ],
+          [
+            3,
+            "visit_fees args=[[80, 81, 110, 1440]] expected=[300, 450, 450, 600] actual=[300, 300, 450, 7050]"
+          ],
+          [
+            4,
+            "visit_fees args=[[30, 140, 140, 10, 65]] expected=[150, 600, 600, 0, 300] actual=[0, 600, 600, 0, 150]"
+          ],
+          [
+            7,
+            "maximum_visits args=[[80, 81, 110, 1440]] expected=[4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "maximum_visits": {
+            "end": 21,
+            "start": 15,
+            "uses": [
+              "visit_fees"
+            ]
+          },
+          "visit_fees": {
+            "end": 13,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 83,
+      "wall_ns": 18090297912
+    }
+  },
+  "263": {
+    "measurement": {
+      "counts": {
+        "A": 4,
+        "AB": 7,
+        "B": 4,
+        "base": 4
+      },
+      "lost": 0,
+      "lost_base": 0,
+      "net_interaction": 3,
+      "novel": 3,
+      "restored": 0
+    },
+    "products": {
+      "A": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    return times\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n",
+      "AB": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs, 1):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    return times\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs, 1):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n",
+      "B": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs, 1):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    result = []\n    for close_time in closed_times:\n        if close_time >= len(xs):\n            break\n        open_time = None\n        for j, state in enumerate(printer_state):\n            if state == close_time:\n                open_time = j\n                break\n        if open_time is not None:\n            duration = close_time - open_time\n            result.append(duration)\n    \n    return result\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs, 1):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n",
+      "base": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    result = []\n    for close_time in closed_times:\n        if close_time >= len(xs):\n            break\n        open_time = None\n        for j, state in enumerate(printer_state):\n            if state == close_time:\n                open_time = j\n                break\n        if open_time is not None:\n            duration = close_time - open_time\n            result.append(duration)\n    \n    return result\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[2]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[2]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[2]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[1, 1]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 41,
+            "start": 22,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 20,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [
+          "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+        ],
+        "failures": [
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 41,
+            "start": 22,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 20,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 54,
+            "start": 35,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 33,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 54,
+            "start": 35,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 33,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "263-71": {
+    "cpu_ns": 111955270374,
+    "measurement": {
+      "counts": {
+        "base": 4
+      }
+    },
+    "message": "4d99e6f5f666d806ff7c322127bfcd7ec7ff2fada5392804cdd8b0683fa3e9c1",
+    "products": {
+      "base": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    result = []\n    for close_time in closed_times:\n        if close_time >= len(xs):\n            break\n        open_time = None\n        for j, state in enumerate(printer_state):\n            if state == close_time:\n                open_time = j\n                break\n        if open_time is not None:\n            duration = close_time - open_time\n            result.append(duration)\n    \n    return result\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n"
+    },
+    "proposal": {
+      "codeA": "times.append(i - printer_state[printer])",
+      "codeB": "result.append(duration)",
+      "lineA": "17",
+      "lineB": "31",
+      "reason": "The function incorrectly computes durations by using close_time - open_time instead of elapsed hours from open to close. It also fails to track open times properly."
+    },
+    "screens": {
+      "base": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 54,
+            "start": 35,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 33,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    },
+    "target": "repair_hours",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "57807315c1b9bcd0b2af976833e9d9d0b20d8e03fe3d2b2b4d946f72942f46c5"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "263-71",
+            "inputs": "4d99e6f5f666d806ff7c322127bfcd7ec7ff2fada5392804cdd8b0683fa3e9c1"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 801,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 13608496550,
+            "maximum": 490,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "codeA": {
+                    "type": "string"
+                  },
+                  "codeB": {
+                    "type": "string"
+                  },
+                  "lineA": {
+                    "enum": [
+                      "0",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      "12",
+                      "13",
+                      "14",
+                      "15",
+                      "16",
+                      "17",
+                      "18",
+                      "20",
+                      "21",
+                      "22",
+                      "23",
+                      "24",
+                      "25",
+                      "26",
+                      "27",
+                      "28",
+                      "29",
+                      "30",
+                      "31",
+                      "33"
+                    ],
+                    "type": "string"
+                  },
+                  "lineB": {
+                    "enum": [
+                      "0",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      "12",
+                      "13",
+                      "14",
+                      "15",
+                      "16",
+                      "17",
+                      "18",
+                      "20",
+                      "21",
+                      "22",
+                      "23",
+                      "24",
+                      "25",
+                      "26",
+                      "27",
+                      "28",
+                      "29",
+                      "30",
+                      "31",
+                      "33"
+                    ],
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "lineA",
+                  "codeA",
+                  "lineB",
+                  "codeB"
+                ],
+                "type": "object"
+              },
+              "text": "Edit only repair_hours. Identify up to TWO single statements to replace. Each code field must be ONE line of Python without indentation. To remove a statement, replace it by pass. For an unused slot give label 0 and empty text. Do not supply a block, a newline or an entire function.\nRequirement and examples: {\"files\":{\"tickets.md\":\"There are no tickets at the start. A fault opens a ticket unless that printer already has one open. Further reports leave its opening time unchanged. A repair notice closes the open ticket for that printer, if any. A later fault can open a new ticket.\"},\"interface\":{\"name\":\"repair_hours\",\"purpose\":\"For each ticket that closed, give the elapsed time in hours from opening to closing. List these times in the order the tickets closed. Keep repeated times.\",\"tests\":[{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2,5]},{\"args\":[[2,2,0,-2,-2,4,1]],\"expected\":[3]},{\"args\":[[-1,3,4,3,0]],\"expected\":[]},{\"args\":[[1,-1,2,-2,3,-3]],\"expected\":[1,1,1]}]},\"request\":\"Our campus help desk needs repair times and a handover list for printers numbered 1 through 4. Both functions take xs, a log of 0 to 12 consecutive hours in time order. Each entry is an integer from -4 through 4 describing the start of that hour. A positive number is a fault report for that printer. A negative number is a repair notice for the printer with that absolute number. Zero means no activity. Both functions return lists of integers. Use an empty list for a report with no entries.\"}\nSuspect function, numbered lines:\n1 def repair_hours(xs):\n2     printer_state = [0, 0, 0, 0]\n3     open_times = []\n4     closed_times = []\n5     times = []\n6     \n7     for i, event in enumerate(xs):\n8         if event > 0:\n9             printer = event - 1\n10             if printer_state[printer] == 0:\n11                 open_times.append(i)\n12                 printer_state[printer] = i\n13         elif event < 0:\n14             printer = abs(event) - 1\n15             if printer_state[printer] != 0:\n16                 closed_times.append(i)\n17                 times.append(i - printer_state[printer])\n18                 printer_state[printer] = 0\n19     \n20     result = []\n21     for close_time in closed_times:\n22         if close_time >= len(xs):\n23             break\n24         open_time = None\n25         for j, state in enumerate(printer_state):\n26             if state == close_time:\n27                 open_time = j\n28                 break\n29         if open_time is not None:\n30             duration = close_time - open_time\n31             result.append(duration)\n32     \n33     return result\nHypothesis (may be wrong): null\nActual run (partial changes after line numbers if available): {\"required\":{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2,5]},\"result\":\"repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]\"}\nCompare what the requirement implies with the observed run. A second mistake may hide the effect of the first. Explain the first difference in 35 words or less, then provide exact replacements. Preserve unrelated behavior. No hardcoding."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 801,
+              "limit": false,
+              "output": 78,
+              "prompt": "75371d37232754d2e036f13c960a3b949b1e4b194edf31c852990c3a7acb62e6",
+              "seed": 71,
+              "text": "{ \"reason\": \"The function incorrectly computes durations by using close_time - open_time instead of elapsed hours from open to close. It also fails to track open times properly.\" , \"lineA\": \"17\", \"codeA\": \"times.append(i - printer_state[printer])\", \"lineB\": \"31\", \"codeB\": \"result.append(duration)\" }"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "7f0dc6a189a6e0e554b4ce7ece5bab09cebfc355e1b143bcb1143eb8b813bf12"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 801,
+      "output": 78,
+      "product": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    result = []\n    for close_time in closed_times:\n        if close_time >= len(xs):\n            break\n        open_time = None\n        for j, state in enumerate(printer_state):\n            if state == close_time:\n                open_time = j\n                break\n        if open_time is not None:\n            duration = close_time - open_time\n            result.append(duration)\n    \n    return result\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 54,
+            "start": 35,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 33,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 71,
+      "wall_ns": 18261957734
+    }
+  },
+  "263-83": {
+    "cpu_ns": 116319176585,
+    "measurement": {
+      "counts": {
+        "B": 4,
+        "base": 4
+      }
+    },
+    "message": "4d99e6f5f666d806ff7c322127bfcd7ec7ff2fada5392804cdd8b0683fa3e9c1",
+    "products": {
+      "B": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    result = []\n    for close_time in closed_times:\n        if close_time >= len(xs):\n            break\n        open_time = None\n        for j, state in enumerate(printer_state):\n            if state == close_time:\n                open_time = j\n                break\n        if open_time is not None:\n            duration = close_time - open_time\n            result.append(i - printer_state[printer])\n    \n    return result\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n",
+      "base": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    result = []\n    for close_time in closed_times:\n        if close_time >= len(xs):\n            break\n        open_time = None\n        for j, state in enumerate(printer_state):\n            if state == close_time:\n                open_time = j\n                break\n        if open_time is not None:\n            duration = close_time - open_time\n            result.append(duration)\n    \n    return result\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n"
+    },
+    "proposal": {
+      "codeA": "times.append(i - printer_state[printer])",
+      "codeB": "result.append(i - printer_state[printer])",
+      "lineA": "17",
+      "lineB": "31",
+      "reason": "The function incorrectly computes durations by using close_time - open_time instead of elapsed hours (i - printer_state[printer]). It also fails to track open times properly."
+    },
+    "screens": {
+      "B": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 54,
+            "start": 35,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 33,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 54,
+            "start": 35,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 33,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    },
+    "target": "repair_hours",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "64527b34b65df89844723159aff733774fd899cb02921080da2ad37f85522097"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "263-83",
+            "inputs": "4d99e6f5f666d806ff7c322127bfcd7ec7ff2fada5392804cdd8b0683fa3e9c1"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 801,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 14170282144,
+            "maximum": 490,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "codeA": {
+                    "type": "string"
+                  },
+                  "codeB": {
+                    "type": "string"
+                  },
+                  "lineA": {
+                    "enum": [
+                      "0",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      "12",
+                      "13",
+                      "14",
+                      "15",
+                      "16",
+                      "17",
+                      "18",
+                      "20",
+                      "21",
+                      "22",
+                      "23",
+                      "24",
+                      "25",
+                      "26",
+                      "27",
+                      "28",
+                      "29",
+                      "30",
+                      "31",
+                      "33"
+                    ],
+                    "type": "string"
+                  },
+                  "lineB": {
+                    "enum": [
+                      "0",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "7",
+                      "8",
+                      "9",
+                      "10",
+                      "11",
+                      "12",
+                      "13",
+                      "14",
+                      "15",
+                      "16",
+                      "17",
+                      "18",
+                      "20",
+                      "21",
+                      "22",
+                      "23",
+                      "24",
+                      "25",
+                      "26",
+                      "27",
+                      "28",
+                      "29",
+                      "30",
+                      "31",
+                      "33"
+                    ],
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "lineA",
+                  "codeA",
+                  "lineB",
+                  "codeB"
+                ],
+                "type": "object"
+              },
+              "text": "Edit only repair_hours. Identify up to TWO single statements to replace. Each code field must be ONE line of Python without indentation. To remove a statement, replace it by pass. For an unused slot give label 0 and empty text. Do not supply a block, a newline or an entire function.\nRequirement and examples: {\"files\":{\"tickets.md\":\"There are no tickets at the start. A fault opens a ticket unless that printer already has one open. Further reports leave its opening time unchanged. A repair notice closes the open ticket for that printer, if any. A later fault can open a new ticket.\"},\"interface\":{\"name\":\"repair_hours\",\"purpose\":\"For each ticket that closed, give the elapsed time in hours from opening to closing. List these times in the order the tickets closed. Keep repeated times.\",\"tests\":[{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2,5]},{\"args\":[[2,2,0,-2,-2,4,1]],\"expected\":[3]},{\"args\":[[-1,3,4,3,0]],\"expected\":[]},{\"args\":[[1,-1,2,-2,3,-3]],\"expected\":[1,1,1]}]},\"request\":\"Our campus help desk needs repair times and a handover list for printers numbered 1 through 4. Both functions take xs, a log of 0 to 12 consecutive hours in time order. Each entry is an integer from -4 through 4 describing the start of that hour. A positive number is a fault report for that printer. A negative number is a repair notice for the printer with that absolute number. Zero means no activity. Both functions return lists of integers. Use an empty list for a report with no entries.\"}\nSuspect function, numbered lines:\n1 def repair_hours(xs):\n2     printer_state = [0, 0, 0, 0]\n3     open_times = []\n4     closed_times = []\n5     times = []\n6     \n7     for i, event in enumerate(xs):\n8         if event > 0:\n9             printer = event - 1\n10             if printer_state[printer] == 0:\n11                 open_times.append(i)\n12                 printer_state[printer] = i\n13         elif event < 0:\n14             printer = abs(event) - 1\n15             if printer_state[printer] != 0:\n16                 closed_times.append(i)\n17                 times.append(i - printer_state[printer])\n18                 printer_state[printer] = 0\n19     \n20     result = []\n21     for close_time in closed_times:\n22         if close_time >= len(xs):\n23             break\n24         open_time = None\n25         for j, state in enumerate(printer_state):\n26             if state == close_time:\n27                 open_time = j\n28                 break\n29         if open_time is not None:\n30             duration = close_time - open_time\n31             result.append(duration)\n32     \n33     return result\nHypothesis (may be wrong): null\nActual run (partial changes after line numbers if available): {\"required\":{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2,5]},\"result\":\"repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]\"}\nCompare what the requirement implies with the observed run. A second mistake may hide the effect of the first. Explain the first difference in 35 words or less, then provide exact replacements. Preserve unrelated behavior. No hardcoding."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 801,
+              "limit": false,
+              "output": 87,
+              "prompt": "75371d37232754d2e036f13c960a3b949b1e4b194edf31c852990c3a7acb62e6",
+              "seed": 83,
+              "text": "{ \"reason\": \"The function incorrectly computes durations by using close_time - open_time instead of elapsed hours (i - printer_state[printer]). It also fails to track open times properly.\" , \"lineA\": \"17\", \"codeA\": \"times.append(i - printer_state[printer])\", \"lineB\": \"31\", \"codeB\": \"result.append(i - printer_state[printer])\" }"
+            },
+            "seed": 83,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "522501c3a84d4c7fd4a873f3f82381195b2942082212734466be92dfdefb6841"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 801,
+      "output": 87,
+      "product": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    result = []\n    for close_time in closed_times:\n        if close_time >= len(xs):\n            break\n        open_time = None\n        for j, state in enumerate(printer_state):\n            if state == close_time:\n                open_time = j\n                break\n        if open_time is not None:\n            duration = close_time - open_time\n            result.append(duration)\n    \n    return result\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 54,
+            "start": 35,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 33,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 83,
+      "wall_ns": 18855807158
+    }
+  }
+}
