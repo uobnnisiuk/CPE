@@ -1,0 +1,80 @@
+{
+  "q1-a": {
+    "action": "list at receivers",
+    "body": "2c66b4a8e40839bc7605053defe739b8ff7ad2dfa1c49954aa779b5753729c98",
+    "original": "d79c6b1c17cbb5b93251e3958757ca77eebdff7459d033c2609a443b99b60374",
+    "product": "9a43a843eb1fa4f191500fa00f4a3b5be6e718a3cc04221f731e1b022bbb44cc",
+    "public": {
+      "checked": 8,
+      "errors": [],
+      "layout": {
+        "interviews": {
+          "end": 111,
+          "start": 110,
+          "uses": [
+            "part_1"
+          ]
+        },
+        "part_1": {
+          "end": 105,
+          "start": 1,
+          "uses": []
+        },
+        "transition_counts": {
+          "end": 108,
+          "start": 107,
+          "uses": [
+            "part_1"
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    "slot": 2,
+    "source": "def part_1(xs):\n    # Count transitions: A to A, A to B, B to A, B to B; consider every pair of consecutive reading days with at most one gap\n    # A transition is defined by two successive reading days (with no non-reading day in between), even if same layout\n    # For interviews: participant qualifies if their diary has both an A-to-B and a B-to-A transition\n    transitions = [0, 0, 0, 0]  # [A->A, A->B, B->A, B->B]\n    interview_participants = []\n\n    for i, diary in enumerate(xs):\n        days = list(diary)\n        n = len(days)\n        # Iterate over all possible consecutive pairs of reading days (with at most one gap)\n        for idx in range(n - 1):\n            day1 = days[idx]\n            day2 = days[idx + 1]\n            # If both are reading days (not dash), then we have a transition\n            if day1 != '-' and day2 != '-':\n                if day1 == 'A' and day2 == 'A':\n                    transitions[0] += 1\n                elif day1 == 'A' and day2 == 'B':\n                    transitions[1] += 1\n                elif day1 == 'B' and day2 == 'A':\n                    transitions[2] += 1\n                elif day1 == 'B' and day2 == 'B':\n                    transitions[3] += 1\n            # If one is dash, we can still have a transition if the next day is reading and the previous day is reading\n            # But the requirement says: \"a pair of successive reading days in one diary with at most one day without reading between them\"\n            # So we must consider cases where there's a gap (dash) between two reading days\n            # For example, \"A-B\" has A to B via a gap; \"A-A\" has A to A directly\n            # So we need to check for any pair of reading days with at most one dash in between\n            # But note: the example \"A-B-A\" has A to B (via dash), and B to A (via dash)\n            # So we must also consider pairs separated by exactly one dash\n            # We already handled consecutive days, but what about with a dash in between?\n            # The requirement says: \"a pair of successive reading days in one diary with at most one day without reading between them\"\n            # So we must check for any two reading days where the distance is 1 or 2 (i.e., adjacent or separated by one gap)\n            # But note: \"successive\" might mean consecutive in time, but with a possible missing day\n            # Let's re-read: \"a pair of successive reading days in one diary with at most one day without reading between them\"\n            # So we consider all pairs (i, j) where j = i+1 or j = i+2, and both are reading days, and the days in between are either reading or dash\n            # But actually, \"successive\" means consecutive in time, so we must consider every adjacent pair of reading days with at most one gap\n            # So we need to check for every position where a reading day is followed by another reading day, possibly with a dash in between\n            # So we do: for each i from 0 to n-3, if days[i] and days[i+2] are both A or B, then we have a transition from days[i] to days[i+2]\n            # But only if the middle day is dash (or could be ignored) — the requirement says \"with at most one day without reading between them\"\n            # So if there's a dash in between, it's allowed; if both are reading, then they are adjacent\n            # So we must consider:\n            #   - direct adjacency: i and i+1 (already handled above)\n            #   - with one gap: i and i+2, only if days[i+1] is dash\n            pass  # We'll fix this below\n\n    # Rebuild logic: for every pair of reading days with at most one non-reading day between them\n    transitions = [0, 0, 0, 0]\n    interview_participants = []\n\n    for i, diary in enumerate(xs):\n        days = list(diary)\n        n = len(days)\n        # For each possible starting index and step of 1 or 2\n        for step in [1, 2]:\n            for start in range(n - step):\n                if step == 1:\n                    # Direct adjacency: days[start] and days[start+1]\n                    if days[start] != '-' and days[start+1] != '-':\n                        if days[start] == 'A' and days[start+1] == 'A':\n                            transitions[0] += 1\n                        elif days[start] == 'A' and days[start+1] == 'B':\n                            transitions[1] += 1\n                        elif days[start] == 'B' and days[start+1] == 'A':\n                            transitions[2] += 1\n                        elif days[start] == 'B' and days[start+1] == 'B':\n                            transitions[3] += 1\n                else:  # step == 2\n                    # Two days apart, with one dash in between\n                    if days[start] != '-' and days[start+1] == '-' and days[start+2] != '-':\n                        if days[start] == 'A' and days[start+2] == 'A':\n                            transitions[0] += 1\n                        elif days[start] == 'A' and days[start+2] == 'B':\n                            transitions[1] += 1\n                        elif days[start] == 'B' and days[start+2] == 'A':\n                            transitions[2] += 1\n                        elif days[start] == 'B' and days[start+2] == 'B':\n                            transitions[3] += 1\n\n    # Now for interviews: participant qualifies if their diary has both A->B and B->A transitions\n    for i, diary in enumerate(xs):\n        has_ab = False\n        has_ba = False\n        days = list(diary)\n        n = len(days)\n        # Check all adjacent pairs (step 1) and with one gap (step 2)\n        for step in [1, 2]:\n            for start in range(n - step):\n                if step == 1:\n                    if days[start] != '-' and days[start+1] != '-':\n                        if days[start] == 'A' and days[start+1] == 'B':\n                            has_ab = True\n                        elif days[start] == 'B' and days[start+1] == 'A':\n                            has_ba = True\n                else:\n                    if days[start] != '-' and days[start+1] == '-' and days[start+2] != '-':\n                        if days[start] == 'A' and days[start+2] == 'B':\n                            has_ab = True\n                        elif days[start] == 'B' and days[start+2] == 'A':\n                            has_ba = True\n        if has_ab and has_ba:\n            interview_participants.append(i + 1)\n\n    return tuple(transitions), tuple(interview_participants)\n\ndef transition_counts(xs):\n    return list(part_1(xs)[0])\n\ndef interviews(xs):\n    return list(part_1(xs)[1])\n"
+  },
+  "q1-b": {
+    "action": "list at receivers",
+    "body": "ee7b8c88485ae22f31e37d76e1a194f06581b71f1a9a8315e0f8a24fae821770",
+    "original": "e672b39250922848e36f8d26794bc0eb2d91e654d2bb04b5037720b8d4d9c9a6",
+    "product": "81856e2113986af713c17fa654a2988c0ea1765587d5f42161c2fbec181aa8ae",
+    "public": {
+      "checked": 8,
+      "errors": [],
+      "layout": {
+        "interviews": {
+          "end": 99,
+          "start": 98,
+          "uses": [
+            "part_1"
+          ]
+        },
+        "part_1": {
+          "end": 93,
+          "start": 1,
+          "uses": []
+        },
+        "transition_counts": {
+          "end": 96,
+          "start": 95,
+          "uses": [
+            "part_1"
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    "slot": 2,
+    "source": "def part_1(xs):\n    # Decision: A transition is a pair of successive reading days with at most one non-reading day (dash) between them.\n    # We count every valid A→A, A→B, B→A, B→B transition across all diaries, regardless of position.\n    # For interviews: a participant qualifies if their diary contains both an A→B and a B→A transition.\n    \n    transitions = [0, 0, 0, 0]  # A→A, A→B, B→A, B→B\n    interview_participants = []\n    \n    for i, diary in enumerate(xs):\n        days = list(diary)\n        n = len(days)\n        \n        # Traverse all possible pairs of consecutive reading days with at most one dash in between\n        for j in range(n - 1):\n            d1 = days[j]\n            d2 = days[j + 1]\n            \n            # If both are reading days, then it's a valid transition\n            if d1 != '-' and d2 != '-':\n                if d1 == 'A' and d2 == 'A':\n                    transitions[0] += 1\n                elif d1 == 'A' and d2 == 'B':\n                    transitions[1] += 1\n                elif d1 == 'B' and d2 == 'A':\n                    transitions[2] += 1\n                elif d1 == 'B' and d2 == 'B':\n                    transitions[3] += 1\n            # If one is dash, we consider the pair as a transition only if the next day is reading\n            # But the requirement says \"a pair of successive reading days in one diary with at most one day without reading between them\"\n            # So we must check for sequences like A-B-A or A-B-B, etc., where the dash is in between\n            # So we need to consider all pairs with exactly one dash in between\n            elif d1 == '-' and d2 != '-':\n                # This is a transition from previous day (if it's A/B) to this day (if it's A/B)\n                # But we don't have the previous day, so we must look at the day before the dash\n                # Actually, the problem says \"successive reading days with at most one day without reading between them\"\n                # So valid transitions are:\n                # - Two consecutive reading days (no dash in between)\n                # - A reading day, then a dash, then a reading day (with dash in between)\n                # So we need to check for triplets: [x, '-', y] where x and y are reading days\n                pass  # handled below in triplet logic\n    \n    # Re-process to catch transitions with exactly one dash in between (like A-B-A)\n    # We now go through all possible triplets (i, i+1, i+2) where the middle is dash\n    for i, diary in enumerate(xs):\n        days = list(diary)\n        n = len(days)\n        for j in range(n - 2):\n            if days[j] == '-' and days[j + 1] == '-' and days[j + 2] == '-':\n                continue  # three dashes not useful\n            if days[j] == '-' and days[j + 1] != '-' and days[j + 2] == '-':\n                continue  # only one dash, but not in middle\n            # We are interested in patterns: [A, -, B], [B, -, A], etc.\n            # So check for: day j, dash at j+1, day j+2\n            if j + 1 < n and days[j] != '-' and days[j+1] == '-' and days[j+2] != '-':\n                if days[j] == 'A' and days[j+2] == 'A':\n                    transitions[0] += 1\n                elif days[j] == 'A' and days[j+2] == 'B':\n                    transitions[1] += 1\n                elif days[j] == 'B' and days[j+2] == 'A':\n                    transitions[2] += 1\n                elif days[j] == 'B' and days[j+2] == 'B':\n                    transitions[3] += 1\n    \n    # Now for interviews: participant qualifies if their diary has both A→B and B→A transitions\n    # We need to re-scan each diary to find all transitions and check for both types\n    for i, diary in enumerate(xs):\n        has_ab = False\n        has_ba = False\n        \n        days = list(diary)\n        n = len(days)\n        \n        # Check adjacent pairs (no dash between)\n        for j in range(n - 1):\n            if days[j] != '-' and days[j + 1] != '-':\n                if days[j] == 'A' and days[j + 1] == 'B':\n                    has_ab = True\n                elif days[j] == 'B' and days[j + 1] == 'A':\n                    has_ba = True\n        \n        # Check for transitions with one dash in between (triplet: x, -, y)\n        for j in range(n - 2):\n            if days[j] != '-' and days[j+1] == '-' and days[j+2] != '-':\n                if days[j] == 'A' and days[j+2] == 'B':\n                    has_ab = True\n                elif days[j] == 'B' and days[j+2] == 'A':\n                    has_ba = True\n        \n        # If both A→B and B→A transitions exist, include participant\n        if has_ab and has_ba:\n            interview_participants.append(i + 1)\n    \n    return tuple(transitions), tuple(interview_participants)\n\ndef transition_counts(xs):\n    return list(part_1(xs)[0])\n\ndef interviews(xs):\n    return list(part_1(xs)[1])\n"
+  },
+  "q2-a": {
+    "action": "unobserved",
+    "original": "905154359ee9af9eed0c278234436bab85495292abf7cb4b82cbc7edad13e1ee",
+    "slot": 2
+  },
+  "q2-b": {
+    "action": "unobserved",
+    "original": "675f6411976334badddfc91098aeb275699e5ffc20c7e47e2142fe780f3f5f05",
+    "slot": 2
+  }
+}
