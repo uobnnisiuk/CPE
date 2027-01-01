@@ -1,0 +1,339 @@
+{
+  "a-clock": {
+    "number": 1,
+    "origin": "a57b2f1733c2faed0464f3a73a4a32c4a78bffc6cbea0a7e5269ace0ed45ff72",
+    "passed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "trial": {
+      "product": "def repair_hours(xs):\n    printer_opening = {}\n    closing_times = []\n    current_opening = {}\n\n    for pos, t in enumerate(xs):\n        if t > 0:\n            printer = t\n            if printer not in current_opening:\n                current_opening[printer] = pos\n        elif t < 0:\n            printer = abs(t)\n            if printer in current_opening:\n                opening_time = current_opening[printer]\n                elapsed_hours = pos - opening_time\n                closing_times.append(elapsed_hours)\n                current_opening.pop(printer)\n        else:\n            pass\n\n    return closing_times\n\ndef handover(xs):\n    current_opening = {}\n    for t in xs:\n        if t > 0:\n            printer = t\n            if printer not in current_opening:\n                current_opening[printer] = None\n        elif t < 0:\n            printer = abs(t)\n            if printer in current_opening:\n                current_opening.pop(printer)\n    return list(current_opening.keys()) if current_opening else []\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "handover": {
+            "end": 34,
+            "start": 23,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 21,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      }
+    }
+  },
+  "a-interface": {
+    "number": 1,
+    "origin": "a57b2f1733c2faed0464f3a73a4a32c4a78bffc6cbea0a7e5269ace0ed45ff72",
+    "passed": [
+      3,
+      5,
+      6,
+      7,
+      8
+    ],
+    "trial": {
+      "product": "def repair_hours(xs):\n    printer_opening = {}\n    closing_times = []\n    current_opening = {}\n\n    for t in xs:\n        if t > 0:\n            printer = t\n            if printer not in current_opening:\n                current_opening[printer] = None\n        elif t < 0:\n            printer = abs(t)\n            if printer in current_opening:\n                opening_time = current_opening[printer]\n                elapsed_hours = t - opening_time\n                closing_times.append(elapsed_hours)\n                current_opening.pop(printer)\n        else:\n            pass\n\n    return closing_times\n\ndef handover(xs):\n    current_opening = {}\n    for t in xs:\n        if t > 0:\n            printer = t\n            if printer not in current_opening:\n                current_opening[printer] = None\n        elif t < 0:\n            printer = abs(t)\n            if printer in current_opening:\n                current_opening.pop(printer)\n    return list(current_opening.keys()) if current_opening else []\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] raised=TypeError"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] raised=TypeError"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] raised=TypeError"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] raised=TypeError"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 34,
+            "start": 23,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 21,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "b-clock": {
+    "number": 2,
+    "origin": "3dc535d30ec80c19a9878e6fdd89dcfd9f39ade4ca27fb40e536656f5580fdf0",
+    "passed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "trial": {
+      "product": "def repair_hours(xs):\n    printer_opening = {}\n    closing_times = []\n    current_opening = {}\n\n    for pos, hour in enumerate(xs):\n        if hour > 0:\n            printer = hour\n            if printer not in current_opening:\n                current_opening[printer] = pos\n        elif hour < 0:\n            printer = abs(hour)\n            if printer in current_opening:\n                opening_time = current_opening[printer]\n                closing_time = pos\n                elapsed_hours = closing_time - opening_time\n                closing_times.append(elapsed_hours)\n                current_opening.pop(printer)\n        else:\n            continue\n\n    return closing_times\n\ndef handover(xs):\n    current_opening = {}\n    for hour in xs:\n        if hour > 0:\n            printer = hour\n            if printer not in current_opening:\n                current_opening[printer] = True\n        elif hour < 0:\n            printer = abs(hour)\n            if printer in current_opening:\n                current_opening.pop(printer)\n    return list(current_opening.keys()) if current_opening else []\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "handover": {
+            "end": 35,
+            "start": 24,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 22,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      }
+    }
+  },
+  "b-interface": {
+    "number": 2,
+    "origin": "3dc535d30ec80c19a9878e6fdd89dcfd9f39ade4ca27fb40e536656f5580fdf0",
+    "passed": [
+      3,
+      5,
+      6,
+      7,
+      8
+    ],
+    "trial": {
+      "product": "def repair_hours(xs):\n    printer_opening = {}\n    closing_times = []\n    current_opening = {}\n\n    for hour in xs:\n        if hour > 0:\n            printer = hour\n            if printer not in current_opening:\n                current_opening[printer] = hour\n        elif hour < 0:\n            printer = abs(hour)\n            if printer in current_opening:\n                opening_time = current_opening[printer]\n                closing_time = hour\n                elapsed_hours = closing_time - opening_time\n                closing_times.append(elapsed_hours)\n                current_opening.pop(printer)\n        else:\n            continue\n\n    return closing_times\n\ndef handover(xs):\n    current_opening = {}\n    for hour in xs:\n        if hour > 0:\n            printer = hour\n            if printer not in current_opening:\n                current_opening[printer] = True\n        elif hour < 0:\n            printer = abs(hour)\n            if printer in current_opening:\n                current_opening.pop(printer)\n    return list(current_opening.keys()) if current_opening else []\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[-2, -6]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[-2, -6]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[-4]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[-2, -4, -6]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 35,
+            "start": 24,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 22,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "both": {
+    "number": 5,
+    "origin": "79381725963517d8035f84388eeb2f904ec6b1c33cdc3e0f3c4adc3d1561c9f1",
+    "passed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8
+    ],
+    "trial": {
+      "product": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs, 1):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    return times\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs, 1):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+        ],
+        "failures": [
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 41,
+            "start": 22,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 20,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "handover": {
+    "number": 5,
+    "origin": "79381725963517d8035f84388eeb2f904ec6b1c33cdc3e0f3c4adc3d1561c9f1",
+    "passed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "trial": {
+      "product": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs, 1):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    return times\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs, 1):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append((printer_state[i], i + 1))\n    \n    return [pair[1] for pair in sorted(result)]\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "handover": {
+            "end": 41,
+            "start": 22,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 20,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      }
+    }
+  },
+  "origin": {
+    "number": 5,
+    "origin": "79381725963517d8035f84388eeb2f904ec6b1c33cdc3e0f3c4adc3d1561c9f1",
+    "passed": [
+      3,
+      5,
+      7,
+      8
+    ],
+    "trial": {
+      "product": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs, 1):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    result = []\n    for close_time in closed_times:\n        if close_time >= len(xs):\n            break\n        open_time = None\n        for j, state in enumerate(printer_state):\n            if state == close_time:\n                open_time = j\n                break\n        if open_time is not None:\n            duration = close_time - open_time\n            result.append(duration)\n    \n    return result\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs, 1):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 54,
+            "start": 35,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 33,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "report": {
+    "number": 5,
+    "origin": "79381725963517d8035f84388eeb2f904ec6b1c33cdc3e0f3c4adc3d1561c9f1",
+    "passed": [
+      3,
+      5,
+      7,
+      8
+    ],
+    "trial": {
+      "product": "def repair_hours(xs):\n    printer_state = [0, 0, 0, 0]\n    open_times = []\n    closed_times = []\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                open_times.append(i)\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                closed_times.append(i)\n                times.append(i - printer_state[printer])\n                printer_state[printer] = 0\n    \n    return times\n\ndef handover(xs):\n    printer_state = [0, 0, 0, 0]\n    open_tickets = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if printer_state[printer] == 0:\n                printer_state[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n    \n    result = []\n    for i in range(4):\n        if printer_state[i] != 0:\n            result.append(i + 1)\n    \n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[2]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[2]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[2]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[1, 1]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 41,
+            "start": 22,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 20,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  }
+}
