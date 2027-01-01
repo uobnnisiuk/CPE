@@ -47,3 +47,30 @@ def example(msg, source, variant):
                  "where the same relationships hold, or work independently. Check what must "
                  "change for the requested function. Code only.")
     return dict(msg,text=text)
+
+
+def assignment(msg, order, target, position):
+    """G2 view of an existing local commission. Do not change G1 or its examples."""
+    import json
+    entry, = [a for a in order["api"] if a["name"] == target]
+    source = compact(order)
+    text = msg["text"]
+    if (msg.get("start") != "def "+target+"(xs):\n" or
+            text.count(source) != 1 or len(order["api"]) < 2):
+        return msg
+    note = "Assigned output (order data): "+entry["purpose"]
+    if position == "repeat":
+        view = text+"\n"+note
+    elif position == "front":
+        view = note+"\n"+text
+    elif position == "order":
+        # Move the API object array and purpose fields later, preserving array order.
+        data = json.loads(source)
+        entries = data.pop("api")
+        for api in entries:
+            api["purpose"] = api.pop("purpose")
+        data["api"] = entries
+        view = text.replace(source,json.dumps(data,ensure_ascii=False,separators=(",",":")))
+    else:
+        raise ValueError("unknown assignment condition")
+    return dict(msg,text=view)
