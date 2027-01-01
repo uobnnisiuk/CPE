@@ -15,11 +15,13 @@ def source(n,k,b):
     return receipts(Path("records/e251"),"baseretune"+b,k)[1]["current"]
 
 
-def run(folder,fixed=None):
+def run(folder,fixed=None,*,omit=False):
     rows = {}
     for n,k in ((257,"q1"),(251,"q2")):
         raw = read(Path(f"examples/e{n}/{k}.json"))
         order = decode(raw)
+        if omit:
+            order = dict(order,api=[dict(name=a["name"],purpose=a["purpose"]) for a in order["api"]])
         fields = {k:dict(type="string") for k in ("premise","xs","first","second")}
         prompt = ("Design one small legal input testing a consequence of the shared requirements "
                   "that the public examples may miss. Derive both reports from the requirements "
@@ -49,11 +51,12 @@ def run(folder,fixed=None):
 
 
 if __name__=="__main__":
-    action,name = sys.argv[1:]
+    action,name,variant = sys.argv[1:]
+    require(variant in ("scope","omit"),"condition")
     path = Path(name)
     if action=="run":
         path.mkdir(mode=0o700)
-        save_new(path/"scope.json",encode(run(path)))
+        save_new(path/(variant+".json"),encode(run(path,omit=variant=="omit")))
     else:
         require(action=="check","action")
-        sys.stdout.buffer.write(encode(run(path.parent,decode(read(path)))))
+        sys.stdout.buffer.write(encode(run(path.parent,decode(read(path)),omit=variant=="omit")))
