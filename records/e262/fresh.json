@@ -1,0 +1,970 @@
+{
+  "e247a-fresh": {
+    "cpu_ns": 60763873630,
+    "message": "80fb14d202c3a228db1d33e5198a8fac857b0fb6f61b8f3a0d20c64e812788f2",
+    "origin": "5db2b530a65998e2bd205c8ddbb658bb292ede104f23e94053bc2607e3226910",
+    "target": "size_errors",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "63b6d2828e6842bd114b5f834a03b0cbc37fb2de8791e96772569eea47d4da58"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e247a-fresh",
+            "inputs": "80fb14d202c3a228db1d33e5198a8fac857b0fb6f61b8f3a0d20c64e812788f2"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 446,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 7042889663,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def size_errors(xs):\n",
+              "text": "Assigned output (order data): Give the signed difference from the target in millimetres for each bowl in input order. Use negative values for narrower bowls and positive values for wider bowls.\nImplement the product function size_errors. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of size_errors for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"size_errors\",\"purpose\":\"Give the signed difference from the target in millimetres for each bowl in input order. Use negative values for narrower bowls and positive values for wider bowls.\"},{\"name\":\"pack_separately\",\"purpose\":\"List the bowl numbers needing separate packing, in increasing order. Give an empty list if there are none.\"}],\"files\":{\"packing.md\":\"Our target diameter is 100 mm. Bowls within 2 mm of the target, including exactly 2 mm either way, fit the standard box. Other bowls need separate packing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our pottery studio checks the diameter of each bowl before packing. Both functions take xs, a list of 0 to 20 diameters in millimetres. Each is an integer from 90 through 110. Bowls are numbered from 1 in input order. Return lists of integers. An empty batch gives two empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 446,
+              "limit": false,
+              "output": 39,
+              "prompt": "c62c2a5abe26278ca659c88a8e1a8fa744dea4c10e254ded56f8115c8c3a96f0",
+              "seed": 73,
+              "text": "    # Compute signed difference from target (100 mm) in mm: negative for narrower, positive for wider\n    return [d - 100 for d in xs]\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "206d33d2eb10e7cb86fa1505296aca009b9ebb1b1eaad1281ac59168028aa136"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 446,
+      "output": 39,
+      "product": "def pack_separately(xs):\n    deviations = [abs(x - 100) for x in xs]\n    return [i + 1 for i, d in enumerate(deviations) if d > 2]\n\ndef size_errors(xs):\n    # Compute signed difference from target (100 mm) in mm: negative for narrower, positive for wider\n    return [d - 100 for d in xs]\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "pack_separately": {
+            "end": 3,
+            "start": 1,
+            "uses": []
+          },
+          "size_errors": {
+            "end": 7,
+            "start": 5,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 73,
+      "wall_ns": 11687859615
+    }
+  },
+  "e247b-fresh": {
+    "cpu_ns": 60782579559,
+    "message": "80fb14d202c3a228db1d33e5198a8fac857b0fb6f61b8f3a0d20c64e812788f2",
+    "origin": "e0220a986a85065e2e57dd7a6481aa66e3a6b2d1f38387228a2c1ebeb68f890d",
+    "target": "size_errors",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "544c48c42657e4f756d884b7aed52a83162573dd45af9c76779a3ceb2f5f7ce2"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e247b-fresh",
+            "inputs": "80fb14d202c3a228db1d33e5198a8fac857b0fb6f61b8f3a0d20c64e812788f2"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 446,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 7038939437,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def size_errors(xs):\n",
+              "text": "Assigned output (order data): Give the signed difference from the target in millimetres for each bowl in input order. Use negative values for narrower bowls and positive values for wider bowls.\nImplement the product function size_errors. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of size_errors for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"size_errors\",\"purpose\":\"Give the signed difference from the target in millimetres for each bowl in input order. Use negative values for narrower bowls and positive values for wider bowls.\"},{\"name\":\"pack_separately\",\"purpose\":\"List the bowl numbers needing separate packing, in increasing order. Give an empty list if there are none.\"}],\"files\":{\"packing.md\":\"Our target diameter is 100 mm. Bowls within 2 mm of the target, including exactly 2 mm either way, fit the standard box. Other bowls need separate packing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our pottery studio checks the diameter of each bowl before packing. Both functions take xs, a list of 0 to 20 diameters in millimetres. Each is an integer from 90 through 110. Bowls are numbered from 1 in input order. Return lists of integers. An empty batch gives two empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 446,
+              "limit": false,
+              "output": 39,
+              "prompt": "c62c2a5abe26278ca659c88a8e1a8fa744dea4c10e254ded56f8115c8c3a96f0",
+              "seed": 85,
+              "text": "    # Compute signed difference from target (100 mm) in mm: negative for narrower, positive for wider\n    return [d - 100 for d in xs]\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "3459e6c0feb1537e35ed2ef82e0daf9727e2218c2a1bd62eb0cd621b40da6faf"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 446,
+      "output": 39,
+      "product": "def pack_separately(xs):\n    errors = [abs(x - 100) for x in xs]\n    return [i + 1 for i, e in enumerate(errors) if e > 2]\n\ndef size_errors(xs):\n    # Compute signed difference from target (100 mm) in mm: negative for narrower, positive for wider\n    return [d - 100 for d in xs]\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "pack_separately": {
+            "end": 3,
+            "start": 1,
+            "uses": []
+          },
+          "size_errors": {
+            "end": 7,
+            "start": 5,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 85,
+      "wall_ns": 11682856822
+    }
+  },
+  "e253a-fresh": {
+    "cpu_ns": 504514317175,
+    "message": "00fc6a9aa968745d7c1562b93aa3d7f630fe6d42732eecf49ba16ad2892cef85",
+    "origin": "036e013b6d6e9b2aa62480aba0322ca54f5b7abedc4583936658c4773cdbebcc",
+    "target": "departure_times",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "3f0811773b80bca0978e40a230fb9b33a9ee9f4bc44798c994ca4d6fd2004324"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e253a-fresh",
+            "inputs": "00fc6a9aa968745d7c1562b93aa3d7f630fe6d42732eecf49ba16ad2892cef85"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 487,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 62565203417,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def departure_times(xs):\n",
+              "text": "Assigned output (order data): Give the departure time for each appointment in list order. Use minutes after midnight on the day of departure, from 0 through 1439.\nImplement the product function departure_times. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of departure_times for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"departure_times\",\"purpose\":\"Give the departure time for each appointment in list order. Use minutes after midnight on the day of departure, from 0 through 1439.\"},{\"name\":\"eve_list\",\"purpose\":\"List the appointment numbers that require a departure on the previous day, in increasing appointment number order.\"}],\"files\":{\"schedule.md\":\"The shuttle leaves the hotel at 10, 30 and 50 minutes past every hour, around the clock, every day. For each appointment use the latest departure at least 25 minutes before the appointment. A day has 1440 minutes.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our airport hotel needs shuttle times for guests and a list for the previous evening's desk staff. Both functions take xs, a list of 0 to 12 appointments at the terminal on the same date. Each entry gives the appointment time in whole minutes after midnight, from 0 through 1439. Appointments are numbered from 1 in list order. Times can repeat and can appear in any order. Both functions return lists of integers, empty if there are no appointments.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 487,
+              "limit": true,
+              "output": 900,
+              "prompt": "dc194895b29404ddb623accf41892213d605ae3f05b2ae543a04786ca17ac1ce",
+              "seed": 73,
+              "text": "    # For each appointment, find the latest shuttle departure at least 25 minutes before the appointment time\n    # Shuttle departs at 10, 30, 50 minutes past every hour (i.e., every 60 minutes at 10, 30, 50)\n    # If the appointment is on or after 1439 (end of day), use previous day's shuttle\n    # Departure time = latest shuttle time <= (appointment_time - 25), within same day or previous day\n    # If no such shuttle exists in current day, use previous day's shuttle (which is at most 1439 - 60)\n    # All times are in minutes after midnight, from 0 to 1439\n    departures = []\n    for appointment_time in xs:\n        # Find the latest valid shuttle departure time before appointment_time - 25\n        target = appointment_time - 25\n        if target < 0:\n            # Appointment is before 25 minutes, so we must go to previous day\n            # Find latest shuttle time on previous day (i.e., same time as current day but in prior day)\n            # Shuttle times: every hour at 10, 30, 50\n            # So for a given target, we look for the largest valid time <= target\n            # But since target < 0, we go to previous day: add 1440 to get to next day's equivalent\n            # Then find latest shuttle time <= (target + 1440) but still on previous day\n            # Actually, if appointment is before 25 minutes, we need a departure on the previous day\n            # So we look for the latest shuttle time in the previous day that is <= appointment_time - 25\n            # But since appointment_time < 25, appointment_time - 25 < 0\n            # So we consider times from 0 to 1439 of previous day (i.e., 1440 + t for t in [0,1439])\n            # Actually, we just need the latest shuttle time that is <= appointment_time - 25\n            # But since that's negative, we go to previous day: so we look for latest shuttle time on previous day that is <= appointment_time - 25\n            # But shuttle times are at 10,30,50 per hour → so in previous day, the valid times are:\n            # For each hour h (0 to 23), times: h*60+10, h*60+30, h*60+50\n            # We want the largest such time that is <= appointment_time - 25\n            # Since appointment_time - 25 < 0, we are effectively looking for the largest shuttle time in [0,1439] that is <= (appointment_time - 25 + 1440)\n            # Because previous day times are equivalent to (t + 1440) for t in [0,1439]\n            # So we consider all shuttle times on previous day: i.e., for h in 0..23:\n            #   t = h*60+10, h*60+30, h*60+50\n            # and find the largest one <= appointment_time - 25 + 1440\n            # But since appointment_time is small, we can just compute that\n            # Actually, we can just compute the latest valid shuttle time on previous day that is <= appointment_time - 25 (which is negative)\n            # So we go to previous day: we need a time t such that t + 1440 >= appointment_time and t <= appointment_time - 25\n            # But since appointment_time - 25 < 0, we want t <= appointment_time - 25 < 0 → impossible\n            # So instead, we must go to previous day: the latest shuttle time on previous day that is <= appointment_time - 25\n            # But since appointment_time - 25 < 0, and shuttle times are"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "1c1bcad5a27e04233a0ba425bb90e3202e95423d3506aed3c4cb051255b1b0ee"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 487,
+      "output": 900,
+      "product": "def departure_times(xs):\n    # For each appointment, find the latest shuttle departure at least 25 minutes before the appointment time\n    # Shuttle departs at 10, 30, 50 minutes past every hour (i.e., every 60 minutes at 10, 30, 50)\n    # If the appointment is on or after 1439 (end of day), use previous day's shuttle\n    # Departure time = latest shuttle time <= (appointment_time - 25), within same day or previous day\n    # If no such shuttle exists in current day, use previous day's shuttle (which is at most 1439 - 60)\n    # All times are in minutes after midnight, from 0 to 1439\n    departures = []\n    for appointment_time in xs:\n        # Find the latest valid shuttle departure time before appointment_time - 25\n        target = appointment_time - 25\n        if target < 0:\n            # Appointment is before 25 minutes, so we must go to previous day\n            # Find latest shuttle time on previous day (i.e., same time as current day but in prior day)\n            # Shuttle times: every hour at 10, 30, 50\n            # So for a given target, we look for the largest valid time <= target\n            # But since target < 0, we go to previous day: add 1440 to get to next day's equivalent\n            # Then find latest shuttle time <= (target + 1440) but still on previous day\n            # Actually, if appointment is before 25 minutes, we need a departure on the previous day\n            # So we look for the latest shuttle time in the previous day that is <= appointment_time - 25\n            # But since appointment_time < 25, appointment_time - 25 < 0\n            # So we consider times from 0 to 1439 of previous day (i.e., 1440 + t for t in [0,1439])\n            # Actually, we just need the latest shuttle time that is <= appointment_time - 25\n            # But since that's negative, we go to previous day: so we look for latest shuttle time on previous day that is <= appointment_time - 25\n            # But shuttle times are at 10,30,50 per hour → so in previous day, the valid times are:\n            # For each hour h (0 to 23), times: h*60+10, h*60+30, h*60+50\n            # We want the largest such time that is <= appointment_time - 25\n            # Since appointment_time - 25 < 0, we are effectively looking for the largest shuttle time in [0,1439] that is <= (appointment_time - 25 + 1440)\n            # Because previous day times are equivalent to (t + 1440) for t in [0,1439]\n            # So we consider all shuttle times on previous day: i.e., for h in 0..23:\n            #   t = h*60+10, h*60+30, h*60+50\n            # and find the largest one <= appointment_time - 25 + 1440\n            # But since appointment_time is small, we can just compute that\n            # Actually, we can just compute the latest valid shuttle time on previous day that is <= appointment_time - 25 (which is negative)\n            # So we go to previous day: we need a time t such that t + 1440 >= appointment_time and t <= appointment_time - 25\n            # But since appointment_time - 25 < 0, we want t <= appointment_time - 25 < 0 → impossible\n            # So instead, we must go to previous day: the latest shuttle time on previous day that is <= appointment_time - 25\n            # But since appointment_time - 25 < 0, and shuttle times are\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the appointment time is such that the departure would be on the previous day\n        # A departure on the previous day means: departure >= 1440 - 25 = 1415\n        # But since departures are at 10,30,50 minutes past each hour, we check if any valid\n        # departure time is >= 1415 (i.e., on the previous day)\n        # The latest possible departure before time is at most (time - 25)\n        # So if (time - 25) >= 1415, then the departure could be on the previous day\n        # But we need to check if any valid departure time is >= 1415\n        target = time - 25\n        if target >= 1415:\n            # Check if any valid departure time (10,30,50 at each hour) is >= 1415\n            for h in range(24):\n                m = h * 60\n                if m + 10 >= 1415:\n                    result.append(i + 1)\n                    break\n                if m + 30 >= 1415:\n                    result.append(i + 1)\n                    break\n                if m + 50 >= 1415:\n                    result.append(i + 1)\n                    break\n    return sorted(result)\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "IndentationError expected an indented block after 'if' statement on line 12 (<unknown>, line 40)"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 67112585337
+    }
+  },
+  "e253b-fresh": {
+    "cpu_ns": 420438280921,
+    "message": "00fc6a9aa968745d7c1562b93aa3d7f630fe6d42732eecf49ba16ad2892cef85",
+    "origin": "fee32a755341b432ad4422dd7ca1f7c3aff3de0a7959edabc5b027c5a82d93ad",
+    "target": "departure_times",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9c2f42f49c076b72cdfaf11de8cb4cffcc862dc5b47ca24a4f16f0422b6b042a"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e253b-fresh",
+            "inputs": "00fc6a9aa968745d7c1562b93aa3d7f630fe6d42732eecf49ba16ad2892cef85"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 487,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 52038869618,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def departure_times(xs):\n",
+              "text": "Assigned output (order data): Give the departure time for each appointment in list order. Use minutes after midnight on the day of departure, from 0 through 1439.\nImplement the product function departure_times. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of departure_times for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"departure_times\",\"purpose\":\"Give the departure time for each appointment in list order. Use minutes after midnight on the day of departure, from 0 through 1439.\"},{\"name\":\"eve_list\",\"purpose\":\"List the appointment numbers that require a departure on the previous day, in increasing appointment number order.\"}],\"files\":{\"schedule.md\":\"The shuttle leaves the hotel at 10, 30 and 50 minutes past every hour, around the clock, every day. For each appointment use the latest departure at least 25 minutes before the appointment. A day has 1440 minutes.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our airport hotel needs shuttle times for guests and a list for the previous evening's desk staff. Both functions take xs, a list of 0 to 12 appointments at the terminal on the same date. Each entry gives the appointment time in whole minutes after midnight, from 0 through 1439. Appointments are numbered from 1 in list order. Times can repeat and can appear in any order. Both functions return lists of integers, empty if there are no appointments.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 487,
+              "limit": false,
+              "output": 744,
+              "prompt": "dc194895b29404ddb623accf41892213d605ae3f05b2ae543a04786ca17ac1ce",
+              "seed": 85,
+              "text": "    # For each appointment, find the latest shuttle departure time at least 25 minutes before the appointment\n    # Shuttles leave at 10, 30, 50 minutes past every hour (i.e., every 60 minutes: 10, 30, 50, 70, 90, 110, etc.)\n    # If the appointment is before 10 minutes past an hour, use the previous day's shuttle\n    # Departure time is computed as: latest shuttle time <= (appointment_time - 25), within same day or previous day\n    # If no valid shuttle exists on current day, use previous day's shuttle (i.e., subtract 1440)\n    # All times are in minutes after midnight, from 0 to 1439\n    result = []\n    for appt in xs:\n        # Find the latest shuttle time before appt - 25\n        target = appt - 25\n        # Shuttles at: 10, 30, 50, 70, 90, 110, ... (i.e., 60*k + 10, 60*k + 30, 60*k + 50)\n        # We want the largest shuttle time <= target\n        # Check all valid shuttle times up to target\n        best = -1\n        for h in range(24):\n            for m in [10, 30, 50]:\n                t = h * 60 + m\n                if t <= target:\n                    best = t\n                elif best == -1 and t > target:\n                    # We can't use this one, but we might have a better one earlier\n                    pass\n        # If no valid shuttle found on current day, go to previous day (add 1440)\n        if best == -1:\n            # Use the latest shuttle from previous day (i.e., same time, but day before)\n            # Since we're going backwards, we take the latest shuttle that is <= target\n            # But if no shuttle on current day, use the latest one from previous day\n            # The latest shuttle before target on previous day is same as latest before target - 1440\n            # So we look for max shuttle time <= target - 1440\n            # But target is appt - 25, so target - 1440 = appt - 1465\n            # We can just compute the same logic with target - 1440\n            target_prev = target - 1440\n            best = -1\n            for h in range(24):\n                for m in [10, 30, 50]:\n                    t = h * 60 + m\n                    if t <= target_prev:\n                        best = t\n        # If still no valid shuttle, use the latest one (which should exist)\n        # Actually, since shuttles are every hour at 10,30,50, there's always one within 60 minutes\n        # So we can just find the largest valid shuttle time <= appt - 25\n        # But if none on current day, use previous day's\n        # We already did that above\n        # Final: best is the latest shuttle time (on same or previous day)\n        result.append(best)\n    return result\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "59770d4dca60e774874b2d14a2a23f6777c7f473881c655e3a2ff1ddc48cb5b0"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 487,
+      "output": 744,
+      "product": "def departure_times(xs):\n    # For each appointment, find the latest shuttle departure time at least 25 minutes before the appointment\n    # Shuttles leave at 10, 30, 50 minutes past every hour (i.e., every 60 minutes: 10, 30, 50, 70, 90, 110, etc.)\n    # If the appointment is before 10 minutes past an hour, use the previous day's shuttle\n    # Departure time is computed as: latest shuttle time <= (appointment_time - 25), within same day or previous day\n    # If no valid shuttle exists on current day, use previous day's shuttle (i.e., subtract 1440)\n    # All times are in minutes after midnight, from 0 to 1439\n    result = []\n    for appt in xs:\n        # Find the latest shuttle time before appt - 25\n        target = appt - 25\n        # Shuttles at: 10, 30, 50, 70, 90, 110, ... (i.e., 60*k + 10, 60*k + 30, 60*k + 50)\n        # We want the largest shuttle time <= target\n        # Check all valid shuttle times up to target\n        best = -1\n        for h in range(24):\n            for m in [10, 30, 50]:\n                t = h * 60 + m\n                if t <= target:\n                    best = t\n                elif best == -1 and t > target:\n                    # We can't use this one, but we might have a better one earlier\n                    pass\n        # If no valid shuttle found on current day, go to previous day (add 1440)\n        if best == -1:\n            # Use the latest shuttle from previous day (i.e., same time, but day before)\n            # Since we're going backwards, we take the latest shuttle that is <= target\n            # But if no shuttle on current day, use the latest one from previous day\n            # The latest shuttle before target on previous day is same as latest before target - 1440\n            # So we look for max shuttle time <= target - 1440\n            # But target is appt - 25, so target - 1440 = appt - 1465\n            # We can just compute the same logic with target - 1440\n            target_prev = target - 1440\n            best = -1\n            for h in range(24):\n                for m in [10, 30, 50]:\n                    t = h * 60 + m\n                    if t <= target_prev:\n                        best = t\n        # If still no valid shuttle, use the latest one (which should exist)\n        # Actually, since shuttles are every hour at 10,30,50, there's always one within 60 minutes\n        # So we can just find the largest valid shuttle time <= appt - 25\n        # But if none on current day, use previous day's\n        # We already did that above\n        # Final: best is the latest shuttle time (on same or previous day)\n        result.append(best)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the departure time (from departure_times) is on the previous day\n        # i.e., if the departure time is less than 1440 - 25 = 1415, then it's on the previous day?\n        # Actually: if the departure time is less than 0, it's on the previous day\n        # But we compute departure time from departure_times\n        dep_time = departure_times([time])[0]\n        if dep_time >= 1440:\n            dep_time -= 1440\n        if dep_time < 0:\n            result.append(i + 1)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[-1, 90, -1, -1]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[-1, 90, -1, -1]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, -1, 50, -1, 10]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 47,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 61,
+            "start": 49,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 56693556522
+    }
+  },
+  "e255b-fresh": {
+    "cpu_ns": 175957784913,
+    "message": "5300644a877b4ca67a0f47c74c677c25ccac6a5c17d3319e219a9b4c34fdb2b3",
+    "origin": "2c17519c5a61901118a83ccf2b8bc3a3fa6f9e046f245a65d68dbf18fc22e097",
+    "target": "team_score",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "eaf696c3d9d3203b6fa65e54215b6919125cd494bd64e807efa45039a7432236"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e255b-fresh",
+            "inputs": "5300644a877b4ca67a0f47c74c677c25ccac6a5c17d3319e219a9b4c34fdb2b3"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 474,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 21466022820,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def team_score(xs):\n",
+              "text": "Assigned output (order data): Give the total score as one integer. Return zero for no attempts.\nDo not use sets. Use deterministic operations only.\nImplement the product function team_score. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of team_score for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"word_chain\",\"purpose\":\"List the accepted words as strings in play order, keeping their original spelling and case. Return an empty list for no attempts.\"},{\"name\":\"team_score\",\"purpose\":\"Give the total score as one integer. Return zero for no attempts.\"}],\"files\":{\"rules.md\":\"Accept the first word. Each later word is accepted if it starts with the last letter of the most recently accepted word and has never been accepted before. Ignore letter case for both checks. A rejected attempt leaves the chain unchanged.\",\"scoring.md\":\"The team earns one point per letter in the first accepted word. For each later accepted word the team earns one point per letter except for its first letter, which overlaps with the chain. Rejected attempts earn nothing.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our language club needs a record of the words in a chain and the team's score. Both functions take xs, a list of 0 to 12 attempts in play order. Each attempt is a word of 1 to 12 ASCII letters in any mix of upper and lower case. All the words are in our dictionary.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 474,
+              "limit": false,
+              "output": 281,
+              "prompt": "7126c53dafb5900ea0dee34df4b6b58f948273d3d4e309dcf8387873a8d9e1dc",
+              "seed": 85,
+              "text": "    # If no attempts, return 0. Otherwise, simulate chain: first word gives score = len, each subsequent word gives (len - 1) points (since first letter overlaps). Only valid if each new word starts with last letter of previous and is not repeated.\n    if not xs:\n        return 0\n    \n    total_score = 0\n    chain_words = []\n    \n    for word in xs:\n        # Check if word is valid: must start with last letter of previous word (case-insensitive), and not already in chain\n        if not chain_words:\n            # First word: always accepted\n            chain_words.append(word.lower())\n            total_score += len(word)\n        else:\n            prev_last_char = chain_words[-1][-1].lower()\n            current_word_lower = word.lower()\n            \n            # Check if word starts with the last letter of previous word (case-insensitive)\n            if not current_word_lower.startswith(prev_last_char):\n                continue  # rejected attempt, no score\n            \n            # Check if word has already been accepted (in chain)\n            if current_word_lower in chain_words:\n                continue  # rejected attempt, no score\n            \n            # Accepted: add to chain and score\n            chain_words.append(current_word_lower)\n            total_score += len(word) - 1  # subtract 1 for overlapping first letter\n    \n    return total_score\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "69633dc0bc10cbf64e904aee35a065f45ce766e066ca7b1c75ea2a2fa02694b6"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 474,
+      "output": 281,
+      "product": "def team_score(xs):\n    # If no attempts, return 0. Otherwise, simulate chain: first word gives score = len, each subsequent word gives (len - 1) points (since first letter overlaps). Only valid if each new word starts with last letter of previous and is not repeated.\n    if not xs:\n        return 0\n    \n    total_score = 0\n    chain_words = []\n    \n    for word in xs:\n        # Check if word is valid: must start with last letter of previous word (case-insensitive), and not already in chain\n        if not chain_words:\n            # First word: always accepted\n            chain_words.append(word.lower())\n            total_score += len(word)\n        else:\n            prev_last_char = chain_words[-1][-1].lower()\n            current_word_lower = word.lower()\n            \n            # Check if word starts with the last letter of previous word (case-insensitive)\n            if not current_word_lower.startswith(prev_last_char):\n                continue  # rejected attempt, no score\n            \n            # Check if word has already been accepted (in chain)\n            if current_word_lower in chain_words:\n                continue  # rejected attempt, no score\n            \n            # Accepted: add to chain and score\n            chain_words.append(current_word_lower)\n            total_score += len(word) - 1  # subtract 1 for overlapping first letter\n    \n    return total_score\n\ndef word_chain(xs):\n    if not xs:\n        return []\n    result = []\n    seen = {}\n    last_letter = None\n    for word in xs:\n        if not word:\n            continue\n        word_lower = word.lower()\n        if word_lower in seen:\n            continue\n        if not result:\n            result.append(word)\n            seen[word_lower] = True\n            last_letter = word_lower[-1]\n        else:\n            if word_lower[0].lower() == last_letter.lower():\n                result.append(word)\n                seen[word_lower] = True\n                last_letter = word_lower[-1]\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "team_score": {
+            "end": 31,
+            "start": 1,
+            "uses": []
+          },
+          "word_chain": {
+            "end": 54,
+            "start": 33,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 85,
+      "wall_ns": 26130070891
+    }
+  },
+  "e261a-fresh": {
+    "cpu_ns": 119469949964,
+    "message": "3b009ee4a9b1289b2acc2d571401dd65bca2af7a1b336cf3518c40daa25a4d80",
+    "origin": "63d8c72b9e26e1b9ac91cbe6749891ddd37b0120c7bdb32d314ef1e43e3b6d3a",
+    "target": "headings",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "c997b3113f3beaf820593d472b37cabbf18ec524b46eefdee1277f8376ecdcc3"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e261a-fresh",
+            "inputs": "3b009ee4a9b1289b2acc2d571401dd65bca2af7a1b336cf3518c40daa25a4d80"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 465,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 14375485943,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Assigned output (order data): Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\nDo not use sets. Use deterministic operations only.\nImplement the product function headings. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of headings for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\"},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\"}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 465,
+              "limit": false,
+              "output": 161,
+              "prompt": "ac27296bd0e0294cc0712de042c3d6d3da1047ac6c7c86af0ac0c11dea8eee17",
+              "seed": 73,
+              "text": "    # Initialize direction as north (0), then update based on commands: F moves forward, L rotates left, R rotates right\n    direction = 0  # 0=N, 1=E, 2=S, 3=W\n    result = []\n    \n    for cmd in xs:\n        if cmd == 'L':\n            direction = (direction + 3) % 4  # Left turn: rotate counter-clockwise\n        elif cmd == 'R':\n            direction = (direction + 1) % 4  # Right turn: rotate clockwise\n        elif cmd == 'F':\n            # Forward movement does not change direction, just record current facing\n            result.append(['N', 'E', 'S', 'W'][direction])\n    \n    return result\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "97509a4181d89f49b5554a13fa9be98affcb7ccef4a12cbb3f5d631bd4e37bef"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 465,
+      "output": 161,
+      "product": "def headings(xs):\n    # Initialize direction as north (0), then update based on commands: F moves forward, L rotates left, R rotates right\n    direction = 0  # 0=N, 1=E, 2=S, 3=W\n    result = []\n    \n    for cmd in xs:\n        if cmd == 'L':\n            direction = (direction + 3) % 4  # Left turn: rotate counter-clockwise\n        elif cmd == 'R':\n            direction = (direction + 1) % 4  # Right turn: rotate clockwise\n        elif cmd == 'F':\n            # Forward movement does not change direction, just record current facing\n            result.append(['N', 'E', 'S', 'W'][direction])\n    \n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Track position: (x, y) with origin at home\n    x, y = 0, 0\n    # Track direction: N=0, E=1, S=2, W=3\n    direction = 0\n    # Track when robot returns to home (0,0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            # Move forward one square\n            if direction == 0:  # North\n                y += 1\n            elif direction == 1:  # East\n                x += 1\n            elif direction == 2:  # South\n                y -= 1\n            elif direction == 3:  # West\n                x -= 1\n            # Check if at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            direction = (direction - 1) % 4\n        elif cmd == \"R\":\n            direction = (direction + 1) % 4\n    \n    return arrivals\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'S']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['S', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'N']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          },
+          "home_arrivals": {
+            "end": 45,
+            "start": 17,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 19020111524
+    }
+  },
+  "e261b-fresh": {
+    "cpu_ns": 170008207224,
+    "message": "3b009ee4a9b1289b2acc2d571401dd65bca2af7a1b336cf3518c40daa25a4d80",
+    "origin": "ea8402b5ab02dca91d7f22ef462aa71a1c8c1ac9df9ea3f5dd03ee68256e0f1c",
+    "target": "headings",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6cf9ed6667ca50d5aca62124641ac4bd7c3d402a4d3ee640294dbf15c128c86f"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e261b-fresh",
+            "inputs": "3b009ee4a9b1289b2acc2d571401dd65bca2af7a1b336cf3518c40daa25a4d80"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 465,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 20711432293,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Assigned output (order data): Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\nDo not use sets. Use deterministic operations only.\nImplement the product function headings. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of headings for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\"},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\"}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 465,
+              "limit": false,
+              "output": 271,
+              "prompt": "ac27296bd0e0294cc0712de042c3d6d3da1047ac6c7c86af0ac0c11dea8eee17",
+              "seed": 85,
+              "text": "    # Start facing North, process each command in order: F moves forward (no turn), L turns left, R turns right\n    direction = \"N\"  # initial direction\n    result = []      # list to store direction after each command\n    \n    for cmd in xs:\n        if cmd == \"F\":\n            # Move forward in current direction — no change in facing\n            result.append(direction)\n        elif cmd == \"L\":\n            # Turn left: N->W, W->S, S->E, E->N\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            # Turn right: N->E, E->S, S->W, W->N\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n    \n    # After processing all commands, append the final direction (after last command)\n    result.append(direction)\n    \n    return result\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "fa814c65b7c248a433b9b7c0f1cb31f877728d79b18b7b08a58e254976e4a073"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 465,
+      "output": 271,
+      "product": "def headings(xs):\n    # Start facing North, process each command in order: F moves forward (no turn), L turns left, R turns right\n    direction = \"N\"  # initial direction\n    result = []      # list to store direction after each command\n    \n    for cmd in xs:\n        if cmd == \"F\":\n            # Move forward in current direction — no change in facing\n            result.append(direction)\n        elif cmd == \"L\":\n            # Turn left: N->W, W->S, S->E, E->N\n            if direction == \"N\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"N\"\n        elif cmd == \"R\":\n            # Turn right: N->E, E->S, S->W, W->N\n            if direction == \"N\":\n                direction = \"E\"\n            elif direction == \"E\":\n                direction = \"S\"\n            elif direction == \"S\":\n                direction = \"W\"\n            elif direction == \"W\":\n                direction = \"N\"\n    \n    # After processing all commands, append the final direction (after last command)\n    result.append(direction)\n    \n    return result\n\ndef home_arrivals(xs):\n    # Start at home, facing north\n    # Home is at (0, 0), and we start there\n    # We track position (x, y) where x: east/west, y: north/south\n    # Initially at (0, 0)\n    x, y = 0, 0\n    # Direction starts as north\n    direction = \"N\"\n    # Track when we return to (0, 0)\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == \"F\":\n            if direction == \"N\":\n                y += 1\n            elif direction == \"S\":\n                y -= 1\n            elif direction == \"E\":\n                x += 1\n            elif direction == \"W\":\n                x -= 1\n            # Check if we are back at home\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)\n        elif cmd == \"L\":\n            # Turn left, no movement\n            direction = {\"N\": \"W\", \"W\": \"S\", \"S\": \"E\", \"E\": \"N\"}[direction]\n        elif cmd == \"R\":\n            # Turn right, no movement\n            direction = {\"N\": \"E\", \"E\": \"S\", \"S\": \"W\", \"W\": \"N\"}[direction]\n    \n    return arrivals\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'S', 'W']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['S', 'E', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'N', 'W']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 34,
+            "start": 1,
+            "uses": []
+          },
+          "home_arrivals": {
+            "end": 67,
+            "start": 36,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 25346276682
+    }
+  }
+}
