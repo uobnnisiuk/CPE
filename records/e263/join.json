@@ -1,0 +1,104 @@
+{
+  "a-contract-joined": {
+    "operation": {
+      "kind": "transfer",
+      "retain": [
+        "handover"
+      ],
+      "roots": [
+        "repair_hours"
+      ],
+      "take": [
+        "repair_hours"
+      ]
+    },
+    "parents": [
+      "79211e651f0a13a5a7c4d932fb66a20b384eb552232a23c26808730102428c3f",
+      "b138193d20d6634ef9f4f3494b270385df65ecf9ab56267ea5cf2c75e97114ee"
+    ],
+    "passed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "trial": {
+      "product": "def handover(xs):\n    current_opening = {}\n    for t in xs:\n        if t > 0:\n            printer = t\n            if printer not in current_opening:\n                current_opening[printer] = None\n        elif t < 0:\n            printer = abs(t)\n            if printer in current_opening:\n                current_opening.pop(printer)\n    return list(current_opening.keys()) if current_opening else []\n\ndef repair_hours(xs):\n    printers = [0, 0, 0, 0]\n    open_times = [-1, -1, -1, -1]\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if open_times[printer] == -1:\n                open_times[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if open_times[printer] != -1:\n                elapsed = i - open_times[printer]\n                times.append(elapsed)\n                open_times[printer] = -1\n        # zero means no activity, skip\n    \n    return times\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "handover": {
+            "end": 12,
+            "start": 1,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 32,
+            "start": 14,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      }
+    }
+  },
+  "b-roles-recovered": {
+    "operation": {
+      "kind": "trim"
+    },
+    "parents": [
+      "e211f9cdbb7a59356919eef025e9e48ad9ea3d7ccc14fc459ddeb31a3f736d0b"
+    ],
+    "passed": [
+      3,
+      5,
+      7,
+      8
+    ],
+    "trial": {
+      "product": "def repair_hours(xs):\n    printer_state = [0] * 5  # Index 0 to 4, representing printers 1 to 4\n    open_times = []  # List of opening times for open tickets\n    closing_times = []  # List of closing times for closed tickets\n    \n    for t in xs:\n        if t > 0:  # Fault report for printer t\n            printer = t\n            if printer_state[printer] == 0:  # No open ticket\n                open_times.append(t)\n                printer_state[printer] = t\n        elif t < 0:  # Repair notice for printer |t|\n            printer = abs(t)\n            if printer_state[printer] != 0:  # There is an open ticket\n                open_time = printer_state[printer]\n                closing_times.append(t - open_time)  # Time elapsed in hours\n                printer_state[printer] = 0\n        # t == 0: no activity\n    \n    # The repair times are the elapsed hours from opening to closing\n    # We only include times where a ticket was opened and then closed\n    result = []\n    for i, closing_time in enumerate(closing_times):\n        if closing_time > 0:\n            result.append(closing_time)\n    \n    return result\n\n\ndef handover(xs):\n    printer_state = [0] * 5  # Index 0 to 4, representing printers 1 to 4\n    open_tickets = []\n    \n    for t in xs:\n        if t > 0:  # Fault report for printer t\n            printer = t\n            if printer_state[printer] == 0:  # No open ticket\n                open_tickets.append(printer)\n                printer_state[printer] = t\n        elif t < 0:  # Repair notice for printer |t|\n            printer = abs(t)\n            if printer_state[printer] != 0:  # There is an open ticket\n                printer_state[printer] = 0\n        # t == 0: no activity\n    \n    # Return the list of printers that still have open tickets, in order of first appearance\n    result = []\n    for i, t in enumerate(xs):\n        if t > 0:\n            printer = t\n            if printer_state[printer] == 0:\n                result.append(printer)\n        elif t < 0:\n            printer = abs(t)\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n        # We need to track open tickets at end of log\n    \n    # Instead, we recompute open tickets at the end\n    open_at_end = []\n    for i in range(1, 5):\n        if printer_state[i] != 0:\n            open_at_end.append(i)\n    \n    return open_at_end\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+        ],
+        "failures": [
+          [
+            1,
+            "repair_hours args=[[3, 1, 0, -1, 2, -3]] expected=[2, 5] actual=[]"
+          ],
+          [
+            2,
+            "repair_hours args=[[2, 2, 0, -2, -2, 4, 1]] expected=[3] actual=[]"
+          ],
+          [
+            4,
+            "repair_hours args=[[1, -1, 2, -2, 3, -3]] expected=[1, 1, 1] actual=[]"
+          ],
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 65,
+            "start": 30,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 27,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  }
+}
