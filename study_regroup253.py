@@ -37,7 +37,7 @@ def track(mode,order,book,calls):
             completed += 1
         if kind!="regroup" and not (kind=="opportunity" and "retry" in p):
             continue
-        require(style in ("regroup","pairwork") and completed>0,"outside experiment")
+        require(style in ("regroup","pairwork","receiver") and completed>0,"outside experiment")
         live = drafts[drafts[completed-1]["selected"]-1]
         require(live["number"]==p["active"] and live["decision"] in node["parents"],
                 "active retention")
@@ -61,7 +61,7 @@ def track(mode,order,book,calls):
         slot = p["slot"]
         msg = reframe.reconsider(order,p["evidence"],style)
         c = calls[slot-1]
-        paired = style=="pairwork"
+        paired = style in ("pairwork","receiver")
         require(p["interface"]==("pair" if paired else "module") and
                 c["message"]==msg and version(msg)==p["message"] and c["state"]=="ok"
                 and c["node"]=="retry" and c["seed"]==start+slot-1,"commission drift")
