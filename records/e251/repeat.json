@@ -1,0 +1,273 @@
+{
+  "q1-a": null,
+  "q1-b": null,
+  "q2-a": {
+    "after": null,
+    "before": {
+      "screen": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "assignments": {
+            "end": 29,
+            "start": 1,
+            "uses": []
+          },
+          "call_list": {
+            "end": 72,
+            "start": 31,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "text": "def assignments(xs):\n    # If no exhibitors, return empty list; otherwise, compute final booth assignments\n    # by processing swaps: if exhibitor i wants booth j and exhibitor j wants booth i,\n    # they swap; otherwise, each keeps their original booth assignment.\n    n = len(xs)\n    if n == 0:\n        return []\n    \n    # Create result array for final booth assignments, initially same as original\n    result = list(range(1, n + 1))\n    \n    # Track which booths are being requested and who wants whom\n    # We'll build a mapping from original booth to desired booth\n    desired = xs[:]  # copy of input: exhibitor at index i wants desired[i]\n    \n    # Find swaps: two exhibitors swap if each wants the other's original booth\n    # We process in pairs to avoid double-swapping\n    swapped = [False] * n\n    for i in range(n):\n        if swapped[i]:\n            continue\n        j = desired[i] - 1  # convert to zero-indexed booth number\n        if j < n and j != i and desired[j] == i + 1:  # exhibitor j wants original booth of i\n            # swap exhibitor i and j\n            result[i], result[j] = result[j], result[i]\n            swapped[i] = True\n            swapped[j] = True\n    \n    return result\n\ndef call_list(xs):\n    # For each exhibitor, if they requested a booth that is not their own and that booth's occupant also wants them back (swap condition), \n    # then both are in a mutual swap. Otherwise, if an exhibitor requests a booth that is occupied by someone who doesn't want them back, \n    # that request fails. We collect all original booth numbers of those who requested a booth that was not theirs and did not result in a valid swap.\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Create mapping from booth to exhibitor (original booth number)\n    booth_to_exhibitor = list(range(1, n + 1))\n    \n    # Find swaps: mutual requests\n    swap_pairs = []\n    wants = xs[:]  # original desires\n    \n    # Check for mutual swaps\n    for i in range(n):\n        desired_booth = wants[i]\n        if desired_booth != i + 1:  # not staying in own booth\n            if wants[desired_booth - 1] == i + 1:  # exhibitor at desired booth wants back\n                swap_pairs.append((i + 1, desired_booth))\n    \n    # Create set of booth numbers that are involved in swaps\n    swap_set = set()\n    for a, b in swap_pairs:\n        swap_set.add(a)\n        swap_set.add(b)\n    \n    # Now, find which exhibitors made requests that did not result in swaps\n    # For each exhibitor, if they requested a booth that is not their own and that booth's occupant doesn't want them back,\n    # then this request fails.\n    failed_requests = []\n    for i in range(n):\n        desired_booth = wants[i]\n        if desired_booth != i + 1:  # not staying\n            # Check if this request would be part of a swap\n            if desired_booth - 1 in range(n) and wants[desired_booth - 1] != i + 1:\n                # This is not a mutual swap, so request fails\n                failed_requests.append(i + 1)\n    \n    # Return failed requests in increasing order\n    return sorted(failed_requests)\n"
+    },
+    "cpu_ns": 471882239539,
+    "initial": "def assignments(xs):\n    # If no exhibitors, return empty list; otherwise, compute final booth assignments\n    # by processing swaps: if exhibitor i wants booth j and exhibitor j wants booth i,\n    # they swap; otherwise, each keeps their original booth assignment.\n    n = len(xs)\n    if n == 0:\n        return []\n    \n    # Create result array for final booth assignments, initially same as original\n    result = list(range(1, n + 1))\n    \n    # Track which booths are being requested and who wants whom\n    # We'll build a mapping from original booth to desired booth\n    desired = xs[:]  # copy of input: exhibitor at index i wants desired[i]\n    \n    # Find swaps: two exhibitors swap if each wants the other's original booth\n    # We process in pairs to avoid double-swapping\n    swapped = [False] * n\n    for i in range(n):\n        if swapped[i]:\n            continue\n        j = desired[i] - 1  # convert to zero-indexed booth number\n        if j < n and j != i and desired[j] == i + 1:  # exhibitor j wants original booth of i\n            # swap exhibitor i and j\n            result[i], result[j] = result[j], result[i]\n            swapped[i] = True\n            swapped[j] = True\n    \n    return result\n",
+    "order": "d8522b14832889f6992100d632780e16c3f875b4538eb827f042a56061cf1316",
+    "source": "b24dc349958fdcbabe016d7c252064c6c5b4099dcf1cc6e1a3859a9730f37c4d",
+    "target": "assignments",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "20d98f2d9517c2e74fa8ce93005ccf4c80ed261b9c4349a8f012fb42cb290c24"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "q2-a",
+            "inputs": "b3192e2e4f64fd1d891858daaa533aca3fffdbb8768efc9c75142510a8235728"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 443,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 58362593540,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def assignments(xs):\n",
+              "text": "Implement the product function assignments. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of assignments for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"assignments\",\"purpose\":\"List the final booth number of every exhibitor in order of their original booth numbers, starting with booth 1.\"},{\"name\":\"call_list\",\"purpose\":\"List the original booth numbers of exhibitors who wanted to move and did not get their choice, in increasing order.\"}],\"files\":{\"trades.md\":\"Choosing your own booth means you want to stay. Two exhibitors swap booths if and only if each chose the other's original booth. Other requests for either booth have no effect on that swap. All swaps happen together and everyone else keeps their original booth.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our craft fair lets exhibitors trade booths before the floor plan goes to print. We need the final booth assignments and a call list for unsuccessful requests. Both functions take xs, a list of n integers with 0 to 12 entries. Booths are numbered from 1 through n. Each booth starts with one exhibitor. In original booth order, each entry is the booth number that exhibitor wants, from 1 through n. Both functions return lists of integers. An empty fair gives two empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 443,
+              "limit": true,
+              "output": 900,
+              "prompt": "afd99d3bed407d6d51b9a1b8677c09e1c96b8b0083791967f47d3a6e9898e993",
+              "seed": 73,
+              "text": "    # For each exhibitor, if they want a booth that someone else originally occupied, \n    # and that someone else wants back, then swap; otherwise, assign as requested.\n    # If no swap occurs, assign directly. Return final booth assignments in original order.\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Create mapping from original booth to desired booth\n    desired = list(xs)\n    \n    # Track who ends up where: initially, exhibitor i is at booth i+1\n    result = list(range(1, n + 1))\n    \n    # Build a list of swaps: if exhibitor i wants booth j, and exhibitor j wants booth i,\n    # then they swap. We process all such pairs together.\n    swaps = []\n    original_to_desired = list(xs)  # original booth -> desired booth\n    \n    # Find mutual swaps\n    assigned = [False] * n\n    for i in range(n):\n        if assigned[i]:\n            continue\n        j = desired[i] - 1  # desired booth index\n        if j < n and desired[j] == i + 1:  # exhibitor at j wants back booth i\n            # mutual swap between i and j\n            swaps.append((i, j))\n            assigned[i] = True\n            assigned[j] = True\n    \n    # Apply swaps: update result array\n    for i, j in swaps:\n        result[i] = j + 1\n        result[j] = i + 1\n    \n    return result\n\ndef call_list(xs):\n    # For each exhibitor, if they requested a booth that was not available due to swap,\n    # and that booth was taken by someone else, then it's a failed request.\n    # But only if the request was not part of a mutual swap.\n    # Return list of original booth numbers (1-indexed) of those who wanted to move\n    # but did not get their choice, in increasing order.\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Track which booths are taken after swaps\n    desired = list(xs)\n    result = []\n    \n    # Find mutual swaps\n    swaps = []\n    assigned = [False] * n\n    for i in range(n):\n        if assigned[i]:\n            continue\n        j = desired[i] - 1\n        if j < n and desired[j] == i + 1:\n            swaps.append((i, j))\n            assigned[i] = True\n            assigned[j] = True\n    \n    # Now, for each exhibitor, check if their desired booth is taken by someone else\n    # and not via a swap (i.e., they didn't get it because of a swap)\n    # But only if they didn't get a swap — if they did, they are in the swap.\n    # So, if an exhibitor wants a booth that is not their original, and that booth \n    # is not assigned to them via swap, then it's a failed request.\n    \n    # Map from original booth to final booth\n    final_booth = list(range(1, n + 1))\n    for i, j in swaps:\n        final_booth[i] = j + 1\n        final_booth[j] = i + 1\n    \n    # Now, check each exhibitor: if their desired booth is not their own and \n    # they didn't get it due to swap, then it's a failed request.\n    # But note: if they wanted a booth that was swapped, they may have gotten it.\n    # So, for each i, if desired[i] != i+1 and final_booth[i-1] != desired[i], \n    # then the request fails — but only if the booth they wanted is not taken by them.\n    \n    # Actually: failed requests are those where the exhibitor wanted a booth that\n    # is not their own, and that booth is now occupied by someone else (not them).\n    # But the problem says: \"list the original booth numbers of exhibitors who wanted to move and did not get their choice\"\n    # So, if an exhibitor wanted booth k (k != i+1), and in the end,"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "0a1732369d69bbc724e5c0320d31873a91d0b8616fb75256b6108c74c6469425"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 443,
+      "output": 900,
+      "product": "def assignments(xs):\n    # For each exhibitor, if they want a booth that someone else originally occupied, \n    # and that someone else wants back, then swap; otherwise, assign as requested.\n    # If no swap occurs, assign directly. Return final booth assignments in original order.\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Create mapping from original booth to desired booth\n    desired = list(xs)\n    \n    # Track who ends up where: initially, exhibitor i is at booth i+1\n    result = list(range(1, n + 1))\n    \n    # Build a list of swaps: if exhibitor i wants booth j, and exhibitor j wants booth i,\n    # then they swap. We process all such pairs together.\n    swaps = []\n    original_to_desired = list(xs)  # original booth -> desired booth\n    \n    # Find mutual swaps\n    assigned = [False] * n\n    for i in range(n):\n        if assigned[i]:\n            continue\n        j = desired[i] - 1  # desired booth index\n        if j < n and desired[j] == i + 1:  # exhibitor at j wants back booth i\n            # mutual swap between i and j\n            swaps.append((i, j))\n            assigned[i] = True\n            assigned[j] = True\n    \n    # Apply swaps: update result array\n    for i, j in swaps:\n        result[i] = j + 1\n        result[j] = i + 1\n    \n    return result\n\ndef call_list(xs):\n    # For each exhibitor, if they requested a booth that was not available due to swap,\n    # and that booth was taken by someone else, then it's a failed request.\n    # But only if the request was not part of a mutual swap.\n    # Return list of original booth numbers (1-indexed) of those who wanted to move\n    # but did not get their choice, in increasing order.\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Track which booths are taken after swaps\n    desired = list(xs)\n    result = []\n    \n    # Find mutual swaps\n    swaps = []\n    assigned = [False] * n\n    for i in range(n):\n        if assigned[i]:\n            continue\n        j = desired[i] - 1\n        if j < n and desired[j] == i + 1:\n            swaps.append((i, j))\n            assigned[i] = True\n            assigned[j] = True\n    \n    # Now, for each exhibitor, check if their desired booth is taken by someone else\n    # and not via a swap (i.e., they didn't get it because of a swap)\n    # But only if they didn't get a swap — if they did, they are in the swap.\n    # So, if an exhibitor wants a booth that is not their original, and that booth \n    # is not assigned to them via swap, then it's a failed request.\n    \n    # Map from original booth to final booth\n    final_booth = list(range(1, n + 1))\n    for i, j in swaps:\n        final_booth[i] = j + 1\n        final_booth[j] = i + 1\n    \n    # Now, check each exhibitor: if their desired booth is not their own and \n    # they didn't get it due to swap, then it's a failed request.\n    # But note: if they wanted a booth that was swapped, they may have gotten it.\n    # So, for each i, if desired[i] != i+1 and final_booth[i-1] != desired[i], \n    # then the request fails — but only if the booth they wanted is not taken by them.\n    \n    # Actually: failed requests are those where the exhibitor wanted a booth that\n    # is not their own, and that booth is now occupied by someone else (not them).\n    # But the problem says: \"list the original booth numbers of exhibitors who wanted to move and did not get their choice\"\n    # So, if an exhibitor wanted booth k (k != i+1), and in the end,\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function set mismatch"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 63687064567
+    }
+  },
+  "q2-b": {
+    "after": null,
+    "before": null,
+    "cpu_ns": 257085838434,
+    "initial": "def call_list(xs):\n    # For each exhibitor, if their requested booth is not their own and they don't end up in it after swaps,\n    # they are on the call list; collect such original booth numbers in increasing order.\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Create mapping from desired booth to original exhibitor (booth number)\n    desired = {}\n    for i, want in enumerate(xs):\n        if want != i + 1:  # not staying in original booth\n            desired[want] = i + 1\n    \n    # Find swaps: two exhibitors swap iff each wants the other's original booth\n    swap_pairs = []\n    orig_to_desired = {}\n    for i, want in enumerate(xs):\n        if want != i + 1:\n            orig_to_desired[i + 1] = want\n    \n    # Build swap pairs: if exhibitor A wants booth B and exhibitor B wants booth A, they swap\n    swaps = {}\n    for orig, des in orig_to_desired.items():\n        if des in orig_to_desired and orig_to_desired[des] == orig:\n            swaps[orig] = des\n    \n    # Determine final assignments: everyone keeps original unless in a swap\n    final_booths = list(range(1, n + 1))\n    for orig, des in swaps.items():\n        final_booths[orig - 1] = des\n        final_booths[des - 1] = orig\n    \n    # Now, for each original booth, check if the exhibitor's desired booth was not achieved\n    # (i.e., they didn't end up in their desired booth after swaps)\n    result = []\n    for i in range(n):\n        desired_booth = xs[i]\n        actual_booth = final_booths[i]\n        if desired_booth != actual_booth:\n            result.append(i + 1)\n    \n    return sorted(result)\n",
+    "order": "d8522b14832889f6992100d632780e16c3f875b4538eb827f042a56061cf1316",
+    "source": "534c1ed3765c0d11fde9fedc9ed0337cdfc41cb56531378b157784539476a7d6",
+    "target": "call_list",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9fc65c46bd5bf482c567df1948b48432b8a51e79d12a784869d071911d8490e8"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "q2-b",
+            "inputs": "cedb1c8c37d91932baaaaebc465ebbde1d479887fbe693a32a4ad87631613c71"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 446,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 31624561600,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def call_list(xs):\n",
+              "text": "Implement the product function call_list. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of call_list for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"assignments\",\"purpose\":\"List the final booth number of every exhibitor in order of their original booth numbers, starting with booth 1.\"},{\"name\":\"call_list\",\"purpose\":\"List the original booth numbers of exhibitors who wanted to move and did not get their choice, in increasing order.\"}],\"files\":{\"trades.md\":\"Choosing your own booth means you want to stay. Two exhibitors swap booths if and only if each chose the other's original booth. Other requests for either booth have no effect on that swap. All swaps happen together and everyone else keeps their original booth.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our craft fair lets exhibitors trade booths before the floor plan goes to print. We need the final booth assignments and a call list for unsuccessful requests. Both functions take xs, a list of n integers with 0 to 12 entries. Booths are numbered from 1 through n. Each booth starts with one exhibitor. In original booth order, each entry is the booth number that exhibitor wants, from 1 through n. Both functions return lists of integers. An empty fair gives two empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 446,
+              "limit": false,
+              "output": 473,
+              "prompt": "914ecba0d46c2cacaf15b00091b784a06d2cd6b141886e8b916404c09704b588",
+              "seed": 85,
+              "text": "    # For each exhibitor, if their desired booth is not their own and they don't end up in it after swaps,\n    # they are on the call list; collect such original booth numbers in increasing order.\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Create mapping from desired booth to original exhibitor (booth number)\n    want = [0] * (n + 1)\n    for i in range(n):\n        want[xs[i]] = i + 1\n    \n    # Find swaps: two exhibitors swap if each wants the other's original booth\n    swaps = []\n    assigned = list(range(1, n + 1))  # original booth order\n    for i in range(n):\n        desired = xs[i]\n        if desired == i + 1:\n            continue  # wants own booth, no swap\n        if want[desired] == i + 1:\n            # exhibitor i wants booth (i+1), and exhibitor (i+1) wants booth i+1\n            swaps.append((i + 1, desired))\n    \n    # Build final assignment: after swaps, each exhibitor gets the other's original booth\n    final = list(range(1, n + 1))\n    swap_map = {}\n    for a, b in swaps:\n        swap_map[a] = b\n        swap_map[b] = a\n    \n    # Determine who ends up where: if in swap, get swapped booth; else keep original\n    result = [0] * n\n    for i in range(n):\n        if i + 1 in swap_map:\n            result[i] = swap_map[i + 1]\n        else:\n            result[i] = i + 1\n    \n    # Now, find those who wanted to move but did not get their choice\n    # A person wants to move if their desired booth is not their final one\n    # But only if they were not in a swap (i.e., they didn't end up in the booth they wanted)\n    call_list = []\n    for i in range(n):\n        desired = xs[i]\n        if desired != result[i]:\n            call_list.append(i + 1)\n    \n    return sorted(call_list)\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "4df800d94a5e60f0dd5e33f0fc30c700c166f1d575c63166241b102118a35cc3"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 446,
+      "output": 473,
+      "product": "def call_list(xs):\n    # For each exhibitor, if their desired booth is not their own and they don't end up in it after swaps,\n    # they are on the call list; collect such original booth numbers in increasing order.\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Create mapping from desired booth to original exhibitor (booth number)\n    want = [0] * (n + 1)\n    for i in range(n):\n        want[xs[i]] = i + 1\n    \n    # Find swaps: two exhibitors swap if each wants the other's original booth\n    swaps = []\n    assigned = list(range(1, n + 1))  # original booth order\n    for i in range(n):\n        desired = xs[i]\n        if desired == i + 1:\n            continue  # wants own booth, no swap\n        if want[desired] == i + 1:\n            # exhibitor i wants booth (i+1), and exhibitor (i+1) wants booth i+1\n            swaps.append((i + 1, desired))\n    \n    # Build final assignment: after swaps, each exhibitor gets the other's original booth\n    final = list(range(1, n + 1))\n    swap_map = {}\n    for a, b in swaps:\n        swap_map[a] = b\n        swap_map[b] = a\n    \n    # Determine who ends up where: if in swap, get swapped booth; else keep original\n    result = [0] * n\n    for i in range(n):\n        if i + 1 in swap_map:\n            result[i] = swap_map[i + 1]\n        else:\n            result[i] = i + 1\n    \n    # Now, find those who wanted to move but did not get their choice\n    # A person wants to move if their desired booth is not their final one\n    # But only if they were not in a swap (i.e., they didn't end up in the booth they wanted)\n    call_list = []\n    for i in range(n):\n        desired = xs[i]\n        if desired != result[i]:\n            call_list.append(i + 1)\n    \n    return sorted(call_list)\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function reference"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 36068047444
+    }
+  }
+}
