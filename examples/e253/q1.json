@@ -1,0 +1,135 @@
+{
+  "api": [
+    {
+      "name": "transition_counts",
+      "purpose": "Give four counts across all diaries in this order, A to A, A to B, B to A, B to B. Include zero counts, even for an empty study.",
+      "tests": [
+        {
+          "args": [
+            [
+              "AAB",
+              "BA",
+              "ABB",
+              "B"
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "A-B-A",
+              "BB-A",
+              "BA-B"
+            ]
+          ],
+          "expected": [
+            0,
+            2,
+            3,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "-",
+              "-B-",
+              "A",
+              "BB-"
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "BABA",
+              "AAA",
+              "A-A-B",
+              "BABA"
+            ]
+          ],
+          "expected": [
+            3,
+            3,
+            4,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "interviews",
+      "purpose": "List each participant number once in increasing order if their diary includes both an A to B transition and a B to A transition. These can be anywhere in that diary. Return an empty list if nobody qualifies.",
+      "tests": [
+        {
+          "args": [
+            [
+              "AAB",
+              "BA",
+              "ABB",
+              "B"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              "A-B-A",
+              "BB-A",
+              "BA-B"
+            ]
+          ],
+          "expected": [
+            1,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              "-",
+              "-B-",
+              "A",
+              "BB-"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              "BABA",
+              "AAA",
+              "A-A-B",
+              "BABA"
+            ]
+          ],
+          "expected": [
+            1,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "diary.md": "A and B each record a reading day using the indicated layout. A dash (-) records a day without reading.",
+    "study.md": "A transition is a pair of successive reading days in one diary with at most one day without reading between them. Include every such pair, even when the layout stays the same. A reading day can end one transition and start the next."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our reading study tracks which of two page layouts each participant uses. We need a table of transitions and a list of participants to interview about switching layouts. Both functions take xs, a list of 0 to 12 diaries in participant number order, starting at 1. Each diary is a string of 1 to 12 consecutive days, earliest first. The diaries can have different lengths. Both functions return lists of integers."
+}
