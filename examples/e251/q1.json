@@ -1,0 +1,139 @@
+{
+  "api": [
+    {
+      "name": "aisle_counts",
+      "purpose": "For each row give the number of open seats on the aisle with a clear view. Count each qualifying seat once. Include zero counts.",
+      "tests": [
+        {
+          "args": [
+            [
+              "O.OP",
+              "RO.R",
+              "P.OR",
+              "R.OR"
+            ]
+          ],
+          "expected": [
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "OO.RO",
+              "OP.OO",
+              "RO.OR"
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              "PRR",
+              "OOR",
+              "ROR"
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              "R.P.O",
+              "O.R.O",
+              ".OOO."
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "contact_map",
+      "purpose": "For each row give a string of the same width with X at each reserved seat with a restricted view, regardless of aisle access. Use a period (.) at every other position.",
+      "tests": [
+        {
+          "args": [
+            [
+              "O.OP",
+              "RO.R",
+              "P.OR",
+              "R.OR"
+            ]
+          ],
+          "expected": [
+            "....",
+            "...X",
+            "...X",
+            "X..X"
+          ]
+        },
+        {
+          "args": [
+            [
+              "OO.RO",
+              "OP.OO",
+              "RO.OR"
+            ]
+          ],
+          "expected": [
+            ".....",
+            ".....",
+            "....."
+          ]
+        },
+        {
+          "args": [
+            [
+              "PRR",
+              "OOR",
+              "ROR"
+            ]
+          ],
+          "expected": [
+            "...",
+            "...",
+            "X.."
+          ]
+        },
+        {
+          "args": [
+            [
+              "R.P.O",
+              "O.R.O",
+              ".OOO."
+            ]
+          ],
+          "expected": [
+            ".....",
+            "..X..",
+            "....."
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "plan.md": "Each cell is one character. O is an open seat, R is a reserved seat, P is a post and a period (.) is aisle space. A seat is on the aisle if at least one of the cells immediately to its left or right in that row is aisle space. The outer walls provide no aisle space.",
+    "views.md": "A seat has a restricted view exactly when there is a post in the same column in any row closer to the stage. All other seats have a clear view."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our concert hall needs a list of aisle seat counts for the box office and a map for staff to contact guests about restricted views. Both functions take xs, a seating plan with 0 to 12 rows listed from the stage to the back of the hall. Each row is a string of 1 to 12 cells from left to right. All rows have the same length. Return a list in the original row order, empty if there are no rows."
+}
