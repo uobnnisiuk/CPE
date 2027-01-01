@@ -1,0 +1,27 @@
+def part_1(xs):
+    if not xs:
+        return [], 0
+    chain = []
+    score = 0
+    seen = []
+    first_word = xs[0].lower()
+    chain.append(xs[0])
+    seen.append(xs[0].lower())
+    score += len(xs[0])
+    for i in range(1, len(xs)):
+        word = xs[i]
+        lower_word = word.lower()
+        if lower_word in seen:
+            continue
+        prev_last_char = chain[-1][-1].lower()
+        if lower_word[0].lower() == prev_last_char:
+            chain.append(word)
+            seen.append(lower_word)
+            score += len(word) - 1
+    return chain, score
+
+def word_chain(xs):
+    return part_1(xs)[0]
+
+def team_score(xs):
+    return part_1(xs)[1]
