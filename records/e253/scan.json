@@ -1,0 +1,640 @@
+{
+  "plain-a": {
+    "cpu_ns": 133795946027,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f13347250652afa26fe03817a02ebbac4de73fb6f2b4cf39c453c7232caecb37"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "plain-a",
+            "inputs": "15470dae48fa4af11c5af090eca6e065302b9273320f4fa265b5f9b7c9582872"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 689,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16134239242,
+            "maximum": 1600,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "event": {
+                    "type": "string"
+                  },
+                  "finish": {
+                    "type": "string"
+                  },
+                  "init": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "init",
+                  "event",
+                  "finish"
+                ],
+                "type": "object"
+              },
+              "text": "Order data: {\"api\":[{\"name\":\"departure_times\",\"purpose\":\"Give the departure time for each appointment in list order. Use minutes after midnight on the day of departure, from 0 through 1439.\",\"store_in\":\"result_1\",\"tests\":[{\"args\":[[540,555,570,585]],\"expected\":[510,530,530,550]},{\"args\":[[15,120,5,15]],\"expected\":[1430,90,1410,1430]},{\"args\":[[58,35,1439]],\"expected\":[30,10,1410]},{\"args\":[[900,9,75,20,54]],\"expected\":[870,1410,50,1430,10]}]},{\"name\":\"eve_list\",\"purpose\":\"List the appointment numbers that require a departure on the previous day, in increasing appointment number order.\",\"store_in\":\"result_2\",\"tests\":[{\"args\":[[540,555,570,585]],\"expected\":[]},{\"args\":[[15,120,5,15]],\"expected\":[1,3,4]},{\"args\":[[58,35,1439]],\"expected\":[]},{\"args\":[[900,9,75,20,54]],\"expected\":[2,4]}]}],\"files\":{\"schedule.md\":\"The shuttle leaves the hotel at 10, 30 and 50 minutes past every hour, around the clock, every day. For each appointment use the latest departure at least 25 minutes before the appointment. A day has 1440 minutes.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our airport hotel needs shuttle times for guests and a list for the previous evening's desk staff. Both functions take xs, a list of 0 to 12 appointments at the terminal on the same date. Each entry gives the appointment time in whole minutes after midnight, from 0 through 1439. Appointments are numbered from 1 in list order. Times can repeat and can appear in any order. Both functions return lists of integers, empty if there are no appointments.\"}\nImplement this report by filling three Python blocks. For each API store the final answer in its store_in variable (result_1, result_2). Never use API names as variables. Work out what must persist and when changes take effect. The runner executes this template:\n    <init>\n    for i, x in enumerate(xs):\n        <event>\n    <finish>\ninit sets up state ONCE, including empty input. event handles ONE current integer x at zero-based position i. finish runs once after all events (use pass if nothing to do). Respond as JSON. Each value is just the Python statements inside the block, without outer indentation. Indent nested code with spaces. Use integers and lists. No def, return, xs, strings, comments or semicolons. Use escaped newlines."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 689,
+              "limit": false,
+              "output": 144,
+              "prompt": "c1dd03b29ab8c3f5d50c27f99971bab442a0b5c783b9bcab177f4d1b11f346c7",
+              "seed": 72,
+              "text": "{\n  \"init\": \"departures = []\\nprev_day_appointments = []\",\n  \"event\": \"app_time = x\\nmin_before = 25\\nactual_departure = max(0, app_time - min_before)\\nif actual_departure >= 1440:\\n    actual_departure -= 1440\\nif actual_departure < 0:\\n    actual_departure = 0\\ndepartures.append(actual_departure)\\nif app_time <= 25:\\n    prev_day_appointments.append(i + 1)\",\n  \"finish\": \"result_1 = departures\\nresult_2 = prev_day_appointments\"\n}"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "98a456adea71d58f15990081cc18450bd8e471ad084a8d5e9e8c91460553ae94"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 689,
+      "output": 144,
+      "product": "def part_1(xs):\n    departures = []\n    prev_day_appointments = []\n    for i, x in enumerate(xs):\n        app_time = x\n        min_before = 25\n        actual_departure = max(0, app_time - min_before)\n        if actual_departure >= 1440:\n            actual_departure -= 1440\n        if actual_departure < 0:\n            actual_departure = 0\n        departures.append(actual_departure)\n        if app_time <= 25:\n            prev_day_appointments.append(i + 1)\n    result_1 = departures\n    result_2 = prev_day_appointments\n    return ((result_1), (result_2),)\n\ndef departure_times(xs):\n    return part_1(xs)[0]\n\ndef eve_list(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[540, 555, 570, 585]] expected=[510, 530, 530, 550] actual=[515, 530, 545, 560]"
+        ],
+        "failures": [
+          [
+            1,
+            "departure_times args=[[540, 555, 570, 585]] expected=[510, 530, 530, 550] actual=[515, 530, 545, 560]"
+          ],
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 95, 0, 0]"
+          ],
+          [
+            3,
+            "departure_times args=[[58, 35, 1439]] expected=[30, 10, 1410] actual=[33, 10, 1414]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[875, 0, 50, 0, 29]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 20,
+            "start": 19,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "eve_list": {
+            "end": 23,
+            "start": 22,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "part_1": {
+            "end": 17,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 21446585696
+    }
+  },
+  "plain-b": {
+    "cpu_ns": 180344412310,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d04d804ec871926e66d857f5b1641c7d645b05c7c64e458edbad13d71d88cbc8"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "plain-b",
+            "inputs": "15470dae48fa4af11c5af090eca6e065302b9273320f4fa265b5f9b7c9582872"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 689,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 22065884768,
+            "maximum": 1600,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "event": {
+                    "type": "string"
+                  },
+                  "finish": {
+                    "type": "string"
+                  },
+                  "init": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "init",
+                  "event",
+                  "finish"
+                ],
+                "type": "object"
+              },
+              "text": "Order data: {\"api\":[{\"name\":\"departure_times\",\"purpose\":\"Give the departure time for each appointment in list order. Use minutes after midnight on the day of departure, from 0 through 1439.\",\"store_in\":\"result_1\",\"tests\":[{\"args\":[[540,555,570,585]],\"expected\":[510,530,530,550]},{\"args\":[[15,120,5,15]],\"expected\":[1430,90,1410,1430]},{\"args\":[[58,35,1439]],\"expected\":[30,10,1410]},{\"args\":[[900,9,75,20,54]],\"expected\":[870,1410,50,1430,10]}]},{\"name\":\"eve_list\",\"purpose\":\"List the appointment numbers that require a departure on the previous day, in increasing appointment number order.\",\"store_in\":\"result_2\",\"tests\":[{\"args\":[[540,555,570,585]],\"expected\":[]},{\"args\":[[15,120,5,15]],\"expected\":[1,3,4]},{\"args\":[[58,35,1439]],\"expected\":[]},{\"args\":[[900,9,75,20,54]],\"expected\":[2,4]}]}],\"files\":{\"schedule.md\":\"The shuttle leaves the hotel at 10, 30 and 50 minutes past every hour, around the clock, every day. For each appointment use the latest departure at least 25 minutes before the appointment. A day has 1440 minutes.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our airport hotel needs shuttle times for guests and a list for the previous evening's desk staff. Both functions take xs, a list of 0 to 12 appointments at the terminal on the same date. Each entry gives the appointment time in whole minutes after midnight, from 0 through 1439. Appointments are numbered from 1 in list order. Times can repeat and can appear in any order. Both functions return lists of integers, empty if there are no appointments.\"}\nImplement this report by filling three Python blocks. For each API store the final answer in its store_in variable (result_1, result_2). Never use API names as variables. Work out what must persist and when changes take effect. The runner executes this template:\n    <init>\n    for i, x in enumerate(xs):\n        <event>\n    <finish>\ninit sets up state ONCE, including empty input. event handles ONE current integer x at zero-based position i. finish runs once after all events (use pass if nothing to do). Respond as JSON. Each value is just the Python statements inside the block, without outer indentation. Indent nested code with spaces. Use integers and lists. No def, return, xs, strings, comments or semicolons. Use escaped newlines."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 689,
+              "limit": false,
+              "output": 245,
+              "prompt": "c1dd03b29ab8c3f5d50c27f99971bab442a0b5c783b9bcab177f4d1b11f346c7",
+              "seed": 84,
+              "text": "{\n  \"init\": \"result_1 = []\\nresult_2 = []\\napp_times = []\\nprev_day = []\",\n  \"event\": \"app_times.append(x)\\nif x <= 25:\\n    prev_day.append(i + 1)\\nelse:\\n    dep_time = 1440 - (x - 25) if x > 25 else 0\\n    dep_time = (dep_time % 1440) if dep_time >= 0 else 1440 + dep_time\\n    dep_time = dep_time if dep_time <= 1439 else 1439\\n    result_1.append(dep_time)\\n    if dep_time < 0:\\n        dep_time = 1440 + dep_time\\n    if dep_time < 0:\\n        dep_time = 0\\n    if dep_time > 1439:\\n        dep_time = 1439\\n    result_1.append(dep_time)\",\n  \"finish\": \"result_1 = sorted(result_1)\\nresult_2 = sorted(result_2)\"\n}"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d392a06ee97cb97328f7f4c8da13a6f7e931e2ae1ed036fe8eb89aaadcffd895"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 689,
+      "output": 245,
+      "product": "def part_1(xs):\n    result_1 = []\n    result_2 = []\n    app_times = []\n    prev_day = []\n    for i, x in enumerate(xs):\n        app_times.append(x)\n        if x <= 25:\n            prev_day.append(i + 1)\n        else:\n            dep_time = 1440 - (x - 25) if x > 25 else 0\n            dep_time = (dep_time % 1440) if dep_time >= 0 else 1440 + dep_time\n            dep_time = dep_time if dep_time <= 1439 else 1439\n            result_1.append(dep_time)\n            if dep_time < 0:\n                dep_time = 1440 + dep_time\n            if dep_time < 0:\n                dep_time = 0\n            if dep_time > 1439:\n                dep_time = 1439\n            result_1.append(dep_time)\n    result_1 = sorted(result_1)\n    result_2 = sorted(result_2)\n    return ((result_1), (result_2),)\n\ndef departure_times(xs):\n    return part_1(xs)[0]\n\ndef eve_list(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[540, 555, 570, 585]] expected=[510, 530, 530, 550] actual=[880, 880, 895, 895, 910, 910, 925, 925]"
+        ],
+        "failures": [
+          [
+            1,
+            "departure_times args=[[540, 555, 570, 585]] expected=[510, 530, 530, 550] actual=[880, 880, 895, 895, 910, 910, 925, 925]"
+          ],
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[1345, 1345]"
+          ],
+          [
+            3,
+            "departure_times args=[[58, 35, 1439]] expected=[30, 10, 1410] actual=[26, 26, 1407, 1407, 1430, 1430]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[565, 565, 1390, 1390, 1411, 1411]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 27,
+            "start": 26,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "eve_list": {
+            "end": 30,
+            "start": 29,
+            "uses": [
+              "part_1"
+            ]
+          },
+          "part_1": {
+            "end": 24,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 84,
+      "wall_ns": 26690245797
+    }
+  },
+  "signed-a": {
+    "cpu_ns": 308400675982,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "191789300bcd53ac3ce40dd9b39aa64824311f12d2b91d66be9d458003f0d802"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "signed-a",
+            "inputs": "12abb73576edda49329bb90eae049da0ca465f221454b7192ec5e4b9685b440d"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 726,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 38046439096,
+            "maximum": 1600,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "event": {
+                    "type": "string"
+                  },
+                  "finish": {
+                    "type": "string"
+                  },
+                  "init": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "init",
+                  "event",
+                  "finish"
+                ],
+                "type": "object"
+              },
+              "text": "Order data: {\"api\":[{\"name\":\"departure_times\",\"purpose\":\"Give the departure time for each appointment in list order. Use minutes after midnight on the day of departure, from 0 through 1439.\",\"store_in\":\"result_1\",\"tests\":[{\"args\":[[540,555,570,585]],\"expected\":[510,530,530,550]},{\"args\":[[15,120,5,15]],\"expected\":[1430,90,1410,1430]},{\"args\":[[58,35,1439]],\"expected\":[30,10,1410]},{\"args\":[[900,9,75,20,54]],\"expected\":[870,1410,50,1430,10]}]},{\"name\":\"eve_list\",\"purpose\":\"List the appointment numbers that require a departure on the previous day, in increasing appointment number order.\",\"store_in\":\"result_2\",\"tests\":[{\"args\":[[540,555,570,585]],\"expected\":[]},{\"args\":[[15,120,5,15]],\"expected\":[1,3,4]},{\"args\":[[58,35,1439]],\"expected\":[]},{\"args\":[[900,9,75,20,54]],\"expected\":[2,4]}]}],\"files\":{\"schedule.md\":\"The shuttle leaves the hotel at 10, 30 and 50 minutes past every hour, around the clock, every day. For each appointment use the latest departure at least 25 minutes before the appointment. A day has 1440 minutes.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our airport hotel needs shuttle times for guests and a list for the previous evening's desk staff. Both functions take xs, a list of 0 to 12 appointments at the terminal on the same date. Each entry gives the appointment time in whole minutes after midnight, from 0 through 1439. Appointments are numbered from 1 in list order. Times can repeat and can appear in any order. Both functions return lists of integers, empty if there are no appointments.\"}\nImplement this report by filling three Python blocks. For each API store the final answer in its store_in variable (result_1, result_2). Never use API names as variables. Work out what must persist and when changes take effect. The runner executes this template:\n    <init>\n    for i, x in enumerate(xs):\n        <event>\n    <finish>\ninit sets up state ONCE, including empty input. event handles ONE current integer x at zero-based position i. finish runs once after all events (use pass if nothing to do). Respond as JSON. Each value is just the Python statements inside the block, without outer indentation. Indent nested code with spaces. Use integers and lists. No def, return, xs, strings, comments or semicolons. Use escaped newlines. For each appointment first determine one departure as signed minutes relative to midnight of the appointment date. Use that same decision for both outputs. Do not discard the day before both have used it."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 726,
+              "limit": false,
+              "output": 492,
+              "prompt": "c45113d67854565e82b8bf9fd9ca240b6e62de92f933c5c8e62910ebb874dc72",
+              "seed": 72,
+              "text": "{\n  \"init\": \"departures = []\\nprev_day_appointments = []\\nfor x in xs:\\n    pass\",\n  \"event\": \"appointment_time = x\\n# Determine departure time: latest departure at least 25 minutes before appointment\\n# Shuttle departs at 10, 30, 50 minutes past every hour\\n# So valid departure times are: 10, 30, 50, 60+10=70, 60+30=90, 60+50=110, etc.\\n# That is, departures at (60 * h + d) for d in [10, 30, 50]\\n# We want the latest such time that is <= appointment_time - 25\\n\\n# Find the latest valid departure time before appointment_time - 25\\ntarget = appointment_time - 25\\nif target < 0:\\n    # No valid departure possible (even at 0)\\n    departure = 0\\nelse:\\n    # Find the largest departure time <= target\\n    best = 0\\n    h = 0\\n    while True:\\n        for d in [10, 30, 50]:\\n            dep_time = 60 * h + d\\n            if dep_time <= target:\\n                best = dep_time\\n        h += 1\\n        if 60 * h + 10 > target:\\n            break\\n    departure = best\\n\\ndepartures.append(departure)\\n# For eve_list: if departure is on the previous day, i.e., departure >= 1440 - 25 = 1415\\n# But note: departure is in minutes after midnight of appointment date\\n# So if departure >= 1440 - 25 = 1415, then it's at least 25 minutes before midnight → on previous day\\n# So if departure >= 1415, then appointment number i+1 requires a previous day departure\\nif departure >= 1415:\\n    prev_day_appointments.append(i + 1)\",\n  \"finish\": \"result_1 = departures\\nresult_2 = prev_day_appointments\"\n}"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "fb619a19127d783be971f2511a2f09121db2d841f3b10bd11426bcd1104d112e"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 726,
+      "output": 492,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 42947911606
+    }
+  },
+  "signed-b": {
+    "cpu_ns": 269049047708,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f302d91f8a2332b7f03a15300fd74b8fa1baf1dc90bcbea89bc377e35c721a12"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "signed-b",
+            "inputs": "12abb73576edda49329bb90eae049da0ca465f221454b7192ec5e4b9685b440d"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 726,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 33137960847,
+            "maximum": 1600,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "event": {
+                    "type": "string"
+                  },
+                  "finish": {
+                    "type": "string"
+                  },
+                  "init": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "init",
+                  "event",
+                  "finish"
+                ],
+                "type": "object"
+              },
+              "text": "Order data: {\"api\":[{\"name\":\"departure_times\",\"purpose\":\"Give the departure time for each appointment in list order. Use minutes after midnight on the day of departure, from 0 through 1439.\",\"store_in\":\"result_1\",\"tests\":[{\"args\":[[540,555,570,585]],\"expected\":[510,530,530,550]},{\"args\":[[15,120,5,15]],\"expected\":[1430,90,1410,1430]},{\"args\":[[58,35,1439]],\"expected\":[30,10,1410]},{\"args\":[[900,9,75,20,54]],\"expected\":[870,1410,50,1430,10]}]},{\"name\":\"eve_list\",\"purpose\":\"List the appointment numbers that require a departure on the previous day, in increasing appointment number order.\",\"store_in\":\"result_2\",\"tests\":[{\"args\":[[540,555,570,585]],\"expected\":[]},{\"args\":[[15,120,5,15]],\"expected\":[1,3,4]},{\"args\":[[58,35,1439]],\"expected\":[]},{\"args\":[[900,9,75,20,54]],\"expected\":[2,4]}]}],\"files\":{\"schedule.md\":\"The shuttle leaves the hotel at 10, 30 and 50 minutes past every hour, around the clock, every day. For each appointment use the latest departure at least 25 minutes before the appointment. A day has 1440 minutes.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our airport hotel needs shuttle times for guests and a list for the previous evening's desk staff. Both functions take xs, a list of 0 to 12 appointments at the terminal on the same date. Each entry gives the appointment time in whole minutes after midnight, from 0 through 1439. Appointments are numbered from 1 in list order. Times can repeat and can appear in any order. Both functions return lists of integers, empty if there are no appointments.\"}\nImplement this report by filling three Python blocks. For each API store the final answer in its store_in variable (result_1, result_2). Never use API names as variables. Work out what must persist and when changes take effect. The runner executes this template:\n    <init>\n    for i, x in enumerate(xs):\n        <event>\n    <finish>\ninit sets up state ONCE, including empty input. event handles ONE current integer x at zero-based position i. finish runs once after all events (use pass if nothing to do). Respond as JSON. Each value is just the Python statements inside the block, without outer indentation. Indent nested code with spaces. Use integers and lists. No def, return, xs, strings, comments or semicolons. Use escaped newlines. For each appointment first determine one departure as signed minutes relative to midnight of the appointment date. Use that same decision for both outputs. Do not discard the day before both have used it."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 726,
+              "limit": false,
+              "output": 417,
+              "prompt": "c45113d67854565e82b8bf9fd9ca240b6e62de92f933c5c8e62910ebb874dc72",
+              "seed": 84,
+              "text": "{\n  \"init\": \"departures = []\\nprev_day_appointments = []\\nfor x in xs:\\n    time = x\\n    # Calculate departure time: latest departure at least 25 minutes before appointment\\n    # Shuttle leaves at 10, 30, 50 minutes past every hour\\n    # So possible departure times are: t where t % 60 in [10, 30, 50]\\n    # We want the latest such time that is <= (time - 25)\\n    # If no such time exists, use the latest possible departure before time - 25\\n    base = time - 25\\n    if base < 0:\\n        base = 0\\n    # Find the largest t <= base such that t % 60 in [10, 30, 50]\\n    candidate = base\\n    while candidate >= 0 and (candidate % 60) not in [10, 30, 50]:\\n        candidate -= 1\\n    if candidate < 0:\\n        # No valid departure found, use the last valid one before midnight\\n        # But since we need at least 25 minutes before, and no valid time, use 0?\\n        # Actually, if base < 0, we already set base to 0\\n        candidate = 0\\n    departures.append(candidate)\\n    # Check if this departure is on the previous day (i.e., departure time >= 1440 - 25 = 1415)\\n    # If so, then appointment i+1 (1-indexed) requires a previous day departure\\n    if candidate >= 1415:\\n        prev_day_appointments.append(i + 1)\",\n  \"event\": \"pass\",\n  \"finish\": \"result_1 = departures\\nresult_2 = sorted(prev_day_appointments)\"\n}"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e1052ba84b12722a8a4b9d2c1ce0db9e7ede328e3b69aa26a7312977d888b09a"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 726,
+      "output": 417,
+      "product": "",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError missing public function"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 84,
+      "wall_ns": 37762931657
+    }
+  }
+}

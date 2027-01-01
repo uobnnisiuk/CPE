@@ -851,7 +851,10 @@ def check(era, private=None):
             print("Optional SQLGlot analysis skipped (E125_SQLGLOT unset).",flush=True)
         if era=="e253":
             history = destination/"preserve.json"
-            scripts = dict(production=["study_regroup253.py","report",destination],
+            scan = destination/"scan.json"
+            scripts = dict(projection=["study_projection253.py"],
+                           scan=["cross_scan253.py","check",scan],
+                           production=["study_regroup253.py","report",destination],
                            decisions=["study_regroup253.py","audit",destination],
                            duties=["check_duties251.py",destination],
                            preserve=["cross_preserve253.py","check",history],
@@ -861,6 +864,8 @@ def check(era, private=None):
                 scripts["production-score"] = ["study_regroup253.py","report",destination,*exams]
                 scripts["duties-score"] = ["check_duties251.py",destination,*exams]
                 scripts["preserve-score"] = ["cross_preserve253.py","assess",history,private]
+                scripts["projection-score"] = ["study_projection253.py",*exams]
+                scripts["scan-score"] = ["cross_scan253.py","assess",scan,*exams]
                 scripts["calibration"] = ["calibrate_library.py","examples/"+era,*exams]
         if era=="e251":
             import json
