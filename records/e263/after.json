@@ -1,0 +1,512 @@
+{
+  "a-contract": {
+    "baseline": "0f29dcefe578313eae322b83917c12a09176481b485c0cb86acd8f9b868c9a14",
+    "cpu_ns": 176987301073,
+    "message": "310ce975911ec27a1cac4af4e88c000ad415eb4ef665a9f031f91b596cbfad04",
+    "refused": "a57b2f1733c2faed0464f3a73a4a32c4a78bffc6cbea0a7e5269ace0ed45ff72",
+    "slot": 2,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "c550da4c34f6ffcbd2da838fbf8335d242f35ef7593f96a418baed4b112dc552"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "a-contract",
+            "inputs": "310ce975911ec27a1cac4af4e88c000ad415eb4ef665a9f031f91b596cbfad04"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 678,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 21580337340,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "The last implementation was refused: ValueError forbidden Delete. The del statement is outside this execution contract.\nWrite only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"repair_hours\",\"purpose\":\"For each ticket that closed, give the elapsed time in hours from opening to closing. List these times in the order the tickets closed. Keep repeated times.\",\"tests\":[{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2,5]},{\"args\":[[2,2,0,-2,-2,4,1]],\"expected\":[3]},{\"args\":[[-1,3,4,3,0]],\"expected\":[]},{\"args\":[[1,-1,2,-2,3,-3]],\"expected\":[1,1,1]}]},{\"name\":\"handover\",\"purpose\":\"List the printer numbers with a ticket still open at the end of the log, oldest open ticket first.\",\"tests\":[{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2]},{\"args\":[[2,2,0,-2,-2,4,1]],\"expected\":[4,1]},{\"args\":[[-1,3,4,3,0]],\"expected\":[3,4]},{\"args\":[[1,-1,2,-2,3,-3]],\"expected\":[]}]}],\"files\":{\"tickets.md\":\"There are no tickets at the start. A fault opens a ticket unless that printer already has one open. Further reports leave its opening time unchanged. A repair notice closes the open ticket for that printer, if any. A later fault can open a new ticket.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our campus help desk needs repair times and a handover list for printers numbered 1 through 4. Both functions take xs, a log of 0 to 12 consecutive hours in time order. Each entry is an integer from -4 through 4 describing the start of that hour. A positive number is a fault report for that printer. A negative number is a repair notice for the printer with that absolute number. Zero means no activity. Both functions return lists of integers. Use an empty list for a report with no entries.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 678,
+              "limit": false,
+              "output": 246,
+              "prompt": "b1f42400050592106ee21278270485f063b7e680032cd8a649bfe98a39f3d9fe",
+              "seed": 72,
+              "text": "def repair_hours(xs):\n    printers = [0, 0, 0, 0]\n    open_times = [-1, -1, -1, -1]\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if open_times[printer] == -1:\n                open_times[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if open_times[printer] != -1:\n                elapsed = i - open_times[printer]\n                times.append(elapsed)\n                open_times[printer] = -1\n        # zero means no activity, skip\n    \n    return times\n\ndef handover(xs):\n    open_printers = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            open_printers.append(printer)\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer in open_printers:\n                open_printers.remove(printer)\n    \n    return [p + 1 for p in sorted(open_printers)]\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "1fe6750a49ee5dc22ece9a93795517a62684cc9327b727b3c7244f83cc481c0e"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 678,
+      "output": 246,
+      "product": "def repair_hours(xs):\n    printers = [0, 0, 0, 0]\n    open_times = [-1, -1, -1, -1]\n    times = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            if open_times[printer] == -1:\n                open_times[printer] = i\n        elif event < 0:\n            printer = abs(event) - 1\n            if open_times[printer] != -1:\n                elapsed = i - open_times[printer]\n                times.append(elapsed)\n                open_times[printer] = -1\n        # zero means no activity, skip\n    \n    return times\n\ndef handover(xs):\n    open_printers = []\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            printer = event - 1\n            open_printers.append(printer)\n        elif event < 0:\n            printer = abs(event) - 1\n            if printer in open_printers:\n                open_printers.remove(printer)\n    \n    return [p + 1 for p in sorted(open_printers)]\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+        ],
+        "failures": [
+          [
+            6,
+            "handover args=[[2, 2, 0, -2, -2, 4, 1]] expected=[4, 1] actual=[1, 4]"
+          ],
+          [
+            7,
+            "handover args=[[-1, 3, 4, 3, 0]] expected=[3, 4] actual=[3, 3, 4]"
+          ]
+        ],
+        "layout": {
+          "handover": {
+            "end": 33,
+            "start": 21,
+            "uses": []
+          },
+          "repair_hours": {
+            "end": 19,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 26538354452
+    }
+  },
+  "a-roles": {
+    "baseline": "0f29dcefe578313eae322b83917c12a09176481b485c0cb86acd8f9b868c9a14",
+    "cpu_ns": 297871149034,
+    "message": "1083250b35a12e1a3e16d82ef7395a1fa622dc5629720e32ff19357a5e406861",
+    "refused": "a57b2f1733c2faed0464f3a73a4a32c4a78bffc6cbea0a7e5269ace0ed45ff72",
+    "slot": 2,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "76bad0120fa8325c1ec8d294f0f5232ac83b0c59e5a43137bb53a33bb7c8a7e8"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "a-roles",
+            "inputs": "1083250b35a12e1a3e16d82ef7395a1fa622dc5629720e32ff19357a5e406861"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 704,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 36773241372,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "The last implementation was refused: ValueError forbidden Delete. The del statement is outside this execution contract.\nDerive from the request what an input position represents and what an input value represents. Distinguish missing state from a legitimate value.\nWrite only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"repair_hours\",\"purpose\":\"For each ticket that closed, give the elapsed time in hours from opening to closing. List these times in the order the tickets closed. Keep repeated times.\",\"tests\":[{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2,5]},{\"args\":[[2,2,0,-2,-2,4,1]],\"expected\":[3]},{\"args\":[[-1,3,4,3,0]],\"expected\":[]},{\"args\":[[1,-1,2,-2,3,-3]],\"expected\":[1,1,1]}]},{\"name\":\"handover\",\"purpose\":\"List the printer numbers with a ticket still open at the end of the log, oldest open ticket first.\",\"tests\":[{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2]},{\"args\":[[2,2,0,-2,-2,4,1]],\"expected\":[4,1]},{\"args\":[[-1,3,4,3,0]],\"expected\":[3,4]},{\"args\":[[1,-1,2,-2,3,-3]],\"expected\":[]}]}],\"files\":{\"tickets.md\":\"There are no tickets at the start. A fault opens a ticket unless that printer already has one open. Further reports leave its opening time unchanged. A repair notice closes the open ticket for that printer, if any. A later fault can open a new ticket.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our campus help desk needs repair times and a handover list for printers numbered 1 through 4. Both functions take xs, a log of 0 to 12 consecutive hours in time order. Each entry is an integer from -4 through 4 describing the start of that hour. A positive number is a fault report for that printer. A negative number is a repair notice for the printer with that absolute number. Zero means no activity. Both functions return lists of integers. Use an empty list for a report with no entries.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 704,
+              "limit": false,
+              "output": 479,
+              "prompt": "e905c77f639c1fb067436d63190b56006047854cb472dc51b1e1ef23a4b32d52",
+              "seed": 72,
+              "text": "def repair_hours(xs):\n    printer_state = [0] * 5  # Index 0 unused; printers 1-4 at indices 1-4\n    open_times = {}  # printer -> opening time\n    closing_times = []  # (opening_time, closing_time) for each closed ticket\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            # Fault: open a new ticket for printer `event`\n            if printer_state[event] == 0:\n                open_times[event] = i\n                printer_state[event] = i\n        elif event < 0:\n            # Repair: close the open ticket for printer `abs(event)`\n            printer = abs(event)\n            if printer in open_times:\n                opening_time = open_times[printer]\n                closing_times.append((opening_time, i))\n                del open_times[printer]\n                printer_state[printer] = 0\n        # event == 0: no activity\n    \n    # Compute repair hours: (closing_time - opening_time) / 3600\n    # But we only have hours as integers; each hour is one unit\n    times = []\n    for opening, closing in closing_times:\n        duration = closing - opening\n        if duration > 0:\n            times.append(duration)\n    \n    return times\n\ndef handover(xs):\n    printer_state = [0] * 5  # Index 0 unused; printers 1-4 at indices 1-4\n    open_tickets = {}  # printer -> opening time\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            # Fault: open a new ticket for printer `event`\n            if printer_state[event] == 0:\n                open_tickets[event] = i\n                printer_state[event] = i\n        elif event < 0:\n            # Repair: close the open ticket for printer `abs(event)`\n            printer = abs(event)\n            if printer in open_tickets:\n                del open_tickets[printer]\n                printer_state[printer] = 0\n        # event == 0: no activity\n    \n    # Find all open tickets at the end\n    result = []\n    for printer in range(1, 5):\n        if printer in open_tickets:\n            result.append(printer)\n    \n    return result\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f6b3a01ad7ba9a44edb80ac7205d728e56ccff9ed055d54659ecb811f89f9ffd"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 704,
+      "output": 479,
+      "product": "def repair_hours(xs):\n    printer_state = [0] * 5  # Index 0 unused; printers 1-4 at indices 1-4\n    open_times = {}  # printer -> opening time\n    closing_times = []  # (opening_time, closing_time) for each closed ticket\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            # Fault: open a new ticket for printer `event`\n            if printer_state[event] == 0:\n                open_times[event] = i\n                printer_state[event] = i\n        elif event < 0:\n            # Repair: close the open ticket for printer `abs(event)`\n            printer = abs(event)\n            if printer in open_times:\n                opening_time = open_times[printer]\n                closing_times.append((opening_time, i))\n                del open_times[printer]\n                printer_state[printer] = 0\n        # event == 0: no activity\n    \n    # Compute repair hours: (closing_time - opening_time) / 3600\n    # But we only have hours as integers; each hour is one unit\n    times = []\n    for opening, closing in closing_times:\n        duration = closing - opening\n        if duration > 0:\n            times.append(duration)\n    \n    return times\n\ndef handover(xs):\n    printer_state = [0] * 5  # Index 0 unused; printers 1-4 at indices 1-4\n    open_tickets = {}  # printer -> opening time\n    \n    for i, event in enumerate(xs):\n        if event > 0:\n            # Fault: open a new ticket for printer `event`\n            if printer_state[event] == 0:\n                open_tickets[event] = i\n                printer_state[event] = i\n        elif event < 0:\n            # Repair: close the open ticket for printer `abs(event)`\n            printer = abs(event)\n            if printer in open_tickets:\n                del open_tickets[printer]\n                printer_state[printer] = 0\n        # event == 0: no activity\n    \n    # Find all open tickets at the end\n    result = []\n    for printer in range(1, 5):\n        if printer in open_tickets:\n            result.append(printer)\n    \n    return result\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError forbidden Delete"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 41214627425
+    }
+  },
+  "b-contract": {
+    "baseline": "fb9278c78cdd1111fb7eb29b533185b16849422ec81eeba1ee9d473fe70284c3",
+    "cpu_ns": 154219277985,
+    "message": "310ce975911ec27a1cac4af4e88c000ad415eb4ef665a9f031f91b596cbfad04",
+    "refused": "3dc535d30ec80c19a9878e6fdd89dcfd9f39ade4ca27fb40e536656f5580fdf0",
+    "slot": 3,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8dd9e8b830bfefff6fcbb6769b0b5d15afb604eae769321995c0d0c9a4b78642"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "b-contract",
+            "inputs": "310ce975911ec27a1cac4af4e88c000ad415eb4ef665a9f031f91b596cbfad04"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 678,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 18777616086,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "The last implementation was refused: ValueError forbidden Delete. The del statement is outside this execution contract.\nWrite only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"repair_hours\",\"purpose\":\"For each ticket that closed, give the elapsed time in hours from opening to closing. List these times in the order the tickets closed. Keep repeated times.\",\"tests\":[{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2,5]},{\"args\":[[2,2,0,-2,-2,4,1]],\"expected\":[3]},{\"args\":[[-1,3,4,3,0]],\"expected\":[]},{\"args\":[[1,-1,2,-2,3,-3]],\"expected\":[1,1,1]}]},{\"name\":\"handover\",\"purpose\":\"List the printer numbers with a ticket still open at the end of the log, oldest open ticket first.\",\"tests\":[{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2]},{\"args\":[[2,2,0,-2,-2,4,1]],\"expected\":[4,1]},{\"args\":[[-1,3,4,3,0]],\"expected\":[3,4]},{\"args\":[[1,-1,2,-2,3,-3]],\"expected\":[]}]}],\"files\":{\"tickets.md\":\"There are no tickets at the start. A fault opens a ticket unless that printer already has one open. Further reports leave its opening time unchanged. A repair notice closes the open ticket for that printer, if any. A later fault can open a new ticket.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our campus help desk needs repair times and a handover list for printers numbered 1 through 4. Both functions take xs, a log of 0 to 12 consecutive hours in time order. Each entry is an integer from -4 through 4 describing the start of that hour. A positive number is a fault report for that printer. A negative number is a repair notice for the printer with that absolute number. Zero means no activity. Both functions return lists of integers. Use an empty list for a report with no entries.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 678,
+              "limit": false,
+              "output": 196,
+              "prompt": "b1f42400050592106ee21278270485f063b7e680032cd8a649bfe98a39f3d9fe",
+              "seed": 85,
+              "text": "def repair_hours(xs):\n    positions = {}\n    times = []\n    current = 0\n    for x in xs:\n        if x > 0:\n            printer = x\n            if printer in positions:\n                elapsed = current - positions[printer]\n                times.append(elapsed)\n            positions[printer] = current\n        elif x < 0:\n            printer = abs(x)\n            if printer in positions:\n                del positions[printer]\n        current += 1\n    return times\n\ndef handover(xs):\n    open_printers = {}\n    current = 0\n    for x in xs:\n        if x > 0:\n            printer = x\n            open_printers[printer] = current\n        elif x < 0:\n            printer = abs(x)\n            if printer in open_printers:\n                del open_printers[printer]\n        current += 1\n    return sorted(open_printers.keys()) if open_printers else []\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "5693d39ea7a136e70414810f692b23db14e5d00b561c5653a59539a2570a3e5f"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 678,
+      "output": 196,
+      "product": "def repair_hours(xs):\n    positions = {}\n    times = []\n    current = 0\n    for x in xs:\n        if x > 0:\n            printer = x\n            if printer in positions:\n                elapsed = current - positions[printer]\n                times.append(elapsed)\n            positions[printer] = current\n        elif x < 0:\n            printer = abs(x)\n            if printer in positions:\n                del positions[printer]\n        current += 1\n    return times\n\ndef handover(xs):\n    open_printers = {}\n    current = 0\n    for x in xs:\n        if x > 0:\n            printer = x\n            open_printers[printer] = current\n        elif x < 0:\n            printer = abs(x)\n            if printer in open_printers:\n                del open_printers[printer]\n        current += 1\n    return sorted(open_printers.keys()) if open_printers else []\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError forbidden Delete"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 23233973948
+    }
+  },
+  "b-roles": {
+    "baseline": "fb9278c78cdd1111fb7eb29b533185b16849422ec81eeba1ee9d473fe70284c3",
+    "cpu_ns": 372599050882,
+    "message": "1083250b35a12e1a3e16d82ef7395a1fa622dc5629720e32ff19357a5e406861",
+    "refused": "3dc535d30ec80c19a9878e6fdd89dcfd9f39ade4ca27fb40e536656f5580fdf0",
+    "slot": 3,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8e2268180c67450a43cb26ce314b1d643ba78fe2b75c27a664d201260e061ec2"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "b-roles",
+            "inputs": "1083250b35a12e1a3e16d82ef7395a1fa622dc5629720e32ff19357a5e406861"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 704,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 46083279048,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "text": "The last implementation was refused: ValueError forbidden Delete. The del statement is outside this execution contract.\nDerive from the request what an input position represents and what an input value represents. Distinguish missing state from a legitimate value.\nWrite only the complete Python module implementing every requested interface. You may call other interfaces or define private helpers part_1, part_2, part_3. Only direct acyclic calls. Every function including helpers has exactly one argument named xs. No aliases or passing functions as values. No unused helpers. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"repair_hours\",\"purpose\":\"For each ticket that closed, give the elapsed time in hours from opening to closing. List these times in the order the tickets closed. Keep repeated times.\",\"tests\":[{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2,5]},{\"args\":[[2,2,0,-2,-2,4,1]],\"expected\":[3]},{\"args\":[[-1,3,4,3,0]],\"expected\":[]},{\"args\":[[1,-1,2,-2,3,-3]],\"expected\":[1,1,1]}]},{\"name\":\"handover\",\"purpose\":\"List the printer numbers with a ticket still open at the end of the log, oldest open ticket first.\",\"tests\":[{\"args\":[[3,1,0,-1,2,-3]],\"expected\":[2]},{\"args\":[[2,2,0,-2,-2,4,1]],\"expected\":[4,1]},{\"args\":[[-1,3,4,3,0]],\"expected\":[3,4]},{\"args\":[[1,-1,2,-2,3,-3]],\"expected\":[]}]}],\"files\":{\"tickets.md\":\"There are no tickets at the start. A fault opens a ticket unless that printer already has one open. Further reports leave its opening time unchanged. A repair notice closes the open ticket for that printer, if any. A later fault can open a new ticket.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our campus help desk needs repair times and a handover list for printers numbered 1 through 4. Both functions take xs, a log of 0 to 12 consecutive hours in time order. Each entry is an integer from -4 through 4 describing the start of that hour. A positive number is a fault report for that printer. A negative number is a repair notice for the printer with that absolute number. Zero means no activity. Both functions return lists of integers. Use an empty list for a report with no entries.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 704,
+              "limit": false,
+              "output": 616,
+              "prompt": "e905c77f639c1fb067436d63190b56006047854cb472dc51b1e1ef23a4b32d52",
+              "seed": 85,
+              "text": "def repair_hours(xs):\n    printer_state = [0] * 5  # Index 0 to 4, representing printers 1 to 4\n    open_times = []  # List of opening times for open tickets\n    closing_times = []  # List of closing times for closed tickets\n    \n    for t in xs:\n        if t > 0:  # Fault report for printer t\n            printer = t\n            if printer_state[printer] == 0:  # No open ticket\n                open_times.append(t)\n                printer_state[printer] = t\n        elif t < 0:  # Repair notice for printer |t|\n            printer = abs(t)\n            if printer_state[printer] != 0:  # There is an open ticket\n                open_time = printer_state[printer]\n                closing_times.append(t - open_time)  # Time elapsed in hours\n                printer_state[printer] = 0\n        # t == 0: no activity\n    \n    # The repair times are the elapsed hours from opening to closing\n    # We only include times where a ticket was opened and then closed\n    result = []\n    for i, closing_time in enumerate(closing_times):\n        if closing_time > 0:\n            result.append(closing_time)\n    \n    return result\n\n\ndef handover(xs):\n    printer_state = [0] * 5  # Index 0 to 4, representing printers 1 to 4\n    open_tickets = []\n    \n    for t in xs:\n        if t > 0:  # Fault report for printer t\n            printer = t\n            if printer_state[printer] == 0:  # No open ticket\n                open_tickets.append(printer)\n                printer_state[printer] = t\n        elif t < 0:  # Repair notice for printer |t|\n            printer = abs(t)\n            if printer_state[printer] != 0:  # There is an open ticket\n                printer_state[printer] = 0\n        # t == 0: no activity\n    \n    # Return the list of printers that still have open tickets, in order of first appearance\n    result = []\n    for i, t in enumerate(xs):\n        if t > 0:\n            printer = t\n            if printer_state[printer] == 0:\n                result.append(printer)\n        elif t < 0:\n            printer = abs(t)\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n        # We need to track open tickets at end of log\n    \n    # Instead, we recompute open tickets at the end\n    open_at_end = []\n    for i in range(1, 5):\n        if printer_state[i] != 0:\n            open_at_end.append(i)\n    \n    return open_at_end\n\n\ndef part_1(xs):\n    return repair_hours(xs)\n\n\ndef part_2(xs):\n    return handover(xs)\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "a4c71eb12751bf843cd6c6d212cf2f6567b72e97bcd848ff19f026a3fb7177e5"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 704,
+      "output": 616,
+      "product": "def repair_hours(xs):\n    printer_state = [0] * 5  # Index 0 to 4, representing printers 1 to 4\n    open_times = []  # List of opening times for open tickets\n    closing_times = []  # List of closing times for closed tickets\n    \n    for t in xs:\n        if t > 0:  # Fault report for printer t\n            printer = t\n            if printer_state[printer] == 0:  # No open ticket\n                open_times.append(t)\n                printer_state[printer] = t\n        elif t < 0:  # Repair notice for printer |t|\n            printer = abs(t)\n            if printer_state[printer] != 0:  # There is an open ticket\n                open_time = printer_state[printer]\n                closing_times.append(t - open_time)  # Time elapsed in hours\n                printer_state[printer] = 0\n        # t == 0: no activity\n    \n    # The repair times are the elapsed hours from opening to closing\n    # We only include times where a ticket was opened and then closed\n    result = []\n    for i, closing_time in enumerate(closing_times):\n        if closing_time > 0:\n            result.append(closing_time)\n    \n    return result\n\n\ndef handover(xs):\n    printer_state = [0] * 5  # Index 0 to 4, representing printers 1 to 4\n    open_tickets = []\n    \n    for t in xs:\n        if t > 0:  # Fault report for printer t\n            printer = t\n            if printer_state[printer] == 0:  # No open ticket\n                open_tickets.append(printer)\n                printer_state[printer] = t\n        elif t < 0:  # Repair notice for printer |t|\n            printer = abs(t)\n            if printer_state[printer] != 0:  # There is an open ticket\n                printer_state[printer] = 0\n        # t == 0: no activity\n    \n    # Return the list of printers that still have open tickets, in order of first appearance\n    result = []\n    for i, t in enumerate(xs):\n        if t > 0:\n            printer = t\n            if printer_state[printer] == 0:\n                result.append(printer)\n        elif t < 0:\n            printer = abs(t)\n            if printer_state[printer] != 0:\n                printer_state[printer] = 0\n        # We need to track open tickets at end of log\n    \n    # Instead, we recompute open tickets at the end\n    open_at_end = []\n    for i in range(1, 5):\n        if printer_state[i] != 0:\n            open_at_end.append(i)\n    \n    return open_at_end\n\n\ndef part_1(xs):\n    return repair_hours(xs)\n\n\ndef part_2(xs):\n    return handover(xs)\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError unused helper"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 50795895993
+    }
+  }
+}
