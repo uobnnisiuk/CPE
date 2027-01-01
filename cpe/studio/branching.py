@@ -227,3 +227,12 @@ def run(cell, order, infer, dispatch, exercise):
     return dict(first=book[0]["text"], current=chosen["text"], changed=book[0]["text"]!=chosen["text"],
                 diagnostic=chosen["screen"], challenge=None, workspace=ws.__dict__,
                 attempts=book, trial_graph=graph.__dict__, terminal="submit" if ws.ready else "limit")
+
+
+def stable_request(order, style, text):
+    """Common commissioning constraint for text inputs in the paired trial."""
+    if style in ("unit","alone","reclaim","briefing") and order["kind"]=="library":
+        if any(isinstance(x,str) for api in order["api"] for case in api["tests"]
+               for x in case["args"][0]):
+            return "Do not use sets. Use deterministic operations only.\n"+text
+    return text
