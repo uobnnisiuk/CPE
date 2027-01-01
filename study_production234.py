@@ -19,7 +19,7 @@ from study_outcome import receipts
 
 ORDERS = ("q1","q2")
 STYLES = ("baseunit","basealone","baselegacy","basereclaim")
-EXTRA = ("reclaim","reuse","handover")
+EXTRA = ("reclaim","reuse","handover","synthesis")
 
 
 def profile(order, book, calls, row, scores, limits):
@@ -44,7 +44,7 @@ def profile(order, book, calls, row, scores, limits):
         if entries:
             retained = row["trials"][entries[-1]["selected"]-1]
         msg,reply = call["message"],call.get("response",{})
-        head = msg.get("start","")
+        head = msg.get("start","").partition("\n")[0]+"\n"
         target = head[4:-6] if head.startswith("def ") and head.endswith("(xs):\n") else None
         row["slots"].append(dict(meter,message=version(msg),prompt=reply.get("prompt"),
             requested=target or ("all" if call["node"] in ("draft","retry") else None),
