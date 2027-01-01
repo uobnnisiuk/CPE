@@ -1,0 +1,88 @@
+def headcounts(xs):
+    # Initialize headcount list with current total (starts at 0), update after each message
+    # Each message: if digit, add (adult + children) to total; if '-', subtract previous booking
+    # Total is cumulative and updated in time order, including unchanged totals
+    total = 0
+    headcounts_list = []
+    
+    for msg in xs:
+        family = msg[0]
+        char = msg[1]
+        
+        if char == '-':
+            # Cancel booking: find the previous booking for this family and remove it
+            # Since we don't store per-family state, we simulate by tracking only current total
+            # But we must know what was previously booked — so we need to track per-family
+            # Instead, we track per-family booking size (adults + children) and update total
+            # We must maintain a mapping from family to current booking size
+            pass  # This approach fails without state — we need to track per-family
+    
+    # Actually, we must track per-family booking size to know what to cancel
+    # But we are not allowed to use sets or recursion or external state
+    # So we reframe: simulate with a dictionary of family -> current size
+    # But no sets, so we can't use dict — wait, dict is allowed as a builtin
+    # We are allowed to use builtins, and dict is a builtin
+    
+    # Revised plan: use a dict to track current booking size per family (0 if cancelled)
+    # Start with empty dict
+    # For each message:
+    #   if char == '-', then subtract the previous size of that family (if any)
+    #   else, digit d: add (d + 1) for adult and d children → total += (d+1 + d) = 2*d + 1
+    # But wait: "a digit books one adult and that many children" → adult=1, children=d → total += 1 + d
+    # So increment total by (1 + int(char))
+    
+    # So we need to track per-family current size
+    # We'll use a dict: family -> current booking count (0 if cancelled)
+    booking_size = {}
+    headcounts_list = []
+    total = 0
+    
+    for msg in xs:
+        family = msg[0]
+        char = msg[1]
+        
+        if char == '-':
+            # Cancel: remove the previous booking
+            if family in booking_size:
+                prev_size = booking_size[family]
+                total -= prev_size
+                booking_size[family] = 0
+        else:
+            # Book: new size is (1 + int(char)) because one adult and char children
+            new_size = 1 + int(char)
+            if family in booking_size:
+                # Remove previous booking from total
+                old_size = booking_size[family]
+                total -= old_size
+                # Update to new size
+                total += new_size
+                booking_size[family] = new_size
+            else:
+                # First time booking
+                total += new_size
+                booking_size[family] = new_size
+        
+        # Append current total after this message
+        headcounts_list.append(total)
+    
+    return headcounts_list
+
+def seating_order(xs):
+    # Initialize family bookings as empty dict: family letter -> count (adults + children)
+    # Process each message: if digit, add adult and that many children; if dash, remove booking
+    # At end, sort families by group size (desc) then alphabetically, then return family letters
+    bookings = {}
+    for msg in xs:
+        fam = msg[0]
+        val = msg[1]
+        if val == '-':
+            bookings.pop(fam, None)
+        else:
+            count = int(val)
+            bookings[fam] = count + 1  # adult (1) + children (count)
+    
+    # Filter only families with bookings; sort by size (desc), then alphabetically
+    result = []
+    for fam in sorted(bookings.keys(), key=lambda x: (-bookings[x], x)):
+        result.append(fam)
+    return result
