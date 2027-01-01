@@ -1,0 +1,552 @@
+{
+  "e243q2b": {
+    "cpu_ns": 85199579079,
+    "opportunity": {
+      "active": 3,
+      "actual": {
+        "route": "isolateunit",
+        "target": "return_stops"
+      },
+      "probe": false,
+      "remake": {
+        "active": 3,
+        "base": 2,
+        "persistent": [
+          6,
+          8
+        ],
+        "target": "return_stops",
+        "tried": 3
+      },
+      "slot": 4,
+      "target": "return_stops"
+    },
+    "origin": "5da00e1d3bb51995235abed96414dbbfa3d7b0dbd818977ed9de14bf0aae1e4d",
+    "probes": [],
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "74d8d0763dfab96f0112e0a0aec0a488231be827ff23aa53ccf69efd07945817"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e243q2b",
+            "inputs": "dc7c91004462b4d3de27060db2f851c23cc7261b0bb5f2d6d9caeb309eec16f7"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 416,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 10063460710,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def return_stops(xs):\n",
+              "text": "Assigned output (order data): List the houses we stop at on the way back, in walking order.\nImplement the product function return_stops. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of return_stops for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"outward_stops\",\"purpose\":\"List the houses we stop at on the way out, in walking order.\"},{\"name\":\"return_stops\",\"purpose\":\"List the houses we stop at on the way back, in walking order.\"}],\"files\":{\"walk.md\":\"We walk out along the odd side from low to high numbers and come back along the even side from high to low. Stop once at each house that ordered, delivering all its boxes together.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"We deliver vegetable boxes along one street. Both functions take the day's orders xs, a list of 0 to 20 house numbers. Each number is an integer from 1 through 99. Several orders can go to the same house. Return a list of integer house numbers for each leg of the walk. Use an empty list for a leg with no deliveries.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 416,
+              "limit": false,
+              "output": 97,
+              "prompt": "c93aae4aca2c963a3f443deb66792f0e7117284ef0c0d24e1cf33b8b33fc4a52",
+              "seed": 86,
+              "text": "    # On the way back, we walk along the even side from high to low, stopping at houses that ordered.\n    # First, filter out only even-numbered houses from xs (since we return on even side)\n    # Then sort them in descending order (high to low) to match walking order on return\n    evens = [h for h in xs if h % 2 == 0]\n    evens.sort(reverse=True)\n    return evens\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "b6a913e7dbf1e8143c6490534960d32bad15781c89b2d94b9538c6bceb4d0835"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 416,
+      "output": 97,
+      "product": "def outward_stops(xs):\n    if not xs:\n        return []\n    # Filter odd-numbered houses and sort them in ascending order\n    odd_houses = [x for x in xs if x % 2 == 1]\n    odd_houses.sort()\n    # Return the unique odd houses in increasing order\n    seen = set()\n    result = []\n    for house in odd_houses:\n        if house not in seen:\n            result.append(house)\n            seen.add(house)\n    return result\n\ndef return_stops(xs):\n    # On the way back, we walk along the even side from high to low, stopping at houses that ordered.\n    # First, filter out only even-numbered houses from xs (since we return on even side)\n    # Then sort them in descending order (high to low) to match walking order on return\n    evens = [h for h in xs if h % 2 == 0]\n    evens.sort(reverse=True)\n    return evens\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "return_stops args=[[16, 11, 19, 12, 11, 16]] expected=[16, 12] actual=[16, 16, 12]"
+        ],
+        "failures": [
+          [
+            6,
+            "return_stops args=[[16, 11, 19, 12, 11, 16]] expected=[16, 12] actual=[16, 16, 12]"
+          ],
+          [
+            8,
+            "return_stops args=[[4, 8, 2, 8]] expected=[8, 4, 2] actual=[8, 8, 4, 2]"
+          ]
+        ],
+        "layout": {
+          "outward_stops": {
+            "end": 14,
+            "start": 1,
+            "uses": []
+          },
+          "return_stops": {
+            "end": 22,
+            "start": 16,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 14815174860
+    }
+  },
+  "e247q1a": {
+    "cpu_ns": 138703248095,
+    "opportunity": {
+      "active": 3,
+      "actual": {
+        "route": "isolateunit",
+        "target": "all"
+      },
+      "probe": true,
+      "remake": {
+        "active": 3,
+        "base": 2,
+        "persistent": [
+          1,
+          2,
+          4
+        ],
+        "target": "gap_lengths",
+        "tried": 3
+      },
+      "slot": 4,
+      "target": "gap_lengths"
+    },
+    "origin": "c8b6e4739fca209916fa36d1365a29b991ff326a41b62a9b6bd8db59bf16b3d4",
+    "probes": [
+      {
+        "edit": {
+          "change": "pass",
+          "column": 12,
+          "kind": "surplus",
+          "line": 23
+        },
+        "product": "def gap_lengths(xs):\n    if not xs:\n        return []\n    \n    # Create a set of all surveyed sections\n    surveyed = set()\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            first, last = xs[i], xs[i + 1]\n            for section in range(first, last + 1):\n                surveyed.add(section)\n    \n    # Find gaps between 1 and 20\n    gaps = []\n    current = 1\n    while current <= 20:\n        if current not in surveyed:\n            # Find the end of this gap\n            gap_end = current\n            while gap_end <= 20 and gap_end not in surveyed:\n                gap_end += 1\n            gap_length = gap_end - current\n            pass\n        current += 1\n    \n    return gaps\n\ndef overlaps(xs):\n    section_count = {}\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            start, end = xs[i], xs[i + 1]\n            if start <= end:\n                for sec in range(start, end + 1):\n                    section_count[sec] = section_count.get(sec, 0) + 1\n    result = []\n    for sec in section_count:\n        if section_count[sec] >= 2:\n            result.append(sec)\n    return sorted(result)\n",
+        "public": {
+          "checked": 8,
+          "errors": [
+            "gap_lengths args=[[7, 11, 2, 5, 4, 9]] expected=[1, 9] actual=[]"
+          ],
+          "failures": [
+            [
+              1,
+              "gap_lengths args=[[7, 11, 2, 5, 4, 9]] expected=[1, 9] actual=[]"
+            ],
+            [
+              2,
+              "gap_lengths args=[[1, 4, 11, 13, 5, 7, 18, 20]] expected=[3, 4] actual=[]"
+            ],
+            [
+              4,
+              "gap_lengths args=[[9, 9, 12, 14, 9, 9]] expected=[8, 2, 6] actual=[]"
+            ]
+          ],
+          "layout": {
+            "gap_lengths": {
+              "end": 26,
+              "start": 1,
+              "uses": []
+            },
+            "overlaps": {
+              "end": 40,
+              "start": 28,
+              "uses": []
+            }
+          },
+          "verdict": "Fail"
+        },
+        "source": 2
+      }
+    ],
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "f0289d2c2836481cfe5c3c8a72e4b332d6a6fe955d5443f8551c5da0223e9e08"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e247q1a",
+            "inputs": "f284be7b82b7f7755a77bbd453e2aef76064abcdb5eb916bc4786fa112ce085a"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 509,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16822214282,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def gap_lengths(xs):\n",
+              "text": "Assigned output (order data): List the length of each gap in order along the trail from section 1 to section 20. Give an empty list if there are no gaps.\nImplement the product function gap_lengths. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of gap_lengths for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"gap_lengths\",\"purpose\":\"List the length of each gap in order along the trail from section 1 to section 20. Give an empty list if there are no gaps.\"},{\"name\":\"overlaps\",\"purpose\":\"List the section numbers surveyed by at least two teams. Give each such number once, in increasing order. Give an empty list if there are none.\"}],\"files\":{\"survey.md\":\"Each team surveyed every section from its first through its last, including both ends. Different teams may report identical ranges. A gap is a whole stretch of consecutive sections that no team surveyed. Include gaps at either end of the trail. With no reports there is one gap of length 20.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our walking club needs to see which parts of the trail still need a litter survey and where survey teams have covered the same ground. The trail has 20 sections numbered 1 through 20. Both functions take xs, a list of 0 to 10 team reports in any order. Each team reports once, using two adjacent entries in xs for the first and last sections it surveyed. Both entries are integers from 1 through 20. The first is never greater than the last. Return lists of integers.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 509,
+              "limit": false,
+              "output": 183,
+              "prompt": "3c5ebcbd7f3621ce7c81304e5af51e68ac82931dcb1dcf857d7993ed168a3a97",
+              "seed": 74,
+              "text": "    # For each team report, extract first and last section; create a set of all covered sections.\n    # Then determine consecutive gaps in coverage from 1 to 20; compute lengths of unoccupied stretches.\n    covered = set()\n    for report in xs:\n        if len(report) == 2:\n            first, last = report\n            for sec in range(first, last + 1):\n                covered.add(sec)\n    \n    # Find gaps by checking consecutive integers from 1 to 20\n    gaps = []\n    current = 1\n    while current <= 20:\n        if current not in covered:\n            start = current\n            while current <= 20 and current not in covered:\n                current += 1\n            gap_length = current - start\n            gaps.append(gap_length)\n        else:\n            current += 1\n    \n    return gaps\n"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "dfca9f3bedb65daa787d55179ee91f0b6c989a9fc1ffb36c7c046b22d620c6db"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 509,
+      "output": 183,
+      "product": "def gap_lengths(xs):\n    # For each team report, extract first and last section; create a set of all covered sections.\n    # Then determine consecutive gaps in coverage from 1 to 20; compute lengths of unoccupied stretches.\n    covered = set()\n    for report in xs:\n        if len(report) == 2:\n            first, last = report\n            for sec in range(first, last + 1):\n                covered.add(sec)\n    \n    # Find gaps by checking consecutive integers from 1 to 20\n    gaps = []\n    current = 1\n    while current <= 20:\n        if current not in covered:\n            start = current\n            while current <= 20 and current not in covered:\n                current += 1\n            gap_length = current - start\n            gaps.append(gap_length)\n        else:\n            current += 1\n    \n    return gaps\n\ndef overlaps(xs):\n    section_count = {}\n    for i in range(0, len(xs), 2):\n        if i + 1 < len(xs):\n            start, end = xs[i], xs[i + 1]\n            if start <= end:\n                for sec in range(start, end + 1):\n                    section_count[sec] = section_count.get(sec, 0) + 1\n    result = []\n    for sec in section_count:\n        if section_count[sec] >= 2:\n            result.append(sec)\n    return sorted(result)\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "gap_lengths args=[[7, 11, 2, 5, 4, 9]] expected=[1, 9] raised=TypeError"
+        ],
+        "failures": [
+          [
+            1,
+            "gap_lengths args=[[7, 11, 2, 5, 4, 9]] expected=[1, 9] raised=TypeError"
+          ],
+          [
+            2,
+            "gap_lengths args=[[1, 4, 11, 13, 5, 7, 18, 20]] expected=[3, 4] raised=TypeError"
+          ],
+          [
+            3,
+            "gap_lengths args=[[16, 20, 1, 16]] expected=[] raised=TypeError"
+          ],
+          [
+            4,
+            "gap_lengths args=[[9, 9, 12, 14, 9, 9]] expected=[8, 2, 6] raised=TypeError"
+          ]
+        ],
+        "layout": {
+          "gap_lengths": {
+            "end": 24,
+            "start": 1,
+            "uses": []
+          },
+          "overlaps": {
+            "end": 38,
+            "start": 26,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 74,
+      "wall_ns": 21466440894
+    }
+  },
+  "e253q1a": {
+    "cpu_ns": 305891337476,
+    "opportunity": {
+      "active": 3,
+      "actual": {
+        "route": "isolateunit",
+        "target": "transition_counts"
+      },
+      "probe": false,
+      "remake": {
+        "active": 3,
+        "base": 2,
+        "persistent": [
+          2,
+          4
+        ],
+        "target": "transition_counts",
+        "tried": 3
+      },
+      "slot": 4,
+      "target": "transition_counts"
+    },
+    "origin": "8eab35f0c5e180f0b1d88476dac1e2749f471be4af7aa319e25e5c79b8554a5e",
+    "probes": [],
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d0eda38bf832d625c3b2e5aaa47980b475b5bdb348a6b04bb8b80d9bb5e83ba9"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e253q1a",
+            "inputs": "fce379a3f5dcff14e7d2f6648216f8d2b0e509c63bee475949034071b9325ee2"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 540,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 37533780135,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def transition_counts(xs):\n",
+              "text": "Assigned output (order data): Give four counts across all diaries in this order, A to A, A to B, B to A, B to B. Include zero counts, even for an empty study.\nDo not use sets. Use deterministic operations only.\nImplement the product function transition_counts. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of transition_counts for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"transition_counts\",\"purpose\":\"Give four counts across all diaries in this order, A to A, A to B, B to A, B to B. Include zero counts, even for an empty study.\"},{\"name\":\"interviews\",\"purpose\":\"List each participant number once in increasing order if their diary includes both an A to B transition and a B to A transition. These can be anywhere in that diary. Return an empty list if nobody qualifies.\"}],\"files\":{\"diary.md\":\"A and B each record a reading day using the indicated layout. A dash (-) records a day without reading.\",\"study.md\":\"A transition is a pair of successive reading days in one diary with at most one day without reading between them. Include every such pair, even when the layout stays the same. A reading day can end one transition and start the next.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our reading study tracks which of two page layouts each participant uses. We need a table of transitions and a list of participants to interview about switching layouts. Both functions take xs, a list of 0 to 12 diaries in participant number order, starting at 1. Each diary is a string of 1 to 12 consecutive days, earliest first. The diaries can have different lengths. Both functions return lists of integers.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 540,
+              "limit": false,
+              "output": 514,
+              "prompt": "ff5f4d0f9359197e8391c4a724c6dd58d467e20c20a3be87a8f4e5221ffd2dd6",
+              "seed": 74,
+              "text": "    # Initialize counts for A->A, A->B, B->A, B->B transitions by iterating through each diary\n    # For each diary, split into days (reading or not), then scan consecutive reading days to find transitions\n    # A transition is defined by two successive reading days with at most one non-reading day in between\n    # We track transitions from one reading day to the next, identifying the layout (A or B) of each day\n    count = [0, 0, 0, 0]  # A->A, A->B, B->A, B->B\n    \n    for diary in xs:\n        days = list(diary)\n        # Group consecutive reading days (non-dash) with their layout\n        i = 0\n        while i < len(days):\n            if days[i] == 'A':\n                # Start a run of A days\n                start = i\n                while i < len(days) and days[i] == 'A':\n                    i += 1\n                # Now we have a block of A's from start to i-1\n                # Look for next reading day (could be A or B)\n                j = i\n                while j < len(days) and days[j] == '-':\n                    j += 1\n                if j < len(days):\n                    # Found a reading day after A block\n                    if days[j] == 'A':\n                        # A to A transition\n                        count[0] += 1\n                    else:  # B\n                        # A to B transition\n                        count[1] += 1\n                # After this, we may have more blocks\n            elif days[i] == 'B':\n                # Start a run of B days\n                start = i\n                while i < len(days) and days[i] == 'B':\n                    i += 1\n                # Look for next reading day\n                j = i\n                while j < len(days) and days[j] == '-':\n                    j += 1\n                if j < len(days):\n                    # Found a reading day after B block\n                    if days[j] == 'B':\n                        # B to B transition\n                        count[3] += 1\n                    else:  # A\n                        # B to A transition\n                        count[2] += 1\n                # After this, we may have more blocks\n            else:\n                i += 1\n    \n    return count\n"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e8ebc9f4748fa89c2020610eacf3ba62fa1ed8b97bfe9f8a825c76500ba46680"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 540,
+      "output": 514,
+      "product": "def transition_counts(xs):\n    # Initialize counts for A->A, A->B, B->A, B->B transitions by iterating through each diary\n    # For each diary, split into days (reading or not), then scan consecutive reading days to find transitions\n    # A transition is defined by two successive reading days with at most one non-reading day in between\n    # We track transitions from one reading day to the next, identifying the layout (A or B) of each day\n    count = [0, 0, 0, 0]  # A->A, A->B, B->A, B->B\n    \n    for diary in xs:\n        days = list(diary)\n        # Group consecutive reading days (non-dash) with their layout\n        i = 0\n        while i < len(days):\n            if days[i] == 'A':\n                # Start a run of A days\n                start = i\n                while i < len(days) and days[i] == 'A':\n                    i += 1\n                # Now we have a block of A's from start to i-1\n                # Look for next reading day (could be A or B)\n                j = i\n                while j < len(days) and days[j] == '-':\n                    j += 1\n                if j < len(days):\n                    # Found a reading day after A block\n                    if days[j] == 'A':\n                        # A to A transition\n                        count[0] += 1\n                    else:  # B\n                        # A to B transition\n                        count[1] += 1\n                # After this, we may have more blocks\n            elif days[i] == 'B':\n                # Start a run of B days\n                start = i\n                while i < len(days) and days[i] == 'B':\n                    i += 1\n                # Look for next reading day\n                j = i\n                while j < len(days) and days[j] == '-':\n                    j += 1\n                if j < len(days):\n                    # Found a reading day after B block\n                    if days[j] == 'B':\n                        # B to B transition\n                        count[3] += 1\n                    else:  # A\n                        # B to A transition\n                        count[2] += 1\n                # After this, we may have more blocks\n            else:\n                i += 1\n    \n    return count\n\ndef interviews(xs):\n    n = len(xs)\n    result = []\n    for i in range(n):\n        diary = xs[i]\n        # Check if there's an A to B transition and a B to A transition\n        has_a_to_b = False\n        has_b_to_a = False\n        \n        # Look for all consecutive pairs (with at most one gap) in the diary\n        for j in range(len(diary) - 1):\n            if diary[j] == 'A' and diary[j + 1] == 'B':\n                has_a_to_b = True\n            elif diary[j] == 'B' and diary[j + 1] == 'A':\n                has_b_to_a = True\n        \n        # Also check for transitions with a gap (one dash in between)\n        for j in range(len(diary) - 2):\n            if diary[j] == 'A' and diary[j + 1] == '-' and diary[j + 2] == 'B':\n                has_a_to_b = True\n            elif diary[j] == 'B' and diary[j + 1] == '-' and diary[j + 2] == 'A':\n                has_b_to_a = True\n        \n        # If both transitions exist, include participant number (i+1)\n        if has_a_to_b and has_b_to_a:\n            result.append(i + 1)\n    \n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [
+          "transition_counts args=[['AAB', 'BA', 'ABB', 'B']] expected=[1, 2, 1, 1] actual=[0, 2, 1, 0]"
+        ],
+        "failures": [
+          [
+            1,
+            "transition_counts args=[['AAB', 'BA', 'ABB', 'B']] expected=[1, 2, 1, 1] actual=[0, 2, 1, 0]"
+          ],
+          [
+            2,
+            "transition_counts args=[['A-B-A', 'BB-A', 'BA-B']] expected=[0, 2, 3, 1] actual=[0, 2, 3, 0]"
+          ],
+          [
+            3,
+            "transition_counts args=[['-', '-B-', 'A', 'BB-']] expected=[0, 0, 0, 1] actual=[0, 0, 0, 0]"
+          ],
+          [
+            4,
+            "transition_counts args=[['BABA', 'AAA', 'A-A-B', 'BABA']] expected=[3, 3, 4, 0] actual=[1, 3, 4, 0]"
+          ]
+        ],
+        "layout": {
+          "interviews": {
+            "end": 82,
+            "start": 55,
+            "uses": []
+          },
+          "transition_counts": {
+            "end": 53,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 74,
+      "wall_ns": 43688911122
+    }
+  }
+}
