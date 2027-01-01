@@ -1,0 +1,143 @@
+{
+  "api": [
+    {
+      "name": "repair_hours",
+      "purpose": "For each ticket that closed, give the elapsed time in hours from opening to closing. List these times in the order the tickets closed. Keep repeated times.",
+      "tests": [
+        {
+          "args": [
+            [
+              3,
+              1,
+              0,
+              -1,
+              2,
+              -3
+            ]
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              0,
+              -2,
+              -2,
+              4,
+              1
+            ]
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              -1,
+              3,
+              4,
+              3,
+              0
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              1,
+              -1,
+              2,
+              -2,
+              3,
+              -3
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "handover",
+      "purpose": "List the printer numbers with a ticket still open at the end of the log, oldest open ticket first.",
+      "tests": [
+        {
+          "args": [
+            [
+              3,
+              1,
+              0,
+              -1,
+              2,
+              -3
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              0,
+              -2,
+              -2,
+              4,
+              1
+            ]
+          ],
+          "expected": [
+            4,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              -1,
+              3,
+              4,
+              3,
+              0
+            ]
+          ],
+          "expected": [
+            3,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              -1,
+              2,
+              -2,
+              3,
+              -3
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "tickets.md": "There are no tickets at the start. A fault opens a ticket unless that printer already has one open. Further reports leave its opening time unchanged. A repair notice closes the open ticket for that printer, if any. A later fault can open a new ticket."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our campus help desk needs repair times and a handover list for printers numbered 1 through 4. Both functions take xs, a log of 0 to 12 consecutive hours in time order. Each entry is an integer from -4 through 4 describing the start of that hour. A positive number is a fault report for that printer. A negative number is a repair notice for the printer with that absolute number. Zero means no activity. Both functions return lists of integers. Use an empty list for a report with no entries."
+}
