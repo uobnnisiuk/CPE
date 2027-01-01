@@ -578,7 +578,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
     stalled = 0
     proposed = current()["number"]
     extended = cell.mode in ("renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
-    from .comparison import ANALOGY, EXAMPLE, FACTORIAL, PARTIAL, REGROUP, SELECTED
+    from .comparison import ANALOGY, EXAMPLE, FACTORIAL, PAIRED, PARTIAL, REGROUP, SELECTED, SHARING
     partial = getattr(cell,"style",None) in PARTIAL
     allocate = getattr(cell,"style",None)=="allocate"
     select = getattr(cell,"style",None) in ("redirect","evidence")
@@ -908,7 +908,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             if request:
                 consulted = True
                 msg = request
-                projected = cell.style in ("pairwork","receiver")
+                projected = cell.style in PAIRED
                 trial = put("regroup",dict(active=d["number"],instead=name,
                             slot=cell.totals["calls"]+1,evidence=facts,message=version(msg),
                             interface="pair" if projected else "module"),
@@ -926,13 +926,17 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                             slot=cell.totals["calls"]+1,message=version(msg)),
                             d["decision"],*d["sources"].values())
                 name,head = "",""
-        if name and not consulted and getattr(cell,"style",None) in ANALOGY:
+        if name and not consulted and getattr(cell,"style",None) in (*ANALOGY,*SHARING):
             from .reframe import consult
             evidence,msg = consult(order,d,name,history,msg,cell.style,EXAMPLE)
             consulted = evidence["condition"]!="plain"
+            if cell.style in SHARING:
+                head = msg["start"]
             refs = [d["decision"],*(d["sources"][k] for k in evidence.get("units",[]))]
             if "attempt" in evidence:
                 refs.append(history[evidence["attempt"]-1]["decision"])
+            if "prior" in evidence:
+                refs.append(history[evidence["prior"]-1]["decision"])
             trial = put("example",dict(evidence,message=version(msg),slot=cell.totals["calls"]+1),
                         *dict.fromkeys(refs))
         if view and cell.style in FACTORIAL:

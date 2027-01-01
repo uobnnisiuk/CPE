@@ -10,7 +10,7 @@ from ..resources import Device, Need
 from . import design as designs, links, modeling, reinvest
 from . import branching, inquiries, instruments as io, lab_worker, relay, revision, session
 from .lineage import Lineage
-from .comparison import DUTIES, PARTIAL, RECOVERY, REGROUP
+from .comparison import DUTIES, PARTIAL, RECOVERY, REGROUP, SHARING
 from .work import content
 
 MODES = ("openlab", "retrywhole","omittrial", "isolateunit","tracepair","comparetrial", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly")
@@ -237,7 +237,7 @@ def run(cell, order, infer, dispatch, exercise):
                 and current()["screen"]["verdict"]!="Pass"):
             from . import salvage
             salvage.revisit(cell,order,drafts,current,put,integrate,LIMIT)
-            if style in ("pivotwork","combined","selective"):
+            if style in ("pivotwork","combined","selective",*SHARING):
                 from . import reframe
                 reframe.connect(cell,order,drafts,current,put,integrate,LIMIT)
             if style=="contextual":
