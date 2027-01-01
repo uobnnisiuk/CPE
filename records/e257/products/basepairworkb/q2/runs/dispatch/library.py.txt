@@ -1,0 +1,21 @@
+def free_books(xs):
+    if not xs:
+        return []
+    ranked = list(range(len(xs)))
+    ranked.sort(key=lambda i: (-xs[i], i))
+    free = []
+    for i in range(2, len(ranked), 3):
+        free.append(ranked[i] + 1)
+    return sorted(free)
+
+def amount_due(xs):
+    if not xs:
+        return 0
+    total = sum(xs)
+    free_indices = []
+    ranked = list(range(len(xs)))
+    ranked.sort(key=lambda i: (-xs[i], i))
+    for i in range(2, len(ranked), 3):
+        free_indices.append(ranked[i])
+    free_count = len(free_indices)
+    return total - sum(xs[i] for i in free_indices)
