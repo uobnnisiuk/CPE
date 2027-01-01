@@ -1,0 +1,1690 @@
+{
+  "q1-71-change": {
+    "base": "f67652982094302ec65a71815595f422398e9863d7c1dfa32eabab38e0a3bf4e",
+    "changes": {
+      "editor_queue": {
+        "after": "4b356ec80a3b114063daafac3f5d7352a2250d54f3c82d6ad110181367177412",
+        "before": "eb60413609b6db3999752f7a84559c75c0676142a8f90421dbfccf52c16e90ae",
+        "cpu_ns": 170163244259,
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "67f072a79cdfff97001254d6067d2072d69f33372ca7dffcde96e57693211c4d"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "q1-71-change-editor_queue",
+                "inputs": "ac6dbd0a8f7dbab36cfe88ce5d6a3d14db8c0065fc911bf26bd35627638668d1"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 527,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 20808496370,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def editor_queue(xs):\n",
+                  "text": "Assigned output (order data): List the original entries whose comments have no topic. Keep the channel, spelling, order and any repeats exactly as received.\nDo not use sets. Use deterministic operations only.\nImplement the product function editor_queue. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of editor_queue for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"shared_topics\",\"purpose\":\"List each topic mentioned in at least one Desk comment and at least one Web comment. Give each label once in report order.\"},{\"name\":\"editor_queue\",\"purpose\":\"List the original entries whose comments have no topic. Keep the channel, spelling, order and any repeats exactly as received.\"}],\"files\":{\"coding.md\":\"Use only the listed keywords in the comment. Match whole words and ignore letter case. A comment can have several topics. It has no topic if none of its words match. Repeated entries are allowed.\",\"topics.md\":\"Our three topic labels in report order are seating, lighting and access. The words bench and benches indicate seating. The words lamp and lamps indicate lighting. The words path and paths indicate access.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our park office wants to compare visitor comments from the front desk and the web form, and pass uncategorized comments to an editor. Both functions take xs, a list of 0 to 12 entries in the order received. Each entry is a string starting with Desk or Web followed by one space and a comment. A comment has 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Each function returns a list of strings, empty if nothing qualifies.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 527,
+                  "limit": false,
+                  "output": 270,
+                  "prompt": "2d7d745b44af1a497c8235ff96c22260fff895391befb0e6e5575c8de200f140",
+                  "seed": 75,
+                  "text": "    # For each entry in xs, check if its comment contains any of: seating (bench/benches), lighting (lamp/lamps), access (path/paths)\n    # If no match for any of these keywords (case-insensitive, whole word), include the original entry unchanged\n    result = []\n    topics = {\"seating\": [\"bench\", \"benches\"], \"lighting\": [\"lamp\", \"lamps\"], \"access\": [\"path\", \"paths\"]}\n    \n    for entry in xs:\n        # Extract comment part (after \"Desk \" or \"Web \")\n        if entry.startswith(\"Desk \"):\n            comment = entry[5:]\n        elif entry.startswith(\"Web \"):\n            comment = entry[4:]\n        else:\n            continue  # malformed entry, skip\n        \n        # Convert comment to lower case and split into words\n        words = comment.lower().split()\n        \n        # Check if any word in comment matches any topic keyword\n        has_topic = False\n        for topic_words in topics.values():\n            for word in topic_words:\n                if word.lower() in words:\n                    has_topic = True\n                    break\n            if has_topic:\n                break\n        \n        # If no topic found, add original entry to result\n        if not has_topic:\n            result.append(entry)\n    \n    return result\n"
+                },
+                "seed": 75,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "15687d71f0f89922b611dd605e997e2e9e6c171231fd57c011b643fe94baf42b"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 527,
+          "output": 270,
+          "product": "def editor_queue(xs):\n    # For each entry in xs, check if its comment contains any of: seating (bench/benches), lighting (lamp/lamps), access (path/paths)\n    # If no match for any of these keywords (case-insensitive, whole word), include the original entry unchanged\n    result = []\n    topics = {\"seating\": [\"bench\", \"benches\"], \"lighting\": [\"lamp\", \"lamps\"], \"access\": [\"path\", \"paths\"]}\n    \n    for entry in xs:\n        # Extract comment part (after \"Desk \" or \"Web \")\n        if entry.startswith(\"Desk \"):\n            comment = entry[5:]\n        elif entry.startswith(\"Web \"):\n            comment = entry[4:]\n        else:\n            continue  # malformed entry, skip\n        \n        # Convert comment to lower case and split into words\n        words = comment.lower().split()\n        \n        # Check if any word in comment matches any topic keyword\n        has_topic = False\n        for topic_words in topics.values():\n            for word in topic_words:\n                if word.lower() in words:\n                    has_topic = True\n                    break\n            if has_topic:\n                break\n        \n        # If no topic found, add original entry to result\n        if not has_topic:\n            result.append(entry)\n    \n    return result\n",
+          "public": {
+            "checked": 4,
+            "errors": [],
+            "layout": {
+              "editor_queue": {
+                "end": 33,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Pass"
+          },
+          "seed": 75,
+          "wall_ns": 25457369409
+        },
+        "used": true
+      },
+      "shared_topics": {
+        "after": "7873ededd617ab7c920945a27d98fae46ee812c591d06f03b86ec433d8316c58",
+        "before": "843e5dfb4e40c3ffe954293d78050ad1de44ae3959bd513a00a68c2a70163924",
+        "cpu_ns": 205760318791,
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "2c0572375fd0730afea6a3831d4c6b9874a632eed2d8dbffe16b0e3bb6d5b38d"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "q1-71-change-shared_topics",
+                "inputs": "52685b888f72d2b55ce373a42e55e0561aaf1190c1e61f4f896482478a548ccf"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 528,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 25209904729,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def shared_topics(xs):\n",
+                  "text": "Assigned output (order data): List each topic mentioned in at least one Desk comment and at least one Web comment. Give each label once in report order.\nDo not use sets. Use deterministic operations only.\nImplement the product function shared_topics. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of shared_topics for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"shared_topics\",\"purpose\":\"List each topic mentioned in at least one Desk comment and at least one Web comment. Give each label once in report order.\"},{\"name\":\"editor_queue\",\"purpose\":\"List the original entries whose comments have no topic. Keep the channel, spelling, order and any repeats exactly as received.\"}],\"files\":{\"coding.md\":\"Use only the listed keywords in the comment. Match whole words and ignore letter case. A comment can have several topics. It has no topic if none of its words match. Repeated entries are allowed.\",\"topics.md\":\"Our three topic labels in report order are seating, lighting and access. The words bench and benches indicate seating. The words lamp and lamps indicate lighting. The words path and paths indicate access.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our park office wants to compare visitor comments from the front desk and the web form, and pass uncategorized comments to an editor. Both functions take xs, a list of 0 to 12 entries in the order received. Each entry is a string starting with Desk or Web followed by one space and a comment. A comment has 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Each function returns a list of strings, empty if nothing qualifies.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 528,
+                  "limit": false,
+                  "output": 346,
+                  "prompt": "cbadd5aa1e052378cb769b72bb9fcc156a0e2264f3f36f3c3ee2fa8d75dd3263",
+                  "seed": 74,
+                  "text": "    # Initialize lists for Desk and Web comments; split each entry by ' ' after the first space\n    desk_comments = []\n    web_comments = []\n    \n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[4:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[4:].strip())\n    \n    # Define topic word mappings: each word maps to its topic\n    # We only consider whole words; case-insensitive matching\n    topic_words = {\n        \"bench\": \"seating\",\n        \"benches\": \"seating\",\n        \"lamp\": \"lighting\",\n        \"lamps\": \"lighting\",\n        \"path\": \"access\",\n        \"paths\": \"access\"\n    }\n    \n    # Extract topics from each comment (only if any word matches the above)\n    def extract_topics(comment):\n        words = comment.split()\n        topics = []\n        for word in words:\n            word_lower = word.lower()\n            for kw, topic in topic_words.items():\n                if word_lower == kw.lower():\n                    topics.append(topic)\n        return topics\n    \n    # Get all topics from Desk and Web comments\n    desk_topics = [t for comment in desk_comments for t in extract_topics(comment)]\n    web_topics = [t for comment in web_comments for t in extract_topics(comment)]\n    \n    # Find intersection: topics that appear in both Desk and Web comments\n    result = []\n    for topic in [\"seating\", \"lighting\", \"access\"]:\n        if topic in desk_topics and topic in web_topics:\n            result.append(topic)\n    \n    # Return in report order: seating, lighting, access\n    return result\n"
+                },
+                "seed": 74,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "70fccf5235c1be4ea82dc2163c99b5839f31a89d3ca037802da947d49e49c987"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 528,
+          "output": 346,
+          "product": "def shared_topics(xs):\n    # Initialize lists for Desk and Web comments; split each entry by ' ' after the first space\n    desk_comments = []\n    web_comments = []\n    \n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[4:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[4:].strip())\n    \n    # Define topic word mappings: each word maps to its topic\n    # We only consider whole words; case-insensitive matching\n    topic_words = {\n        \"bench\": \"seating\",\n        \"benches\": \"seating\",\n        \"lamp\": \"lighting\",\n        \"lamps\": \"lighting\",\n        \"path\": \"access\",\n        \"paths\": \"access\"\n    }\n    \n    # Extract topics from each comment (only if any word matches the above)\n    def extract_topics(comment):\n        words = comment.split()\n        topics = []\n        for word in words:\n            word_lower = word.lower()\n            for kw, topic in topic_words.items():\n                if word_lower == kw.lower():\n                    topics.append(topic)\n        return topics\n    \n    # Get all topics from Desk and Web comments\n    desk_topics = [t for comment in desk_comments for t in extract_topics(comment)]\n    web_topics = [t for comment in web_comments for t in extract_topics(comment)]\n    \n    # Find intersection: topics that appear in both Desk and Web comments\n    result = []\n    for topic in [\"seating\", \"lighting\", \"access\"]:\n        if topic in desk_topics and topic in web_topics:\n            result.append(topic)\n    \n    # Return in report order: seating, lighting, access\n    return result\n",
+          "public": {
+            "checked": 0,
+            "errors": [
+              "ValueError forbidden FunctionDef"
+            ],
+            "verdict": "Fail"
+          },
+          "seed": 74,
+          "wall_ns": 29868873232
+        },
+        "used": false
+      }
+    },
+    "product": "def shared_topics(xs):\n    # For each entry in xs, extract comment after \"Desk\" or \"Web\", split into words,\n    # check if it contains \"bench\", \"benches\" for seating; \"lamp\", \"lamps\" for lighting;\n    # \"path\", \"paths\" for access. Collect all topics found in both Desk and Web comments.\n    # A topic is included only if it appears in at least one Desk comment and at least one Web comment.\n    # Return list of shared topics in report order: seating, lighting, access.\n    seating = False\n    lighting = False\n    access = False\n\n    desk_comments = []\n    web_comments = []\n\n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[5:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[5:].strip())\n\n    # Check each comment for topic words (case-insensitive)\n    def has_topic(comment, topic_words):\n        words = comment.split()\n        for word in words:\n            lower_word = word.lower()\n            for topic in topic_words:\n                if lower_word == topic.lower():\n                    return True\n        return False\n\n    # Check for seating: bench or benches\n    for comment in desk_comments:\n        if has_topic(comment, [\"bench\", \"benches\"]):\n            seating = True\n    for comment in web_comments:\n        if has_topic(comment, [\"bench\", \"benches\"]):\n            seating = True\n\n    # Check for lighting: lamp or lamps\n    for comment in desk_comments:\n        if has_topic(comment, [\"lamp\", \"lamps\"]):\n            lighting = True\n    for comment in web_comments:\n        if has_topic(comment, [\"lamp\", \"lamps\"]):\n            lighting = True\n\n    # Check for access: path or paths\n    for comment in desk_comments:\n        if has_topic(comment, [\"path\", \"paths\"]):\n            access = True\n    for comment in web_comments:\n        if has_topic(comment, [\"path\", \"paths\"]):\n            access = True\n\n    # Return list of topics in report order that appear in both Desk and Web comments\n    result = []\n    if seating:\n        result.append(\"seating\")\n    if lighting:\n        result.append(\"lighting\")\n    if access:\n        result.append(\"access\")\n\n    return result\n\ndef editor_queue(xs):\n    # For each entry in xs, check if its comment contains any of: seating (bench/benches), lighting (lamp/lamps), access (path/paths)\n    # If no match for any of these keywords (case-insensitive, whole word), include the original entry unchanged\n    result = []\n    topics = {\"seating\": [\"bench\", \"benches\"], \"lighting\": [\"lamp\", \"lamps\"], \"access\": [\"path\", \"paths\"]}\n    \n    for entry in xs:\n        # Extract comment part (after \"Desk \" or \"Web \")\n        if entry.startswith(\"Desk \"):\n            comment = entry[5:]\n        elif entry.startswith(\"Web \"):\n            comment = entry[4:]\n        else:\n            continue  # malformed entry, skip\n        \n        # Convert comment to lower case and split into words\n        words = comment.lower().split()\n        \n        # Check if any word in comment matches any topic keyword\n        has_topic = False\n        for topic_words in topics.values():\n            for word in topic_words:\n                if word.lower() in words:\n                    has_topic = True\n                    break\n            if has_topic:\n                break\n        \n        # If no topic found, add original entry to result\n        if not has_topic:\n            result.append(entry)\n    \n    return result\n",
+    "public": {
+      "checked": 0,
+      "errors": [
+        "ValueError forbidden FunctionDef"
+      ],
+      "verdict": "Fail"
+    }
+  },
+  "q1-71-retry": {
+    "base": "f67652982094302ec65a71815595f422398e9863d7c1dfa32eabab38e0a3bf4e",
+    "changes": {
+      "editor_queue": {
+        "after": "8ac752a834a98885131d5b5ac7dc8bc949c36a8b2bcd4bab67199d328a57ed37",
+        "before": "eb60413609b6db3999752f7a84559c75c0676142a8f90421dbfccf52c16e90ae",
+        "cpu_ns": 125648400218,
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "976790109a7184ab82017022cfd9f930f0156b65c7801fd7a49dac4a7ae28014"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "q1-71-retry-editor_queue",
+                "inputs": "5de370e5bb6f051c4d4396b1ddd24fc1677c4c5c945c1329a21e1d67242920fb"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 497,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 15166270492,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def editor_queue(xs):\n",
+                  "text": "Do not use sets. Use deterministic operations only.\nImplement the product function editor_queue. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of editor_queue for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"shared_topics\",\"purpose\":\"List each topic mentioned in at least one Desk comment and at least one Web comment. Give each label once in report order.\"},{\"name\":\"editor_queue\",\"purpose\":\"List the original entries whose comments have no topic. Keep the channel, spelling, order and any repeats exactly as received.\"}],\"files\":{\"coding.md\":\"Use only the listed keywords in the comment. Match whole words and ignore letter case. A comment can have several topics. It has no topic if none of its words match. Repeated entries are allowed.\",\"topics.md\":\"Our three topic labels in report order are seating, lighting and access. The words bench and benches indicate seating. The words lamp and lamps indicate lighting. The words path and paths indicate access.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our park office wants to compare visitor comments from the front desk and the web form, and pass uncategorized comments to an editor. Both functions take xs, a list of 0 to 12 entries in the order received. Each entry is a string starting with Desk or Web followed by one space and a comment. A comment has 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Each function returns a list of strings, empty if nothing qualifies.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 497,
+                  "limit": false,
+                  "output": 179,
+                  "prompt": "cc04cf75b611451af721d5748475516de5e3770f8aa73bd8b90fba461e7b7b99",
+                  "seed": 75,
+                  "text": "    # For each entry in xs, check if it has any word matching 'seating', 'lighting', or 'access' (bench/benches, lamp/lamps, path/paths)\n    # If no match found, keep the original entry; otherwise, exclude it. Preserve order and duplicates exactly as received.\n    result = []\n    for entry in xs:\n        comment_part = entry.split(' ', 1)[1] if 'Desk' in entry or 'Web' in entry else ''\n        has_topic = False\n        words = comment_part.split()\n        for word in words:\n            word_lower = word.lower()\n            if word_lower in ['bench', 'benches', 'lamp', 'lamps', 'path', 'paths']:\n                has_topic = True\n                break\n        if not has_topic:\n            result.append(entry)\n    return result\n"
+                },
+                "seed": 75,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "f6067d02d003420cc273474e3b4bef094a20ca039280fdb32fcc0df9843ef07c"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 497,
+          "output": 179,
+          "product": "def editor_queue(xs):\n    # For each entry in xs, check if it has any word matching 'seating', 'lighting', or 'access' (bench/benches, lamp/lamps, path/paths)\n    # If no match found, keep the original entry; otherwise, exclude it. Preserve order and duplicates exactly as received.\n    result = []\n    for entry in xs:\n        comment_part = entry.split(' ', 1)[1] if 'Desk' in entry or 'Web' in entry else ''\n        has_topic = False\n        words = comment_part.split()\n        for word in words:\n            word_lower = word.lower()\n            if word_lower in ['bench', 'benches', 'lamp', 'lamps', 'path', 'paths']:\n                has_topic = True\n                break\n        if not has_topic:\n            result.append(entry)\n    return result\n",
+          "public": {
+            "checked": 4,
+            "errors": [],
+            "layout": {
+              "editor_queue": {
+                "end": 16,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Pass"
+          },
+          "seed": 75,
+          "wall_ns": 19908694876
+        },
+        "used": true
+      },
+      "shared_topics": {
+        "after": "fccd2e0cc934b7f7fd284791b040a8ff53a55406f1f72cd7a22e4016c82c499b",
+        "before": "843e5dfb4e40c3ffe954293d78050ad1de44ae3959bd513a00a68c2a70163924",
+        "cpu_ns": 219744858139,
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "3b6cdc1ea65765cbdc0196e2ffc79d0487326e76e63c87898445629f536de54b"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "q1-71-retry-shared_topics",
+                "inputs": "10373e70a999d653b5c06159df1872517e179699618e7e7cb3652c3e03435555"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 497,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 26833955346,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def shared_topics(xs):\n",
+                  "text": "Do not use sets. Use deterministic operations only.\nImplement the product function shared_topics. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of shared_topics for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"shared_topics\",\"purpose\":\"List each topic mentioned in at least one Desk comment and at least one Web comment. Give each label once in report order.\"},{\"name\":\"editor_queue\",\"purpose\":\"List the original entries whose comments have no topic. Keep the channel, spelling, order and any repeats exactly as received.\"}],\"files\":{\"coding.md\":\"Use only the listed keywords in the comment. Match whole words and ignore letter case. A comment can have several topics. It has no topic if none of its words match. Repeated entries are allowed.\",\"topics.md\":\"Our three topic labels in report order are seating, lighting and access. The words bench and benches indicate seating. The words lamp and lamps indicate lighting. The words path and paths indicate access.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our park office wants to compare visitor comments from the front desk and the web form, and pass uncategorized comments to an editor. Both functions take xs, a list of 0 to 12 entries in the order received. Each entry is a string starting with Desk or Web followed by one space and a comment. A comment has 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Each function returns a list of strings, empty if nothing qualifies.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 497,
+                  "limit": false,
+                  "output": 382,
+                  "prompt": "f66ac06b3f04c70e4cc15735a124d494c34f4f737f60ba7d4e14b2aa76973e4a",
+                  "seed": 74,
+                  "text": "    # Iterate through each entry, extract comment, split into words, convert to lowercase,\n    # check for presence of 'seating' (bench or benches), 'lighting' (lamp or lamps), or 'access' (path or paths),\n    # collect all topics found in both desk and web comments; only include topics that appear in at least one desk and one web comment\n    result = []\n    desk_comments = []\n    web_comments = []\n\n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            comment = entry[4:].strip()\n            words = comment.split()\n            desk_comments.append(words)\n        elif entry.startswith(\"Web\"):\n            comment = entry[3:].strip()\n            words = comment.split()\n            web_comments.append(words)\n\n    # Check each topic in report order: seating, lighting, access\n    # For each topic, check if it appears in at least one desk comment and at least one web comment\n    topics = [\"seating\", \"lighting\", \"access\"]\n    for topic in topics:\n        found_in_desk = False\n        found_in_web = False\n\n        # Check if topic appears in any desk comment (case-insensitive, word match)\n        for words in desk_comments:\n            for word in words:\n                if word.lower() == topic:\n                    found_in_desk = True\n                    break\n            if found_in_desk:\n                break\n\n        # Check if topic appears in any web comment (case-insensitive, word match)\n        for words in web_comments:\n            for word in words:\n                if word.lower() == topic:\n                    found_in_web = True\n                    break\n            if found_in_web:\n                break\n\n        # If both desk and web have the topic, add to result\n        if found_in_desk and found_in_web:\n            result.append(topic)\n\n    return result\n"
+                },
+                "seed": 74,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "7068e188e9d40e6841df998deb2ecc4969a39931dec41e098ddadae9b00f5fd5"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 497,
+          "output": 382,
+          "product": "def shared_topics(xs):\n    # Iterate through each entry, extract comment, split into words, convert to lowercase,\n    # check for presence of 'seating' (bench or benches), 'lighting' (lamp or lamps), or 'access' (path or paths),\n    # collect all topics found in both desk and web comments; only include topics that appear in at least one desk and one web comment\n    result = []\n    desk_comments = []\n    web_comments = []\n\n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            comment = entry[4:].strip()\n            words = comment.split()\n            desk_comments.append(words)\n        elif entry.startswith(\"Web\"):\n            comment = entry[3:].strip()\n            words = comment.split()\n            web_comments.append(words)\n\n    # Check each topic in report order: seating, lighting, access\n    # For each topic, check if it appears in at least one desk comment and at least one web comment\n    topics = [\"seating\", \"lighting\", \"access\"]\n    for topic in topics:\n        found_in_desk = False\n        found_in_web = False\n\n        # Check if topic appears in any desk comment (case-insensitive, word match)\n        for words in desk_comments:\n            for word in words:\n                if word.lower() == topic:\n                    found_in_desk = True\n                    break\n            if found_in_desk:\n                break\n\n        # Check if topic appears in any web comment (case-insensitive, word match)\n        for words in web_comments:\n            for word in words:\n                if word.lower() == topic:\n                    found_in_web = True\n                    break\n            if found_in_web:\n                break\n\n        # If both desk and web have the topic, add to result\n        if found_in_desk and found_in_web:\n            result.append(topic)\n\n    return result\n",
+          "public": {
+            "checked": 4,
+            "errors": [
+              "shared_topics args=[['Desk New lamps please', 'Web Fix the LAMP near the bench', 'Desk More bins', 'Desk Benches need paint']] expected=['seating', 'lighting'] actual=[]"
+            ],
+            "failures": [
+              [
+                1,
+                "shared_topics args=[['Desk New lamps please', 'Web Fix the LAMP near the bench', 'Desk More bins', 'Desk Benches need paint']] expected=['seating', 'lighting'] actual=[]"
+              ],
+              [
+                2,
+                "shared_topics args=[['Web The footpath floods', 'Desk Clear both paths', 'Web Path blocked', 'Web Longer hours', 'Web Longer hours']] expected=['access'] actual=[]"
+              ]
+            ],
+            "layout": {
+              "shared_topics": {
+                "end": 48,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 74,
+          "wall_ns": 32298740764
+        },
+        "used": false
+      }
+    },
+    "product": "def shared_topics(xs):\n    # For each entry in xs, extract comment after \"Desk\" or \"Web\", split into words,\n    # check if it contains \"bench\", \"benches\" for seating; \"lamp\", \"lamps\" for lighting;\n    # \"path\", \"paths\" for access. Collect all topics found in both Desk and Web comments.\n    # A topic is included only if it appears in at least one Desk comment and at least one Web comment.\n    # Return list of shared topics in report order: seating, lighting, access.\n    seating = False\n    lighting = False\n    access = False\n\n    desk_comments = []\n    web_comments = []\n\n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[5:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[5:].strip())\n\n    # Check each comment for topic words (case-insensitive)\n    def has_topic(comment, topic_words):\n        words = comment.split()\n        for word in words:\n            lower_word = word.lower()\n            for topic in topic_words:\n                if lower_word == topic.lower():\n                    return True\n        return False\n\n    # Check for seating: bench or benches\n    for comment in desk_comments:\n        if has_topic(comment, [\"bench\", \"benches\"]):\n            seating = True\n    for comment in web_comments:\n        if has_topic(comment, [\"bench\", \"benches\"]):\n            seating = True\n\n    # Check for lighting: lamp or lamps\n    for comment in desk_comments:\n        if has_topic(comment, [\"lamp\", \"lamps\"]):\n            lighting = True\n    for comment in web_comments:\n        if has_topic(comment, [\"lamp\", \"lamps\"]):\n            lighting = True\n\n    # Check for access: path or paths\n    for comment in desk_comments:\n        if has_topic(comment, [\"path\", \"paths\"]):\n            access = True\n    for comment in web_comments:\n        if has_topic(comment, [\"path\", \"paths\"]):\n            access = True\n\n    # Return list of topics in report order that appear in both Desk and Web comments\n    result = []\n    if seating:\n        result.append(\"seating\")\n    if lighting:\n        result.append(\"lighting\")\n    if access:\n        result.append(\"access\")\n\n    return result\n\ndef editor_queue(xs):\n    # For each entry in xs, check if it has any word matching 'seating', 'lighting', or 'access' (bench/benches, lamp/lamps, path/paths)\n    # If no match found, keep the original entry; otherwise, exclude it. Preserve order and duplicates exactly as received.\n    result = []\n    for entry in xs:\n        comment_part = entry.split(' ', 1)[1] if 'Desk' in entry or 'Web' in entry else ''\n        has_topic = False\n        words = comment_part.split()\n        for word in words:\n            word_lower = word.lower()\n            if word_lower in ['bench', 'benches', 'lamp', 'lamps', 'path', 'paths']:\n                has_topic = True\n                break\n        if not has_topic:\n            result.append(entry)\n    return result\n",
+    "public": {
+      "checked": 0,
+      "errors": [
+        "ValueError forbidden FunctionDef"
+      ],
+      "verdict": "Fail"
+    }
+  },
+  "q1-71-same": {
+    "base": "f67652982094302ec65a71815595f422398e9863d7c1dfa32eabab38e0a3bf4e",
+    "changes": {
+      "editor_queue": {
+        "after": "932c24666267bf0bca5a3854f20d523c398c6e52b6403af5ca3179ade5d77b88",
+        "before": "eb60413609b6db3999752f7a84559c75c0676142a8f90421dbfccf52c16e90ae",
+        "used": true
+      },
+      "shared_topics": {
+        "after": "45c3531f98f6b2681fd81be9f1c5bb2fcbcac06d38af799f8d8056efd6823912",
+        "before": "843e5dfb4e40c3ffe954293d78050ad1de44ae3959bd513a00a68c2a70163924",
+        "used": false
+      }
+    },
+    "product": "def shared_topics(xs):\n    # For each entry in xs, extract comment after \"Desk\" or \"Web\", split into words,\n    # check if it contains \"bench\", \"benches\" for seating; \"lamp\", \"lamps\" for lighting;\n    # \"path\", \"paths\" for access. Collect all topics found in both Desk and Web comments.\n    # A topic is included only if it appears in at least one Desk comment and at least one Web comment.\n    # Return list of shared topics in report order: seating, lighting, access.\n    seating = False\n    lighting = False\n    access = False\n\n    desk_comments = []\n    web_comments = []\n\n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[5:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[5:].strip())\n\n    # Check each comment for topic words (case-insensitive)\n    def has_topic(comment, topic_words):\n        words = comment.split()\n        for word in words:\n            lower_word = word.lower()\n            for topic in topic_words:\n                if lower_word == topic.lower():\n                    return True\n        return False\n\n    # Check for seating: bench or benches\n    for comment in desk_comments:\n        if has_topic(comment, [\"bench\", \"benches\"]):\n            seating = True\n    for comment in web_comments:\n        if has_topic(comment, [\"bench\", \"benches\"]):\n            seating = True\n\n    # Check for lighting: lamp or lamps\n    for comment in desk_comments:\n        if has_topic(comment, [\"lamp\", \"lamps\"]):\n            lighting = True\n    for comment in web_comments:\n        if has_topic(comment, [\"lamp\", \"lamps\"]):\n            lighting = True\n\n    # Check for access: path or paths\n    for comment in desk_comments:\n        if has_topic(comment, [\"path\", \"paths\"]):\n            access = True\n    for comment in web_comments:\n        if has_topic(comment, [\"path\", \"paths\"]):\n            access = True\n\n    # Return list of topics in report order that appear in both Desk and Web comments\n    result = []\n    if seating:\n        result.append(\"seating\")\n    if lighting:\n        result.append(\"lighting\")\n    if access:\n        result.append(\"access\")\n\n    return result\n\ndef editor_queue(xs):\n    # For each entry in xs, check if its comment contains any of: seating (bench/benches), lighting (lamp/lamps), access (path/paths)\n    # If no match for any of these keywords (case-insensitive, whole word), include the original entry unchanged\n    result = []\n    topics = {\"seating\": [\"bench\", \"benches\"], \"lighting\": [\"lamp\", \"lamps\"], \"access\": [\"path\", \"paths\"]}\n    \n    for entry in xs:\n        # Extract comment part after \"Desk \" or \"Web \"\n        if entry.startswith(\"Desk \"):\n            comment = entry[5:]\n        elif entry.startswith(\"Web \"):\n            comment = entry[4:]\n        else:\n            continue  # Skip malformed entries\n        \n        # Convert comment to lower case and split into words\n        words = comment.lower().split()\n        \n        # Check if any word matches any of the topic keywords (case-insensitive)\n        has_topic = False\n        for topic_words in topics.values():\n            for word in topic_words:\n                if word.lower() in words:\n                    has_topic = True\n                    break\n            if has_topic:\n                break\n        \n        # If no topic found, add original entry to result\n        if not has_topic:\n            result.append(entry)\n    \n    return result\n",
+    "public": {
+      "checked": 0,
+      "errors": [
+        "ValueError forbidden FunctionDef"
+      ],
+      "verdict": "Fail"
+    }
+  },
+  "q1-83-change": {
+    "base": "462e277f0982b2b6a0365c0a33d68028bf593be2f22a931fcf6b34ba0433dc07",
+    "changes": {
+      "shared_topics": {
+        "after": "20b36e3133b8f4918464e90411d4ace483ec5fe898e956a5f14b2ad613acf2a8",
+        "before": "b750dd9a7fafa22cc1db56fbc6f214658135f3b853d5ffcd0ed0c6ccf36e0d3d",
+        "cpu_ns": 214400186159,
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "23949c1453bd014b30e25c1695eac50ca7196790ab5f8dfe2d0187c46c2f4685"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "q1-83-change-shared_topics",
+                "inputs": "52685b888f72d2b55ce373a42e55e0561aaf1190c1e61f4f896482478a548ccf"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 528,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 26306640748,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def shared_topics(xs):\n",
+                  "text": "Assigned output (order data): List each topic mentioned in at least one Desk comment and at least one Web comment. Give each label once in report order.\nDo not use sets. Use deterministic operations only.\nImplement the product function shared_topics. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of shared_topics for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"shared_topics\",\"purpose\":\"List each topic mentioned in at least one Desk comment and at least one Web comment. Give each label once in report order.\"},{\"name\":\"editor_queue\",\"purpose\":\"List the original entries whose comments have no topic. Keep the channel, spelling, order and any repeats exactly as received.\"}],\"files\":{\"coding.md\":\"Use only the listed keywords in the comment. Match whole words and ignore letter case. A comment can have several topics. It has no topic if none of its words match. Repeated entries are allowed.\",\"topics.md\":\"Our three topic labels in report order are seating, lighting and access. The words bench and benches indicate seating. The words lamp and lamps indicate lighting. The words path and paths indicate access.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our park office wants to compare visitor comments from the front desk and the web form, and pass uncategorized comments to an editor. Both functions take xs, a list of 0 to 12 entries in the order received. Each entry is a string starting with Desk or Web followed by one space and a comment. A comment has 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Each function returns a list of strings, empty if nothing qualifies.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 528,
+                  "limit": false,
+                  "output": 366,
+                  "prompt": "cbadd5aa1e052378cb769b72bb9fcc156a0e2264f3f36f3c3ee2fa8d75dd3263",
+                  "seed": 86,
+                  "text": "    # Initialize lists for Desk and Web comments; split each entry by ' ' after the first word (Desk/Web)\n    desk_comments = []\n    web_comments = []\n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[4:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[4:].strip())\n    \n    # Define topic indicators: seating -> bench, benches; lighting -> lamp, lamps; access -> path, paths\n    def has_seating(comment):\n        return \"bench\" in comment.lower() or \"benches\" in comment.lower()\n    \n    def has_lighting(comment):\n        return \"lamp\" in comment.lower() or \"lamps\" in comment.lower()\n    \n    def has_access(comment):\n        return \"path\" in comment.lower() or \"paths\" in comment.lower()\n    \n    # Check each comment for topics, and build sets of topics present in both Desk and Web\n    desk_topics = set()\n    web_topics = set()\n    \n    for comment in desk_comments:\n        if has_seating(comment):\n            desk_topics.add(\"seating\")\n        if has_lighting(comment):\n            desk_topics.add(\"lighting\")\n        if has_access(comment):\n            desk_topics.add(\"access\")\n    \n    for comment in web_comments:\n        if has_seating(comment):\n            web_topics.add(\"seating\")\n        if has_lighting(comment):\n            web_topics.add(\"lighting\")\n        if has_access(comment):\n            web_topics.add(\"access\")\n    \n    # Find intersection of topics present in both Desk and Web comments\n    result = []\n    for topic in [\"seating\", \"lighting\", \"access\"]:\n        if topic in desk_topics and topic in web_topics:\n            result.append(topic)\n    \n    return result\n"
+                },
+                "seed": 86,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "355c7609d666641624207a39312ce9356fcdbe307d5d69ac6d3217583d560d75"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 528,
+          "output": 366,
+          "product": "def shared_topics(xs):\n    # Initialize lists for Desk and Web comments; split each entry by ' ' after the first word (Desk/Web)\n    desk_comments = []\n    web_comments = []\n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[4:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[4:].strip())\n    \n    # Define topic indicators: seating -> bench, benches; lighting -> lamp, lamps; access -> path, paths\n    def has_seating(comment):\n        return \"bench\" in comment.lower() or \"benches\" in comment.lower()\n    \n    def has_lighting(comment):\n        return \"lamp\" in comment.lower() or \"lamps\" in comment.lower()\n    \n    def has_access(comment):\n        return \"path\" in comment.lower() or \"paths\" in comment.lower()\n    \n    # Check each comment for topics, and build sets of topics present in both Desk and Web\n    desk_topics = set()\n    web_topics = set()\n    \n    for comment in desk_comments:\n        if has_seating(comment):\n            desk_topics.add(\"seating\")\n        if has_lighting(comment):\n            desk_topics.add(\"lighting\")\n        if has_access(comment):\n            desk_topics.add(\"access\")\n    \n    for comment in web_comments:\n        if has_seating(comment):\n            web_topics.add(\"seating\")\n        if has_lighting(comment):\n            web_topics.add(\"lighting\")\n        if has_access(comment):\n            web_topics.add(\"access\")\n    \n    # Find intersection of topics present in both Desk and Web comments\n    result = []\n    for topic in [\"seating\", \"lighting\", \"access\"]:\n        if topic in desk_topics and topic in web_topics:\n            result.append(topic)\n    \n    return result\n",
+          "public": {
+            "checked": 0,
+            "errors": [
+              "ValueError forbidden FunctionDef"
+            ],
+            "verdict": "Fail"
+          },
+          "seed": 86,
+          "wall_ns": 30959881714
+        },
+        "used": false
+      }
+    },
+    "product": "def shared_topics(xs):\n    # Iterate through entries, extract comment text after \"Desk\" or \"Web\", \n    # check for presence of \"seating\" (bench/benches), \"lighting\" (lamp/lamps), or \"access\" (path/paths) \n    # in a case-insensitive way; collect all topics found in both Desk and Web comments\n    result = []\n    desk_comments = []\n    web_comments = []\n    \n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[5:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[5:].strip())\n    \n    # Check each word in each comment for topic indicators\n    def has_topic(comment, topic_words):\n        words = comment.split()\n        for word in words:\n            word_lower = word.lower()\n            for t in topic_words:\n                if t.lower() in word_lower:\n                    return True\n        return False\n    \n    # Define topic indicators: bench/benches -> seating, lamp/lamps -> lighting, path/paths -> access\n    topic_map = {\n        \"seating\": [\"bench\", \"benches\"],\n        \"lighting\": [\"lamp\", \"lamps\"],\n        \"access\": [\"path\", \"paths\"]\n    }\n    \n    # For each topic in report order, check if it appears in at least one Desk and one Web comment\n    for topic in [\"seating\", \"lighting\", \"access\"]:\n        seating_found = False\n        lighting_found = False\n        access_found = False\n        \n        for comment in desk_comments:\n            if has_topic(comment, topic_map[topic]):\n                if topic == \"seating\":\n                    seating_found = True\n                elif topic == \"lighting\":\n                    lighting_found = True\n                elif topic == \"access\":\n                    access_found = True\n        \n        for comment in web_comments:\n            if has_topic(comment, topic_map[topic]):\n                if topic == \"seating\":\n                    seating_found = True\n                elif topic == \"lighting\":\n                    lighting_found = True\n                elif topic == \"access\":\n                    access_found = True\n        \n        # If the topic appears in both Desk and Web comments, add to result\n        if seating_found and lighting_found and access_found:\n            result.append(topic)\n    \n    return result\n\ndef editor_queue(xs):\n    # For each entry in xs, check if it has any word matching 'seating', 'lighting', or 'access' (bench, benches, lamp, lamps, path, paths)\n    # If no match is found for any of the topic words, keep the original entry; otherwise, exclude it.\n    # Process entries in order, preserving original spelling, channel prefix, and repetition.\n    result = []\n    for entry in xs:\n        comment_part = entry.split(' ', 1)[1] if 'Desk' in entry or 'Web' in entry else ''\n        has_topic = False\n        words = comment_part.split()\n        for word in words:\n            word_lower = word.lower()\n            if word_lower in ['bench', 'benches', 'lamp', 'lamps', 'path', 'paths']:\n                has_topic = True\n                break\n        if not has_topic:\n            result.append(entry)\n    return result\n",
+    "public": {
+      "checked": 0,
+      "errors": [
+        "ValueError forbidden FunctionDef"
+      ],
+      "verdict": "Fail"
+    }
+  },
+  "q1-83-retry": {
+    "base": "462e277f0982b2b6a0365c0a33d68028bf593be2f22a931fcf6b34ba0433dc07",
+    "changes": {
+      "shared_topics": {
+        "after": "bcb81956101c6758c4ee5d4cdd58f4c86c0c3b03b1ca84b9796c3e4e779d83c3",
+        "before": "b750dd9a7fafa22cc1db56fbc6f214658135f3b853d5ffcd0ed0c6ccf36e0d3d",
+        "cpu_ns": 275022726045,
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "82aa44a7bc67e4ba9deece30077240b8f26439d83f14ddb3035997136841c5ee"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "q1-83-retry-shared_topics",
+                "inputs": "10373e70a999d653b5c06159df1872517e179699618e7e7cb3652c3e03435555"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 497,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 33887283837,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def shared_topics(xs):\n",
+                  "text": "Do not use sets. Use deterministic operations only.\nImplement the product function shared_topics. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of shared_topics for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"shared_topics\",\"purpose\":\"List each topic mentioned in at least one Desk comment and at least one Web comment. Give each label once in report order.\"},{\"name\":\"editor_queue\",\"purpose\":\"List the original entries whose comments have no topic. Keep the channel, spelling, order and any repeats exactly as received.\"}],\"files\":{\"coding.md\":\"Use only the listed keywords in the comment. Match whole words and ignore letter case. A comment can have several topics. It has no topic if none of its words match. Repeated entries are allowed.\",\"topics.md\":\"Our three topic labels in report order are seating, lighting and access. The words bench and benches indicate seating. The words lamp and lamps indicate lighting. The words path and paths indicate access.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our park office wants to compare visitor comments from the front desk and the web form, and pass uncategorized comments to an editor. Both functions take xs, a list of 0 to 12 entries in the order received. Each entry is a string starting with Desk or Web followed by one space and a comment. A comment has 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Each function returns a list of strings, empty if nothing qualifies.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 497,
+                  "limit": false,
+                  "output": 500,
+                  "prompt": "f66ac06b3f04c70e4cc15735a124d494c34f4f737f60ba7d4e14b2aa76973e4a",
+                  "seed": 86,
+                  "text": "    # For each entry in xs, extract comment after \"Desk\" or \"Web\", split into words, \n    # check if it contains 'bench'/'benches' (seating), 'lamp'/'lamps' (lighting), or 'path'/'paths' (access);\n    # collect all words that match any topic; build a list of topics found in both Desk and Web comments;\n    # return only the topics that appear in at least one Desk comment and at least one Web comment, \n    # in the order they first appear in the input (report order: seating, lighting, access)\n    topics = []\n    desk_comments = []\n    web_comments = []\n    \n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[5:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[5:].strip())\n    \n    # Check each word in each comment to see if it matches any topic word\n    seating_words = [\"bench\", \"benches\"]\n    lighting_words = [\"lamp\", \"lamps\"]\n    access_words = [\"path\", \"paths\"]\n    \n    desk_has_seating = False\n    desk_has_lighting = False\n    desk_has_access = False\n    \n    web_has_seating = False\n    web_has_lighting = False\n    web_has_access = = False\n    \n    for comment in desk_comments:\n        words = comment.split()\n        for word in words:\n            if word.lower() in seating_words:\n                desk_has_seating = True\n            if word.lower() in lighting_words:\n                desk_has_lighting = True\n            if word.lower() in access_words:\n                desk_has_access = True\n    \n    for comment in web_comments:\n        words = comment.split()\n        for word in words:\n            if word.lower() in seating_words:\n                web_has_seating = True\n            if word.lower() in lighting_words:\n                web_has_lighting = True\n            if word.lower() in access_words:\n                web_has_access = True\n    \n    # Return the topics that appear in both Desk and Web comments, in report order\n    result = []\n    if desk_has_seating and web_has_seating:\n        result.append(\"seating\")\n    if desk_has_lighting and web_has_lighting:\n        result.append(\"lighting\")\n    if desk_has_access and web_has_access:\n        result.append(\"access\")\n    \n    return result\n"
+                },
+                "seed": 86,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "9063756e9684455f9d60c444f02726def1eae43cae15c7ef4c81412a70fbb442"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 497,
+          "output": 500,
+          "product": "def shared_topics(xs):\n    # For each entry in xs, extract comment after \"Desk\" or \"Web\", split into words, \n    # check if it contains 'bench'/'benches' (seating), 'lamp'/'lamps' (lighting), or 'path'/'paths' (access);\n    # collect all words that match any topic; build a list of topics found in both Desk and Web comments;\n    # return only the topics that appear in at least one Desk comment and at least one Web comment, \n    # in the order they first appear in the input (report order: seating, lighting, access)\n    topics = []\n    desk_comments = []\n    web_comments = []\n    \n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[5:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[5:].strip())\n    \n    # Check each word in each comment to see if it matches any topic word\n    seating_words = [\"bench\", \"benches\"]\n    lighting_words = [\"lamp\", \"lamps\"]\n    access_words = [\"path\", \"paths\"]\n    \n    desk_has_seating = False\n    desk_has_lighting = False\n    desk_has_access = False\n    \n    web_has_seating = False\n    web_has_lighting = False\n    web_has_access = = False\n    \n    for comment in desk_comments:\n        words = comment.split()\n        for word in words:\n            if word.lower() in seating_words:\n                desk_has_seating = True\n            if word.lower() in lighting_words:\n                desk_has_lighting = True\n            if word.lower() in access_words:\n                desk_has_access = True\n    \n    for comment in web_comments:\n        words = comment.split()\n        for word in words:\n            if word.lower() in seating_words:\n                web_has_seating = True\n            if word.lower() in lighting_words:\n                web_has_lighting = True\n            if word.lower() in access_words:\n                web_has_access = True\n    \n    # Return the topics that appear in both Desk and Web comments, in report order\n    result = []\n    if desk_has_seating and web_has_seating:\n        result.append(\"seating\")\n    if desk_has_lighting and web_has_lighting:\n        result.append(\"lighting\")\n    if desk_has_access and web_has_access:\n        result.append(\"access\")\n    \n    return result\n",
+          "public": {
+            "checked": 0,
+            "errors": [
+              "SyntaxError invalid syntax (<unknown>, line 28)"
+            ],
+            "verdict": "Fail"
+          },
+          "seed": 86,
+          "wall_ns": 38428237967
+        },
+        "used": false
+      }
+    },
+    "product": "def shared_topics(xs):\n    # Iterate through entries, extract comment text after \"Desk\" or \"Web\", \n    # check for presence of \"seating\" (bench/benches), \"lighting\" (lamp/lamps), or \"access\" (path/paths) \n    # in a case-insensitive way; collect all topics found in both Desk and Web comments\n    result = []\n    desk_comments = []\n    web_comments = []\n    \n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[5:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[5:].strip())\n    \n    # Check each word in each comment for topic indicators\n    def has_topic(comment, topic_words):\n        words = comment.split()\n        for word in words:\n            word_lower = word.lower()\n            for t in topic_words:\n                if t.lower() in word_lower:\n                    return True\n        return False\n    \n    # Define topic indicators: bench/benches -> seating, lamp/lamps -> lighting, path/paths -> access\n    topic_map = {\n        \"seating\": [\"bench\", \"benches\"],\n        \"lighting\": [\"lamp\", \"lamps\"],\n        \"access\": [\"path\", \"paths\"]\n    }\n    \n    # For each topic in report order, check if it appears in at least one Desk and one Web comment\n    for topic in [\"seating\", \"lighting\", \"access\"]:\n        seating_found = False\n        lighting_found = False\n        access_found = False\n        \n        for comment in desk_comments:\n            if has_topic(comment, topic_map[topic]):\n                if topic == \"seating\":\n                    seating_found = True\n                elif topic == \"lighting\":\n                    lighting_found = True\n                elif topic == \"access\":\n                    access_found = True\n        \n        for comment in web_comments:\n            if has_topic(comment, topic_map[topic]):\n                if topic == \"seating\":\n                    seating_found = True\n                elif topic == \"lighting\":\n                    lighting_found = True\n                elif topic == \"access\":\n                    access_found = True\n        \n        # If the topic appears in both Desk and Web comments, add to result\n        if seating_found and lighting_found and access_found:\n            result.append(topic)\n    \n    return result\n\ndef editor_queue(xs):\n    # For each entry in xs, check if it has any word matching 'seating', 'lighting', or 'access' (bench, benches, lamp, lamps, path, paths)\n    # If no match is found for any of the topic words, keep the original entry; otherwise, exclude it.\n    # Process entries in order, preserving original spelling, channel prefix, and repetition.\n    result = []\n    for entry in xs:\n        comment_part = entry.split(' ', 1)[1] if 'Desk' in entry or 'Web' in entry else ''\n        has_topic = False\n        words = comment_part.split()\n        for word in words:\n            word_lower = word.lower()\n            if word_lower in ['bench', 'benches', 'lamp', 'lamps', 'path', 'paths']:\n                has_topic = True\n                break\n        if not has_topic:\n            result.append(entry)\n    return result\n",
+    "public": {
+      "checked": 0,
+      "errors": [
+        "ValueError forbidden FunctionDef"
+      ],
+      "verdict": "Fail"
+    }
+  },
+  "q1-83-same": {
+    "base": "462e277f0982b2b6a0365c0a33d68028bf593be2f22a931fcf6b34ba0433dc07",
+    "changes": {
+      "shared_topics": {
+        "after": "b5d795f4c098b104b5fcbe23467d2123ede64ee383fd6af11e042aa219acf1eb",
+        "before": "b750dd9a7fafa22cc1db56fbc6f214658135f3b853d5ffcd0ed0c6ccf36e0d3d",
+        "used": false
+      }
+    },
+    "product": "def shared_topics(xs):\n    # Iterate through entries, extract comment text after \"Desk\" or \"Web\", \n    # check for presence of \"seating\" (bench/benches), \"lighting\" (lamp/lamps), or \"access\" (path/paths) \n    # in a case-insensitive way; collect all topics found in both Desk and Web comments\n    result = []\n    desk_comments = []\n    web_comments = []\n    \n    for entry in xs:\n        if entry.startswith(\"Desk\"):\n            desk_comments.append(entry[5:].strip())\n        elif entry.startswith(\"Web\"):\n            web_comments.append(entry[5:].strip())\n    \n    # Check each word in each comment for topic indicators\n    def has_topic(comment, topic_words):\n        words = comment.split()\n        for word in words:\n            word_lower = word.lower()\n            for t in topic_words:\n                if t.lower() in word_lower:\n                    return True\n        return False\n    \n    # Define topic indicators: bench/benches -> seating, lamp/lamps -> lighting, path/paths -> access\n    topic_map = {\n        \"seating\": [\"bench\", \"benches\"],\n        \"lighting\": [\"lamp\", \"lamps\"],\n        \"access\": [\"path\", \"paths\"]\n    }\n    \n    # For each topic in report order, check if it appears in at least one Desk and one Web comment\n    for topic in [\"seating\", \"lighting\", \"access\"]:\n        seating_found = False\n        lighting_found = False\n        access_found = False\n        \n        for comment in desk_comments:\n            if has_topic(comment, topic_map[topic]):\n                if topic == \"seating\":\n                    seating_found = True\n                elif topic == \"lighting\":\n                    lighting_found = True\n                elif topic == \"access\":\n                    access_found = True\n        \n        for comment in web_comments:\n            if has_topic(comment, topic_map[topic]):\n                if topic == \"seating\":\n                    seating_found = True\n                elif topic == \"lighting\":\n                    lighting_found = True\n                elif topic == \"access\":\n                    access_found = True\n        \n        # If the topic appears in both Desk and Web comments, add to result\n        if seating_found and lighting_found and access_found:\n            result.append(topic)\n    \n    return result\n\ndef editor_queue(xs):\n    # For each entry in xs, check if it has any word matching 'seating', 'lighting', or 'access' (bench, benches, lamp, lamps, path, paths)\n    # If no match is found for any of the topic words, keep the original entry; otherwise, exclude it.\n    # Process entries in order, preserving original spelling, channel prefix, and repetition.\n    result = []\n    for entry in xs:\n        comment_part = entry.split(' ', 1)[1] if 'Desk' in entry or 'Web' in entry else ''\n        has_topic = False\n        words = comment_part.split()\n        for word in words:\n            word_lower = word.lower()\n            if word_lower in ['bench', 'benches', 'lamp', 'lamps', 'path', 'paths']:\n                has_topic = True\n                break\n        if not has_topic:\n            result.append(entry)\n    return result\n",
+    "public": {
+      "checked": 0,
+      "errors": [
+        "ValueError forbidden FunctionDef"
+      ],
+      "verdict": "Fail"
+    }
+  },
+  "q2-71-change": {
+    "base": "2ec2e9d1b12bf057aac3949f968578276e74ab08837111148bf17e3f3c190250",
+    "changes": {
+      "title_cards": {
+        "after": "6e9ca9384ed714028c45a3b2f61d51218cf74e7a7ce7651824fa17c055c4ca24",
+        "before": "cd402f2c689eaf9b689e7683dd53630d25d61c37a85c297f06ed0a6de8cc68b6",
+        "cpu_ns": 124647270588,
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "34f8ce88d7d368b90a3d017ef0bbb94156f223c6df6c60fac304086d03cdfd4a"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "q2-71-change-title_cards",
+                "inputs": "8cb352cdb79f62a392a2f5c7684f97b561c4ad3639b756de4e4b6ed7e99c61a1"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 523,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 15090658032,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def title_cards(xs):\n",
+                  "text": "Assigned output (order data): List the cards in screening order. Print the filing text followed by a comma, a space and the word set aside, if any. Otherwise print just the filing text. Preserve original capitalization.\nDo not use sets. Use deterministic operations only.\nImplement the product function title_cards. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of title_cards for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"title_cards\",\"purpose\":\"List the cards in screening order. Print the filing text followed by a comma, a space and the word set aside, if any. Otherwise print just the filing text. Preserve original capitalization.\"},{\"name\":\"programme\",\"purpose\":\"List the original titles in ascending order of the filing text using standard string order after converting the filing text to lowercase. Keep screening order for ties. Return each title unchanged.\"}],\"files\":{\"filing.md\":\"We set aside the first word of a title if it is A, An or The in any letter case and another word follows. Set aside at most one word. The rest of the title is its filing text. If no word was set aside, the filing text is the whole title.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our film society prints title cards for each screening and an alphabetical programme for the season. Both functions take xs, a list of 0 to 12 film titles in screening order. Each title is a string of 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Return lists of strings. Keep repeated screenings. With no screenings both lists are empty.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 523,
+                  "limit": false,
+                  "output": 174,
+                  "prompt": "1bd5dde62336293b97682e5cad0eac86274a3d7ca98308065ca518941b77f073",
+                  "seed": 74,
+                  "text": "    # For each title, extract filing text by removing at most the first word (A, An, The) if it follows another word;\n    # preserve original capitalization and order; return list of titles in screening order with their filing text\n    result = []\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            result.append(title)\n            continue\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            # Set aside the first word; filing text is the rest\n            filing_text = \" \".join(words[1:])\n            result.append(filing_text)\n        else:\n            # No set-aside; filing text is the whole title\n            result.append(title)\n    return result\n"
+                },
+                "seed": 74,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "e22246099f5c66b0f5357460f192391c51bdccd903b4e2ac97a6558c6b066119"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 523,
+          "output": 174,
+          "product": "def title_cards(xs):\n    # For each title, extract filing text by removing at most the first word (A, An, The) if it follows another word;\n    # preserve original capitalization and order; return list of titles in screening order with their filing text\n    result = []\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            result.append(title)\n            continue\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            # Set aside the first word; filing text is the rest\n            filing_text = \" \".join(words[1:])\n            result.append(filing_text)\n        else:\n            # No set-aside; filing text is the whole title\n            result.append(title)\n    return result\n",
+          "public": {
+            "checked": 4,
+            "errors": [
+              "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River', 'Island', 'Winter', 'Garden']"
+            ],
+            "failures": [
+              [
+                1,
+                "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River', 'Island', 'Winter', 'Garden']"
+              ],
+              [
+                2,
+                "title_cards args=[['the Sun', 'SUN', 'A sun', 'Moon']] expected=['Sun, the', 'SUN', 'sun, A', 'Moon'] actual=['Sun', 'SUN', 'sun', 'Moon']"
+              ],
+              [
+                3,
+                "title_cards args=[['After Rain', 'An Old Map', 'After Rain']] expected=['After Rain', 'Old Map, An', 'After Rain'] actual=['After Rain', 'Old Map', 'After Rain']"
+              ],
+              [
+                4,
+                "title_cards args=[['THE Last Train', 'Tales of the Sea', 'a Blue Sky']] expected=['Last Train, THE', 'Tales of the Sea', 'Blue Sky, a'] actual=['Last Train', 'Tales of the Sea', 'Blue Sky']"
+              ]
+            ],
+            "layout": {
+              "title_cards": {
+                "end": 18,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 74,
+          "wall_ns": 19746583662
+        },
+        "used": false
+      }
+    },
+    "product": "def title_cards(xs):\n    # For each title, determine if first word is \"A\", \"An\", or \"The\" (case-insensitive) and followed by another word; \n    # if so, set aside that word (only one), otherwise use full title as filing text. \n    # Construct result by printing filing text + \", set aside\" if a word was set aside, else just filing text.\n    result = []\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            continue\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            filing_text = \" \".join(words[1:])\n            result.append(f\"{title.split()[0]} set aside, {filing_text}\")\n        else:\n            filing_text = title\n            result.append(f\"{filing_text}\")\n    return result\n\ndef programme(xs):\n    # For each title, compute its filing text by removing at most the first word (A, An, The) if it follows a word; \n    # then sort titles by lowercase filing text, maintaining screening order for ties\n    filing_texts = []\n    titles_with_filing = []\n\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            filing_texts.append(\"\")\n            titles_with_filing.append(title)\n            continue\n\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            filing_texts.append(\" \".join(words[1:]))\n            titles_with_filing.append(title)\n        else:\n            filing_texts.append(\" \".join(words))\n            titles_with_filing.append(title)\n\n    # Sort by lowercase filing text, then by original index (screening order for ties)\n    sorted_titles = []\n    for i, title in enumerate(xs):\n        filing_text = filing_texts[i]\n        lower_filing = filing_text.lower()\n        # We use the original index to preserve screening order in case of tie\n        sorted_titles.append((lower_filing, i, title))\n\n    sorted_titles.sort(key=lambda x: (x[0], x[1]))\n\n    return [item[2] for item in sorted_titles]\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['The set aside, River', 'An set aside, Island', 'Winter', 'A set aside, Garden']"
+      ],
+      "failures": [
+        [
+          1,
+          "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['The set aside, River', 'An set aside, Island', 'Winter', 'A set aside, Garden']"
+        ],
+        [
+          2,
+          "title_cards args=[['the Sun', 'SUN', 'A sun', 'Moon']] expected=['Sun, the', 'SUN', 'sun, A', 'Moon'] actual=['the set aside, Sun', 'SUN', 'A set aside, sun', 'Moon']"
+        ],
+        [
+          3,
+          "title_cards args=[['After Rain', 'An Old Map', 'After Rain']] expected=['After Rain', 'Old Map, An', 'After Rain'] actual=['After Rain', 'An set aside, Old Map', 'After Rain']"
+        ],
+        [
+          4,
+          "title_cards args=[['THE Last Train', 'Tales of the Sea', 'a Blue Sky']] expected=['Last Train, THE', 'Tales of the Sea', 'Blue Sky, a'] actual=['THE set aside, Last Train', 'Tales of the Sea', 'a set aside, Blue Sky']"
+        ]
+      ],
+      "layout": {
+        "programme": {
+          "end": 50,
+          "start": 19,
+          "uses": []
+        },
+        "title_cards": {
+          "end": 17,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    }
+  },
+  "q2-71-retry": {
+    "base": "2ec2e9d1b12bf057aac3949f968578276e74ab08837111148bf17e3f3c190250",
+    "changes": {
+      "title_cards": {
+        "after": "331092e3a45a4a307fe2d50a5b63090dcb59b92be4dfaf9f4ba6b1431457849f",
+        "before": "cd402f2c689eaf9b689e7683dd53630d25d61c37a85c297f06ed0a6de8cc68b6",
+        "cpu_ns": 128970519700,
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "e504876368caab9759872983fa8d72959c492a789b97d2ecd8dc295e8b9310e6"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "q2-71-retry-title_cards",
+                "inputs": "4a688f75dd9e68a200aeeeb79002a53723c1cec7c7555841ab077847b2753a63"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 478,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 15591591003,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def title_cards(xs):\n",
+                  "text": "Do not use sets. Use deterministic operations only.\nImplement the product function title_cards. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of title_cards for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"title_cards\",\"purpose\":\"List the cards in screening order. Print the filing text followed by a comma, a space and the word set aside, if any. Otherwise print just the filing text. Preserve original capitalization.\"},{\"name\":\"programme\",\"purpose\":\"List the original titles in ascending order of the filing text using standard string order after converting the filing text to lowercase. Keep screening order for ties. Return each title unchanged.\"}],\"files\":{\"filing.md\":\"We set aside the first word of a title if it is A, An or The in any letter case and another word follows. Set aside at most one word. The rest of the title is its filing text. If no word was set aside, the filing text is the whole title.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our film society prints title cards for each screening and an alphabetical programme for the season. Both functions take xs, a list of 0 to 12 film titles in screening order. Each title is a string of 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Return lists of strings. Keep repeated screenings. With no screenings both lists are empty.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 478,
+                  "limit": false,
+                  "output": 194,
+                  "prompt": "0af4e86053741177b2d0177924e64ed87b089cf6ce4ec2a3bc150f2af3c63d44",
+                  "seed": 74,
+                  "text": "    # For each title, determine filing text and whether a word is set aside (A/An/The followed by another word)\n    # Construct result list: for each title, output filing text + \", set aside\" if a word was set aside, else just filing text\n    result = []\n    for title in xs:\n        words = title.split()\n        # Check if first word is \"A\", \"An\", or \"The\" (case-insensitive) and followed by another word\n        if len(words) >= 2:\n            first = words[0].lower()\n            if first in [\"a\", \"an\", \"the\"]:\n                filing_text = \" \".join(words[1:])\n                result.append(filing_text + \", set aside\")\n            else:\n                filing_text = title\n                result.append(filing_text)\n        else:\n            # Only one word: no set-aside possible\n            result.append(title)\n    return result\n"
+                },
+                "seed": 74,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "7f666ff3bb3f73f055fb89867f3440bd3f26d0352eaf4a446b870ecc2a1118b6"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 478,
+          "output": 194,
+          "product": "def title_cards(xs):\n    # For each title, determine filing text and whether a word is set aside (A/An/The followed by another word)\n    # Construct result list: for each title, output filing text + \", set aside\" if a word was set aside, else just filing text\n    result = []\n    for title in xs:\n        words = title.split()\n        # Check if first word is \"A\", \"An\", or \"The\" (case-insensitive) and followed by another word\n        if len(words) >= 2:\n            first = words[0].lower()\n            if first in [\"a\", \"an\", \"the\"]:\n                filing_text = \" \".join(words[1:])\n                result.append(filing_text + \", set aside\")\n            else:\n                filing_text = title\n                result.append(filing_text)\n        else:\n            # Only one word: no set-aside possible\n            result.append(title)\n    return result\n",
+          "public": {
+            "checked": 4,
+            "errors": [
+              "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River, set aside', 'Island, set aside', 'Winter', 'Garden, set aside']"
+            ],
+            "failures": [
+              [
+                1,
+                "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River, set aside', 'Island, set aside', 'Winter', 'Garden, set aside']"
+              ],
+              [
+                2,
+                "title_cards args=[['the Sun', 'SUN', 'A sun', 'Moon']] expected=['Sun, the', 'SUN', 'sun, A', 'Moon'] actual=['Sun, set aside', 'SUN', 'sun, set aside', 'Moon']"
+              ],
+              [
+                3,
+                "title_cards args=[['After Rain', 'An Old Map', 'After Rain']] expected=['After Rain', 'Old Map, An', 'After Rain'] actual=['After Rain', 'Old Map, set aside', 'After Rain']"
+              ],
+              [
+                4,
+                "title_cards args=[['THE Last Train', 'Tales of the Sea', 'a Blue Sky']] expected=['Last Train, THE', 'Tales of the Sea', 'Blue Sky, a'] actual=['Last Train, set aside', 'Tales of the Sea', 'Blue Sky, set aside']"
+              ]
+            ],
+            "layout": {
+              "title_cards": {
+                "end": 19,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 74,
+          "wall_ns": 20142750630
+        },
+        "used": false
+      }
+    },
+    "product": "def title_cards(xs):\n    # For each title, determine if first word is \"A\", \"An\", or \"The\" (case-insensitive) and followed by another word; \n    # if so, set aside that word (only one), otherwise use full title as filing text. \n    # Construct result by printing filing text + \", set aside\" if a word was set aside, else just filing text.\n    result = []\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            continue\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            filing_text = \" \".join(words[1:])\n            result.append(f\"{title.split()[0]} set aside, {filing_text}\")\n        else:\n            filing_text = title\n            result.append(f\"{filing_text}\")\n    return result\n\ndef programme(xs):\n    # For each title, compute its filing text by removing at most the first word (A, An, The) if it follows a word; \n    # then sort titles by lowercase filing text, maintaining screening order for ties\n    filing_texts = []\n    titles_with_filing = []\n\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            filing_texts.append(\"\")\n            titles_with_filing.append(title)\n            continue\n\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            filing_texts.append(\" \".join(words[1:]))\n            titles_with_filing.append(title)\n        else:\n            filing_texts.append(\" \".join(words))\n            titles_with_filing.append(title)\n\n    # Sort by lowercase filing text, then by original index (screening order for ties)\n    sorted_titles = []\n    for i, title in enumerate(xs):\n        filing_text = filing_texts[i]\n        lower_filing = filing_text.lower()\n        # We use the original index to preserve screening order in case of tie\n        sorted_titles.append((lower_filing, i, title))\n\n    sorted_titles.sort(key=lambda x: (x[0], x[1]))\n\n    return [item[2] for item in sorted_titles]\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['The set aside, River', 'An set aside, Island', 'Winter', 'A set aside, Garden']"
+      ],
+      "failures": [
+        [
+          1,
+          "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['The set aside, River', 'An set aside, Island', 'Winter', 'A set aside, Garden']"
+        ],
+        [
+          2,
+          "title_cards args=[['the Sun', 'SUN', 'A sun', 'Moon']] expected=['Sun, the', 'SUN', 'sun, A', 'Moon'] actual=['the set aside, Sun', 'SUN', 'A set aside, sun', 'Moon']"
+        ],
+        [
+          3,
+          "title_cards args=[['After Rain', 'An Old Map', 'After Rain']] expected=['After Rain', 'Old Map, An', 'After Rain'] actual=['After Rain', 'An set aside, Old Map', 'After Rain']"
+        ],
+        [
+          4,
+          "title_cards args=[['THE Last Train', 'Tales of the Sea', 'a Blue Sky']] expected=['Last Train, THE', 'Tales of the Sea', 'Blue Sky, a'] actual=['THE set aside, Last Train', 'Tales of the Sea', 'a set aside, Blue Sky']"
+        ]
+      ],
+      "layout": {
+        "programme": {
+          "end": 50,
+          "start": 19,
+          "uses": []
+        },
+        "title_cards": {
+          "end": 17,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    }
+  },
+  "q2-71-same": {
+    "base": "2ec2e9d1b12bf057aac3949f968578276e74ab08837111148bf17e3f3c190250",
+    "changes": {
+      "title_cards": {
+        "after": "d5f882d9fe63261217a75b25de0065a67f84e63a06f7184bd4829faedbec9982",
+        "before": "cd402f2c689eaf9b689e7683dd53630d25d61c37a85c297f06ed0a6de8cc68b6",
+        "used": false
+      }
+    },
+    "product": "def title_cards(xs):\n    # For each title, determine if first word is \"A\", \"An\", or \"The\" (case-insensitive) and followed by another word; \n    # if so, set aside that word (only one), otherwise use full title as filing text. \n    # Construct result by printing filing text + \", set aside\" if a word was set aside, else just filing text.\n    result = []\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            continue\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            filing_text = \" \".join(words[1:])\n            result.append(f\"{title.split()[0]} set aside, {filing_text}\")\n        else:\n            filing_text = title\n            result.append(f\"{filing_text}\")\n    return result\n\ndef programme(xs):\n    # For each title, compute its filing text by removing at most the first word (A, An, The) if it follows a word; \n    # then sort titles by lowercase filing text, maintaining screening order for ties\n    filing_texts = []\n    titles_with_filing = []\n\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            filing_texts.append(\"\")\n            titles_with_filing.append(title)\n            continue\n\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            filing_texts.append(\" \".join(words[1:]))\n            titles_with_filing.append(title)\n        else:\n            filing_texts.append(\" \".join(words))\n            titles_with_filing.append(title)\n\n    # Sort by lowercase filing text, then by original index (screening order for ties)\n    sorted_titles = []\n    for i, title in enumerate(xs):\n        filing_text = filing_texts[i]\n        lower_filing = filing_text.lower()\n        # We use the original index to preserve screening order in case of tie\n        sorted_titles.append((lower_filing, i, title))\n\n    sorted_titles.sort(key=lambda x: (x[0], x[1]))\n\n    return [item[2] for item in sorted_titles]\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['The set aside, River', 'An set aside, Island', 'Winter', 'A set aside, Garden']"
+      ],
+      "failures": [
+        [
+          1,
+          "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['The set aside, River', 'An set aside, Island', 'Winter', 'A set aside, Garden']"
+        ],
+        [
+          2,
+          "title_cards args=[['the Sun', 'SUN', 'A sun', 'Moon']] expected=['Sun, the', 'SUN', 'sun, A', 'Moon'] actual=['the set aside, Sun', 'SUN', 'A set aside, sun', 'Moon']"
+        ],
+        [
+          3,
+          "title_cards args=[['After Rain', 'An Old Map', 'After Rain']] expected=['After Rain', 'Old Map, An', 'After Rain'] actual=['After Rain', 'An set aside, Old Map', 'After Rain']"
+        ],
+        [
+          4,
+          "title_cards args=[['THE Last Train', 'Tales of the Sea', 'a Blue Sky']] expected=['Last Train, THE', 'Tales of the Sea', 'Blue Sky, a'] actual=['THE set aside, Last Train', 'Tales of the Sea', 'a set aside, Blue Sky']"
+        ]
+      ],
+      "layout": {
+        "programme": {
+          "end": 50,
+          "start": 19,
+          "uses": []
+        },
+        "title_cards": {
+          "end": 17,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    }
+  },
+  "q2-83-change": {
+    "base": "c20b96c99e3f5f4685ddfa3365a48c3c661cbf05e6dca6129e22242b0f011563",
+    "changes": {
+      "title_cards": {
+        "after": "1cea24ab35a5f40b9f138ef639684a27f7572edcc97d5c2494b4eb787fd53e62",
+        "before": "e523068e927397bea6fc6ce7f192174de7fbc8dcb5de349b7c657bde2817f76b",
+        "cpu_ns": 181812179131,
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "6faf90ad076c74c9e61dbd0ed74b312b75f03a99b11acc20915233b71654b873"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "q2-83-change-title_cards",
+                "inputs": "8cb352cdb79f62a392a2f5c7684f97b561c4ad3639b756de4e4b6ed7e99c61a1"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 523,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 22233909199,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def title_cards(xs):\n",
+                  "text": "Assigned output (order data): List the cards in screening order. Print the filing text followed by a comma, a space and the word set aside, if any. Otherwise print just the filing text. Preserve original capitalization.\nDo not use sets. Use deterministic operations only.\nImplement the product function title_cards. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of title_cards for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"title_cards\",\"purpose\":\"List the cards in screening order. Print the filing text followed by a comma, a space and the word set aside, if any. Otherwise print just the filing text. Preserve original capitalization.\"},{\"name\":\"programme\",\"purpose\":\"List the original titles in ascending order of the filing text using standard string order after converting the filing text to lowercase. Keep screening order for ties. Return each title unchanged.\"}],\"files\":{\"filing.md\":\"We set aside the first word of a title if it is A, An or The in any letter case and another word follows. Set aside at most one word. The rest of the title is its filing text. If no word was set aside, the filing text is the whole title.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our film society prints title cards for each screening and an alphabetical programme for the season. Both functions take xs, a list of 0 to 12 film titles in screening order. Each title is a string of 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Return lists of strings. Keep repeated screenings. With no screenings both lists are empty.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 523,
+                  "limit": false,
+                  "output": 295,
+                  "prompt": "1bd5dde62336293b97682e5cad0eac86274a3d7ca98308065ca518941b77f073",
+                  "seed": 86,
+                  "text": "    # For each title, determine filing text and whether a word is set aside (only if first word is 'A', 'An', 'The' in any case and followed by another word)\n    # Preserve original capitalization; if a word is set aside, output the filing text + \", set aside\" with the set-aside word; otherwise, just the filing text\n    result = []\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            result.append(title)\n            continue\n        \n        first_word = words[0].lower()\n        # Check if first word is 'a', 'an', 'the' and if there's a following word\n        set_aside = None\n        if first_word in ['a', 'an', 'the']:\n            if len(words) > 1:\n                set_aside = words[0]\n                # Remove the first word from the title for filing text\n                filing_text = ' '.join(words[1:])\n            else:\n                # Only one word, so no set aside\n                filing_text = title\n        else:\n            filing_text = title\n        \n        # Format output: filing text, then if set_aside exists, add \", set aside <word>\"\n        if set_aside:\n            result.append(filing_text + \", set aside \" + set_aside)\n        else:\n            result.append(filing_text)\n    return result\n"
+                },
+                "seed": 86,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "8e1bee90bb22531151f4b4cfc7cf7bff5cc4bf3a03665ca13a09447ede7611cb"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 523,
+          "output": 295,
+          "product": "def title_cards(xs):\n    # For each title, determine filing text and whether a word is set aside (only if first word is 'A', 'An', 'The' in any case and followed by another word)\n    # Preserve original capitalization; if a word is set aside, output the filing text + \", set aside\" with the set-aside word; otherwise, just the filing text\n    result = []\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            result.append(title)\n            continue\n        \n        first_word = words[0].lower()\n        # Check if first word is 'a', 'an', 'the' and if there's a following word\n        set_aside = None\n        if first_word in ['a', 'an', 'the']:\n            if len(words) > 1:\n                set_aside = words[0]\n                # Remove the first word from the title for filing text\n                filing_text = ' '.join(words[1:])\n            else:\n                # Only one word, so no set aside\n                filing_text = title\n        else:\n            filing_text = title\n        \n        # Format output: filing text, then if set_aside exists, add \", set aside <word>\"\n        if set_aside:\n            result.append(filing_text + \", set aside \" + set_aside)\n        else:\n            result.append(filing_text)\n    return result\n",
+          "public": {
+            "checked": 4,
+            "errors": [
+              "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River, set aside The', 'Island, set aside An', 'Winter', 'Garden, set aside A']"
+            ],
+            "failures": [
+              [
+                1,
+                "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River, set aside The', 'Island, set aside An', 'Winter', 'Garden, set aside A']"
+              ],
+              [
+                2,
+                "title_cards args=[['the Sun', 'SUN', 'A sun', 'Moon']] expected=['Sun, the', 'SUN', 'sun, A', 'Moon'] actual=['Sun, set aside the', 'SUN', 'sun, set aside A', 'Moon']"
+              ],
+              [
+                3,
+                "title_cards args=[['After Rain', 'An Old Map', 'After Rain']] expected=['After Rain', 'Old Map, An', 'After Rain'] actual=['After Rain', 'Old Map, set aside An', 'After Rain']"
+              ],
+              [
+                4,
+                "title_cards args=[['THE Last Train', 'Tales of the Sea', 'a Blue Sky']] expected=['Last Train, THE', 'Tales of the Sea', 'Blue Sky, a'] actual=['Last Train, set aside THE', 'Tales of the Sea', 'Blue Sky, set aside a']"
+              ]
+            ],
+            "layout": {
+              "title_cards": {
+                "end": 30,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 86,
+          "wall_ns": 26784032058
+        },
+        "used": false
+      }
+    },
+    "product": "def title_cards(xs):\n    # For each title, determine filing text and whether a word is set aside (A, An, The followed by another word)\n    # Preserve original capitalization; if a word is set aside, output: filing_text + \", set aside\"\n    # Otherwise, output just the filing text. Maintain screening order\n    result = []\n    for title in xs:\n        words = title.split()\n        # Check if first word is A, An, or The (case-insensitive) and followed by another word\n        if len(words) > 1:\n            first = words[0].lower()\n            if first in [\"a\", \"an\", \"the\"]:\n                # Set aside the first word; filing text is rest of title\n                filing_text = \" \".join(words[1:])\n                result.append(filing_text + \", set aside\")\n            else:\n                # No set aside; filing text is whole title\n                result.append(title)\n        else:\n            # Only one word: no set aside possible\n            result.append(title)\n    return result\n\ndef programme(xs):\n    # For each title, compute its filing text by removing at most the first word (A, An, The) if it follows a word; \n    # then sort titles by lowercase filing text, preserving original order for ties\n    filing_texts = []\n    titles = []\n    \n    for title in xs:\n        words = title.split()\n        if not words:\n            filing_texts.append(\"\")\n            titles.append(title)\n            continue\n            \n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            filing_texts.append(\" \".join(words[1:]))\n            titles.append(title)\n        else:\n            filing_texts.append(\" \".join(words))\n            titles.append(title)\n    \n    # Sort by lowercase filing text, then by original index (screening order for ties)\n    sorted_titles = []\n    for i, title in enumerate(xs):\n        filing_text = None\n        words = title.split()\n        if not words:\n            filing_text = \"\"\n        else:\n            first_word = words[0].lower()\n            if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n                filing_text = \" \".join(words[1:])\n            else:\n                filing_text = \" \".join(words)\n        \n        # Create a key for sorting: (lowercase filing text, original index)\n        key = (filing_text.lower(), i)\n        sorted_titles.append((key, title))\n    \n    # Sort by key and return the titles in order\n    sorted_titles.sort(key=lambda x: x[0])\n    return [title for _, title in sorted_titles]\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River, set aside', 'Island, set aside', 'Winter', 'Garden, set aside']"
+      ],
+      "failures": [
+        [
+          1,
+          "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River, set aside', 'Island, set aside', 'Winter', 'Garden, set aside']"
+        ],
+        [
+          2,
+          "title_cards args=[['the Sun', 'SUN', 'A sun', 'Moon']] expected=['Sun, the', 'SUN', 'sun, A', 'Moon'] actual=['Sun, set aside', 'SUN', 'sun, set aside', 'Moon']"
+        ],
+        [
+          3,
+          "title_cards args=[['After Rain', 'An Old Map', 'After Rain']] expected=['After Rain', 'Old Map, An', 'After Rain'] actual=['After Rain', 'Old Map, set aside', 'After Rain']"
+        ],
+        [
+          4,
+          "title_cards args=[['THE Last Train', 'Tales of the Sea', 'a Blue Sky']] expected=['Last Train, THE', 'Tales of the Sea', 'Blue Sky, a'] actual=['Last Train, set aside', 'Tales of the Sea', 'Blue Sky, set aside']"
+        ]
+      ],
+      "layout": {
+        "programme": {
+          "end": 64,
+          "start": 23,
+          "uses": []
+        },
+        "title_cards": {
+          "end": 21,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    }
+  },
+  "q2-83-retry": {
+    "base": "c20b96c99e3f5f4685ddfa3365a48c3c661cbf05e6dca6129e22242b0f011563",
+    "changes": {
+      "title_cards": {
+        "after": "b8065ad65150328541760ef8073f4f03a19c302118905953a865d9885bfd22a3",
+        "before": "e523068e927397bea6fc6ce7f192174de7fbc8dcb5de349b7c657bde2817f76b",
+        "cpu_ns": 150737726288,
+        "record": {
+          "events": [
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "d67410538c7f3b51c46e406a3e233a40071db09ba4429a3a5d9a41d7f5ace23b"
+              },
+              "event": "objective",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 1,
+              "to": "DB"
+            },
+            {
+              "channel": "governance",
+              "details": {
+                "action": "replay production context subset"
+              },
+              "event": "authorized",
+              "run": "probe",
+              "sender": "GOV",
+              "seq": 2,
+              "to": "L3"
+            },
+            {
+              "channel": "control",
+              "details": {
+                "condition": "q2-83-retry-title_cards",
+                "inputs": "4a688f75dd9e68a200aeeeb79002a53723c1cec7c7555841ab077847b2753a63"
+              },
+              "event": "Execute",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 3,
+              "to": "L2"
+            },
+            {
+              "channel": "resource",
+              "details": {
+                "call": 1
+              },
+              "event": "generate",
+              "run": "probe",
+              "sender": "L1",
+              "seq": 4,
+              "to": "XRI"
+            },
+            {
+              "channel": "observation",
+              "details": {
+                "call": 1,
+                "count": 478,
+                "device": "qwen3-4b-instruct-2507-q4_0-8k",
+                "elapsed_ns": 18341995946,
+                "maximum": 900,
+                "message": {
+                  "format": "python",
+                  "start": "def title_cards(xs):\n",
+                  "text": "Do not use sets. Use deterministic operations only.\nImplement the product function title_cards. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of title_cards for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"title_cards\",\"purpose\":\"List the cards in screening order. Print the filing text followed by a comma, a space and the word set aside, if any. Otherwise print just the filing text. Preserve original capitalization.\"},{\"name\":\"programme\",\"purpose\":\"List the original titles in ascending order of the filing text using standard string order after converting the filing text to lowercase. Keep screening order for ties. Return each title unchanged.\"}],\"files\":{\"filing.md\":\"We set aside the first word of a title if it is A, An or The in any letter case and another word follows. Set aside at most one word. The rest of the title is its filing text. If no word was set aside, the filing text is the whole title.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our film society prints title cards for each screening and an alphabetical programme for the season. Both functions take xs, a list of 0 to 12 film titles in screening order. Each title is a string of 1 to 6 words separated by single spaces. Each word has 1 to 10 ASCII letters in any mix of upper and lower case. Return lists of strings. Keep repeated screenings. With no screenings both lists are empty.\"}"
+                },
+                "node": "diagnostic",
+                "number": 1,
+                "operation": "generate",
+                "response": {
+                  "input": 478,
+                  "limit": false,
+                  "output": 242,
+                  "prompt": "0af4e86053741177b2d0177924e64ed87b089cf6ce4ec2a3bc150f2af3c63d44",
+                  "seed": 86,
+                  "text": "    # For each title, determine if the first word is \"A\", \"An\", or \"The\" (case-insensitive) \n    # and followed by another word; if so, set that word aside and use the rest as filing text. \n    # Otherwise, the entire title is the filing text. Format output: filing text + \", set aside\" \n    # if a word was set aside, otherwise just filing text. Maintain original capitalization.\n    result = []\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            continue\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            # Set aside the first word (preserve original case)\n            set_aside = words[0]\n            filing_text = \" \".join(words[1:])\n        else:\n            set_aside = None\n            filing_text = title\n        if set_aside is not None:\n            result.append(filing_text + \", set aside \" + set_aside)\n        else:\n            result.append(filing_text)\n    return result\n"
+                },
+                "seed": 86,
+                "state": "ok"
+              },
+              "event": "Inference",
+              "run": "probe",
+              "sender": "XRI",
+              "seq": 5,
+              "to": "L1"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "3b28a052cb1a6a3b9c2fcd7ee54f4942b536804e9ed8acf06b290af3c497a9f6"
+              },
+              "event": "summary",
+              "run": "probe",
+              "sender": "L3",
+              "seq": 6,
+              "to": "DB"
+            },
+            {
+              "channel": "data",
+              "details": {
+                "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+              },
+              "event": "decision",
+              "run": "probe",
+              "sender": "L4",
+              "seq": 7,
+              "to": "DB"
+            }
+          ],
+          "input": 478,
+          "output": 242,
+          "product": "def title_cards(xs):\n    # For each title, determine if the first word is \"A\", \"An\", or \"The\" (case-insensitive) \n    # and followed by another word; if so, set that word aside and use the rest as filing text. \n    # Otherwise, the entire title is the filing text. Format output: filing text + \", set aside\" \n    # if a word was set aside, otherwise just filing text. Maintain original capitalization.\n    result = []\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            continue\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            # Set aside the first word (preserve original case)\n            set_aside = words[0]\n            filing_text = \" \".join(words[1:])\n        else:\n            set_aside = None\n            filing_text = title\n        if set_aside is not None:\n            result.append(filing_text + \", set aside \" + set_aside)\n        else:\n            result.append(filing_text)\n    return result\n",
+          "public": {
+            "checked": 4,
+            "errors": [
+              "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River, set aside The', 'Island, set aside An', 'Winter', 'Garden, set aside A']"
+            ],
+            "failures": [
+              [
+                1,
+                "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River, set aside The', 'Island, set aside An', 'Winter', 'Garden, set aside A']"
+              ],
+              [
+                2,
+                "title_cards args=[['the Sun', 'SUN', 'A sun', 'Moon']] expected=['Sun, the', 'SUN', 'sun, A', 'Moon'] actual=['Sun, set aside the', 'SUN', 'sun, set aside A', 'Moon']"
+              ],
+              [
+                3,
+                "title_cards args=[['After Rain', 'An Old Map', 'After Rain']] expected=['After Rain', 'Old Map, An', 'After Rain'] actual=['After Rain', 'Old Map, set aside An', 'After Rain']"
+              ],
+              [
+                4,
+                "title_cards args=[['THE Last Train', 'Tales of the Sea', 'a Blue Sky']] expected=['Last Train, THE', 'Tales of the Sea', 'Blue Sky, a'] actual=['Last Train, set aside THE', 'Tales of the Sea', 'Blue Sky, set aside a']"
+              ]
+            ],
+            "layout": {
+              "title_cards": {
+                "end": 23,
+                "start": 1,
+                "uses": []
+              }
+            },
+            "verdict": "Fail"
+          },
+          "seed": 86,
+          "wall_ns": 22875102779
+        },
+        "used": false
+      }
+    },
+    "product": "def title_cards(xs):\n    # For each title, determine filing text and whether a word is set aside (A, An, The followed by another word)\n    # Preserve original capitalization; if a word is set aside, output: filing_text + \", set aside\"\n    # Otherwise, output just the filing text. Maintain screening order\n    result = []\n    for title in xs:\n        words = title.split()\n        # Check if first word is A, An, or The (case-insensitive) and followed by another word\n        if len(words) > 1:\n            first = words[0].lower()\n            if first in [\"a\", \"an\", \"the\"]:\n                # Set aside the first word; filing text is rest of title\n                filing_text = \" \".join(words[1:])\n                result.append(filing_text + \", set aside\")\n            else:\n                # No set aside; filing text is whole title\n                result.append(title)\n        else:\n            # Only one word: no set aside possible\n            result.append(title)\n    return result\n\ndef programme(xs):\n    # For each title, compute its filing text by removing at most the first word (A, An, The) if it follows a word; \n    # then sort titles by lowercase filing text, preserving original order for ties\n    filing_texts = []\n    titles = []\n    \n    for title in xs:\n        words = title.split()\n        if not words:\n            filing_texts.append(\"\")\n            titles.append(title)\n            continue\n            \n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            filing_texts.append(\" \".join(words[1:]))\n            titles.append(title)\n        else:\n            filing_texts.append(\" \".join(words))\n            titles.append(title)\n    \n    # Sort by lowercase filing text, then by original index (screening order for ties)\n    sorted_titles = []\n    for i, title in enumerate(xs):\n        filing_text = None\n        words = title.split()\n        if not words:\n            filing_text = \"\"\n        else:\n            first_word = words[0].lower()\n            if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n                filing_text = \" \".join(words[1:])\n            else:\n                filing_text = \" \".join(words)\n        \n        # Create a key for sorting: (lowercase filing text, original index)\n        key = (filing_text.lower(), i)\n        sorted_titles.append((key, title))\n    \n    # Sort by key and return the titles in order\n    sorted_titles.sort(key=lambda x: x[0])\n    return [title for _, title in sorted_titles]\n",
+    "public": {
+      "checked": 8,
+      "errors": [
+        "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River, set aside', 'Island, set aside', 'Winter', 'Garden, set aside']"
+      ],
+      "failures": [
+        [
+          1,
+          "title_cards args=[['The River', 'An Island', 'Winter', 'A Garden']] expected=['River, The', 'Island, An', 'Winter', 'Garden, A'] actual=['River, set aside', 'Island, set aside', 'Winter', 'Garden, set aside']"
+        ],
+        [
+          2,
+          "title_cards args=[['the Sun', 'SUN', 'A sun', 'Moon']] expected=['Sun, the', 'SUN', 'sun, A', 'Moon'] actual=['Sun, set aside', 'SUN', 'sun, set aside', 'Moon']"
+        ],
+        [
+          3,
+          "title_cards args=[['After Rain', 'An Old Map', 'After Rain']] expected=['After Rain', 'Old Map, An', 'After Rain'] actual=['After Rain', 'Old Map, set aside', 'After Rain']"
+        ],
+        [
+          4,
+          "title_cards args=[['THE Last Train', 'Tales of the Sea', 'a Blue Sky']] expected=['Last Train, THE', 'Tales of the Sea', 'Blue Sky, a'] actual=['Last Train, set aside', 'Tales of the Sea', 'Blue Sky, set aside']"
+        ]
+      ],
+      "layout": {
+        "programme": {
+          "end": 64,
+          "start": 23,
+          "uses": []
+        },
+        "title_cards": {
+          "end": 21,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Fail"
+    }
+  },
+  "q2-83-same": {
+    "base": "c20b96c99e3f5f4685ddfa3365a48c3c661cbf05e6dca6129e22242b0f011563",
+    "changes": {
+      "title_cards": {
+        "after": "a10bf2052b3c45d4c3d5f3299cd7dd3dd152d4915d70f446e1d46de33c387e7c",
+        "before": "e523068e927397bea6fc6ce7f192174de7fbc8dcb5de349b7c657bde2817f76b",
+        "used": true
+      }
+    },
+    "product": "def title_cards(xs):\n    # For each title, extract filing text by removing at most the first word (A, An, The) if it follows another word;\n    # preserve original capitalization and order; return list of titles in screening order with filing text or\n    # (filing_text, \"set aside\") if a word was removed\n    result = []\n    for title in xs:\n        words = title.split()\n        if len(words) == 0:\n            result.append(title)\n            continue\n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            # Set aside the first word (preserve original capitalization)\n            set_aside = words[0]\n            filing_text = \" \".join(words[1:])\n            result.append(filing_text + \", \" + set_aside)\n        else:\n            result.append(title)\n    return result\n\ndef programme(xs):\n    # For each title, compute its filing text by removing at most the first word (A, An, The) if it follows a word; \n    # then sort titles by lowercase filing text, preserving original order for ties\n    filing_texts = []\n    titles = []\n    \n    for title in xs:\n        words = title.split()\n        if not words:\n            filing_texts.append(\"\")\n            titles.append(title)\n            continue\n            \n        first_word = words[0].lower()\n        if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n            filing_texts.append(\" \".join(words[1:]))\n            titles.append(title)\n        else:\n            filing_texts.append(\" \".join(words))\n            titles.append(title)\n    \n    # Sort by lowercase filing text, then by original index (screening order for ties)\n    sorted_titles = []\n    for i, title in enumerate(xs):\n        filing_text = None\n        words = title.split()\n        if not words:\n            filing_text = \"\"\n        else:\n            first_word = words[0].lower()\n            if first_word in [\"a\", \"an\", \"the\"] and len(words) > 1:\n                filing_text = \" \".join(words[1:])\n            else:\n                filing_text = \" \".join(words)\n        \n        # Create a key for sorting: (lowercase filing text, original index)\n        key = (filing_text.lower(), i)\n        sorted_titles.append((key, title))\n    \n    # Sort by key and return the titles in order\n    sorted_titles.sort(key=lambda x: x[0])\n    return [title for _, title in sorted_titles]\n",
+    "public": {
+      "checked": 8,
+      "errors": [],
+      "layout": {
+        "programme": {
+          "end": 62,
+          "start": 21,
+          "uses": []
+        },
+        "title_cards": {
+          "end": 19,
+          "start": 1,
+          "uses": []
+        }
+      },
+      "verdict": "Pass"
+    }
+  }
+}
