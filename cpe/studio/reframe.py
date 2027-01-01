@@ -226,7 +226,7 @@ def shared_case(order, draft):
 
 def reconsider(order, facts, style):
     """One commission in either the original or the projected delivery shape."""
-    if style=="pairwork":
+    if style in ("pairwork","receiver"):
         names = [a["name"] for a in order["api"]]
         prompt = ("Complete ONE Python function part_1(xs) that returns a pair. "
                   "The first value is the entire result required for "+names[0]+

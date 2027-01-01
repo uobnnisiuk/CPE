@@ -908,7 +908,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             if request:
                 consulted = True
                 msg = request
-                projected = cell.style=="pairwork"
+                projected = cell.style in ("pairwork","receiver")
                 trial = put("regroup",dict(active=d["number"],instead=name,
                             slot=cell.totals["calls"]+1,evidence=facts,message=version(msg),
                             interface="pair" if projected else "module"),
@@ -1014,6 +1014,18 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             put("discard", dict(reason=str(exc)), ref)
             stalled += 1
             continue
+        if projected and cell.style=="receiver":
+            # Only the two outputs connected by this commission can be reviewed.
+            pending = session.allowance(cell)["calls"]
+            if (current()["screen"]["verdict"]!="Pass" and room()>pending
+                    and reinvest.fits(cell,[1600]*pending,1+pending)):
+                change = folding.delivery(order,msg["start"]+reply,proposal)
+                if change:
+                    edit,converted = change
+                    plan = dict(edit=edit,inputs=[proposal["number"]],active=current()["number"],
+                                product=version(converted),reserved=pending)
+                    proof = put("handover",plan,current()["decision"],proposal["decision"],trial,ref)
+                    integrate(converted,"handover",parent=proof)
         if cell.mode=="recombine" and proposal["added"] and proposal["lost"]:
             from .interventions import recover
             recover(cell, order, d, proposal, put, integrate)
