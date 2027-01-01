@@ -1,0 +1,642 @@
+{
+  "e251a": {
+    "cpu_ns": 77506002486,
+    "message": "87054d72b544f8ff99951335001e75b11f77d75671a9f2e965db7e8a11dcef4f",
+    "proposal": {
+      "first": "[1, 2, 3, 4]",
+      "premise": "In a craft fair with exhibitors trading booth assignments, if an exhibitor requests a booth that is already occupied by someone else, and no swap occurs due to mutual choice, then that request is recorded in the call list even if the requesting exhibitor ends up in their original booth due to a different trade.",
+      "second": "[3]",
+      "xs": "[1, 2, 3, 4]"
+    },
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "5252c90056f0eff086177b8ed76242ceb98f977857cfea12e814cec7c7f9edaf"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e251a",
+            "inputs": "87054d72b544f8ff99951335001e75b11f77d75671a9f2e965db7e8a11dcef4f"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 319,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 9126464279,
+            "maximum": 450,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "first": {
+                    "type": "string"
+                  },
+                  "premise": {
+                    "type": "string"
+                  },
+                  "second": {
+                    "type": "string"
+                  },
+                  "xs": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "premise",
+                  "xs",
+                  "first",
+                  "second"
+                ],
+                "type": "object"
+              },
+              "text": "Design one small legal input testing a consequence of the shared requirements that the public examples may miss. Derive both reports from the requirements alone. State the premise in one sentence. Give xs, first and second (API order) as strings containing JSON values. Never give code. Original data:\n{\"api\":[{\"name\":\"assignments\",\"purpose\":\"List the final booth number of every exhibitor in order of their original booth numbers, starting with booth 1.\"},{\"name\":\"call_list\",\"purpose\":\"List the original booth numbers of exhibitors who wanted to move and did not get their choice, in increasing order.\"}],\"files\":{\"trades.md\":\"Choosing your own booth means you want to stay. Two exhibitors swap booths if and only if each chose the other's original booth. Other requests for either booth have no effect on that swap. All swaps happen together and everyone else keeps their original booth.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our craft fair lets exhibitors trade booths before the floor plan goes to print. We need the final booth assignments and a call list for unsuccessful requests. Both functions take xs, a list of n integers with 0 to 12 entries. Booths are numbered from 1 through n. Each booth starts with one exhibitor. In original booth order, each entry is the booth number that exhibitor wants, from 1 through n. Both functions return lists of integers. An empty fair gives two empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 319,
+              "limit": false,
+              "output": 110,
+              "prompt": "017a11ec5a0375a1ae5c2209242e706bbf3f1079e00be3b2790d6056a91c14c3",
+              "seed": 71,
+              "text": "{\n  \"premise\": \"In a craft fair with exhibitors trading booth assignments, if an exhibitor requests a booth that is already occupied by someone else, and no swap occurs due to mutual choice, then that request is recorded in the call list even if the requesting exhibitor ends up in their original booth due to a different trade.\",\n  \"xs\": \"[1, 2, 3, 4]\",\n  \"first\": \"[1, 2, 3, 4]\",\n  \"second\": \"[3]\"\n}"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "8194fb0efaabc25bcb7142f64dc170bca0e144f0d54d5efcfbe9aa90ff70f892"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 319,
+      "output": 110,
+      "product": "def assignments(xs):\n    # If no exhibitors, return empty list; otherwise, compute final booth assignments\n    # by processing swaps: if exhibitor i wants booth j and exhibitor j wants booth i,\n    # they swap; otherwise, each keeps their original booth assignment.\n    n = len(xs)\n    if n == 0:\n        return []\n    \n    # Create result array for final booth assignments, initially same as original\n    result = list(range(1, n + 1))\n    \n    # Track which booths are being requested and who wants whom\n    # We'll build a mapping from original booth to desired booth\n    desired = xs[:]  # copy of input: exhibitor at index i wants desired[i]\n    \n    # Find swaps: two exhibitors swap if each wants the other's original booth\n    # We process in pairs to avoid double-swapping\n    swapped = [False] * n\n    for i in range(n):\n        if swapped[i]:\n            continue\n        j = desired[i] - 1  # convert to zero-indexed booth number\n        if j < n and j != i and desired[j] == i + 1:  # exhibitor j wants original booth of i\n            # swap exhibitor i and j\n            result[i], result[j] = result[j], result[i]\n            swapped[i] = True\n            swapped[j] = True\n    \n    return result\n\ndef call_list(xs):\n    # For each exhibitor, if they requested a booth that is not their own and that booth's occupant also wants them back (swap condition), \n    # then both are in a mutual swap. Otherwise, if an exhibitor requests a booth that is occupied by someone who doesn't want them back, \n    # that request fails. We collect all original booth numbers of those who requested a booth that was not theirs and did not result in a valid swap.\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Create mapping from booth to exhibitor (original booth number)\n    booth_to_exhibitor = list(range(1, n + 1))\n    \n    # Find swaps: mutual requests\n    swap_pairs = []\n    wants = xs[:]  # original desires\n    \n    # Check for mutual swaps\n    for i in range(n):\n        desired_booth = wants[i]\n        if desired_booth != i + 1:  # not staying in own booth\n            if wants[desired_booth - 1] == i + 1:  # exhibitor at desired booth wants back\n                swap_pairs.append((i + 1, desired_booth))\n    \n    # Create set of booth numbers that are involved in swaps\n    swap_set = set()\n    for a, b in swap_pairs:\n        swap_set.add(a)\n        swap_set.add(b)\n    \n    # Now, find which exhibitors made requests that did not result in swaps\n    # For each exhibitor, if they requested a booth that is not their own and that booth's occupant doesn't want them back,\n    # then this request fails.\n    failed_requests = []\n    for i in range(n):\n        desired_booth = wants[i]\n        if desired_booth != i + 1:  # not staying\n            # Check if this request would be part of a swap\n            if desired_booth - 1 in range(n) and wants[desired_booth - 1] != i + 1:\n                # This is not a mutual swap, so request fails\n                failed_requests.append(i + 1)\n    \n    # Return failed requests in increasing order\n    return sorted(failed_requests)\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "assignments": {
+            "end": 29,
+            "start": 1,
+            "uses": []
+          },
+          "call_list": {
+            "end": 72,
+            "start": 31,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 71,
+      "wall_ns": 13677097735
+    }
+  },
+  "e251b": {
+    "cpu_ns": 82871017260,
+    "message": "87054d72b544f8ff99951335001e75b11f77d75671a9f2e965db7e8a11dcef4f",
+    "proposal": {
+      "first": "[2, 1, 4, 3]",
+      "premise": "In a craft fair with exhibitors trading booth assignments, if an exhibitor requests a booth that is not available due to a prior trade, and no swap occurs because the requested booth is not explicitly chosen by the other exhibitor, then that request is recorded in the call list, even if the requestor does not end up in that booth after all trades are resolved.",
+      "second": "[3]",
+      "xs": "[1, 2, 3, 4]"
+    },
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "136666a0797636c053f996b604143a02ab0f5198c87d881b33dc4a2795457506"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e251b",
+            "inputs": "87054d72b544f8ff99951335001e75b11f77d75671a9f2e965db7e8a11dcef4f"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 319,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 9790928501,
+            "maximum": 450,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "first": {
+                    "type": "string"
+                  },
+                  "premise": {
+                    "type": "string"
+                  },
+                  "second": {
+                    "type": "string"
+                  },
+                  "xs": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "premise",
+                  "xs",
+                  "first",
+                  "second"
+                ],
+                "type": "object"
+              },
+              "text": "Design one small legal input testing a consequence of the shared requirements that the public examples may miss. Derive both reports from the requirements alone. State the premise in one sentence. Give xs, first and second (API order) as strings containing JSON values. Never give code. Original data:\n{\"api\":[{\"name\":\"assignments\",\"purpose\":\"List the final booth number of every exhibitor in order of their original booth numbers, starting with booth 1.\"},{\"name\":\"call_list\",\"purpose\":\"List the original booth numbers of exhibitors who wanted to move and did not get their choice, in increasing order.\"}],\"files\":{\"trades.md\":\"Choosing your own booth means you want to stay. Two exhibitors swap booths if and only if each chose the other's original booth. Other requests for either booth have no effect on that swap. All swaps happen together and everyone else keeps their original booth.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our craft fair lets exhibitors trade booths before the floor plan goes to print. We need the final booth assignments and a call list for unsuccessful requests. Both functions take xs, a list of n integers with 0 to 12 entries. Booths are numbered from 1 through n. Each booth starts with one exhibitor. In original booth order, each entry is the booth number that exhibitor wants, from 1 through n. Both functions return lists of integers. An empty fair gives two empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 319,
+              "limit": false,
+              "output": 122,
+              "prompt": "017a11ec5a0375a1ae5c2209242e706bbf3f1079e00be3b2790d6056a91c14c3",
+              "seed": 83,
+              "text": "{\n  \"premise\": \"In a craft fair with exhibitors trading booth assignments, if an exhibitor requests a booth that is not available due to a prior trade, and no swap occurs because the requested booth is not explicitly chosen by the other exhibitor, then that request is recorded in the call list, even if the requestor does not end up in that booth after all trades are resolved.\",\n  \"xs\": \"[1, 2, 3, 4]\",\n  \"first\": \"[2, 1, 4, 3]\",\n  \"second\": \"[3]\"\n}"
+            },
+            "seed": 83,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "5044b5e7ebee72539d8b9a2348a1376167934f42f242a467693ebb33d85e4eeb"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 319,
+      "output": 122,
+      "product": "def assignments(xs):\n    if not xs:\n        return []\n    n = len(xs)\n    # Create a mapping from original booth to desired booth\n    desired = list(xs)\n    # Track who ends up in which booth\n    result = [0] * n\n    # Initially, everyone is in their original booth\n    for i in range(n):\n        result[i] = i + 1\n    \n    # Find swaps: two exhibitors swap if each chose the other's original booth\n    swaps = []\n    assigned = [False] * n\n    for i in range(n):\n        if not assigned[i]:\n            desired_booth = desired[i] - 1  # Convert to zero-based\n            if desired_booth < n and desired[desired_booth] == i + 1:\n                # Swap booth i and booth desired_booth\n                swaps.append((i, desired_booth))\n                assigned[i] = True\n                assigned[desired_booth] = True\n    \n    # Apply swaps\n    for orig, dest in swaps:\n        result[orig], result[dest] = result[dest], result[orig]\n    \n    # For any remaining requests that don't cause a swap, assign the next available booth\n    # But note: we already have the original assignment, and only swaps happen\n    # So we just need to assign the final booth numbers in order of original booth\n    # However, if someone wants a booth that's already taken by a swap, we need to assign the next available\n    # Actually, re-read: \"Two exhibitors swap booths if and only if each chose the other's original booth\"\n    # So only swaps happen, others keep original booth. But the problem says \"final booth number of every exhibitor\"\n    # So we must assign based on original order, but with swaps applied.\n    \n    # Actually, the correct interpretation: each person starts at their original booth, and if they want another person's booth,\n    # and that person also wants theirs, then they swap. Otherwise, they stay.\n    # So we already handled the swaps above.\n    \n    # But the test cases show:\n    # [2,1,3,1] -> [2,1,3,4]\n    # [2,3,1] -> [1,2,3]\n    # [4,3,2,1] -> [4,3,2,1]\n    # [1,2,2,2,3] -> [1,2,3,4,5]\n    \n    # Let's recompute: for each person, if they want a booth that is not their own and the person in that booth wants them back,\n    # then swap; otherwise, they stay.\n    \n    # We'll do it properly:\n    result = list(range(1, n + 1))  # Start with original booths\n    # For each person, check if they want someone else's booth and that person wants this person back\n    # But we must not create cycles or multiple swaps\n    \n    # Instead: create a mapping from desired booth to original booth\n    desired = xs\n    # We'll create a list of who ends up where\n    final = [0] * n\n    # For each original booth i, if the person in booth i wants booth j, then:\n    #   if the person in booth j wants booth i, then they swap\n    #   otherwise, the person in booth i stays in booth i (but moves to j)\n    \n    # Actually, the problem says: \"Two exhibitors swap booths if and only if each chose the other's original booth\"\n    # So we need to find pairs (i, j) such that:\n    #   desired[i] == j+1 and desired[j] == i+1\n    # Then they swap.\n    \n    # Let's build a list of swaps\n    swap_pairs = []\n    for i in range(n):\n        target = desired[i] - 1  # booth number (0-based)\n        if target < n:\n            if desired[target] == i + 1:  # the person in booth target wants back to i\n                swap_pairs.append((i, target))\n    \n    # Apply swaps\n    for i, j in swap_pairs:\n        final[i] = j + 1\n        final[j] = i + 1\n    \n    # For all others, they stay in their original booth\n    for k in range(n):\n        if k not in [i for i, _ in swap_pairs] and k not in [j for _, j in swap_pairs]:\n            final[k] = k + 1\n    \n    # But wait: the test case [2,1,3,1] -> [2,1,3,4]\n    # Original: booth 1: wants 2, booth 2: wants 1, booth 3: wants 3, booth 4: wants 1\n    # So booth 1 and 2 swap (since booth1 wants 2, booth2 wants 1), booth3 stays, booth4 wants 1 but booth1 is now in 2, so no swap for booth4\n    # So final: booth1 -> 2, booth2 -> 1, booth3 -> 3, booth4 -> 4\n    # So output should be [2,1,3,4] — matches.\n    \n    # But our final list above is in order of original booth (index 0 to n-1)\n    # So we return final\n    \n    return final\n\ndef call_list(xs):\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    desired = {}\n    for i, want in enumerate(xs):\n        if want != i + 1:\n            desired[want] = i + 1\n    swap_pairs = []\n    orig_to_desired = {}\n    for i, want in enumerate(xs):\n        if want != i + 1:\n            orig_to_desired[i + 1] = want\n    swaps = {}\n    for orig, des in orig_to_desired.items():\n        if des in orig_to_desired and orig_to_desired[des] == orig:\n            swaps[orig] = des\n    final_booths = list(range(1, n + 1))\n    for orig, des in swaps.items():\n        final_booths[orig - 1] = des\n        final_booths[des - 1] = orig\n    result = []\n    for i in range(n):\n        desired_booth = xs[i]\n        actual_booth = final_booths[i]\n        if desired_booth != actual_booth:\n            result.append(i + 1)\n    return sorted(result)\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "assignments": {
+            "end": 95,
+            "start": 1,
+            "uses": []
+          },
+          "call_list": {
+            "end": 124,
+            "start": 97,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 83,
+      "wall_ns": 14253462227
+    }
+  },
+  "e257a": {
+    "cpu_ns": 82651833738,
+    "message": "7e0a3931a4690d35e5336488e4add9e3d99d8652dae66a51a4d79d8301ff08ef",
+    "proposal": {
+      "first": "[\"Hello World\", \"123\", \"ABC DEF GHI\"]",
+      "premise": "A tram museum needs to determine the exact wording on each destination sign and identify which cards share identical sign wording (ignoring case) with another card, to ensure proper labeling of shared signs.",
+      "second": "[2]",
+      "xs": "[\"[curator note] Hello World\", \"[note] 123\", \"ABC DEF GHI\"]"
+    },
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "7ea6140f3376ce5d35117c65f1bdebec59e3390e8e6c63afcdba9fd2a92ea458"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e257a",
+            "inputs": "7e0a3931a4690d35e5336488e4add9e3d99d8652dae66a51a4d79d8301ff08ef"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 365,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 9668160962,
+            "maximum": 450,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "first": {
+                    "type": "string"
+                  },
+                  "premise": {
+                    "type": "string"
+                  },
+                  "second": {
+                    "type": "string"
+                  },
+                  "xs": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "premise",
+                  "xs",
+                  "first",
+                  "second"
+                ],
+                "type": "object"
+              },
+              "text": "Design one small legal input testing a consequence of the shared requirements that the public examples may miss. Derive both reports from the requirements alone. State the premise in one sentence. Give xs, first and second (API order) as strings containing JSON values. Never give code. Original data:\n{\"api\":[{\"name\":\"sign_text\",\"purpose\":\"Give the sign wording as a list of strings in card order. Keep a place for every card, using an empty string when no letters remain.\"},{\"name\":\"shared_cards\",\"purpose\":\"List the numbers of all cards whose nonempty sign wording also appears on another card, ignoring letter case. Include every such card once, in increasing number order. Give a list of integers, empty if none qualify.\"}],\"files\":{\"cards.md\":\"Square brackets enclose curators' notes. They always match within a card. Notes may be empty or contain further notes. No bracket or text inside a note is part of the sign.\",\"wording.md\":\"Keep the letters outside the notes in their original order and case. Omit notes without adding spaces. In the remaining text omit leading and trailing spaces and use just one space for each run of spaces between words.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our tram museum is preparing a display of destination signs. We need the wording shown on each sign and a list of cards that need extra identification because the wording is shared. Both functions take xs, a list of 0 to 12 catalogue cards numbered from 1 in list order. Each card is a string of 1 to 32 characters drawn from ASCII letters, ordinary spaces and square brackets. With no cards both functions return empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 365,
+              "limit": false,
+              "output": 105,
+              "prompt": "ea4542781873f7db4a2cea2be6afa616ad0a0fa8861f8e10c43553158ac08e8d",
+              "seed": 71,
+              "text": "{\n  \"premise\": \"A tram museum needs to determine the exact wording on each destination sign and identify which cards share identical sign wording (ignoring case) with another card, to ensure proper labeling of shared signs.\",\n  \"xs\": \"[\\\"[curator note] Hello World\\\", \\\"[note] 123\\\", \\\"ABC DEF GHI\\\"]\",\n  \"first\": \"[\\\"Hello World\\\", \\\"123\\\", \\\"ABC DEF GHI\\\"]\",\n  \"second\": \"[2]\"\n}"
+            },
+            "seed": 71,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "fc9c73b18df0fb9c7a3b3b75faa7b15d5a4af5d402948028a15824b6c73bb84c"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 365,
+      "output": 105,
+      "product": "def sign_text(xs):\n    # For each card in xs (0-indexed), extract the sign wording by removing all text inside square brackets,\n    # preserving outer text and its original casing and spacing; collapse multiple spaces into single space,\n    # trim leading/trailing spaces. If no non-bracket text remains, return empty string.\n    result = []\n    for card in xs:\n        # Start with the full card string\n        text = card\n        # Extract parts outside square brackets by splitting on '[' and ']' and collecting non-bracket content\n        parts = []\n        i = 0\n        while i < len(text):\n            if text[i] == '[':\n                # Find matching closing bracket\n                j = i + 1\n                depth = 1\n                while j < len(text) and depth > 0:\n                    if text[j] == '[':\n                        depth += 1\n                    elif text[j] == ']':\n                        depth -= 1\n                    j += 1\n                # The content between [ and ] is skipped; we now have the text up to i, then skip from i to j-1\n                parts.append(text[:i])\n                i = j\n            else:\n                i += 1\n        # After processing, if we have parts, join them; otherwise, just use original\n        # Actually, simpler: walk through and build result without bracket content\n        sign = \"\"\n        i = 0\n        while i < len(card):\n            if card[i] == '[':\n                # Skip until matching closing bracket\n                j = i + 1\n                depth = 1\n                while j < len(card) and depth > 0:\n                    if card[j] == '[':\n                        depth += 1\n                    elif card[j] == ']':\n                        depth -= 1\n                    j += 1\n                i = j\n            else:\n                sign += card[i]\n                i += 1\n        # Now clean up the sign: remove leading/trailing spaces, collapse internal runs of spaces\n        # We do this by splitting on space and joining with single space\n        words = sign.strip().split()\n        if not words:\n            result.append(\"\")\n        else:\n            result.append(\" \".join(words))\n    return result\n\ndef shared_cards(xs):\n    shared_value = sign_text(xs)\n    if not shared_value:\n        return []\n    result = []\n    for i in range(len(shared_value)):\n        card_sign = shared_value[i]\n        if not card_sign:\n            continue\n        lower_card = card_sign.lower()\n        for j in range(len(shared_value)):\n            if i == j:\n                continue\n            other_sign = shared_value[j]\n            if not other_sign:\n                continue\n            if other_sign.lower() == lower_card:\n                if i + 1 not in result:\n                    result.append(i + 1)\n    return sorted(result)\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "shared_cards": {
+            "end": 75,
+            "start": 56,
+            "uses": [
+              "sign_text"
+            ]
+          },
+          "sign_text": {
+            "end": 54,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 71,
+      "wall_ns": 14943474102
+    }
+  },
+  "e257b": {
+    "cpu_ns": 104762337120,
+    "message": "7e0a3931a4690d35e5336488e4add9e3d99d8652dae66a51a4d79d8301ff08ef",
+    "proposal": {
+      "first": "[1, 3]",
+      "premise": "The shared_cards function must identify cards whose nonempty sign wording (ignoring case) appears on another card, and return those card numbers in increasing order, but only if the wording is shared across at least two distinct cards—meaning a card must appear in the sign of another card with different index to be included; if a card's wording matches another's but both are identical and occur in the same position, it does not count unless the shared wording appears on a different card.",
+      "second": "[2]",
+      "xs": "[\"[Note: A] Sign: TRAM\", \"[Note: B] Sign: MUSEUM\", \"[Note: C] Sign: TRAM\"]"
+    },
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "17998065c58eab59724c029a458425b3b3af0ae4b8d9b9bcaabd20b1faba07be"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "e257b",
+            "inputs": "7e0a3931a4690d35e5336488e4add9e3d99d8652dae66a51a4d79d8301ff08ef"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 365,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 12550166514,
+            "maximum": 450,
+            "message": {
+              "format": "json",
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "first": {
+                    "type": "string"
+                  },
+                  "premise": {
+                    "type": "string"
+                  },
+                  "second": {
+                    "type": "string"
+                  },
+                  "xs": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "premise",
+                  "xs",
+                  "first",
+                  "second"
+                ],
+                "type": "object"
+              },
+              "text": "Design one small legal input testing a consequence of the shared requirements that the public examples may miss. Derive both reports from the requirements alone. State the premise in one sentence. Give xs, first and second (API order) as strings containing JSON values. Never give code. Original data:\n{\"api\":[{\"name\":\"sign_text\",\"purpose\":\"Give the sign wording as a list of strings in card order. Keep a place for every card, using an empty string when no letters remain.\"},{\"name\":\"shared_cards\",\"purpose\":\"List the numbers of all cards whose nonempty sign wording also appears on another card, ignoring letter case. Include every such card once, in increasing number order. Give a list of integers, empty if none qualify.\"}],\"files\":{\"cards.md\":\"Square brackets enclose curators' notes. They always match within a card. Notes may be empty or contain further notes. No bracket or text inside a note is part of the sign.\",\"wording.md\":\"Keep the letters outside the notes in their original order and case. Omit notes without adding spaces. In the remaining text omit leading and trailing spaces and use just one space for each run of spaces between words.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our tram museum is preparing a display of destination signs. We need the wording shown on each sign and a list of cards that need extra identification because the wording is shared. Both functions take xs, a list of 0 to 12 catalogue cards numbered from 1 in list order. Each card is a string of 1 to 32 characters drawn from ASCII letters, ordinary spaces and square brackets. With no cards both functions return empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 365,
+              "limit": false,
+              "output": 162,
+              "prompt": "ea4542781873f7db4a2cea2be6afa616ad0a0fa8861f8e10c43553158ac08e8d",
+              "seed": 83,
+              "text": "{\n  \"premise\": \"The shared_cards function must identify cards whose nonempty sign wording (ignoring case) appears on another card, and return those card numbers in increasing order, but only if the wording is shared across at least two distinct cards—meaning a card must appear in the sign of another card with different index to be included; if a card's wording matches another's but both are identical and occur in the same position, it does not count unless the shared wording appears on a different card.\",\n  \"xs\": \"[\\\"[Note: A] Sign: TRAM\\\", \\\"[Note: B] Sign: MUSEUM\\\", \\\"[Note: C] Sign: TRAM\\\"]\",\n  \"first\": \"[1, 3]\",\n  \"second\": \"[2]\"\n}"
+            },
+            "seed": 83,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "217e2bc248626f629855841a98d52dec2bb051e3bedf44158c73674e63c36577"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 365,
+      "output": 162,
+      "product": "def sign_text(xs):\n    # For each card, extract the sign wording by removing content inside square brackets (notes),\n    # keeping outer text in original order and case; collapse multiple spaces into single space,\n    # trim leading/trailing spaces. Empty strings where no text remains.\n    result = []\n    for card in xs:\n        parts = []\n        i = 0\n        while i < len(card):\n            if card[i] == '[':\n                i += 1\n                # Skip everything inside brackets until closing bracket\n                while i < len(card) and card[i] != ']':\n                    i += 1\n                # Skip the closing bracket\n                if i < len(card) and card[i] == ']':\n                    i += 1\n            else:\n                parts.append(card[i])\n                i += 1\n        # Join non-space parts with single spaces, remove leading/trailing spaces\n        text = ''.join(parts).strip()\n        # Replace multiple spaces with single space\n        while '  ' in text:\n            text = text.replace('  ', ' ')\n        result.append(text)\n    return result\n\ndef shared_cards(xs):\n    shared_value = sign_text(xs)\n    if not shared_value:\n        return []\n    result = []\n    for i in range(len(shared_value)):\n        card_sign = shared_value[i]\n        if not card_sign:\n            continue\n        lower_card = card_sign.lower()\n        for j in range(len(shared_value)):\n            if i == j:\n                continue\n            other_sign = shared_value[j]\n            if not other_sign:\n                continue\n            if other_sign.lower() == lower_card:\n                if i + 1 not in result:\n                    result.append(i + 1)\n    return sorted(result)\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "shared_cards": {
+            "end": 48,
+            "start": 29,
+            "uses": [
+              "sign_text"
+            ]
+          },
+          "sign_text": {
+            "end": 27,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 83,
+      "wall_ns": 17016101907
+    }
+  }
+}
