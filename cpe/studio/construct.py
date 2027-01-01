@@ -578,7 +578,7 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
     stalled = 0
     proposed = current()["number"]
     extended = cell.mode in ("renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput")
-    from .comparison import ANALOGY, EXAMPLE, FACTORIAL, PARTIAL, SELECTED
+    from .comparison import ANALOGY, EXAMPLE, FACTORIAL, PARTIAL, REGROUP, SELECTED
     partial = getattr(cell,"style",None) in PARTIAL
     allocate = getattr(cell,"style",None)=="allocate"
     select = getattr(cell,"style",None) in ("redirect","evidence")
@@ -900,6 +900,20 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                                 failures=failures,position=BRIEFING,plain=version(msg),message=version(changed)),
                                 d["decision"],d["sources"][name])
                     msg = changed
+        projected = False
+        if name and not consulted and getattr(cell,"style",None) in REGROUP:
+            from . import reframe
+            facts = reframe.shared_case(order,d)
+            request = reframe.reconsider(order,facts,cell.style) if facts else None
+            if request:
+                consulted = True
+                msg = request
+                projected = cell.style=="pairwork"
+                trial = put("regroup",dict(active=d["number"],instead=name,
+                            slot=cell.totals["calls"]+1,evidence=facts,message=version(msg),
+                            interface="pair" if projected else "module"),
+                            d["decision"],*d["sources"].values())
+                name,head = "",msg.get("start","")
         preparing = False
         if name and not consulted and getattr(cell,"style",None)=="handoff":
             from . import shape
@@ -986,6 +1000,9 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                       change=change,result=version(source)),ref,d["sources"][name])
         else:
             source = reply if head and reply.lstrip().startswith(head.rstrip()) else head+reply
+        if projected:
+            from . import folding
+            source = folding.project(order,msg["start"]+reply)
         try:
             if preparing:
                 proposal = integrate(shape.attach(order,d,reply),"handoff",parent=ref)

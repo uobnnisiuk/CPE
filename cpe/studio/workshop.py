@@ -10,7 +10,7 @@ from ..resources import Device, Need
 from . import design as designs, links, modeling, reinvest
 from . import branching, inquiries, instruments as io, lab_worker, relay, revision, session
 from .lineage import Lineage
-from .comparison import DUTIES, PARTIAL, RECOVERY
+from .comparison import DUTIES, PARTIAL, RECOVERY, REGROUP
 from .work import content
 
 MODES = ("openlab", "retrywhole","omittrial", "isolateunit","tracepair","comparetrial", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly")
@@ -387,16 +387,36 @@ def run(cell, order, infer, dispatch, exercise):
                     (style=="informedtest" and node=="properties")), "outside preparation scope")
             return generate(node,role,experience.advise(card,message),maximum)
 
-    if style in DUTIES:
+    if style in (*DUTIES,*REGROUP):
         from . import components
         # Leave the normal first attempt and its recovery intact in the switch arm.
-        if style=="ifblocked":
+        if style in ("ifblocked",*REGROUP):
             try:
                 integrate(prepare("draft","",independent=True),"direct")
             except Halt as exc:
                 if str(exc)!="unusable draft":
                     raise
                 put("discard",dict(reason=str(exc)))
+        if style in REGROUP and drafts and not current()["units"]:
+            # A provisional result can justify one ordinary retry without
+            # becoming a product. Leave room for two duties and a follow-up.
+            from . import salvage
+            observations = [d for d in drafts if salvage.observed(d)]
+            supported = [d for d in observations if d["trace"]["passed"]]
+            defer = bool(supported and len(order["api"])==2 and
+                         reinvest.fits(cell,[1600,900,900,1600],6))
+            audit = put("opportunity",dict(active=current()["number"],
+                        observed=[d["number"] for d in observations],
+                        supported=[d["number"] for d in supported],
+                        available=session.allowance(cell),retry=defer),
+                        current()["decision"],*(d["decision"] for d in observations))
+            if defer:
+                try:
+                    integrate(prepare("retry","",independent=True),cell.mode,parent=audit)
+                except Halt as exc:
+                    if str(exc)!="unusable draft":
+                        raise
+                    put("discard",dict(reason=str(exc)))
         if not drafts or (not current()["units"] and not current()["trace"]["passed"]):
             components.from_request(cell,order,put,integrate,infer,dispatch,
                                     reserve_whole=not drafts)
