@@ -1,0 +1,1596 @@
+{
+  "e238-basealonea-q1": {
+    "measurement": {
+      "counts": {
+        "A": 2,
+        "AB": 4,
+        "B": 4,
+        "base": 2
+      },
+      "lost": 2,
+      "lost_base": 1,
+      "net_interaction": 0,
+      "novel": 1,
+      "restored": 0
+    },
+    "plan": {
+      "consumer": "mix_grams",
+      "failures": [
+        6,
+        7
+      ],
+      "first": 4,
+      "second": 5,
+      "supplier": "tint_grams"
+    },
+    "products": {
+      "A": "def mix_grams(xs):\n    base = [tint_grams(xs)[i] + xs[i] for i in range(len(xs))]\n    return [base[i] + (base[i] // 20) for i in range(len(xs))]\n\ndef tint_grams(xs):\n    result = []\n    for x in xs:\n        base_tint = x // 8\n        if x % 8 == 0:\n            measured_tint = base_tint\n        else:\n            measured_tint = base_tint + 1\n        result.append(measured_tint)\n    return result\n",
+      "AB": "def tint_grams(xs):\n    result = []\n    for x in xs:\n        base_tint = x // 8\n        if x % 8 == 0:\n            measured_tint = base_tint\n        else:\n            measured_tint = base_tint + 1\n        result.append(measured_tint)\n    return result\n\ndef mix_grams(xs):\n    result = []\n    for x in xs:\n        tint = tint_grams([x])[0]\n        paint_weight = x + tint\n        thickener = (paint_weight + 19) // 20\n        final_weight = paint_weight + thickener\n        result.append(final_weight)\n    return result\n",
+      "B": "def mix_grams(xs):\n    result = []\n    for x in xs:\n        tint = tint_grams([x])[0]\n        paint_weight = x + tint\n        thickener = (paint_weight + 19) // 20\n        final_weight = paint_weight + thickener\n        result.append(final_weight)\n    return result\n\ndef tint_grams(xs):\n    return [round(x / 8) for x in xs]\n",
+      "base": "def tint_grams(xs):\n    return [round(x / 8) for x in xs]\n\ndef mix_grams(xs):\n    base = [tint_grams(xs)[i] + xs[i] for i in range(len(xs))]\n    return [base[i] + (base[i] // 20) for i in range(len(xs))]\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+        ],
+        "failures": [
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+          ],
+          [
+            3,
+            "tint_grams args=[[101, 99, 101]] expected=[13, 12, 13] actual=[13, 13, 13]"
+          ],
+          [
+            5,
+            "mix_grams args=[[8, 12, 20, 40]] expected=[10, 15, 25, 48] actual=[9, 14, 24, 47]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[4, 5, 21, 23]"
+          ],
+          [
+            7,
+            "mix_grams args=[[101, 99, 101]] expected=[120, 117, 120] actual=[119, 117, 119]"
+          ],
+          [
+            8,
+            "mix_grams args=[[159, 400, 1000]] expected=[188, 473, 1182] actual=[187, 472, 1181]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 3,
+            "start": 1,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 14,
+            "start": 5,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+        ],
+        "failures": [
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+          ],
+          [
+            3,
+            "tint_grams args=[[101, 99, 101]] expected=[13, 12, 13] actual=[13, 13, 13]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[5, 6, 21, 24]"
+          ],
+          [
+            7,
+            "mix_grams args=[[101, 99, 101]] expected=[120, 117, 120] actual=[120, 118, 120]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 20,
+            "start": 12,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 10,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+        ],
+        "failures": [
+          [
+            1,
+            "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+          ],
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[0, 0, 2, 2]"
+          ],
+          [
+            5,
+            "mix_grams args=[[8, 12, 20, 40]] expected=[10, 15, 25, 48] actual=[10, 15, 24, 48]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[4, 5, 20, 23]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 9,
+            "start": 1,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 12,
+            "start": 11,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+        ],
+        "failures": [
+          [
+            1,
+            "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+          ],
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[0, 0, 2, 2]"
+          ],
+          [
+            5,
+            "mix_grams args=[[8, 12, 20, 40]] expected=[10, 15, 25, 48] actual=[9, 14, 23, 47]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[3, 4, 19, 22]"
+          ],
+          [
+            7,
+            "mix_grams args=[[101, 99, 101]] expected=[120, 117, 120] actual=[119, 116, 119]"
+          ],
+          [
+            8,
+            "mix_grams args=[[159, 400, 1000]] expected=[188, 473, 1182] actual=[187, 472, 1181]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 6,
+            "start": 4,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 2,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "e238-basereclaima-q1": {
+    "measurement": {
+      "counts": {
+        "A": 2,
+        "AB": 4,
+        "B": 4,
+        "base": 2
+      },
+      "lost": 2,
+      "lost_base": 1,
+      "net_interaction": 0,
+      "novel": 1,
+      "restored": 0
+    },
+    "plan": {
+      "consumer": "mix_grams",
+      "failures": [
+        6,
+        7
+      ],
+      "first": 4,
+      "second": 5,
+      "supplier": "tint_grams"
+    },
+    "products": {
+      "A": "def mix_grams(xs):\n    base = [tint_grams(xs)[i] + xs[i] for i in range(len(xs))]\n    return [base[i] + (base[i] // 20) for i in range(len(xs))]\n\ndef tint_grams(xs):\n    result = []\n    for x in xs:\n        base_tint = x // 8\n        if x % 8 == 0:\n            measured_tint = base_tint\n        else:\n            measured_tint = base_tint + 1\n        result.append(measured_tint)\n    return result\n",
+      "AB": "def tint_grams(xs):\n    result = []\n    for x in xs:\n        base_tint = x // 8\n        if x % 8 == 0:\n            measured_tint = base_tint\n        else:\n            measured_tint = base_tint + 1\n        result.append(measured_tint)\n    return result\n\ndef mix_grams(xs):\n    result = []\n    for x in xs:\n        tint = tint_grams([x])[0]\n        paint_weight = x + tint\n        thickener = (paint_weight + 19) // 20\n        final_weight = paint_weight + thickener\n        result.append(final_weight)\n    return result\n",
+      "B": "def mix_grams(xs):\n    result = []\n    for x in xs:\n        tint = tint_grams([x])[0]\n        paint_weight = x + tint\n        thickener = (paint_weight + 19) // 20\n        final_weight = paint_weight + thickener\n        result.append(final_weight)\n    return result\n\ndef tint_grams(xs):\n    return [round(x / 8) for x in xs]\n",
+      "base": "def tint_grams(xs):\n    return [round(x / 8) for x in xs]\n\ndef mix_grams(xs):\n    base = [tint_grams(xs)[i] + xs[i] for i in range(len(xs))]\n    return [base[i] + (base[i] // 20) for i in range(len(xs))]\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+        ],
+        "failures": [
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+          ],
+          [
+            3,
+            "tint_grams args=[[101, 99, 101]] expected=[13, 12, 13] actual=[13, 13, 13]"
+          ],
+          [
+            5,
+            "mix_grams args=[[8, 12, 20, 40]] expected=[10, 15, 25, 48] actual=[9, 14, 24, 47]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[4, 5, 21, 23]"
+          ],
+          [
+            7,
+            "mix_grams args=[[101, 99, 101]] expected=[120, 117, 120] actual=[119, 117, 119]"
+          ],
+          [
+            8,
+            "mix_grams args=[[159, 400, 1000]] expected=[188, 473, 1182] actual=[187, 472, 1181]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 3,
+            "start": 1,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 14,
+            "start": 5,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+        ],
+        "failures": [
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+          ],
+          [
+            3,
+            "tint_grams args=[[101, 99, 101]] expected=[13, 12, 13] actual=[13, 13, 13]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[5, 6, 21, 24]"
+          ],
+          [
+            7,
+            "mix_grams args=[[101, 99, 101]] expected=[120, 117, 120] actual=[120, 118, 120]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 20,
+            "start": 12,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 10,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+        ],
+        "failures": [
+          [
+            1,
+            "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+          ],
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[0, 0, 2, 2]"
+          ],
+          [
+            5,
+            "mix_grams args=[[8, 12, 20, 40]] expected=[10, 15, 25, 48] actual=[10, 15, 24, 48]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[4, 5, 20, 23]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 9,
+            "start": 1,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 12,
+            "start": 11,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+        ],
+        "failures": [
+          [
+            1,
+            "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+          ],
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[0, 0, 2, 2]"
+          ],
+          [
+            5,
+            "mix_grams args=[[8, 12, 20, 40]] expected=[10, 15, 25, 48] actual=[9, 14, 23, 47]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[3, 4, 19, 22]"
+          ],
+          [
+            7,
+            "mix_grams args=[[101, 99, 101]] expected=[120, 117, 120] actual=[119, 116, 119]"
+          ],
+          [
+            8,
+            "mix_grams args=[[159, 400, 1000]] expected=[188, 473, 1182] actual=[187, 472, 1181]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 6,
+            "start": 4,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 2,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "e238-baseunita-q1": {
+    "measurement": {
+      "counts": {
+        "A": 2,
+        "AB": 4,
+        "B": 4,
+        "base": 2
+      },
+      "lost": 2,
+      "lost_base": 1,
+      "net_interaction": 0,
+      "novel": 1,
+      "restored": 0
+    },
+    "plan": {
+      "consumer": "mix_grams",
+      "failures": [
+        6,
+        7
+      ],
+      "first": 4,
+      "second": 5,
+      "supplier": "tint_grams"
+    },
+    "products": {
+      "A": "def mix_grams(xs):\n    base = [tint_grams(xs)[i] + xs[i] for i in range(len(xs))]\n    return [base[i] + (base[i] // 20) for i in range(len(xs))]\n\ndef tint_grams(xs):\n    result = []\n    for x in xs:\n        base_tint = x // 8\n        if x % 8 == 0:\n            measured_tint = base_tint\n        else:\n            measured_tint = base_tint + 1\n        result.append(measured_tint)\n    return result\n",
+      "AB": "def tint_grams(xs):\n    result = []\n    for x in xs:\n        base_tint = x // 8\n        if x % 8 == 0:\n            measured_tint = base_tint\n        else:\n            measured_tint = base_tint + 1\n        result.append(measured_tint)\n    return result\n\ndef mix_grams(xs):\n    result = []\n    for x in xs:\n        tint = tint_grams([x])[0]\n        paint_weight = x + tint\n        thickener = (paint_weight + 19) // 20\n        final_weight = paint_weight + thickener\n        result.append(final_weight)\n    return result\n",
+      "B": "def mix_grams(xs):\n    result = []\n    for x in xs:\n        tint = tint_grams([x])[0]\n        paint_weight = x + tint\n        thickener = (paint_weight + 19) // 20\n        final_weight = paint_weight + thickener\n        result.append(final_weight)\n    return result\n\ndef tint_grams(xs):\n    return [round(x / 8) for x in xs]\n",
+      "base": "def tint_grams(xs):\n    return [round(x / 8) for x in xs]\n\ndef mix_grams(xs):\n    base = [tint_grams(xs)[i] + xs[i] for i in range(len(xs))]\n    return [base[i] + (base[i] // 20) for i in range(len(xs))]\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+        ],
+        "failures": [
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+          ],
+          [
+            3,
+            "tint_grams args=[[101, 99, 101]] expected=[13, 12, 13] actual=[13, 13, 13]"
+          ],
+          [
+            5,
+            "mix_grams args=[[8, 12, 20, 40]] expected=[10, 15, 25, 48] actual=[9, 14, 24, 47]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[4, 5, 21, 23]"
+          ],
+          [
+            7,
+            "mix_grams args=[[101, 99, 101]] expected=[120, 117, 120] actual=[119, 117, 119]"
+          ],
+          [
+            8,
+            "mix_grams args=[[159, 400, 1000]] expected=[188, 473, 1182] actual=[187, 472, 1181]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 3,
+            "start": 1,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 14,
+            "start": 5,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+        ],
+        "failures": [
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[1, 1, 3, 3]"
+          ],
+          [
+            3,
+            "tint_grams args=[[101, 99, 101]] expected=[13, 12, 13] actual=[13, 13, 13]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[5, 6, 21, 24]"
+          ],
+          [
+            7,
+            "mix_grams args=[[101, 99, 101]] expected=[120, 117, 120] actual=[120, 118, 120]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 20,
+            "start": 12,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 10,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+        ],
+        "failures": [
+          [
+            1,
+            "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+          ],
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[0, 0, 2, 2]"
+          ],
+          [
+            5,
+            "mix_grams args=[[8, 12, 20, 40]] expected=[10, 15, 25, 48] actual=[10, 15, 24, 48]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[4, 5, 20, 23]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 9,
+            "start": 1,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 12,
+            "start": 11,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+        ],
+        "failures": [
+          [
+            1,
+            "tint_grams args=[[8, 12, 20, 40]] expected=[1, 2, 3, 5] actual=[1, 2, 2, 5]"
+          ],
+          [
+            2,
+            "tint_grams args=[[3, 4, 17, 19]] expected=[0, 1, 2, 2] actual=[0, 0, 2, 2]"
+          ],
+          [
+            5,
+            "mix_grams args=[[8, 12, 20, 40]] expected=[10, 15, 25, 48] actual=[9, 14, 23, 47]"
+          ],
+          [
+            6,
+            "mix_grams args=[[3, 4, 17, 19]] expected=[4, 6, 20, 23] actual=[3, 4, 19, 22]"
+          ],
+          [
+            7,
+            "mix_grams args=[[101, 99, 101]] expected=[120, 117, 120] actual=[119, 116, 119]"
+          ],
+          [
+            8,
+            "mix_grams args=[[159, 400, 1000]] expected=[188, 473, 1182] actual=[187, 472, 1181]"
+          ]
+        ],
+        "layout": {
+          "mix_grams": {
+            "end": 6,
+            "start": 4,
+            "uses": [
+              "tint_grams"
+            ]
+          },
+          "tint_grams": {
+            "end": 2,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "e239-basealonea-q1": {
+    "measurement": {
+      "counts": {
+        "A": 0,
+        "AB": 0,
+        "B": 4,
+        "base": 4
+      },
+      "lost": 4,
+      "lost_base": 4,
+      "net_interaction": 0,
+      "novel": 0,
+      "restored": 0
+    },
+    "plan": {
+      "consumer": "ribbon_counts",
+      "failures": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "first": 2,
+      "second": 3,
+      "supplier": "layer_counts"
+    },
+    "products": {
+      "A": "def layer_counts(xs):\n    if not xs:\n        return []\n    result = []\n    for stock in xs:\n        if stock == 0:\n            result.append(0)\n            continue\n        layers = 0\n        current = 1\n        while current * current <= stock:\n            layers += 1\n            current += 1\n        result.append(layers)\n    return result\n\ndef ribbon_counts(xs):\n    if not xs:\n        return []\n    result = []\n    for stock in xs:\n        if stock == 0:\n            result.append(0)\n        else:\n            layers = layer_counts([stock])[0]\n            total_ribbon = 0\n            for layer in range(1, layers + 1):\n                side = layer\n                if layer == 1:\n                    total_ribbon += 4\n                else:\n                    # Outer edge of a square layer: top, bottom, left, right\n                    # But corners are shared, so we avoid double counting\n                    # For a square of side s, outer edge has 4*(s-1) new edges\n                    # Actually, each side has (s-1) boxes, so 4*(s-1)\n                    total_ribbon += 4 * (side - 1)\n            result.append(total_ribbon)\n    return result\n",
+      "AB": "def layer_counts(xs):\n    if not xs:\n        return []\n    result = []\n    for stock in xs:\n        if stock == 0:\n            result.append(0)\n            continue\n        layers = 0\n        current = 1\n        while current * current <= stock:\n            layers += 1\n            current += 1\n        result.append(layers)\n    return result\n\ndef ribbon_counts(xs):\n    if not xs:\n        return []\n    result = []\n    for stock in xs:\n        if stock == 0:\n            result.append(0)\n            continue\n        layers = layer_counts([stock])[0]\n        if layers == 0:\n            result.append(0)\n            continue\n        # Each layer has a perimeter: 4 * (side - 1) for side >= 1\n        # But corners are shared, so total outer boxes = 4 * (side - 1) + 4 = 4 * side\n        # Actually, outer edge: top row (side), bottom row (side), left column (side-1), right column (side-1)\n        # Total: side + side + (side-1) + (side-1) = 4*side - 2\n        # But wait: the problem says \"Tie one ribbon around each box on the outer edge\"\n        # So for a layer of side s, outer boxes = 4*s - 4 (for s >= 2), and for s=1, it's 1\n        # Actually, for s=1: only one box, so 1\n        # For s>=2: top, bottom, left, right: each side has s boxes, but corners are shared\n        # So total = 2*s + 2*(s-1) = 4*s - 2\n        # But the problem says \"every box in the first or last row or first or last column\"\n        # So: top row: s, bottom row: s, left column: s-1 (excluding top), right column: s-1 (excluding bottom)\n        # Total = s + s + (s-1) + (s-1) = 4*s - 2\n        # For s=1: 4*1 - 2 = 2, but should be 1 → so correction:\n        # For s=1: only one box, so 1\n        # For s>=2: 4*s - 2\n        total_ribbons = 0\n        for layer in range(1, layers + 1):\n            side = layer\n            if side == 1:\n                outer_boxes = 1\n            else:\n                outer_boxes = 4 * side - 2\n            total_ribbons += outer_boxes\n        result.append(total_ribbons)\n    return result\n",
+      "B": "def layer_counts(xs):\n    if not xs:\n        return []\n    result = []\n    for stock in xs:\n        if stock == 0:\n            result.append(0)\n        else:\n            n = 0\n            total = 0\n            while total + (n + 1) ** 2 <= stock:\n                total += (n + 1) ** 2\n                n += 1\n            result.append(n)\n    return result\n\ndef ribbon_counts(xs):\n    if not xs:\n        return []\n    result = []\n    for stock in xs:\n        if stock == 0:\n            result.append(0)\n            continue\n        layers = layer_counts([stock])[0]\n        if layers == 0:\n            result.append(0)\n            continue\n        # Each layer has a perimeter: 4 * (side - 1) for side >= 1\n        # But corners are shared, so total outer boxes = 4 * (side - 1) + 4 = 4 * side\n        # Actually, outer edge: top row (side), bottom row (side), left column (side-1), right column (side-1)\n        # Total: side + side + (side-1) + (side-1) = 4*side - 2\n        # But wait: the problem says \"Tie one ribbon around each box on the outer edge\"\n        # So for a layer of side s, outer boxes = 4*s - 4 (for s >= 2), and for s=1, it's 1\n        # Actually, for s=1: only one box, so 1\n        # For s>=2: top, bottom, left, right: each side has s boxes, but corners are shared\n        # So total = 2*s + 2*(s-1) = 4*s - 2\n        # But the problem says \"every box in the first or last row or first or last column\"\n        # So: top row: s, bottom row: s, left column: s-1 (excluding top), right column: s-1 (excluding bottom)\n        # Total = s + s + (s-1) + (s-1) = 4*s - 2\n        # For s=1: 4*1 - 2 = 2, but should be 1 → so correction:\n        # For s=1: only one box, so 1\n        # For s>=2: 4*s - 2\n        total_ribbons = 0\n        for layer in range(1, layers + 1):\n            side = layer\n            if side == 1:\n                outer_boxes = 1\n            else:\n                outer_boxes = 4 * side - 2\n            total_ribbons += outer_boxes\n        result.append(total_ribbons)\n    return result\n",
+      "base": "def layer_counts(xs):\n    if not xs:\n        return []\n    result = []\n    for stock in xs:\n        if stock == 0:\n            result.append(0)\n        else:\n            n = 0\n            total = 0\n            while total + (n + 1) ** 2 <= stock:\n                total += (n + 1) ** 2\n                n += 1\n            result.append(n)\n    return result\n\ndef ribbon_counts(xs):\n    if not xs:\n        return []\n    result = []\n    for stock in xs:\n        if stock == 0:\n            result.append(0)\n        else:\n            layers = layer_counts([stock])[0]\n            total_ribbon = 0\n            for layer in range(1, layers + 1):\n                side = layer\n                if layer == 1:\n                    total_ribbon += 4\n                else:\n                    # Outer edge of a square layer: top, bottom, left, right\n                    # But corners are shared, so we avoid double counting\n                    # For a square of side s, outer edge has 4*(s-1) new edges\n                    # Actually, each side has (s-1) boxes, so 4*(s-1)\n                    total_ribbon += 4 * (side - 1)\n            result.append(total_ribbon)\n    return result\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "layer_counts args=[[1, 4, 5, 13]] expected=[1, 1, 2, 2] actual=[1, 2, 2, 3]"
+        ],
+        "failures": [
+          [
+            1,
+            "layer_counts args=[[1, 4, 5, 13]] expected=[1, 1, 2, 2] actual=[1, 2, 2, 3]"
+          ],
+          [
+            2,
+            "layer_counts args=[[14, 29, 30, 40]] expected=[3, 3, 4, 4] actual=[3, 5, 5, 6]"
+          ],
+          [
+            3,
+            "layer_counts args=[[95, 55, 95, 52]] expected=[6, 5, 6, 4] actual=[9, 7, 9, 7]"
+          ],
+          [
+            4,
+            "layer_counts args=[[150, 300, 960]] expected=[7, 9, 13] actual=[12, 17, 30]"
+          ],
+          [
+            5,
+            "ribbon_counts args=[[1, 4, 5, 13]] expected=[1, 1, 5, 5] actual=[4, 8, 8, 16]"
+          ],
+          [
+            6,
+            "ribbon_counts args=[[14, 29, 30, 40]] expected=[13, 13, 25, 25] actual=[16, 44, 44, 64]"
+          ],
+          [
+            7,
+            "ribbon_counts args=[[95, 55, 95, 52]] expected=[61, 41, 61, 25] actual=[148, 88, 148, 88]"
+          ],
+          [
+            8,
+            "ribbon_counts args=[[150, 300, 960]] expected=[85, 145, 313] actual=[268, 548, 1744]"
+          ]
+        ],
+        "layout": {
+          "layer_counts": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          },
+          "ribbon_counts": {
+            "end": 38,
+            "start": 17,
+            "uses": [
+              "layer_counts"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [
+          "layer_counts args=[[1, 4, 5, 13]] expected=[1, 1, 2, 2] actual=[1, 2, 2, 3]"
+        ],
+        "failures": [
+          [
+            1,
+            "layer_counts args=[[1, 4, 5, 13]] expected=[1, 1, 2, 2] actual=[1, 2, 2, 3]"
+          ],
+          [
+            2,
+            "layer_counts args=[[14, 29, 30, 40]] expected=[3, 3, 4, 4] actual=[3, 5, 5, 6]"
+          ],
+          [
+            3,
+            "layer_counts args=[[95, 55, 95, 52]] expected=[6, 5, 6, 4] actual=[9, 7, 9, 7]"
+          ],
+          [
+            4,
+            "layer_counts args=[[150, 300, 960]] expected=[7, 9, 13] actual=[12, 17, 30]"
+          ],
+          [
+            5,
+            "ribbon_counts args=[[1, 4, 5, 13]] expected=[1, 1, 5, 5] actual=[1, 7, 7, 17]"
+          ],
+          [
+            6,
+            "ribbon_counts args=[[14, 29, 30, 40]] expected=[13, 13, 25, 25] actual=[17, 49, 49, 71]"
+          ],
+          [
+            7,
+            "ribbon_counts args=[[95, 55, 95, 52]] expected=[61, 41, 61, 25] actual=[161, 97, 161, 97]"
+          ],
+          [
+            8,
+            "ribbon_counts args=[[150, 300, 960]] expected=[85, 145, 313] actual=[287, 577, 1799]"
+          ]
+        ],
+        "layout": {
+          "layer_counts": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          },
+          "ribbon_counts": {
+            "end": 53,
+            "start": 17,
+            "uses": [
+              "layer_counts"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "ribbon_counts args=[[1, 4, 5, 13]] expected=[1, 1, 5, 5] actual=[1, 1, 7, 7]"
+        ],
+        "failures": [
+          [
+            5,
+            "ribbon_counts args=[[1, 4, 5, 13]] expected=[1, 1, 5, 5] actual=[1, 1, 7, 7]"
+          ],
+          [
+            6,
+            "ribbon_counts args=[[14, 29, 30, 40]] expected=[13, 13, 25, 25] actual=[17, 17, 31, 31]"
+          ],
+          [
+            7,
+            "ribbon_counts args=[[95, 55, 95, 52]] expected=[61, 41, 61, 25] actual=[71, 49, 71, 31]"
+          ],
+          [
+            8,
+            "ribbon_counts args=[[150, 300, 960]] expected=[85, 145, 313] actual=[97, 161, 337]"
+          ]
+        ],
+        "layout": {
+          "layer_counts": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          },
+          "ribbon_counts": {
+            "end": 53,
+            "start": 17,
+            "uses": [
+              "layer_counts"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "ribbon_counts args=[[1, 4, 5, 13]] expected=[1, 1, 5, 5] actual=[4, 4, 8, 8]"
+        ],
+        "failures": [
+          [
+            5,
+            "ribbon_counts args=[[1, 4, 5, 13]] expected=[1, 1, 5, 5] actual=[4, 4, 8, 8]"
+          ],
+          [
+            6,
+            "ribbon_counts args=[[14, 29, 30, 40]] expected=[13, 13, 25, 25] actual=[16, 16, 28, 28]"
+          ],
+          [
+            7,
+            "ribbon_counts args=[[95, 55, 95, 52]] expected=[61, 41, 61, 25] actual=[64, 44, 64, 28]"
+          ],
+          [
+            8,
+            "ribbon_counts args=[[150, 300, 960]] expected=[85, 145, 313] actual=[88, 148, 316]"
+          ]
+        ],
+        "layout": {
+          "layer_counts": {
+            "end": 15,
+            "start": 1,
+            "uses": []
+          },
+          "ribbon_counts": {
+            "end": 38,
+            "start": 17,
+            "uses": [
+              "layer_counts"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "e253-basealoneb-q2": {
+    "measurement": {
+      "counts": {
+        "A": 4,
+        "AB": 4,
+        "B": 4,
+        "base": 4
+      },
+      "lost": 0,
+      "lost_base": 0,
+      "net_interaction": 0,
+      "novel": 0,
+      "restored": 0
+    },
+    "plan": {
+      "consumer": "eve_list",
+      "failures": [
+        6,
+        8
+      ],
+      "first": 3,
+      "second": 4,
+      "supplier": "departure_times"
+    },
+    "products": {
+      "A": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departures: 10, 30, 50, 70, 90, 110, etc. (every 60 minutes)\n        departures = []\n        for h in range(24):\n            m = h * 60\n            for d in [10, 30, 50]:\n                t = m + d\n                if t <= time - 25:\n                    departures.append(t)\n        if departures:\n            # Take the latest (largest) departure time\n            result.append(max(departures))\n        else:\n            # If no valid departure, use the latest possible departure before time - 25\n            # But must be at least 25 minutes before\n            # So we take the largest departure that is <= time - 25\n            # If none, then we just pick the last valid one in cycle\n            # Since departures are every hour at 10,30,50, we can find the latest such time\n            # by going backward from time - 25\n            base = time - 25\n            for h in range(23, -1, -1):\n                m = h * 60\n                for d in [10, 30, 50]:\n                    t = m + d\n                    if t <= base:\n                        result.append(t)\n                        break\n                else:\n                    continue\n                break\n            else:\n                # If no valid departure found, use the last one before time - 25\n                # This should not happen given constraints\n                result.append(0)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the departure time (from departure_times) is on the previous day\n        # That is, if departure time + 1440 > time, then it's on the previous day\n        dep_time = departure_times([time])[0]\n        if dep_time >= 1440:\n            # If departure is on next day, then we need to check if it's after midnight of previous day\n            # Actually, since dep_time is in [0,1439], if dep_time > time, then it's on the previous day\n            # But we need to check: if dep_time > time, then it's on the previous day\n            # But wait: dep_time must be at least 25 minutes before appointment\n            # So if dep_time > time, then it's on previous day\n            if dep_time > time:\n                result.append(i + 1)\n    return sorted(result)\n",
+      "AB": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departures: 10, 30, 50, 70, 90, 110, etc. (every 60 minutes)\n        departures = []\n        for h in range(24):\n            m = h * 60\n            for d in [10, 30, 50]:\n                t = m + d\n                if t <= time - 25:\n                    departures.append(t)\n        if departures:\n            # Take the latest (largest) departure time\n            result.append(max(departures))\n        else:\n            # If no valid departure, use the latest possible departure before time - 25\n            # But must be at least 25 minutes before\n            # So we take the largest departure that is <= time - 25\n            # If none, then we just pick the last valid one in cycle\n            # Since departures are every hour at 10,30,50, we can find the latest such time\n            # by going backward from time - 25\n            base = time - 25\n            for h in range(23, -1, -1):\n                m = h * 60\n                for d in [10, 30, 50]:\n                    t = m + d\n                    if t <= base:\n                        result.append(t)\n                        break\n                else:\n                    continue\n                break\n            else:\n                # If no valid departure found, use the last one before time - 25\n                # This should not happen given constraints\n                result.append(0)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the appointment time is such that the latest valid departure\n        # happens on the previous day (i.e., departure time >= 1440)\n        # But departures are at most 1439 (within a day), so we check if the\n        # departure time would be on the previous day\n        # That means: if the appointment is before 25 minutes past midnight\n        # then the departure must be on the previous day\n        # But actually, we need to see if the latest valid departure is on the previous day\n        # So we compute the latest valid departure time (as in departure_times)\n        dep_time = departure_times([time])[0]\n        # If dep_time >= 1440, then it's on the previous day\n        if dep_time >= 1440:\n            result.append(i + 1)\n    return result\n",
+      "B": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departure times: 10, 30, 50, 70, 90, 110, etc.\n        # We need to find the latest such time <= (time - 25)\n        candidate = None\n        for h in range(24):\n            m = h * 60\n            for d in [10, 30, 50]:\n                t = m + d\n                if t <= time - 25:\n                    if candidate is None or t > candidate:\n                        candidate = t\n        # If no valid departure found, use the latest possible (before appointment)\n        if candidate is None:\n            candidate = 0\n        # Wrap around to next day if needed (but since we only go back 25 minutes, it's fine)\n        result.append(candidate)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the appointment time is such that the latest valid departure\n        # happens on the previous day (i.e., departure time >= 1440)\n        # But departures are at most 1439 (within a day), so we check if the\n        # departure time would be on the previous day\n        # That means: if the appointment is before 25 minutes past midnight\n        # then the departure must be on the previous day\n        # But actually, we need to see if the latest valid departure is on the previous day\n        # So we compute the latest valid departure time (as in departure_times)\n        dep_time = departure_times([time])[0]\n        # If dep_time >= 1440, then it's on the previous day\n        if dep_time >= 1440:\n            result.append(i + 1)\n    return result\n",
+      "base": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departure times: 10, 30, 50, 70, 90, 110, etc.\n        # We need to find the latest such time <= (time - 25)\n        candidate = None\n        for h in range(24):\n            m = h * 60\n            for d in [10, 30, 50]:\n                t = m + d\n                if t <= time - 25:\n                    if candidate is None or t > candidate:\n                        candidate = t\n        # If no valid departure found, use the latest possible (before appointment)\n        if candidate is None:\n            candidate = 0\n        # Wrap around to next day if needed (but since we only go back 25 minutes, it's fine)\n        result.append(candidate)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the departure time (from departure_times) is on the previous day\n        # That is, if departure time + 1440 > time, then it's on the previous day\n        dep_time = departure_times([time])[0]\n        if dep_time >= 1440:\n            # If departure is on next day, then we need to check if it's after midnight of previous day\n            # Actually, since dep_time is in [0,1439], if dep_time > time, then it's on the previous day\n            # But we need to check: if dep_time > time, then it's on the previous day\n            # But wait: dep_time must be at least 25 minutes before appointment\n            # So if dep_time > time, then it's on previous day\n            if dep_time > time:\n                result.append(i + 1)\n    return sorted(result)\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 39,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 55,
+            "start": 41,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 39,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 56,
+            "start": 41,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 21,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 38,
+            "start": 23,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 21,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 37,
+            "start": 23,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "e253-basepairworkb-q2": {
+    "measurement": {
+      "counts": {
+        "A": 4,
+        "AB": 4,
+        "B": 4,
+        "base": 4
+      },
+      "lost": 0,
+      "lost_base": 0,
+      "net_interaction": 0,
+      "novel": 0,
+      "restored": 0
+    },
+    "plan": {
+      "consumer": "eve_list",
+      "failures": [
+        6,
+        8
+      ],
+      "first": 3,
+      "second": 4,
+      "supplier": "departure_times"
+    },
+    "products": {
+      "A": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departures: 10, 30, 50, 70, 90, 110, etc. (every 60 minutes)\n        departures = []\n        for h in range(24):\n            m = h * 60\n            for d in [10, 30, 50]:\n                t = m + d\n                if t <= time - 25:\n                    departures.append(t)\n        if departures:\n            # Take the latest (largest) departure time\n            result.append(max(departures))\n        else:\n            # If no valid departure, use the latest possible departure before time - 25\n            # But must be at least 25 minutes before\n            # So we take the largest departure that is <= time - 25\n            # If none, then we just pick the last valid one in cycle\n            # Since departures are every hour at 10,30,50, we can find the latest such time\n            # by going backward from time - 25\n            base = time - 25\n            for h in range(23, -1, -1):\n                m = h * 60\n                for d in [10, 30, 50]:\n                    t = m + d\n                    if t <= base:\n                        result.append(t)\n                        break\n                else:\n                    continue\n                break\n            else:\n                # If no valid departure found, use the last one before time - 25\n                # This should not happen given constraints\n                result.append(0)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the departure time (from departure_times) is on the previous day\n        # i.e., if the departure time is less than 1440 - 25 = 1415, then it's on the previous day?\n        # Actually: if the departure time is less than 0, it's on the previous day\n        # But we compute departure time from departure_times\n        dep_time = departure_times([time])[0]\n        if dep_time >= 1440:\n            dep_time -= 1440\n        if dep_time < 0:\n            result.append(i + 1)\n    return result\n",
+      "AB": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departures: 10, 30, 50, 70, 90, 110, etc. (every 60 minutes)\n        departures = []\n        for h in range(24):\n            m = h * 60\n            for d in [10, 30, 50]:\n                t = m + d\n                if t <= time - 25:\n                    departures.append(t)\n        if departures:\n            # Take the latest (largest) departure time\n            result.append(max(departures))\n        else:\n            # If no valid departure, use the latest possible departure before time - 25\n            # But must be at least 25 minutes before\n            # So we take the largest departure that is <= time - 25\n            # If none, then we just pick the last valid one in cycle\n            # Since departures are every hour at 10,30,50, we can find the latest such time\n            # by going backward from time - 25\n            base = time - 25\n            for h in range(23, -1, -1):\n                m = h * 60\n                for d in [10, 30, 50]:\n                    t = m + d\n                    if t <= base:\n                        result.append(t)\n                        break\n                else:\n                    continue\n                break\n            else:\n                # If no valid departure found, use the last one before time - 25\n                # This should not happen given constraints\n                result.append(0)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the appointment time is such that the latest valid departure\n        # happens on the previous day (i.e., departure time >= 1440)\n        # But departures are at most 1439 (within a day), so we check if the\n        # departure time would be on the previous day\n        # That means: if the appointment is before 25 minutes past midnight\n        # then the departure must be on the previous day\n        # But actually, we need to see if the latest valid departure is on the previous day\n        # So we compute the latest valid departure time (as in departure_times)\n        dep_time = departure_times([time])[0]\n        # If dep_time >= 1440, then it's on the previous day\n        if dep_time >= 1440:\n            result.append(i + 1)\n    return result\n",
+      "B": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure time at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departure times: 10, 30, 50, 60+10=70, 60+30=90, 60+50=110, etc.\n        # We need the latest one that is at least 25 minutes before the appointment\n        target = time - 25\n        # Find the latest valid departure time <= target\n        valid_departures = []\n        for h in range(24):\n            for m in [10, 30, 50]:\n                dep_time = h * 60 + m\n                if dep_time <= target:\n                    valid_departures.append(dep_time)\n        # If no valid departure, use the latest one (which should be at most 1439)\n        if not valid_departures:\n            # Use the latest possible departure time before the appointment\n            # which is the last valid one in the pattern\n            # We go backwards from target to find the largest valid one\n            # Try to find the largest valid time <= target\n            dep_time = 0\n            for h in range(23, -1, -1):\n                for m in [50, 30, 10]:\n                    dep_time_candidate = h * 60 + m\n                    if dep_time_candidate <= target:\n                        dep_time = dep_time_candidate\n                        break\n                if dep_time > 0:\n                    break\n        else:\n            dep_time = max(valid_departures)\n        result.append(dep_time)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the appointment time is such that the latest valid departure\n        # happens on the previous day (i.e., departure time >= 1440)\n        # But departures are at most 1439 (within a day), so we check if the\n        # departure time would be on the previous day\n        # That means: if the appointment is before 25 minutes past midnight\n        # then the departure must be on the previous day\n        # But actually, we need to see if the latest valid departure is on the previous day\n        # So we compute the latest valid departure time (as in departure_times)\n        dep_time = departure_times([time])[0]\n        # If dep_time >= 1440, then it's on the previous day\n        if dep_time >= 1440:\n            result.append(i + 1)\n    return result\n",
+      "base": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure time at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departure times: 10, 30, 50, 60+10=70, 60+30=90, 60+50=110, etc.\n        # We need the latest one that is at least 25 minutes before the appointment\n        target = time - 25\n        # Find the latest valid departure time <= target\n        valid_departures = []\n        for h in range(24):\n            for m in [10, 30, 50]:\n                dep_time = h * 60 + m\n                if dep_time <= target:\n                    valid_departures.append(dep_time)\n        # If no valid departure, use the latest one (which should be at most 1439)\n        if not valid_departures:\n            # Use the latest possible departure time before the appointment\n            # which is the last valid one in the pattern\n            # We go backwards from target to find the largest valid one\n            # Try to find the largest valid time <= target\n            dep_time = 0\n            for h in range(23, -1, -1):\n                for m in [50, 30, 10]:\n                    dep_time_candidate = h * 60 + m\n                    if dep_time_candidate <= target:\n                        dep_time = dep_time_candidate\n                        break\n                if dep_time > 0:\n                    break\n        else:\n            dep_time = max(valid_departures)\n        result.append(dep_time)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the departure time (from departure_times) is on the previous day\n        # i.e., if the departure time is less than 1440 - 25 = 1415, then it's on the previous day?\n        # Actually: if the departure time is less than 0, it's on the previous day\n        # But we compute departure time from departure_times\n        dep_time = departure_times([time])[0]\n        if dep_time >= 1440:\n            dep_time -= 1440\n        if dep_time < 0:\n            result.append(i + 1)\n    return result\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 39,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 53,
+            "start": 41,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 39,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 56,
+            "start": 41,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 34,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 51,
+            "start": 36,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 34,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 48,
+            "start": 36,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "e253-basereclaimb-q2": {
+    "measurement": {
+      "counts": {
+        "A": 4,
+        "AB": 4,
+        "B": 4,
+        "base": 4
+      },
+      "lost": 0,
+      "lost_base": 0,
+      "net_interaction": 0,
+      "novel": 0,
+      "restored": 0
+    },
+    "plan": {
+      "consumer": "eve_list",
+      "failures": [
+        6,
+        8
+      ],
+      "first": 3,
+      "second": 4,
+      "supplier": "departure_times"
+    },
+    "products": {
+      "A": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departures: 10, 30, 50, 70, 90, 110, etc. (every 60 minutes)\n        departures = []\n        for h in range(24):\n            m = h * 60\n            for d in [10, 30, 50]:\n                t = m + d\n                if t <= time - 25:\n                    departures.append(t)\n        if departures:\n            # Take the latest (largest) departure time\n            result.append(max(departures))\n        else:\n            # If no valid departure, use the latest possible departure before time - 25\n            # But must be at least 25 minutes before\n            # So we take the largest departure that is <= time - 25\n            # If none, then we just pick the last valid one in cycle\n            # Since departures are every hour at 10,30,50, we can find the latest such time\n            # by going backward from time - 25\n            base = time - 25\n            for h in range(23, -1, -1):\n                m = h * 60\n                for d in [10, 30, 50]:\n                    t = m + d\n                    if t <= base:\n                        result.append(t)\n                        break\n                else:\n                    continue\n                break\n            else:\n                # If no valid departure found, use the last one before time - 25\n                # This should not happen given constraints\n                result.append(0)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the departure time (from departure_times) is on the previous day\n        # i.e., if the departure time is less than 1440 - 25 = 1415, then it's on the previous day?\n        # Actually: if the departure time is less than 0, it's on the previous day\n        # But we compute departure time from departure_times\n        dep_time = departure_times([time])[0]\n        if dep_time >= 1440:\n            dep_time -= 1440\n        if dep_time < 0:\n            result.append(i + 1)\n    return result\n",
+      "AB": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departures: 10, 30, 50, 70, 90, 110, etc. (every 60 minutes)\n        departures = []\n        for h in range(24):\n            m = h * 60\n            for d in [10, 30, 50]:\n                t = m + d\n                if t <= time - 25:\n                    departures.append(t)\n        if departures:\n            # Take the latest (largest) departure time\n            result.append(max(departures))\n        else:\n            # If no valid departure, use the latest possible departure before time - 25\n            # But must be at least 25 minutes before\n            # So we take the largest departure that is <= time - 25\n            # If none, then we just pick the last valid one in cycle\n            # Since departures are every hour at 10,30,50, we can find the latest such time\n            # by going backward from time - 25\n            base = time - 25\n            for h in range(23, -1, -1):\n                m = h * 60\n                for d in [10, 30, 50]:\n                    t = m + d\n                    if t <= base:\n                        result.append(t)\n                        break\n                else:\n                    continue\n                break\n            else:\n                # If no valid departure found, use the last one before time - 25\n                # This should not happen given constraints\n                result.append(0)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the appointment time is such that the latest valid departure\n        # happens on the previous day (i.e., departure time >= 1440)\n        # But departures are at most 1439 (within a day), so we check if the\n        # departure time would be on the previous day\n        # That means: if the appointment is before 25 minutes past midnight\n        # then the departure must be on the previous day\n        # But actually, we need to see if the latest valid departure is on the previous day\n        # So we compute the latest valid departure time (as in departure_times)\n        dep_time = departure_times([time])[0]\n        # If dep_time >= 1440, then it's on the previous day\n        if dep_time >= 1440:\n            result.append(i + 1)\n    return result\n",
+      "B": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure time at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departure times: 10, 30, 50, 60+10=70, 60+30=90, 60+50=110, etc.\n        # We need the latest one that is at least 25 minutes before the appointment\n        target = time - 25\n        # Find the latest valid departure time <= target\n        valid_departures = []\n        for h in range(24):\n            for m in [10, 30, 50]:\n                dep_time = h * 60 + m\n                if dep_time <= target:\n                    valid_departures.append(dep_time)\n        # If no valid departure, use the latest one (which should be at most 1439)\n        if not valid_departures:\n            # Use the latest possible departure time before the appointment\n            # which is the last valid one in the pattern\n            # We go backwards from target to find the largest valid one\n            # Try to find the largest valid time <= target\n            dep_time = 0\n            for h in range(23, -1, -1):\n                for m in [50, 30, 10]:\n                    dep_time_candidate = h * 60 + m\n                    if dep_time_candidate <= target:\n                        dep_time = dep_time_candidate\n                        break\n                if dep_time > 0:\n                    break\n        else:\n            dep_time = max(valid_departures)\n        result.append(dep_time)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the appointment time is such that the latest valid departure\n        # happens on the previous day (i.e., departure time >= 1440)\n        # But departures are at most 1439 (within a day), so we check if the\n        # departure time would be on the previous day\n        # That means: if the appointment is before 25 minutes past midnight\n        # then the departure must be on the previous day\n        # But actually, we need to see if the latest valid departure is on the previous day\n        # So we compute the latest valid departure time (as in departure_times)\n        dep_time = departure_times([time])[0]\n        # If dep_time >= 1440, then it's on the previous day\n        if dep_time >= 1440:\n            result.append(i + 1)\n    return result\n",
+      "base": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure time at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departure times: 10, 30, 50, 60+10=70, 60+30=90, 60+50=110, etc.\n        # We need the latest one that is at least 25 minutes before the appointment\n        target = time - 25\n        # Find the latest valid departure time <= target\n        valid_departures = []\n        for h in range(24):\n            for m in [10, 30, 50]:\n                dep_time = h * 60 + m\n                if dep_time <= target:\n                    valid_departures.append(dep_time)\n        # If no valid departure, use the latest one (which should be at most 1439)\n        if not valid_departures:\n            # Use the latest possible departure time before the appointment\n            # which is the last valid one in the pattern\n            # We go backwards from target to find the largest valid one\n            # Try to find the largest valid time <= target\n            dep_time = 0\n            for h in range(23, -1, -1):\n                for m in [50, 30, 10]:\n                    dep_time_candidate = h * 60 + m\n                    if dep_time_candidate <= target:\n                        dep_time = dep_time_candidate\n                        break\n                if dep_time > 0:\n                    break\n        else:\n            dep_time = max(valid_departures)\n        result.append(dep_time)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the departure time (from departure_times) is on the previous day\n        # i.e., if the departure time is less than 1440 - 25 = 1415, then it's on the previous day?\n        # Actually: if the departure time is less than 0, it's on the previous day\n        # But we compute departure time from departure_times\n        dep_time = departure_times([time])[0]\n        if dep_time >= 1440:\n            dep_time -= 1440\n        if dep_time < 0:\n            result.append(i + 1)\n    return result\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 39,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 53,
+            "start": 41,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 39,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 56,
+            "start": 41,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 34,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 51,
+            "start": 36,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 34,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 48,
+            "start": 36,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  },
+  "e253-baseunitb-q2": {
+    "measurement": {
+      "counts": {
+        "A": 4,
+        "AB": 4,
+        "B": 4,
+        "base": 4
+      },
+      "lost": 0,
+      "lost_base": 0,
+      "net_interaction": 0,
+      "novel": 0,
+      "restored": 0
+    },
+    "plan": {
+      "consumer": "eve_list",
+      "failures": [
+        6,
+        8
+      ],
+      "first": 3,
+      "second": 4,
+      "supplier": "departure_times"
+    },
+    "products": {
+      "A": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departures: 10, 30, 50, 70, 90, 110, etc. (every 60 minutes)\n        departures = []\n        for h in range(24):\n            m = h * 60\n            for d in [10, 30, 50]:\n                t = m + d\n                if t <= time - 25:\n                    departures.append(t)\n        if departures:\n            # Take the latest (largest) departure time\n            result.append(max(departures))\n        else:\n            # If no valid departure, use the latest possible departure before time - 25\n            # But must be at least 25 minutes before\n            # So we take the largest departure that is <= time - 25\n            # If none, then we just pick the last valid one in cycle\n            # Since departures are every hour at 10,30,50, we can find the latest such time\n            # by going backward from time - 25\n            base = time - 25\n            for h in range(23, -1, -1):\n                m = h * 60\n                for d in [10, 30, 50]:\n                    t = m + d\n                    if t <= base:\n                        result.append(t)\n                        break\n                else:\n                    continue\n                break\n            else:\n                # If no valid departure found, use the last one before time - 25\n                # This should not happen given constraints\n                result.append(0)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the departure time (from departure_times) is on the previous day\n        # i.e., if the departure time is less than 1440 - 25 = 1415, then it's on the previous day?\n        # Actually: if the departure time is less than 0, it's on the previous day\n        # But we compute departure time from departure_times\n        dep_time = departure_times([time])[0]\n        if dep_time >= 1440:\n            dep_time -= 1440\n        if dep_time < 0:\n            result.append(i + 1)\n    return result\n",
+      "AB": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departures: 10, 30, 50, 70, 90, 110, etc. (every 60 minutes)\n        departures = []\n        for h in range(24):\n            m = h * 60\n            for d in [10, 30, 50]:\n                t = m + d\n                if t <= time - 25:\n                    departures.append(t)\n        if departures:\n            # Take the latest (largest) departure time\n            result.append(max(departures))\n        else:\n            # If no valid departure, use the latest possible departure before time - 25\n            # But must be at least 25 minutes before\n            # So we take the largest departure that is <= time - 25\n            # If none, then we just pick the last valid one in cycle\n            # Since departures are every hour at 10,30,50, we can find the latest such time\n            # by going backward from time - 25\n            base = time - 25\n            for h in range(23, -1, -1):\n                m = h * 60\n                for d in [10, 30, 50]:\n                    t = m + d\n                    if t <= base:\n                        result.append(t)\n                        break\n                else:\n                    continue\n                break\n            else:\n                # If no valid departure found, use the last one before time - 25\n                # This should not happen given constraints\n                result.append(0)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the appointment time is such that the latest valid departure\n        # happens on the previous day (i.e., departure time >= 1440)\n        # But departures are at most 1439 (within a day), so we check if the\n        # departure time would be on the previous day\n        # That means: if the appointment is before 25 minutes past midnight\n        # then the departure must be on the previous day\n        # But actually, we need to see if the latest valid departure is on the previous day\n        # So we compute the latest valid departure time (as in departure_times)\n        dep_time = departure_times([time])[0]\n        # If dep_time >= 1440, then it's on the previous day\n        if dep_time >= 1440:\n            result.append(i + 1)\n    return result\n",
+      "B": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure time at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departure times: 10, 30, 50, 60+10=70, 60+30=90, 60+50=110, etc.\n        # We need the latest one that is at least 25 minutes before the appointment\n        target = time - 25\n        # Find the latest valid departure time <= target\n        valid_departures = []\n        for h in range(24):\n            for m in [10, 30, 50]:\n                dep_time = h * 60 + m\n                if dep_time <= target:\n                    valid_departures.append(dep_time)\n        # If no valid departure, use the latest one (which should be at most 1439)\n        if not valid_departures:\n            # Use the latest possible departure time before the appointment\n            # which is the last valid one in the pattern\n            # We go backwards from target to find the largest valid one\n            # Try to find the largest valid time <= target\n            dep_time = 0\n            for h in range(23, -1, -1):\n                for m in [50, 30, 10]:\n                    dep_time_candidate = h * 60 + m\n                    if dep_time_candidate <= target:\n                        dep_time = dep_time_candidate\n                        break\n                if dep_time > 0:\n                    break\n        else:\n            dep_time = max(valid_departures)\n        result.append(dep_time)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the appointment time is such that the latest valid departure\n        # happens on the previous day (i.e., departure time >= 1440)\n        # But departures are at most 1439 (within a day), so we check if the\n        # departure time would be on the previous day\n        # That means: if the appointment is before 25 minutes past midnight\n        # then the departure must be on the previous day\n        # But actually, we need to see if the latest valid departure is on the previous day\n        # So we compute the latest valid departure time (as in departure_times)\n        dep_time = departure_times([time])[0]\n        # If dep_time >= 1440, then it's on the previous day\n        if dep_time >= 1440:\n            result.append(i + 1)\n    return result\n",
+      "base": "def departure_times(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Find the latest departure time at least 25 minutes before the appointment\n        # Departure times are at 10, 30, 50 minutes past every hour\n        # So possible departure times: 10, 30, 50, 60+10=70, 60+30=90, 60+50=110, etc.\n        # We need the latest one that is at least 25 minutes before the appointment\n        target = time - 25\n        # Find the latest valid departure time <= target\n        valid_departures = []\n        for h in range(24):\n            for m in [10, 30, 50]:\n                dep_time = h * 60 + m\n                if dep_time <= target:\n                    valid_departures.append(dep_time)\n        # If no valid departure, use the latest one (which should be at most 1439)\n        if not valid_departures:\n            # Use the latest possible departure time before the appointment\n            # which is the last valid one in the pattern\n            # We go backwards from target to find the largest valid one\n            # Try to find the largest valid time <= target\n            dep_time = 0\n            for h in range(23, -1, -1):\n                for m in [50, 30, 10]:\n                    dep_time_candidate = h * 60 + m\n                    if dep_time_candidate <= target:\n                        dep_time = dep_time_candidate\n                        break\n                if dep_time > 0:\n                    break\n        else:\n            dep_time = max(valid_departures)\n        result.append(dep_time)\n    return result\n\ndef eve_list(xs):\n    result = []\n    for i, time in enumerate(xs):\n        # Check if the departure time (from departure_times) is on the previous day\n        # i.e., if the departure time is less than 1440 - 25 = 1415, then it's on the previous day?\n        # Actually: if the departure time is less than 0, it's on the previous day\n        # But we compute departure time from departure_times\n        dep_time = departure_times([time])[0]\n        if dep_time >= 1440:\n            dep_time -= 1440\n        if dep_time < 0:\n            result.append(i + 1)\n    return result\n"
+    },
+    "screens": {
+      "A": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 39,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 53,
+            "start": 41,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "AB": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 39,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 56,
+            "start": 41,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "B": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 34,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 51,
+            "start": 36,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      },
+      "base": {
+        "checked": 8,
+        "errors": [
+          "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+        ],
+        "failures": [
+          [
+            2,
+            "departure_times args=[[15, 120, 5, 15]] expected=[1430, 90, 1410, 1430] actual=[0, 90, 0, 0]"
+          ],
+          [
+            4,
+            "departure_times args=[[900, 9, 75, 20, 54]] expected=[870, 1410, 50, 1430, 10] actual=[870, 0, 50, 0, 10]"
+          ],
+          [
+            6,
+            "eve_list args=[[15, 120, 5, 15]] expected=[1, 3, 4] actual=[]"
+          ],
+          [
+            8,
+            "eve_list args=[[900, 9, 75, 20, 54]] expected=[2, 4] actual=[]"
+          ]
+        ],
+        "layout": {
+          "departure_times": {
+            "end": 34,
+            "start": 1,
+            "uses": []
+          },
+          "eve_list": {
+            "end": 48,
+            "start": 36,
+            "uses": [
+              "departure_times"
+            ]
+          }
+        },
+        "verdict": "Fail"
+      }
+    }
+  }
+}

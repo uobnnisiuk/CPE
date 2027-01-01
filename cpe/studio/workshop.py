@@ -111,7 +111,10 @@ def run(cell, order, infer, dispatch, exercise):
     def current():
         return drafts[drafts[-1]["selected"]-1]
 
+    compared = False
+
     def integrate(text, route, target="", parent=None, *, recover=()):
+        nonlocal compared
         old = current() if drafts else None
         if target:
             text = combine(old, target, text)
@@ -207,7 +210,7 @@ def run(cell, order, infer, dispatch, exercise):
             if route=="graft":
                 keep = keep or not after>before or not any(t["candidate"]==parent and
                         t["text"]==text and t["screen"]==check for t in drafts)
-            if route in ("reclaim","reuse","transplant","synthesis","handover"):
+            if route in ("reclaim","reuse","exposure","crossed","transplant","synthesis","handover"):
                 from . import salvage
                 keep = keep or not (style in RECOVERY and after>before
                                     and check["verdict"]=="Pass" and salvage.observed(item))
@@ -240,13 +243,17 @@ def run(cell, order, infer, dispatch, exercise):
             cell.totals["repairs"] += 1
         if getattr(cell, "times", None) is not None:
             cell.times.append(monotonic_ns())
-        if (code and style in RECOVERY and route not in ("reclaim","reuse","transplant","synthesis","handover")
+        if (code and style in RECOVERY and route not in ("reclaim","reuse","exposure","crossed","transplant","synthesis","handover")
                 and current()["screen"]["verdict"]!="Pass"):
             from . import salvage
             salvage.revisit(cell,order,drafts,current,put,integrate,LIMIT)
             if style in ("pivotwork","combined","selective",*SHARING):
                 from . import reframe
                 reframe.connect(cell,order,drafts,current,put,integrate,LIMIT)
+            if (style=="observe" and not compared and current()["screen"]["verdict"]!="Pass"
+                    and len(drafts)>1):
+                from . import interventions
+                compared = interventions.cross(cell,order,drafts,put,dispatch,integrate,LIMIT)
             if style=="contextual":
                 from . import contextual
                 contextual.attempt(cell,order,drafts,current,put,integrate,LIMIT)
@@ -279,7 +286,7 @@ def run(cell, order, infer, dispatch, exercise):
                 return integrate(reduced,"trim",parent=proof)
         return item
 
-    def prepare(node, instructions, target="", independent=False):
+    def prepare(node, instructions, target="", independent=False, *, prefix=""):
         request = branching.stable_request(order, style, objective)
         if cell.mode in ("audiencefirst","readback") and node == "draft" and not drafts:
             from .factsheet import audience
@@ -293,7 +300,7 @@ def run(cell, order, infer, dispatch, exercise):
                        dict(route="local", target=target))["text"]
         if not independent and drafts:
             request += "\nActive product:\n"+excerpt(current()["text"],4600)
-        msg = dict(format="python" if code else "text", text=(request+instructions).replace("<|", "< |"))
+        msg = dict(format="python" if code else "text", text=(prefix+request+instructions).replace("<|", "< |"))
         if cell.mode in designs.MODES:
             msg = designs.prompt(order,msg["text"])
         return content(infer(node, "L1", msg, 1600 if code else 840), order)
@@ -419,7 +426,16 @@ def run(cell, order, infer, dispatch, exercise):
                         current()["decision"],*(d["decision"] for d in observations))
             if defer:
                 try:
-                    integrate(prepare("retry","",independent=True),cell.mode,parent=audit)
+                    if style=="observe" and supported[-1]["plan"]["route"]=="exposure":
+                        from . import binding
+                        kind = drafts[0]["screen"]["errors"][0].split()[-1]
+                        prefix = binding.notice(kind)
+                        ref = put("notice",dict(reason=kind,slot=cell.totals["calls"]+1,
+                                  prefix=prefix),audit)
+                        answer = prepare("retry","",independent=True,prefix=prefix)
+                        integrate(answer,cell.mode,parent=ref)
+                    else:
+                        integrate(prepare("retry","",independent=True),cell.mode,parent=audit)
                 except Halt as exc:
                     if str(exc)!="unusable draft":
                         raise

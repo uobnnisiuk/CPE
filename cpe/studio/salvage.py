@@ -357,7 +357,7 @@ def alternative(order, item, extended):
 
 
 def revisit(cell,order,drafts,current,put,integrate,limit):
-    """One recovery and one complementary transfer. No change to pending requests."""
+    """Reserve pending calls. One ordinary recovery, optional observation, one join."""
     from .session import allowance
     if order.get("linkage")!="dag/1":
         return
@@ -380,12 +380,17 @@ def revisit(cell,order,drafts,current,put,integrate,limit):
 
     fresh = drafts[-1]
     used = {d["plan"]["route"] for d in drafts}
-    if not observed(fresh) and "reclaim" not in used:
+    if not observed(fresh):
         from .comparison import RECOVERY
-        proposal = alternative(order,fresh,cell.style in RECOVERY and cell.style!="legacy")
+        route,proposal = "reclaim",None
+        if route not in used:
+            proposal = alternative(order,fresh,cell.style in RECOVERY and cell.style!="legacy")
+        if not proposal and cell.style=="observe" and "exposure" not in used:
+            from . import binding
+            route,proposal = "exposure",binding.expose(order,fresh)
         if not proposal:
             return
-        fresh = submit("reclaim",[fresh],*proposal)
+        fresh = submit(route,[fresh],*proposal)
         if not fresh or current()["screen"]["verdict"]=="Pass":
             return
     if "reuse" in used or not observed(fresh) or not pool.complete(fresh):

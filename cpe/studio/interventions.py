@@ -401,3 +401,60 @@ def unresolved(order,draft,history):
         if overlap:
             return dict(active=draft["number"],target=name,base=before["number"],
                         tried=other["number"],persistent=sorted(i for i,_ in overlap))
+
+
+def coupled(order,drafts):
+    """Test a supplier and a consumer that changed together. No score ranking."""
+    from . import salvage
+    new = drafts[-1]
+    if not salvage.observed(new) or new["screen"]["verdict"]!="Fail":
+        return
+    old = next((d for d in reversed(drafts[:-1]) if salvage.observed(d)
+                and d["units"]!=new["units"]),None)
+    if not old or old["units"].keys()!=new["units"].keys():
+        return
+    changed = {k for k,v in old["units"].items() if new["units"][k]!=v}
+    if len(changed)!=2:
+        return
+    for name in sorted(changed):
+        provider, = changed-{name}
+        if not all(provider in d["trace"]["calls"][name]["uses"] for d in (old,new)):
+            continue
+        failed = [r["id"] for r in new["trace"]["conditions"] if r["name"]==name
+                  and r["result"]!="passed" and r["id"] not in old["trace"]["passed"]]
+        if not failed:
+            continue
+        try:
+            texts = [content(transfer(order,old,new,[k]),order) for k in (provider,name)]
+        except Halt as exc:
+            if str(exc)!="unusable draft":
+                raise
+            return
+        plan = dict(first=old["number"],second=new["number"],consumer=name,supplier=provider,
+                    failures=failed)
+        return plan,texts
+
+
+def cross(cell,order,drafts,put,dispatch,integrate,limit):
+    """Complete at most one four-way comparison. Preserve the ordinary calls."""
+    from . import reinvest, session
+    from .work import CHECK
+    remaining = session.allowance(cell)["calls"]
+    if len(drafts)+remaining>=limit or not reinvest.fits(cell,[1600]*remaining,remaining+3):
+        return False
+    choice = coupled(order,drafts)
+    if not choice:
+        return False
+    plan,texts = choice
+    rows = []
+    for text in texts:
+        cached = next((d for d in drafts if d["text"]==text),None)
+        check = cached["screen"] if cached else dispatch(
+            "intervention-check","L1",lambda:cell.tool("L1",CHECK,order,text),text)
+        rows.append(dict(product=text,screen=check,cached=cached and cached["number"]))
+    proof = put("crossing",dict(plan,checks=rows,reserved=remaining),
+                drafts[plan["first"]-1]["decision"],drafts[-1]["decision"])
+    passes = [r for r in rows if r["screen"]["verdict"]=="Pass"]
+    if len(passes)==1:
+        integrate(passes[0]["product"],"crossed",parent=proof)
+    return True
