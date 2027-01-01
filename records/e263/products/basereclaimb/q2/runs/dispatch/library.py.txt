@@ -1,0 +1,40 @@
+def motifs(xs):
+    if not xs:
+        return []
+    result = []
+    for band in xs:
+        if not band:
+            continue
+        motif = band
+        # Find the shortest non-empty motif that, when repeated, reproduces the entire band
+        for i in range(1, len(band) + 1):
+            if len(band) % i == 0:
+                candidate = band[:i]
+                if candidate * (len(band) // i) == band:
+                    motif = candidate
+                    break
+        result.append(motif)
+    return result
+
+def repeat_counts(xs):
+    result = []
+    for band in xs:
+        if not band:
+            result.append(0)
+            continue
+        motif = band
+        count = 1
+        while len(motif) < len(band):
+            if band.startswith(motif):
+                motif = motif + motif
+            else:
+                break
+        # Find the shortest repeating motif
+        for i in range(1, len(band) + 1):
+            if len(band) % i == 0:
+                candidate = band[:i]
+                if candidate * (len(band) // i) == band:
+                    count = len(band) // i
+                    break
+        result.append(count)
+    return result

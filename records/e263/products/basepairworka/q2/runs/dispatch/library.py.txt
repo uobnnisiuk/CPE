@@ -1,0 +1,26 @@
+def motifs(xs):
+    result = []
+    for band in xs:
+        if not band:
+            continue
+        length = len(band)
+        # Try all possible motif lengths from 1 to length
+        for motif_len in range(1, length + 1):
+            if length % motif_len == 0:
+                motif = band[:motif_len]
+                # Check if repeating this motif gives the full band
+                repeated = motif * (length // motif_len)
+                if repeated == band:
+                    result.append(motif)
+                    break
+    return result
+
+def repeat_counts(xs):
+    result = []
+    for band in xs:
+        if not band:
+            continue
+        motif = motifs([band])[0]
+        count = len(band) // len(motif)
+        result.append(count)
+    return result

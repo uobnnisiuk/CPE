@@ -1,0 +1,54 @@
+def motifs(xs):
+    # For each band, find the shortest non-empty motif that, when repeated whole, exactly reproduces the band
+    # If no such motif exists (e.g., band length 1 or pattern doesn't repeat cleanly), use the entire band as motif
+    result = []
+    for band in xs:
+        if not band:
+            continue
+        n = len(band)
+        # Try all possible motif lengths from 1 to n, but only those that divide n evenly (full repetitions)
+        found = False
+        for length in range(1, n + 1):
+            if n % length == 0:
+                motif = band[:length]
+                # Check if repeating motif 'k' times gives full band
+                k = n // length
+                if motif * k == band:
+                    result.append(motif)
+                    found = True
+                    break
+        if not found:
+            result.append(band)  # fallback: entire band as motif
+    return result
+
+def repeat_counts(xs):
+    # For each band, find the shortest repeating motif that exactly reproduces the band when repeated;
+    # if the band length is divisible by the motif length, then the count is length / motif_length;
+    # otherwise, no such full repetition exists (so count is 0), but per requirement, motif must repeat fully,
+    # so only lengths that are multiples of motif length are valid; thus, we try all divisors from 1 to len(band)
+    # and pick the largest one that divides evenly and matches when repeated. If no such motif exists (i.e., band is not periodic),
+    # then repeat count is 0. But per problem: "use the shortest nonempty motif whose whole repetitions reproduce the band",
+    # so if such a motif exists, use it; otherwise, return 0.
+    result = []
+    for band in xs:
+        n = len(band)
+        if n == 0:
+            result.append(0)
+            continue
+        # Try all possible motif lengths from 1 to n (inclusive), in ascending order
+        # We want the shortest motif that, when repeated, forms the entire band
+        # So we try each divisor of n (since motif length must divide n exactly)
+        # But we can also check: for a given length d, if d divides n, then we can test if band[0:d] * (n//d) == band
+        # We want the shortest such d → so we iterate d from 1 to n, and stop at first valid one
+        found = False
+        for d in range(1, n + 1):
+            if n % d == 0:
+                k = n // d
+                motif = band[:d]
+                if motif * k == band:
+                    result.append(k)
+                    found = True
+                    break
+        if not found:
+            result.append(0)
+    return result

@@ -1,0 +1,31 @@
+def part_1(xs):
+    if not xs:
+        return ([], [])
+    local_motifs = []
+    local_repeat_counts = []
+    for band in xs:
+        if not band:
+            continue
+        n = len(band)
+        found = False
+        for m in range(1, n + 1):
+            if n % m == 0:
+                motif = band[:m]
+                repeated = ''
+                for _ in range(n // m):
+                    repeated += motif
+                if repeated == band:
+                    local_motifs.append(motif)
+                    local_repeat_counts.append(n // m)
+                    found = True
+                    break
+        if not found:
+            local_motifs.append(band)
+            local_repeat_counts.append(1)
+    return (local_motifs, local_repeat_counts)
+
+def motifs(xs):
+    return part_1(xs)[0]
+
+def repeat_counts(xs):
+    return part_1(xs)[1]

@@ -1,0 +1,47 @@
+def motifs(xs):
+    # For each band, find the shortest non-empty motif that, when repeated wholely, reproduces the band exactly;
+    # start from the first stitch and extend until the full band is covered by complete repetitions of the motif.
+    result = []
+    for band in xs:
+        if not band:
+            result.append("")
+            continue
+        n = len(band)
+        # Try all possible motif lengths from 1 to n
+        for m in range(1, n + 1):
+            if n % m == 0:  # only consider lengths that divide the band length evenly
+                motif = band[:m]
+                # Check if repeating this motif 'n // m' times gives back the original band
+                repeated = motif * (n // m)
+                if repeated == band:
+                    result.append(motif)
+                    break
+    return result
+
+def repeat_counts(xs):
+    # For each band, find the smallest repeating motif that exactly reproduces the band when repeated;
+    # if the band length is divisible by the motif length, then the repeat count is len(band) // motif_len;
+    # otherwise, no such full repetition exists, so repeat count is 1 (only if motif equals band itself)
+    result = []
+    for band in xs:
+        n = len(band)
+        if n == 0:
+            result.append(0)
+            continue
+        # Try all possible motif lengths from 1 to n
+        found = False
+        for m in range(1, n + 1):
+            if n % m == 0:
+                motif_len = m
+                motif = band[:motif_len]
+                repeats = n // motif_len
+                # Check if repeating the motif 'repeats' times gives back the original band
+                reconstructed = ''.join([motif] * repeats)
+                if reconstructed == band:
+                    result.append(repeats)
+                    found = True
+                    break
+        if not found:
+            # If no valid motif found, use full band as motif (repeat once)
+            result.append(1)
+    return result
