@@ -10,7 +10,7 @@ from ..resources import Device, Need
 from . import design as designs, links, modeling, reinvest
 from . import branching, inquiries, instruments as io, lab_worker, relay, revision, session
 from .lineage import Lineage
-from .comparison import PARTIAL, RECOVERY
+from .comparison import DUTIES, PARTIAL, RECOVERY
 from .work import content
 
 MODES = ("openlab", "retrywhole","omittrial", "isolateunit","tracepair","comparetrial", "assembleunits", "reprobe", "exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput", "construct", "toolroom", "derive", "atelier", "synthesize", "translate","effective", "refine", "groundcase", "constructive", "compactcase", "progressive", "reconstruct", "shortcircuit","factor","sharedcase", "pivot", "relay", "fullview", "steer", "graft", "bound", "reinvest", "varylab", "catalog", "modeling", "relational", "carry", "composefacts", "recompose", "purpose","respond","outcome","retaintext","sharedtext","redirectuse","audiencefirst","readback","deliveronly")
@@ -387,7 +387,22 @@ def run(cell, order, infer, dispatch, exercise):
                     (style=="informedtest" and node=="properties")), "outside preparation scope")
             return generate(node,role,experience.advise(card,message),maximum)
 
-    if style in PARTIAL:
+    if style in DUTIES:
+        from . import components
+        # Leave the normal first attempt and its recovery intact in the switch arm.
+        if style=="ifblocked":
+            try:
+                integrate(prepare("draft","",independent=True),"direct")
+            except Halt as exc:
+                if str(exc)!="unusable draft":
+                    raise
+                put("discard",dict(reason=str(exc)))
+        if not drafts or (not current()["units"] and not current()["trace"]["passed"]):
+            components.from_request(cell,order,put,integrate,infer,dispatch,
+                                    reserve_whole=not drafts)
+        if not drafts:
+            integrate(prepare("draft","",independent=True),"direct")
+    elif style in PARTIAL:
         from . import components
         if style!="leadprep" or len(order["api"])!=2:
             try:

@@ -231,7 +231,8 @@ def run(cell, order, infer, dispatch, exercise):
 
 def stable_request(order, style, text):
     """Common commissioning constraint for text inputs in the paired trial."""
-    if style in ("unit","alone","reclaim","briefing") and order["kind"]=="library":
+    from .comparison import DUTIES
+    if style in ("unit","alone","reclaim","briefing",*DUTIES) and order["kind"]=="library":
         if any(isinstance(x,str) for api in order["api"] for case in api["tests"]
                for x in case["args"][0]):
             return "Do not use sets. Use deterministic operations only.\n"+text

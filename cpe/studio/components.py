@@ -139,3 +139,83 @@ def develop(cell,order,current,put,integrate,infer,observe,room,*,join_only=Fals
         body = reply if reply.lstrip().startswith(msg["start"].rstrip()) else msg["start"]+reply
         ref = put("piece-repair",dict(target=target,source=body),*parents.values())
         submit(bodies[provider]+"\n"+body,"assemble","",{provider:parents[provider],target:ref})
+
+
+def commission(order, name, position):
+    """The two existing direct commissions share G1 and withhold all public examples."""
+    from . import conditions
+    msg = reference.question(order,name,direct=True)
+    msg["text"] = branching.stable_request(order,"reclaim",msg["text"])
+    if position:
+        rules = dict(order,api=[dict(name=a["name"],purpose=a["purpose"]) for a in order["api"]])
+        return conditions.assignment(msg,rules,name,position)
+    return msg
+
+
+def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole):
+    """Two explicitly specified outputs. One incumbent per duty, one bounded retry.
+
+    Keep only a fully observed standalone proposal as a potential input to
+    assembly. The retained examples are constraints on replacement, not QA.
+    """
+    from .comparison import BRIEFING
+    from .work import CHECK, content
+    if order.get("linkage")!="dag/1" or len(order["api"])!=2:
+        return
+    api = {a["name"]:a for a in order["api"]}
+    if len(api)!=2 or not all(a.get("purpose") and a["tests"] for a in api.values()):
+        return
+    selected, evidence = {}, {}
+    reserve = [1600] if reserve_whole else []
+    if not reinvest.fits(cell,[900,900]+reserve,3+len(reserve)):
+        return
+    for repeat in (False,True):
+        # First fill gaps that prevent a check of the linked product.
+        for name in sorted(api,key=lambda k:k in selected):
+            prior = selected.get(name)
+            a = api[name]
+            if prior and len(prior["passed"])==len(a["tests"]):
+                continue
+            if not reinvest.fits(cell,[900]+reserve,2+len(reserve)):
+                break
+            position = BRIEFING if repeat and cell.style!="unitfirst" else ""
+            msg = commission(order,name,position)
+            if len(msg["text"].encode())>6100:
+                continue
+            slot = cell.totals["calls"]+1
+            spec = put("duty-spec",dict(order=version(order),target=name,slot=slot,
+                       position=position,instructions=msg,previous=evidence.get(name)))
+            raw = msg["start"]+infer("piece","L1",msg,900)
+            source = put("duty-source",dict(target=name,source=raw,slot=slot),spec)
+            view = dict(order,api=[a])
+            check, passed, body = None, None, None
+            try:
+                body = content(raw,view)
+            except Halt as exc:
+                if str(exc)!="unusable draft":
+                    raise
+            if body:
+                check = dispatch("duty-check","L1",lambda:cell.tool("L1",CHECK,view,body),
+                                 dict(view=version(view),text=body))
+                trace = branching.trace(view,check)
+                if (set(trace["calls"])=={name} and
+                        all(r["result"]!="unobserved" for r in trace["conditions"])):
+                    passed = trace["passed"]
+            take = passed is not None and (not prior or set(passed)>set(prior["passed"]))
+            result = put("duty-result",dict(target=name,slot=slot,source=source,
+                         screen=check,passed=passed,retained=take),source)
+            evidence[name] = result
+            if take:
+                selected[name] = dict(body=body,passed=passed,ref=result)
+    if selected.keys()!=api.keys() or not reinvest.fits(cell,[],1):
+        put("assembly-deferred",dict(available=list(selected),last=evidence))
+        return
+    refs = {k:selected[k]["ref"] for k in api}
+    text = "\n".join(selected[k]["body"] for k in api)
+    parent = put("duty-assembly",dict(route="assemble",parts=refs,product=version(text)),*refs.values())
+    try:
+        integrate(text,"assemble",parent=parent)
+    except Halt as exc:
+        if str(exc)!="unusable draft":
+            raise
+        put("discard",dict(reason=str(exc)),parent)
