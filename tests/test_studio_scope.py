@@ -4,6 +4,16 @@ from cpe.studio import desk, field, scope, tables
 
 
 class ScopedWork(unittest.TestCase):
+    def test_coverage_preserves_source_and_equipment(self):
+        from cpe.studio import runtime
+        brief = "Compare all categories.\nSeparate criterion.\nOriginal source"
+        self.assertEqual(field.measurement_brief("prior", brief), brief)
+        message = field.measurement_brief("coverage", brief)
+        self.assertTrue(message.endswith(brief))
+        self.assertGreater(len(message), len(brief))
+        self.assertEqual(runtime.allocation("prior"), runtime.allocation("coverage"))
+        self.assertEqual(runtime.installation("prior"), runtime.installation("coverage"))
+
     def test_distinct_contracts(self):
         args = scope.request("request", desk.Desk(), "propose")
         response = scope.writer("write")
@@ -51,8 +61,8 @@ class ScopedWork(unittest.TestCase):
             ws = desk.Desk()
             ws.save_probe(order, "sql", program, "count", result)
             def infer(action, role, message, limit):
-                self.assertEqual(message["format"], "json" if mode in ("lens", "split", "revisit", "stress", "pattern") else "text")
-                return encode(dict(report=text)).decode() if mode in ("lens", "split", "revisit", "stress", "pattern") else text
+                self.assertEqual(message["format"], "json" if mode in ("lens", "split", "revisit", "stress", "pattern", "coverage") else "text")
+                return encode(dict(report=text)).decode() if mode in ("lens", "split", "revisit", "stress", "pattern", "coverage") else text
             desk.compose(
                 SimpleNamespace(mode=mode), order, ws, "m1", "request", infer, tables.diagnosis)
             self.assertTrue(ws.ready)

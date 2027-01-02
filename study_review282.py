@@ -36,9 +36,12 @@ def summarize(root, mode, key, row, setup):
     return info
 
 
-def study():
-    out, rows = {}, list(observations())
-    for case in (rows[:-1], rows+rows[:1]):
+def check_population():
+    rows = list(observations())
+    head, route = rows[0][:2]
+    without_route = [r for r in rows if r[:2] != (head, route)]
+    without_order = [r for r in rows if r[0] != head]
+    for case in (rows[:-1], rows+rows[:1], without_route, without_order):
         try:
             present(case, "check", True)
         except Halt as e:
@@ -46,6 +49,11 @@ def study():
                 raise
         else:
             raise ValueError("bad pair accepted")
+
+
+def study():
+    check_population()
+    out = {}
     for mode, sub in (("prior",""), ("split","allocated")):
         src, root = Path("examples/e282")/sub, Path("records/e282")/sub
         for filename in ("q1.json","q2.json","criteria.json"):
