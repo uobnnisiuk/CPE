@@ -458,3 +458,103 @@ def cross(cell,order,drafts,put,dispatch,integrate,limit):
     if len(passes)==1:
         integrate(passes[0]["product"],"crossed",parent=proof)
     return True
+
+
+def before_write(body):
+    """A separate observation version. Stop on first arrival at the last
+    textual update of the returned list. This is not a claim about causality.
+    """
+    import ast
+    try:
+        fn, = ast.parse(body).body
+        last = fn.body[-1]
+        if not isinstance(last,ast.Return) or not isinstance(last.value,ast.Name):
+            return
+        out = last.value.id
+        def update(s):
+            if isinstance(s,ast.AugAssign) and isinstance(s.target,ast.Subscript):
+                target = s.target.value
+            elif isinstance(s,ast.Expr) and isinstance(s.value,ast.Call):
+                f = s.value.func
+                if not isinstance(f,ast.Attribute) or f.attr not in ("append","extend"):
+                    return False
+                target = f.value
+            else:
+                return False
+            return isinstance(target,ast.Name) and target.id==out
+        line,col = max((s.lineno,s.col_offset) for s in ast.walk(fn) if update(s))
+        # Only lexically nearby assignments. Values may be unbound, in which
+        # case the isolated probe has no result and supplies no such evidence.
+        writes = sorted(((v.lineno,v.col_offset,v.id) for v in ast.walk(fn)
+                         if isinstance(v,ast.Name) and isinstance(v.ctx,ast.Store)
+                         and v.lineno<line and v.id not in (out,"xs")),reverse=True)
+        names = list(dict.fromkeys(v for _,_,v in writes))[:5]
+        lines = body.split("\n")
+        origin = lines[line-1]
+        pad = origin[:len(origin)-len(origin.lstrip(" \t"))]
+        if col!=len(pad) or not names or not pad or any(not k.isascii() for k in names):
+            return
+        text = "return ["+str(line)+", {"+", ".join(repr(k)+": "+k for k in names)+"}]"
+        lines.insert(line-1,pad+text)
+        return line,names,"\n".join(lines)
+    except (ValueError,TypeError,AttributeError,IndexError,RecursionError,SyntaxError,OverflowError):
+        return
+
+
+def occasion(order,d,name):
+    from . import branching,construct
+    if (d["plan"]["route"]!="assemble" or len(order["api"])!=2 or focus(order,d)!=name
+            or len(d["units"])!=2 or any(r["uses"] for r in d["trace"]["calls"].values())):
+        return
+    failed,passed = [],[]
+    for row in d["trace"]["conditions"]:
+        if row["name"]==name:
+            if row["result"]=="passed":
+                passed.append(row["case"])
+            elif " actual=" in row["result"] and not row["result"].endswith(" actual=None"):
+                failed.append(row["case"])
+    if not failed or not passed:
+        return
+    msg = construct.repair(order,d,name)
+    probe = before_write(d["units"][name])
+    if msg and probe:
+        msg["schema"]["properties"] = dict(reason=dict(type="string"),**msg["schema"]["properties"])
+        msg["schema"]["required"].insert(0,"reason")
+        msg["text"] = branching.stable_request(order,"editduty",msg["text"]+
+            "\nIn reason, identify the required distinction and where the existing computation "
+            "last keeps, loses or ignores it (35 words max). Use what is already available. "
+            "If a decision is missing, implement it. Make the smallest sufficient change.")
+        if len(msg["text"].encode())<=5300:
+            return msg,probe,[failed[0],passed[0]]
+
+
+def reading(cell,order,d,name,put,observe,previous):
+    from ..plant import version
+    from . import instruments as io, reinvest,session
+    option = occasion(order,d,name)
+    pending = session.allowance(cell)["calls"]
+    if not option or not reinvest.fits(cell,[1600]*pending,pending+2):
+        return None,previous
+    msg,(line,names,body),indices = option
+    if hasattr(cell,"before_use"):
+        cell.before_use([d])
+    refs,rows = [],[]
+    if cell.style=="sampleduty":
+        tests = next(a["tests"] for a in order["api"] if a["name"]==name)
+        for i in indices:
+            value,ref = observe({"sample.py":body},name,tests[i-1]["args"][0],private=True)
+            refs.append(ref)
+            sample = value.get("value")
+            if (value.get("ok") and type(sample) is list and len(sample)==2 and sample[0]==line
+                    and type(sample[1]) is dict and set(sample[1])==set(names)):
+                rows.append(dict(case=i,values=sample[1]))
+        extra = ("\nSampled locals immediately BEFORE the first visit to line "+str(line)+
+                 " on each indicated public case (1-based). These are partial observations, "
+                 "not verified answers or necessarily the first mistake. Data: "+io.compact(rows))
+        if not rows or len((msg["text"]+extra).encode())>6100:
+            rows = []
+        else:
+            msg["text"] += extra.replace("<|","< |")
+    ref = put("read-use",dict(target=name,at=line,requested=indices if refs else [],supplied=rows,
+              message=version(msg)),d["decision"],d["sources"][name],*refs)
+    return msg,ref

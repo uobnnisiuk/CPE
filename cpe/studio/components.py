@@ -398,7 +398,7 @@ def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole,observa
                 selected[name] = dict(body=body,passed=passed,ref=result)
     if selected.keys()!=api.keys() or not reinvest.fits(cell,[],1):
         put("assembly-deferred",dict(available=list(selected),last=evidence))
-        return
+        return selected
     refs = {k:selected[k]["ref"] for k in api}
     text = "\n".join(selected[k]["body"] for k in api)
     parent = put("duty-assembly",dict(route="assemble",parts=refs,product=version(text)),*refs.values())
@@ -408,3 +408,31 @@ def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole,observa
         if str(exc)!="unusable draft":
             raise
         put("discard",dict(reason=str(exc)),parent)
+
+
+def rejoin(cell,order,held,drafts,put,integrate,limit):
+    """One deferred standalone duty may now have an observable recipient."""
+    from . import salvage,session
+    if len(held)!=1 or len(order["api"])!=2:
+        return
+    name,part = next(iter(held.items()))
+    tests = next(a["tests"] for a in order["api"] if a["name"]==name)
+    d = drafts[-1]
+    live = d["selected"]==d["number"]
+    if (part["passed"]!=list(range(1,len(tests)+1))
+            or [r["plan"]["route"] for r in drafts] not in (["direct"],["direct","reclaim"])
+            or not salvage.observed(d) or pool.complete(d)
+            or set(d["units"])!={a["name"] for a in order["api"]}
+            or any(span["uses"] for span in d["trace"]["calls"].values())
+            or d["units"][name]==part["body"] or not live and drafts[0]["units"]):
+        return
+    pending = session.allowance(cell)["calls"]
+    if pending!=1 or len(drafts)+2>limit or not reinvest.fits(cell,[1600],2):
+        return
+    if hasattr(cell,"before_use"):
+        cell.before_use(drafts)
+    ref = put("return-duty",dict(target=name,unit=version(part["body"]),recipient=d["number"],
+              provisional=not live),part["ref"],d["decision"])
+    # A rejected recovery is a workpiece only. Keep the ordinary incumbent.
+    integrate(part["body"],cell.mode if live else "side",name,parent=ref,
+              material=None if live else d)

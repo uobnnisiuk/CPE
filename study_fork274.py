@@ -55,7 +55,7 @@ def trial(room, raw, mode, mark, shared=None, *, duties=False):
             super().__init__(guard, model, arm)
 
         def before_retry(self, order, active, history):
-            if cut or not construct.recovered_task(order,active,history):
+            if duties=="use" or cut or not construct.recovered_task(order,active,history):
                 return
             self.reserve(history)
 
@@ -66,6 +66,10 @@ def trial(room, raw, mode, mark, shared=None, *, duties=False):
         def before_representation(self, history, proof):
             if duties=="view" and not cut:
                 self.reserve(dict(assembly=history,proof=proof))
+
+        def before_use(self, drafts):
+            if duties=="use" and not cut:
+                self.reserve(dict(before_use=drafts))
 
         def reserve(self, history):
             rows = list(map(decode,read(self.log.path/"events.jsonl").splitlines()))
@@ -82,7 +86,7 @@ def trial(room, raw, mode, mark, shared=None, *, duties=False):
                 # No extra production seconds from using cached responses.
                 self.guard.deadline -= max(0,shared["wall_ns"]-cut["wall_ns"])/1e9
             if duties:
-                cut["kind"] = ("view" if duties=="view" else "duties") if isinstance(history,dict) else "material"
+                cut["kind"] = "use" if duties=="use" else ("view" if duties=="view" else "duties") if isinstance(history,dict) else "material"
             save_new(mark,encode(cut))
 
     stats = runtime._produce(room,raw,mode,times,Comparison)

@@ -454,11 +454,13 @@ def run(cell, order, infer, dispatch, exercise):
                 reinvest.fits(cell,[900,900],4)):
             salvage.revisit(cell,order,drafts,current,put,integrate,LIMIT,expose_only=True)
         if not drafts or (not current()["units"] and not current()["trace"]["passed"]):
-            components.from_request(cell,order,put,integrate,infer,dispatch,
+            held = components.from_request(cell,order,put,integrate,infer,dispatch,
                                     reserve_whole=not drafts,
                                     observations=drafts if style=="remainder" else ())
         if not drafts:
             integrate(prepare("draft","",independent=True),"direct")
+            if style=="returnwork" and held:
+                components.rejoin(cell,order,held,drafts,put,integrate,LIMIT)
     elif style in PARTIAL:
         from . import components
         if style!="leadprep" or len(order["api"])!=2:

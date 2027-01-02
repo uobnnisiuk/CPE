@@ -716,6 +716,17 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         material = None
         if hasattr(cell, "before_retry") and not task and room and room()>0:
             cell.before_retry(order, d, history)
+        if (mode=="returnwork" and not task and history[-1]["plan"]["route"]=="side"
+                and all(r["result"]!="unobserved" for r in history[-1]["trace"]["conditions"])
+                and room()>0):
+            task = frontier(order,history[-1])
+            if task and len(task[2])==1:
+                material = history[-1]
+                put("workpiece",dict(active=d["number"],source=material["number"],
+                    slot=cell.totals["calls"]+1,target=task[0],preserve=task[2]),
+                    d["decision"],material["decision"],*(material["sources"][k] for k in task[2]))
+            else:
+                task = None
         if (getattr(cell,"style",None) in ("anchor","earlyanchor") and not inspected
                 and not task and room()>0):
             inspected = True
@@ -1066,6 +1077,10 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
                         stalled = 0 if gained else stalled+1
                     continue
         edit = repair(order,d,name) if cell.mode=="keepunit" and name and not stalled else None
+        if mode in ("editduty","sampleduty") and name and len(history)==1 and not consulted:
+            from . import interventions
+            consulted = True
+            edit,trial = interventions.reading(cell,order,d,name,put,observe,trial)
         if edit:
             msg = edit
         if view:
