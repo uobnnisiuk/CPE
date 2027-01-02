@@ -1,0 +1,61 @@
+def meeting_dates(xs):
+    # For each date 1 to 5, count available (Y) and unavailable (N) members; qualify if at least 2 available and no N. 
+    # Prefer dates with more available members; tie-break by earlier date. Return list of qualifying date numbers in preference order.
+    result = []
+    for date in range(1, 6):
+        available = 0
+        unavailable = 0
+        for reply in xs:
+            if len(reply) == 5 and date <= 5:
+                if reply[date - 1] == 'Y':
+                    available += 1
+                elif reply[date - 1] == 'N':
+                    unavailable += 1
+        if available >= 2 and unavailable == 0:
+            result.append(date)
+    # Sort by number of available members (descending), then by date (ascending) — but since we iterate in order, we just append in order
+    # But we need to prefer more available first, so we must sort by available count descending, then date ascending
+    # Since we are iterating from 1 to 5, we can build list and then sort
+    # But we must prioritize more available first, so sort by (-available, date)
+    # However, we already have dates in order; we just need to sort by available descending, then date ascending
+    # So we re-sort based on available count (descending), then date (ascending)
+    sorted_result = sorted(result, key=lambda d: (-sum(1 for r in xs if len(r) == 5 and r[d-1] == 'Y'), d))
+    return sorted_result
+
+def call_list(xs):
+    # For the best qualifying date (max available members, then earliest date), 
+    # collect member numbers who replied "M" (maybe) in increasing member number order
+    if not xs:
+        return []
+    
+    # Parse each reply string into availability per date
+    replies = [list(reply) for reply in xs]
+    
+    # Evaluate each date (1 to 5) for qualification: at least two available, no unavailable
+    dates = []
+    for date in range(5):
+        available = 0
+        unavailable = 0
+        for member_reply in replies:
+            if member_reply[date] == 'Y':
+                available += 1
+            elif member_reply[date] == 'N':
+                unavailable += 1
+        # Date qualifies only if at least two available and no unavailable
+        if available >= 2 and unavailable == 0:
+            dates.append((available, date + 1))  # (available count, date number)
+    
+    # Find the best qualifying date: highest available, then earliest date
+    if not dates:
+        return []
+    
+    # Sort by available count (descending), then date (ascending)
+    best_date = min(dates, key=lambda x: (-x[0], x[1]))  # max available, then earliest
+    
+    # Extract member numbers who said "M" on the best qualifying date
+    maybe_members = []
+    for i in range(len(xs)):
+        if replies[i][best_date[1] - 1] == 'M':
+            maybe_members.append(i + 1)  # member numbers start at 1
+    
+    return sorted(maybe_members)
