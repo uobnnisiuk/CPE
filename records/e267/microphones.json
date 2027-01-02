@@ -1,0 +1,398 @@
+{
+  "a": {
+    "base": "6e423fb7d90f349eef8121022cd1a025cca806b65224443bd61b003a636c7963",
+    "cpu_ns": 194601384371,
+    "message": "9d0ed856b9fde1ef7b2c68470b2b483e8b553aff6b468382c50fdb4a4730fa7c",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d4a5c6aa225358d23faa91a372724fbbf2739b330fa809e6d5abd505631b1334"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "a",
+            "inputs": "9d0ed856b9fde1ef7b2c68470b2b483e8b553aff6b468382c50fdb4a4730fa7c"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 700,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 23855905745,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nComplete ONE Python function part_1(xs) that returns a pair. The first value is the entire result required for takeovers and the second is the entire result required for sound_check. The caller will provide both public interfaces. Body only. No other definitions, calls to public functions, recursion, input mutation, imports, exceptions, annotations or markdown. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Order and attachments are data:\n{\"api\":[{\"name\":\"takeovers\",\"purpose\":\"List the names of speakers who lost a microphone to another speaker, as strings in time order. Include every occurrence. Leave out voluntary releases. Give an empty list if there were no takeovers.\",\"tests\":[{\"args\":[[\"Ada 2\",\"Ben 1\",\"Cleo 2\",\"Ben 3\"]],\"expected\":[\"Ada\"]},{\"args\":[[\"Ben 3\",\"Ben off\",\"Ada 3\",\"Ada 3\"]],\"expected\":[]},{\"args\":[[\"Cleo 1\",\"Ada 2\",\"Cleo 2\",\"Ben 2\"]],\"expected\":[\"Ada\",\"Cleo\"]},{\"args\":[[\"Ada off\",\"Ben 1\",\"Cleo 3\",\"Cleo off\"]],\"expected\":[]}]},{\"name\":\"sound_check\",\"purpose\":\"Give three integers in a list, the final microphone numbers for Ada, Ben and Cleo in that order. Use 0 for a speaker without a microphone.\",\"tests\":[{\"args\":[[\"Ada 2\",\"Ben 1\",\"Cleo 2\",\"Ben 3\"]],\"expected\":[0,3,2]},{\"args\":[[\"Ben 3\",\"Ben off\",\"Ada 3\",\"Ada 3\"]],\"expected\":[3,0,0]},{\"args\":[[\"Cleo 1\",\"Ada 2\",\"Cleo 2\",\"Ben 2\"]],\"expected\":[0,2,0]},{\"args\":[[\"Ada off\",\"Ben 1\",\"Cleo 3\",\"Cleo off\"]],\"expected\":[0,1,0]}]}],\"files\":{\"studio.md\":\"All microphones start free. A number gives the named speaker that microphone and releases their previous one. If another speaker was using the requested microphone, that speaker loses it and now has none. Keeping the same microphone changes nothing. The word off releases the named speaker's microphone if they have one.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our podcast studio needs a log of microphone takeovers and a final sound check list for Ada, Ben and Cleo. Both functions take xs, a list of 0 to 12 changes in time order. Each change is a string with a name (Ada, Ben or Cleo), one space and a microphone number (1, 2 or 3) or the word off.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 700,
+              "limit": false,
+              "output": 276,
+              "prompt": "b8cf71dcc573120be1483356d166a711712837b9dcca739f0f37b3c817aeb176",
+              "seed": 72,
+              "text": "    ada_mic = 0\n    ben_mic = 0\n    cleo_mic = 0\n    takeovers = []\n    \n    for item in xs:\n        parts = item.split()\n        name = parts[0]\n        if name == \"off\":\n            if name == \"Ada\":\n                if ada_mic > 0:\n                    takeovers.append(\"Ada\")\n                    ada_mic = 0\n            elif name == \"Ben\":\n                if ben_mic > 0:\n                    takeovers.append(\"Ben\")\n                    ben_mic = 0\n            elif name == \"Cleo\":\n                if cleo_mic > 0:\n                    takeovers.append(\"Cleo\")\n                    cleo_mic = 0\n        else:\n            mic = int(parts[1])\n            if name == \"Ada\":\n                if ada_mic != mic:\n                    takeovers.append(\"Ada\")\n                    ada_mic = mic\n            elif name == \"Ben\":\n                if ben_mic != mic:\n                    takeovers.append(\"Ben\")\n                    ben_mic = mic\n            elif name == \"Cleo\":\n                if cleo_mic != mic:\n                    takeovers.append(\"Cleo\")\n                    cleo_mic = mic\n    \n    return takeovers, [ada_mic, ben_mic, cleo_mic]\n"
+            },
+            "seed": 72,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "4afaa9c114e30cda60dae337e2d6d712d66e912cef4fa7ec825fd41d6355d6f1"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 700,
+      "output": 276,
+      "product": "def part_1(xs):\n    ada_mic = 0\n    ben_mic = 0\n    cleo_mic = 0\n    takeovers = []\n    \n    for item in xs:\n        parts = item.split()\n        name = parts[0]\n        if name == \"off\":\n            if name == \"Ada\":\n                if ada_mic > 0:\n                    takeovers.append(\"Ada\")\n                    ada_mic = 0\n            elif name == \"Ben\":\n                if ben_mic > 0:\n                    takeovers.append(\"Ben\")\n                    ben_mic = 0\n            elif name == \"Cleo\":\n                if cleo_mic > 0:\n                    takeovers.append(\"Cleo\")\n                    cleo_mic = 0\n        else:\n            mic = int(parts[1])\n            if name == \"Ada\":\n                if ada_mic != mic:\n                    takeovers.append(\"Ada\")\n                    ada_mic = mic\n            elif name == \"Ben\":\n                if ben_mic != mic:\n                    takeovers.append(\"Ben\")\n                    ben_mic = mic\n            elif name == \"Cleo\":\n                if cleo_mic != mic:\n                    takeovers.append(\"Cleo\")\n                    cleo_mic = mic\n    \n    return takeovers, [ada_mic, ben_mic, cleo_mic]\n\ndef takeovers(xs):\n    return part_1(xs)[0]\n\ndef sound_check(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function reference"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 72,
+      "wall_ns": 28429247766
+    },
+    "versions": [
+      {
+        "edit": {
+          "kind": "local",
+          "names": [
+            {
+              "function": "part_1",
+              "new": "local_takeovers",
+              "old": "takeovers"
+            }
+          ]
+        },
+        "screen": {
+          "checked": 8,
+          "errors": [
+            "takeovers args=[['Ada 2', 'Ben 1', 'Cleo 2', 'Ben 3']] expected=['Ada'] actual=['Ada', 'Ben', 'Cleo', 'Ben']"
+          ],
+          "failures": [
+            [
+              1,
+              "takeovers args=[['Ada 2', 'Ben 1', 'Cleo 2', 'Ben 3']] expected=['Ada'] actual=['Ada', 'Ben', 'Cleo', 'Ben']"
+            ],
+            [
+              2,
+              "takeovers args=[['Ben 3', 'Ben off', 'Ada 3', 'Ada 3']] expected=[] raised=ValueError"
+            ],
+            [
+              3,
+              "takeovers args=[['Cleo 1', 'Ada 2', 'Cleo 2', 'Ben 2']] expected=['Ada', 'Cleo'] actual=['Cleo', 'Ada', 'Cleo', 'Ben']"
+            ],
+            [
+              4,
+              "takeovers args=[['Ada off', 'Ben 1', 'Cleo 3', 'Cleo off']] expected=[] raised=ValueError"
+            ],
+            [
+              5,
+              "sound_check args=[['Ada 2', 'Ben 1', 'Cleo 2', 'Ben 3']] expected=[0, 3, 2] actual=[2, 3, 2]"
+            ],
+            [
+              6,
+              "sound_check args=[['Ben 3', 'Ben off', 'Ada 3', 'Ada 3']] expected=[3, 0, 0] raised=ValueError"
+            ],
+            [
+              7,
+              "sound_check args=[['Cleo 1', 'Ada 2', 'Cleo 2', 'Ben 2']] expected=[0, 2, 0] actual=[2, 2, 2]"
+            ],
+            [
+              8,
+              "sound_check args=[['Ada off', 'Ben 1', 'Cleo 3', 'Cleo off']] expected=[0, 1, 0] raised=ValueError"
+            ]
+          ],
+          "layout": {
+            "part_1": {
+              "end": 36,
+              "start": 1,
+              "uses": []
+            },
+            "sound_check": {
+              "end": 42,
+              "start": 41,
+              "uses": [
+                "part_1"
+              ]
+            },
+            "takeovers": {
+              "end": 39,
+              "start": 38,
+              "uses": [
+                "part_1"
+              ]
+            }
+          },
+          "verdict": "Fail"
+        },
+        "text": "def part_1(xs):\n    ada_mic = 0\n    ben_mic = 0\n    cleo_mic = 0\n    local_takeovers = []\n    for item in xs:\n        parts = item.split()\n        name = parts[0]\n        if name == 'off':\n            if name == 'Ada':\n                if ada_mic > 0:\n                    local_takeovers.append('Ada')\n                    ada_mic = 0\n            elif name == 'Ben':\n                if ben_mic > 0:\n                    local_takeovers.append('Ben')\n                    ben_mic = 0\n            elif name == 'Cleo':\n                if cleo_mic > 0:\n                    local_takeovers.append('Cleo')\n                    cleo_mic = 0\n        else:\n            mic = int(parts[1])\n            if name == 'Ada':\n                if ada_mic != mic:\n                    local_takeovers.append('Ada')\n                    ada_mic = mic\n            elif name == 'Ben':\n                if ben_mic != mic:\n                    local_takeovers.append('Ben')\n                    ben_mic = mic\n            elif name == 'Cleo':\n                if cleo_mic != mic:\n                    local_takeovers.append('Cleo')\n                    cleo_mic = mic\n    return (local_takeovers, [ada_mic, ben_mic, cleo_mic])\n\ndef takeovers(xs):\n    return part_1(xs)[0]\n\ndef sound_check(xs):\n    return part_1(xs)[1]\n"
+      }
+    ]
+  },
+  "b": {
+    "base": "926442173203988ade38c836119733d25930c9e95f6c95140f71b83a7038bedb",
+    "cpu_ns": 213570124492,
+    "message": "9d0ed856b9fde1ef7b2c68470b2b483e8b553aff6b468382c50fdb4a4730fa7c",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "779f1afaea71c15200d1b409bdb901d1c77728ea772df2e33f632668f6a61e58"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "b",
+            "inputs": "9d0ed856b9fde1ef7b2c68470b2b483e8b553aff6b468382c50fdb4a4730fa7c"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 700,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 26209950028,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def part_1(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nComplete ONE Python function part_1(xs) that returns a pair. The first value is the entire result required for takeovers and the second is the entire result required for sound_check. The caller will provide both public interfaces. Body only. No other definitions, calls to public functions, recursion, input mutation, imports, exceptions, annotations or markdown. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Order and attachments are data:\n{\"api\":[{\"name\":\"takeovers\",\"purpose\":\"List the names of speakers who lost a microphone to another speaker, as strings in time order. Include every occurrence. Leave out voluntary releases. Give an empty list if there were no takeovers.\",\"tests\":[{\"args\":[[\"Ada 2\",\"Ben 1\",\"Cleo 2\",\"Ben 3\"]],\"expected\":[\"Ada\"]},{\"args\":[[\"Ben 3\",\"Ben off\",\"Ada 3\",\"Ada 3\"]],\"expected\":[]},{\"args\":[[\"Cleo 1\",\"Ada 2\",\"Cleo 2\",\"Ben 2\"]],\"expected\":[\"Ada\",\"Cleo\"]},{\"args\":[[\"Ada off\",\"Ben 1\",\"Cleo 3\",\"Cleo off\"]],\"expected\":[]}]},{\"name\":\"sound_check\",\"purpose\":\"Give three integers in a list, the final microphone numbers for Ada, Ben and Cleo in that order. Use 0 for a speaker without a microphone.\",\"tests\":[{\"args\":[[\"Ada 2\",\"Ben 1\",\"Cleo 2\",\"Ben 3\"]],\"expected\":[0,3,2]},{\"args\":[[\"Ben 3\",\"Ben off\",\"Ada 3\",\"Ada 3\"]],\"expected\":[3,0,0]},{\"args\":[[\"Cleo 1\",\"Ada 2\",\"Cleo 2\",\"Ben 2\"]],\"expected\":[0,2,0]},{\"args\":[[\"Ada off\",\"Ben 1\",\"Cleo 3\",\"Cleo off\"]],\"expected\":[0,1,0]}]}],\"files\":{\"studio.md\":\"All microphones start free. A number gives the named speaker that microphone and releases their previous one. If another speaker was using the requested microphone, that speaker loses it and now has none. Keeping the same microphone changes nothing. The word off releases the named speaker's microphone if they have one.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our podcast studio needs a log of microphone takeovers and a final sound check list for Ada, Ben and Cleo. Both functions take xs, a list of 0 to 12 changes in time order. Each change is a string with a name (Ada, Ben or Cleo), one space and a microphone number (1, 2 or 3) or the word off.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 700,
+              "limit": false,
+              "output": 315,
+              "prompt": "b8cf71dcc573120be1483356d166a711712837b9dcca739f0f37b3c817aeb176",
+              "seed": 84,
+              "text": "    ada = 0\n    ben = 0\n    cleo = 0\n    takeovers = []\n    prev_ada = 0\n    prev_ben = 0\n    prev_cleo = 0\n\n    for item in xs:\n        parts = item.split()\n        name = parts[0]\n        if name == \"off\":\n            if name == \"Ada\":\n                if prev_ada != 0:\n                    takeovers.append(\"Ada\")\n                    prev_ada = 0\n            elif name == \"Ben\":\n                if prev_ben != 0:\n                    takeovers.append(\"Ben\")\n                    prev_ben = 0\n            elif name == \"Cleo\":\n                if prev_cleo != 0:\n                    takeovers.append(\"Cleo\")\n                    prev_cleo = 0\n        else:\n            mic = int(parts[1])\n            if name == \"Ada\":\n                if prev_ada != mic:\n                    if prev_ada != 0:\n                        takeovers.append(\"Ada\")\n                    prev_ada = mic\n            elif name == \"Ben\":\n                if prev_ben != mic:\n                    if prev_ben != 0:\n                        takeovers.append(\"Ben\")\n                    prev_ben = mic\n            elif name == \"Cleo\":\n                if prev_cleo != mic:\n                    if prev_cleo != 0:\n                        takeovers.append(\"Cleo\")\n                    prev_cleo = mic\n\n    return takeovers, [prev_ada, prev_ben, prev_cleo]\n"
+            },
+            "seed": 84,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "9fd7e5d79b867344b1809120757d069dddac69fa34a156a7cc60adf3cf018fb7"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 700,
+      "output": 315,
+      "product": "def part_1(xs):\n    ada = 0\n    ben = 0\n    cleo = 0\n    takeovers = []\n    prev_ada = 0\n    prev_ben = 0\n    prev_cleo = 0\n\n    for item in xs:\n        parts = item.split()\n        name = parts[0]\n        if name == \"off\":\n            if name == \"Ada\":\n                if prev_ada != 0:\n                    takeovers.append(\"Ada\")\n                    prev_ada = 0\n            elif name == \"Ben\":\n                if prev_ben != 0:\n                    takeovers.append(\"Ben\")\n                    prev_ben = 0\n            elif name == \"Cleo\":\n                if prev_cleo != 0:\n                    takeovers.append(\"Cleo\")\n                    prev_cleo = 0\n        else:\n            mic = int(parts[1])\n            if name == \"Ada\":\n                if prev_ada != mic:\n                    if prev_ada != 0:\n                        takeovers.append(\"Ada\")\n                    prev_ada = mic\n            elif name == \"Ben\":\n                if prev_ben != mic:\n                    if prev_ben != 0:\n                        takeovers.append(\"Ben\")\n                    prev_ben = mic\n            elif name == \"Cleo\":\n                if prev_cleo != mic:\n                    if prev_cleo != 0:\n                        takeovers.append(\"Cleo\")\n                    prev_cleo = mic\n\n    return takeovers, [prev_ada, prev_ben, prev_cleo]\n\ndef takeovers(xs):\n    return part_1(xs)[0]\n\ndef sound_check(xs):\n    return part_1(xs)[1]\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function reference"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 84,
+      "wall_ns": 30653117483
+    },
+    "versions": [
+      {
+        "edit": {
+          "kind": "local",
+          "names": [
+            {
+              "function": "part_1",
+              "new": "local_takeovers",
+              "old": "takeovers"
+            }
+          ]
+        },
+        "screen": {
+          "checked": 8,
+          "errors": [
+            "takeovers args=[['Ada 2', 'Ben 1', 'Cleo 2', 'Ben 3']] expected=['Ada'] actual=['Ben']"
+          ],
+          "failures": [
+            [
+              1,
+              "takeovers args=[['Ada 2', 'Ben 1', 'Cleo 2', 'Ben 3']] expected=['Ada'] actual=['Ben']"
+            ],
+            [
+              2,
+              "takeovers args=[['Ben 3', 'Ben off', 'Ada 3', 'Ada 3']] expected=[] raised=ValueError"
+            ],
+            [
+              3,
+              "takeovers args=[['Cleo 1', 'Ada 2', 'Cleo 2', 'Ben 2']] expected=['Ada', 'Cleo'] actual=['Cleo']"
+            ],
+            [
+              4,
+              "takeovers args=[['Ada off', 'Ben 1', 'Cleo 3', 'Cleo off']] expected=[] raised=ValueError"
+            ],
+            [
+              5,
+              "sound_check args=[['Ada 2', 'Ben 1', 'Cleo 2', 'Ben 3']] expected=[0, 3, 2] actual=[2, 3, 2]"
+            ],
+            [
+              6,
+              "sound_check args=[['Ben 3', 'Ben off', 'Ada 3', 'Ada 3']] expected=[3, 0, 0] raised=ValueError"
+            ],
+            [
+              7,
+              "sound_check args=[['Cleo 1', 'Ada 2', 'Cleo 2', 'Ben 2']] expected=[0, 2, 0] actual=[2, 2, 2]"
+            ],
+            [
+              8,
+              "sound_check args=[['Ada off', 'Ben 1', 'Cleo 3', 'Cleo off']] expected=[0, 1, 0] raised=ValueError"
+            ]
+          ],
+          "layout": {
+            "part_1": {
+              "end": 42,
+              "start": 1,
+              "uses": []
+            },
+            "sound_check": {
+              "end": 48,
+              "start": 47,
+              "uses": [
+                "part_1"
+              ]
+            },
+            "takeovers": {
+              "end": 45,
+              "start": 44,
+              "uses": [
+                "part_1"
+              ]
+            }
+          },
+          "verdict": "Fail"
+        },
+        "text": "def part_1(xs):\n    ada = 0\n    ben = 0\n    cleo = 0\n    local_takeovers = []\n    prev_ada = 0\n    prev_ben = 0\n    prev_cleo = 0\n    for item in xs:\n        parts = item.split()\n        name = parts[0]\n        if name == 'off':\n            if name == 'Ada':\n                if prev_ada != 0:\n                    local_takeovers.append('Ada')\n                    prev_ada = 0\n            elif name == 'Ben':\n                if prev_ben != 0:\n                    local_takeovers.append('Ben')\n                    prev_ben = 0\n            elif name == 'Cleo':\n                if prev_cleo != 0:\n                    local_takeovers.append('Cleo')\n                    prev_cleo = 0\n        else:\n            mic = int(parts[1])\n            if name == 'Ada':\n                if prev_ada != mic:\n                    if prev_ada != 0:\n                        local_takeovers.append('Ada')\n                    prev_ada = mic\n            elif name == 'Ben':\n                if prev_ben != mic:\n                    if prev_ben != 0:\n                        local_takeovers.append('Ben')\n                    prev_ben = mic\n            elif name == 'Cleo':\n                if prev_cleo != mic:\n                    if prev_cleo != 0:\n                        local_takeovers.append('Cleo')\n                    prev_cleo = mic\n    return (local_takeovers, [prev_ada, prev_ben, prev_cleo])\n\ndef takeovers(xs):\n    return part_1(xs)[0]\n\ndef sound_check(xs):\n    return part_1(xs)[1]\n"
+      }
+    ]
+  }
+}
