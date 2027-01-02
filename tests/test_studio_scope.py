@@ -88,3 +88,21 @@ class AdditiveReport(unittest.TestCase):
                     dict(count_when="subquery"),dict(peers="1=1"),dict(unknown="extra")):
             with self.assertRaises(Halt):
                 query(**bad)
+
+    def test_one_preflight_correction_never_catches_equipment_errors(self):
+        from cpe.plant import encode
+        from unittest.mock import Mock
+        spec = dict(columns=["id","v"],types=["text","int"])
+        good = dict(group_by="id",count_name="n",count_when="all_zero",test_fields="v",
+                    peers="",total_name="total",sum_fields="v")
+        ok = encode(good).decode()
+        wrong = encode(dict(good, test_fields="total")).decode()
+        for replies, count in (([ok],1),([wrong,ok],2),([wrong,wrong],2),([Halt("stop")],1)):
+            infer = Mock(side_effect=replies)
+            if replies[-1] == ok:
+                self.assertEqual(scope.commission("source","t",spec,infer), scope.aggregate(ok,"t",spec))
+            else:
+                with self.assertRaises(Halt):
+                    scope.commission("source","t",spec,infer)
+            self.assertEqual(infer.call_count, count)
+            self.assertEqual(infer.call_args_list[0].args[2],scope.measures("source",spec["columns"]))
