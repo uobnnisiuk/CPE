@@ -12,24 +12,25 @@ from study_compare274 import counts,reason,total,trace
 from study_flow270 import flow
 from study_omit266 import recount,score
 from study_outcome import receipts
-from study_start276 import ARMS,BASE,KNOWN,opening
+from study_start276 import ARMS,BASE,KNOWN,CONTRASTS,VIEWS,assembled,opening
 from study_use272 import use
 
 
 def historical(root,area=None):
     """Existing campaign replay and version checks apply to each new path."""
-    for era,key in KNOWN.items():
+    view = root.name=="e278"
+    for era,key in (CONTRASTS if view else KNOWN).items():
         base = Path("records",era)
         require(digest(read(base/(BASE+".zip")))==decode(read(base/"results.json"))["archives"][BASE],
                 "different reference run")
-        initial = opening(base,BASE,key)
+        initial = (assembled if view else opening)(base,BASE,key)
         fixed = {k:v for k,v in initial.items() if k!="events"}
         if area:
             save_new(root/(era+".json"),read(area/(era+".json")))
         require(fixed==decode(read(root/(era+".json"))),"changed reservation")
-        for mode in ARMS:
+        for mode in (VIEWS if view else ARMS):
             rel = Path(era,mode)
-            source = Path("examples/e276")/rel
+            source = Path("examples",root.name)/rel
             dest = root/rel
             _,orders = cohort(source,[mode])
             require(orders=={key:read(Path("examples",era,key+".json"))},"different G1")
@@ -48,7 +49,7 @@ def historical(root,area=None):
         save_new(root/"comparison.json",read(area/"comparison.json"))
 
 
-def measured(root,mode,k,point=None):
+def measured(root,mode,k,point=None,*,view=False):
     o,book,calls = receipts(root,mode,k)
     with ZipFile(root/(mode+".zip")) as z:
         p = k+"/runs/job/"
@@ -57,8 +58,8 @@ def measured(root,mode,k,point=None):
         stats = decode(z.read(p+"summary.json"))
     expense = counts(rows)
     require(all(stats[t]==v for t,v in expense.items()),"ledger")
-    early = opening(root,mode,k) if book else None
-    opportunity = ("duties" if early else "material" if
+    early = (assembled if view else opening)(root,mode,k) if book else None
+    opportunity = (early["kind"] if early else "material" if
                     reason(o,book["attempts"] if book else [],calls)=="paired" else None)
     out = dict(status=stats["status"],total=expense,wall_ns=ticket["elapsed_ns"],
                production_ns=ticket["production_ns"],process_cpu_ns=ticket["cpu_ns"],
@@ -77,6 +78,37 @@ def measured(root,mode,k,point=None):
             require(third["message"]==msg,"not the G1-only request")
         out["prefix"] = counts(early["events"])
         out["reason"] = "initial duties"
+    elif opportunity=="view":
+        from cpe.studio import shape
+        if point:
+            require(point["state"]==early["state"],"different assembly or budget")
+        out["prefix"] = counts(early["events"])
+        n = out["prefix"]["calls"]
+        first = book["attempts"][0]
+        proof,msgs = shape.representation(o,first)
+        out["distinction"] = proof
+        out["reason"] = "same observed value, distinct requirements"
+        call = calls[n]
+        require(call["seed"]==runtime.OPERATING[mode][2]+n and call["maximum"]==1600,
+                "different next slot")
+        if mode in VIEWS:
+            require(call["node"]=="retry" and call["message"]==msgs[runtime.OPERATING[mode][1]],
+                    "different evidence or commission")
+        for d in book["attempts"][1:]:
+            if d["calls"]!=n+1 or not d["units"]:
+                continue
+            peer,name = proof["keep"],proof["target"]
+            out["peer_preserved"] = d["units"].get(peer)==first["units"][peer]
+            if mode in VIEWS:
+                require(out["peer_preserved"],"different peer")
+            if mode==VIEWS[0]:
+                before = first["units"][name]
+                after = d["units"][name]
+                line = "    xs = part_1(xs)\n"
+                require(d["plan"]["route"]=="handoff" and line in after and
+                        after.replace(line,"",1)==before,"different consumer")
+                out["consumer_preserved"] = True
+            break
     elif opportunity=="material":
         out["prefix"] = trace(root,mode,k,point)[0]["prefix"]
         del out["prefix"]["wall_ns"]
@@ -99,28 +131,29 @@ def addition(a,b):
 
 
 def report(root,private=None):
-    old = root.name=="e276"
+    old = root.name in ("e276","e278")
+    view = root.name in ("e278","e279")
     saved = decode(read(root/"comparison.json"))
     points = saved["points"].copy()
     runs = {}
     cost,logical,combined = None,None,None
     elapsed = cpu = 0
     if not old:
-        src = Path("examples/e277")
+        src = Path("examples",root.name)
         _,orders = cohort(src,[BASE])
         branches = set()
-    for era,k in (KNOWN.items() if old else (("e277",k) for k in orders)):
+    for era,k in ((CONTRASTS if view else KNOWN).items() if old else ((root.name,k) for k in orders)):
         where = Path("records",era) if old else root
         point = None if old else points.pop("points/"+k+".json")
-        base,(o,book,calls) = measured(where,BASE,k,point)
+        base,(o,book,calls) = measured(where,BASE,k,point,view=view)
         if old:
-            require(base["opportunity"]=="duties","changed eligibility")
+            require(base["opportunity"]==("view" if view else "duties"),"changed eligibility")
             pin = decode(read(root/(era+".json")))
-            active = ARMS
+            active = VIEWS if view else ARMS
         else:
             require(bool(point)==bool(base["opportunity"]),"reservation coverage")
             pin = point
-            active = ([ARMS[0] if point["kind"]=="duties" else "baseanchora"] if point else [])
+            active = ([{"view":VIEWS[0],"duties":ARMS[0],"material":"baseanchora"}[point["kind"]]] if point else [])
             if active:
                 branches.add(k)
             cost = addition(cost,base["total"])
@@ -143,7 +176,7 @@ def report(root,private=None):
                 _,part = cohort(src/rel,[mode])
                 require(part=={k:orders[k]} and criteria(src/rel,part)[k+".exam.json"]==
                         criteria(src,orders)[k+".exam.json"],"different order or acceptance")
-            alt,(a,m,second) = measured(root/rel,mode,k,mark)
+            alt,(a,m,second) = measured(root/rel,mode,k,mark,view=view)
             require(o==a and mark["state"]==pin["state"] and mark["kind"]==pin["kind"]
                     and alt["production_ns"]-alt["cut_ns"]+pin["wall_ns"]
                     <=runtime.allocation(mode)["seconds"]*10**9,"different reservation")
@@ -175,7 +208,7 @@ def report(root,private=None):
 if __name__=="__main__":
     action,name,*extra = sys.argv[1:]
     root = Path(name)
-    if root.name=="e276":
+    if root.name in ("e276","e278"):
         historical(root,Path(extra[0]) if action=="seal" else None)
     if action=="report":
         sys.stdout.buffer.write(encode(report(root,*map(Path,extra))))
