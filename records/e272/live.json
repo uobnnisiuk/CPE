@@ -1,0 +1,307 @@
+{
+  "251-q2-baseretuneb": {
+    "calls": [
+      {
+        "call": 1,
+        "count": 443,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 61175429425,
+        "maximum": 900,
+        "message": {
+          "format": "python",
+          "start": "def assignments(xs):\n",
+          "text": "Implement the product function assignments. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of assignments for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"assignments\",\"purpose\":\"List the final booth number of every exhibitor in order of their original booth numbers, starting with booth 1.\"},{\"name\":\"call_list\",\"purpose\":\"List the original booth numbers of exhibitors who wanted to move and did not get their choice, in increasing order.\"}],\"files\":{\"trades.md\":\"Choosing your own booth means you want to stay. Two exhibitors swap booths if and only if each chose the other's original booth. Other requests for either booth have no effect on that swap. All swaps happen together and everyone else keeps their original booth.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our craft fair lets exhibitors trade booths before the floor plan goes to print. We need the final booth assignments and a call list for unsuccessful requests. Both functions take xs, a list of n integers with 0 to 12 entries. Booths are numbered from 1 through n. Each booth starts with one exhibitor. In original booth order, each entry is the booth number that exhibitor wants, from 1 through n. Both functions return lists of integers. An empty fair gives two empty lists.\"}"
+        },
+        "node": "piece",
+        "number": 1,
+        "operation": "generate",
+        "response": {
+          "input": 443,
+          "limit": true,
+          "output": 900,
+          "prompt": "afd99d3bed407d6d51b9a1b8677c09e1c96b8b0083791967f47d3a6e9898e993",
+          "seed": 83,
+          "text": "    # For each exhibitor, if they want a booth that someone else originally occupied and that someone else wants their original booth,\n    # then a swap occurs between them. All swaps happen simultaneously. Final assignment: each exhibitor gets the booth\n    # they end up with after all swaps; if no swap, they get their desired booth (unless it's taken by someone who swapped).\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Create original booth to exhibitor mapping: booth i originally had exhibitor i\n    orig_to_exhibitor = list(range(n))\n    \n    # Create desired booth for each exhibitor\n    desired = xs\n    \n    # Find swaps: if exhibitor i wants booth j, and exhibitor j wants booth i, then they swap\n    swaps = []\n    wanted = [False] * n\n    for i in range(n):\n        if desired[i] == i + 1:  # wants their own booth\n            continue\n        if desired[i] - 1 < n and desired[i] - 1 >= 0:\n            j = desired[i] - 1\n            if desired[j] == i + 1:  # exhibitor j wants i's original booth\n                swaps.append((i, j))\n    \n    # Apply all swaps simultaneously\n    final_assignment = list(range(n))  # each starts with their original booth\n    \n    for i, j in swaps:\n        # swap booth i and j\n        final_assignment[i], final_assignment[j] = final_assignment[j], final_assignment[i]\n    \n    # Now, the final booth assignment is: exhibitor k ends up in booth final_assignment[k] + 1\n    # But we are to return the list of final booth numbers in order of original booth numbers (i.e., by original exhibitor)\n    return [final_assignment[i] + 1 for i in range(n)]\n\ndef call_list(xs):\n    # List original booth numbers of exhibitors who wanted to move but did not get their choice.\n    # A request is unsuccessful if: the exhibitor wanted a booth that was taken by someone else, and\n    # that someone else didn't want to swap (i.e., no mutual swap).\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Track who wants what\n    desired = xs\n    \n    # Find swaps: mutual swaps\n    swaps = []\n    for i in range(n):\n        j = desired[i] - 1\n        if j < n and desired[j] == i + 1:\n            swaps.append((i, j))\n    \n    # For each exhibitor, if they wanted a booth that is not their own and not swapped to them,\n    # then their request fails (they didn't get it)\n    failed_requests = []\n    for i in range(n):\n        target = desired[i] - 1\n        if target < n:\n            # If the booth is not taken by someone who wants to swap with i, then i's request fails\n            # But if someone else wants i's original booth, then it's a swap and i gets it\n            if target != i and (target not in [j for j, _ in swaps] or desired[target] != i + 1):\n                # Actually, if the desired booth is taken by someone who swapped with i, then i doesn't get it\n                # But if the booth is taken by someone who didn't swap with i, then i fails\n                # So: if target is not in the set of booths that are swapped to (i.e., not in swaps), then i fails?\n                # Actually, we need: if the booth i wants is not their own and not occupied by someone who swapped with them,\n                # then they didn't get it.\n                # But if someone else wants i's original booth, then a swap happens, and i gets that booth.\n                # So: i fails only if:\n                # - they don't want their own booth\n                # - the booth they want is not taken by someone who swapped with them\n                # But actually, the booth they want is occupied by the person who originally had it — unless swapped.\n                # So: if desired[i] is not i+1 and"
+        },
+        "seed": 83,
+        "state": "ok"
+      },
+      {
+        "call": 3,
+        "count": 446,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 29739025595,
+        "maximum": 900,
+        "message": {
+          "format": "python",
+          "start": "def call_list(xs):\n",
+          "text": "Implement the product function call_list. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of call_list for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"assignments\",\"purpose\":\"List the final booth number of every exhibitor in order of their original booth numbers, starting with booth 1.\"},{\"name\":\"call_list\",\"purpose\":\"List the original booth numbers of exhibitors who wanted to move and did not get their choice, in increasing order.\"}],\"files\":{\"trades.md\":\"Choosing your own booth means you want to stay. Two exhibitors swap booths if and only if each chose the other's original booth. Other requests for either booth have no effect on that swap. All swaps happen together and everyone else keeps their original booth.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our craft fair lets exhibitors trade booths before the floor plan goes to print. We need the final booth assignments and a call list for unsuccessful requests. Both functions take xs, a list of n integers with 0 to 12 entries. Booths are numbered from 1 through n. Each booth starts with one exhibitor. In original booth order, each entry is the booth number that exhibitor wants, from 1 through n. Both functions return lists of integers. An empty fair gives two empty lists.\"}"
+        },
+        "node": "piece",
+        "number": 2,
+        "operation": "generate",
+        "response": {
+          "input": 446,
+          "limit": false,
+          "output": 413,
+          "prompt": "914ecba0d46c2cacaf15b00091b784a06d2cd6b141886e8b916404c09704b588",
+          "seed": 84,
+          "text": "    # For each exhibitor, if their requested booth is not their own and they don't end up in it after swaps,\n    # they are on the call list; collect such original booth numbers in increasing order.\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    \n    # Create mapping from desired booth to original exhibitor (booth number)\n    desired = {}\n    for i, want in enumerate(xs):\n        if want != i + 1:  # not staying in original booth\n            desired[want] = i + 1\n    \n    # Find swaps: two exhibitors swap iff each wants the other's original booth\n    swap_pairs = []\n    orig_to_desired = {}\n    for i, want in enumerate(xs):\n        if want != i + 1:\n            orig_to_desired[i + 1] = want\n    \n    # Build swap pairs: if exhibitor A wants booth B and exhibitor B wants booth A, they swap\n    swaps = {}\n    for orig, des in orig_to_desired.items():\n        if des in orig_to_desired and orig_to_desired[des] == orig:\n            swaps[orig] = des\n    \n    # Determine final assignments: everyone keeps original unless in a swap\n    final_booths = list(range(1, n + 1))\n    for orig, des in swaps.items():\n        final_booths[orig - 1] = des\n        final_booths[des - 1] = orig\n    \n    # Now, for each original booth, check if the exhibitor's desired booth was not achieved\n    # (i.e., they didn't end up in their desired booth after swaps)\n    result = []\n    for i in range(n):\n        desired_booth = xs[i]\n        actual_booth = final_booths[i]\n        if desired_booth != actual_booth:\n            result.append(i + 1)\n    \n    return sorted(result)\n"
+        },
+        "seed": 84,
+        "state": "ok"
+      },
+      {
+        "call": 5,
+        "count": 472,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 27732584910,
+        "maximum": 900,
+        "message": {
+          "format": "python",
+          "start": "def assignments(xs):\n",
+          "text": "Assigned output (order data): List the final booth number of every exhibitor in order of their original booth numbers, starting with booth 1.\nImplement the product function assignments. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of assignments for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"assignments\",\"purpose\":\"List the final booth number of every exhibitor in order of their original booth numbers, starting with booth 1.\"},{\"name\":\"call_list\",\"purpose\":\"List the original booth numbers of exhibitors who wanted to move and did not get their choice, in increasing order.\"}],\"files\":{\"trades.md\":\"Choosing your own booth means you want to stay. Two exhibitors swap booths if and only if each chose the other's original booth. Other requests for either booth have no effect on that swap. All swaps happen together and everyone else keeps their original booth.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our craft fair lets exhibitors trade booths before the floor plan goes to print. We need the final booth assignments and a call list for unsuccessful requests. Both functions take xs, a list of n integers with 0 to 12 entries. Booths are numbered from 1 through n. Each booth starts with one exhibitor. In original booth order, each entry is the booth number that exhibitor wants, from 1 through n. Both functions return lists of integers. An empty fair gives two empty lists.\"}"
+        },
+        "node": "piece",
+        "number": 3,
+        "operation": "generate",
+        "response": {
+          "input": 472,
+          "limit": false,
+          "output": 374,
+          "prompt": "b0f8e53a61a214462f6a17c53a9df4964e9e97b59f86987013b1e9ff612b0682",
+          "seed": 85,
+          "text": "    # Algorithm: \n    # 1. Create a list of final booth assignments starting with original booth order.\n    # 2. For each exhibitor, if their desired booth is not occupied by themselves, \n    #    check for mutual swaps: if exhibitor i wants booth j and exhibitor j wants booth i,\n    #    then swap them in the final assignment.\n    # 3. All other requests are ignored; only mutual swaps occur.\n    # 4. After processing all swaps, record which exhibitors did not get their desired booth.\n    n = len(xs)\n    if n == 0:\n        return [], []\n    \n    # Start with original booth assignments: exhibitor i is in booth i+1\n    final = list(range(1, n + 1))\n    \n    # Create a copy of desired booths to track swaps\n    wants = xs[:]  # wants[i] = booth number exhibitor i wants\n    \n    # Find all mutual swaps: if i wants j and j wants i, swap them\n    swaps = []\n    for i in range(n):\n        j = wants[i] - 1  # convert to 0-indexed\n        if j < n and wants[j] == i + 1:  # exhibitor j wants booth i+1\n            # mutual swap: i <-> j\n            swaps.append((i, j))\n    \n    # Apply all swaps simultaneously (in parallel)\n    for i, j in swaps:\n        final[i], final[j] = final[j], final[i]\n    \n    # Build call list: exhibitors who did not get their desired booth\n    call_list = []\n    for i in range(n):\n        if final[i] != wants[i]:\n            call_list.append(wants[i])\n    \n    return final, call_list\n"
+        },
+        "seed": 85,
+        "state": "ok"
+      },
+      {
+        "call": 9,
+        "count": 622,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 29134071805,
+        "maximum": 1600,
+        "message": {
+          "format": "python",
+          "start": "def assignments(xs):\n",
+          "text": "Return ONLY the full replacement function def assignments(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"assignments\",\"purpose\":\"List the final booth number of every exhibitor in order of their original booth numbers, starting with booth 1.\",\"tests\":[{\"args\":[[2,1,3,1]],\"expected\":[2,1,3,4]},{\"args\":[[2,3,1]],\"expected\":[1,2,3]},{\"args\":[[4,3,2,1]],\"expected\":[4,3,2,1]},{\"args\":[[1,2,2,2,3]],\"expected\":[1,2,3,4,5]}]},{\"name\":\"call_list\",\"purpose\":\"List the original booth numbers of exhibitors who wanted to move and did not get their choice, in increasing order.\",\"tests\":[{\"args\":[[2,1,3,1]],\"expected\":[4]},{\"args\":[[2,3,1]],\"expected\":[1,2,3]},{\"args\":[[4,3,2,1]],\"expected\":[]},{\"args\":[[1,2,2,2,3]],\"expected\":[3,4,5]}]}],\"files\":{\"trades.md\":\"Choosing your own booth means you want to stay. Two exhibitors swap booths if and only if each chose the other's original booth. Other requests for either booth have no effect on that swap. All swaps happen together and everyone else keeps their original booth.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our craft fair lets exhibitors trade booths before the floor plan goes to print. We need the final booth assignments and a call list for unsuccessful requests. Both functions take xs, a list of n integers with 0 to 12 entries. Booths are numbered from 1 through n. Each booth starts with one exhibitor. In original booth order, each entry is the booth number that exhibitor wants, from 1 through n. Both functions return lists of integers. An empty fair gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+        },
+        "node": "retry",
+        "number": 4,
+        "operation": "generate",
+        "response": {
+          "input": 622,
+          "limit": false,
+          "output": 345,
+          "prompt": "6887f806cd337f4363281f88a8d489208670fa2e8ee86ea6bc4553e3d5fda5ec",
+          "seed": 86,
+          "text": "    if not xs:\n        return []\n    n = len(xs)\n    # Create a mapping from original booth to desired booth\n    desired = list(xs)\n    # Track who is in which booth after assignment\n    result = [0] * (n + 1)  # 1-indexed, result[i] = final booth of original exhibitor i\n    \n    # First, assign everyone to their desired booth unless there's a swap\n    # Find swaps: two exhibitors swap if each wants the other's original booth\n    original_to_desired = {}\n    for i in range(n):\n        original_to_desired[i] = xs[i] - 1  # convert to 0-indexed\n    \n    # Find pairs that swap\n    swap_pairs = []\n    seen = set()\n    for i in range(n):\n        if i in seen:\n            continue\n        desired_booth = original_to_desired[i]\n        if desired_booth != i and desired_booth < n and original_to_desired[desired_booth] == i:\n            # i wants booth of j, and j wants booth of i -> swap\n            swap_pairs.append((i, desired_booth))\n            seen.add(i)\n            seen.add(desired_booth)\n    \n    # Apply swaps: update the final assignment\n    result = list(range(n))  # original booth order\n    for i, j in swap_pairs:\n        result[i], result[j] = result[j], result[i]\n    \n    # Now assign the final booth numbers (1-indexed)\n    final_booths = [result[i] + 1 for i in range(n)]\n    return final_booths\n"
+        },
+        "seed": 86,
+        "state": "ok"
+      }
+    ],
+    "material": "bec6aca8056cab0057473afebe061e9d46f765e0359a5a9eb15c0d00b8ec4825",
+    "meter": {
+      "cpu_ns": 1187821688881,
+      "wall_ns": 156669860204
+    },
+    "mode": "baseanchorb"
+  },
+  "271-q2-baseretunea": {
+    "calls": [
+      {
+        "call": 1,
+        "count": 442,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 60849789047,
+        "maximum": 900,
+        "message": {
+          "format": "python",
+          "start": "def points_table(xs):\n",
+          "text": "Do not use sets. Use deterministic operations only.\nImplement the product function points_table. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of points_table for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"points_table\",\"purpose\":\"Give a list of four integers, the final points for teams A, B, C and D in that order, including teams without a match.\"},{\"name\":\"unbeaten\",\"purpose\":\"List the letters of teams that played at least once and never lost. Give each letter once as a string in alphabetical order. Return an empty list if none qualify.\"}],\"files\":{\"league.md\":\"Every team starts on zero points. The team scoring more goals in a match wins three points and the loser gets none. Equal scores give each team one point.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our four-team futsal league needs a points table and a list of unbeaten teams. Both functions take xs, a list of 0 to 12 match results. Each result is a string of four characters. The first two are different team letters from A, B, C and D. The next two are their respective goal counts in the same order, one digit from 0 through 9 per team. Repeated results are separate matches.\"}"
+        },
+        "node": "piece",
+        "number": 1,
+        "operation": "generate",
+        "response": {
+          "input": 442,
+          "limit": false,
+          "output": 894,
+          "prompt": "6a0d57334661d68c82c6388b6232831c742dcdadc5644ebd187c96bb02d57370",
+          "seed": 71,
+          "text": "    # Initialize points for all teams A, B, C, D to 0; process each match result to update points:\n    # For each match string (e.g., \"AB32\"), extract teams and scores; if team1 > team2: team1 += 3, team2 += 0;\n    # if team1 < team2: team1 += 0, team2 += 3; if equal: both += 1. Accumulate points for all matches.\n    points = [0, 0, 0, 0]\n    unbeaten = []\n    \n    for match in xs:\n        team1, team2 = match[0], match[1]\n        score1, score2 = int(match[2]), int(match[3])\n        \n        if score1 > score2:\n            points[ord(team1) - ord('A')] += 3\n        elif score1 < score2:\n            points[ord(team2) - ord('A')] += 3\n        else:\n            points[ord(team1) - ord('A')] += 1\n            points[ord(team2) - ord('A')] += 1\n    \n    # Determine unbeaten teams: a team is unbeaten if it never lost (i.e., in all its matches, either won or drew)\n    # We need to track each team's match history to determine if they ever lost. Since we don't store match history,\n    # we must recompute: for each team, check every match involving that team and see if any result is a loss.\n    # A team loses if in a match it was the loser (score1 < score2 when it's team1, or score2 < score1 when it's team2).\n    # Build a set of teams that lost at least once — but we cannot use sets. So instead, use a list to track losses.\n    # We'll create a list of teams that have lost at least one match.\n    lost = [False] * 4\n    \n    for match in xs:\n        team1, team2 = match[0], match[1]\n        score1, score2 = int(match[2]), int(match[3])\n        \n        if team1 == 'A': idx1 = 0; idx2 = 1\n        elif team1 == 'B': idx1 = 1; idx2 = 0\n        elif team1 == 'C': idx1 = 2; idx2 = 3\n        elif team1 == 'D': idx1 = 3; idx2 = 2\n        \n        if team2 == 'A': idx1 = 1; idx2 = 0\n        elif team2 == 'B': idx1 = 0; idx2 = 1\n        elif team2 == 'C': idx1 = 3; idx2 = 2\n        elif team2 == 'D': idx1 = 2; idx2 = 3\n        \n        # Correctly assign indices:\n        t1_idx = ord(team1) - ord('A')\n        t2_idx = ord(team2) - ord('A')\n        \n        if score1 < score2:\n            lost[t1_idx] = True\n        elif score1 > score2:\n            lost[t2_idx] = True\n    \n    # Unbeaten teams are those that never lost (lost[i] is False)\n    for i in range(4):\n        if not lost[i]:\n            team = chr(ord('A') + i)\n            # Add to unbeaten list only if not already added — but we can't use sets, so we check before appending\n            # Since we are iterating in order, and we want alphabetical order, we just append when not lost\n            # But we must avoid duplicates. We can't use set, so we check each team once.\n            # Instead, we build the list by checking each team in order A, B, C, D.\n            pass  # we'll build the list below in order\n    \n    # Rebuild unbeaten list properly without sets: just loop over A, B, C, D\n    unbeaten = []\n    for i in range(4):\n        if not lost[i]:\n            unbeaten.append(chr(ord('A') + i))\n    \n    return points\n"
+        },
+        "seed": 71,
+        "state": "ok"
+      },
+      {
+        "call": 3,
+        "count": 442,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 30032005320,
+        "maximum": 900,
+        "message": {
+          "format": "python",
+          "start": "def unbeaten(xs):\n",
+          "text": "Do not use sets. Use deterministic operations only.\nImplement the product function unbeaten. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of unbeaten for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"points_table\",\"purpose\":\"Give a list of four integers, the final points for teams A, B, C and D in that order, including teams without a match.\"},{\"name\":\"unbeaten\",\"purpose\":\"List the letters of teams that played at least once and never lost. Give each letter once as a string in alphabetical order. Return an empty list if none qualify.\"}],\"files\":{\"league.md\":\"Every team starts on zero points. The team scoring more goals in a match wins three points and the loser gets none. Equal scores give each team one point.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our four-team futsal league needs a points table and a list of unbeaten teams. Both functions take xs, a list of 0 to 12 match results. Each result is a string of four characters. The first two are different team letters from A, B, C and D. The next two are their respective goal counts in the same order, one digit from 0 through 9 per team. Repeated results are separate matches.\"}"
+        },
+        "node": "piece",
+        "number": 2,
+        "operation": "generate",
+        "response": {
+          "input": 442,
+          "limit": false,
+          "output": 425,
+          "prompt": "5f3e569cfd48a1aa11029640756355d8b8ddc337c4b45cb5b32a1232e76f72b6",
+          "seed": 72,
+          "text": "    # Initialize result list; for each match, track wins/losses of teams to determine if they never lost\n    # A team is unbeaten if in every match it played, either it won or the score was tied (no loss)\n    # We process each match result: extract teams and scores, then update win/loss status\n    # Use deterministic operations only: no sets, no recursion, no external state\n    # Track for each team whether they ever lost (initially all teams have no loss)\n    # For each match, if one team scored more than the other, the higher scorer wins, lower loses\n    # If equal, both get a draw (neither loses)\n    # After processing all matches, collect teams that never lost (i.e., never had a loss in any match)\n    # Return them as a sorted list of letters (A, B, C, D) in alphabetical order\n    \n    # Initialize loss status: True means team lost at least once\n    lost = [False, False, False, False]  # A, B, C, D\n    \n    # Process each result string\n    for res in xs:\n        # First two chars are team letters\n        team1 = res[0]\n        team2 = res[1]\n        \n        # Next two chars are goal counts\n        goals1 = int(res[2])\n        goals2 = int(res[3])\n        \n        # Determine if team1 lost\n        if goals1 < goals2:\n            lost[ord(team1) - ord('A')] = True\n        # If equal, no loss for either\n        elif goals1 > goals2:\n            lost[ord(team2) - ord('A')] = True\n    \n    # Build result: include team letter if not lost (i.e., lost[i] is False)\n    result = []\n    for i in range(4):\n        if not lost[i]:\n            result.append(chr(ord('A') + i))\n    \n    # Return in alphabetical order (already sorted by index)\n    return result\n"
+        },
+        "seed": 72,
+        "state": "ok"
+      },
+      {
+        "call": 5,
+        "count": 481,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 33655864719,
+        "maximum": 900,
+        "message": {
+          "format": "python",
+          "start": "def unbeaten(xs):\n",
+          "text": "Assigned output (order data): List the letters of teams that played at least once and never lost. Give each letter once as a string in alphabetical order. Return an empty list if none qualify.\nDo not use sets. Use deterministic operations only.\nImplement the product function unbeaten. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of unbeaten for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"points_table\",\"purpose\":\"Give a list of four integers, the final points for teams A, B, C and D in that order, including teams without a match.\"},{\"name\":\"unbeaten\",\"purpose\":\"List the letters of teams that played at least once and never lost. Give each letter once as a string in alphabetical order. Return an empty list if none qualify.\"}],\"files\":{\"league.md\":\"Every team starts on zero points. The team scoring more goals in a match wins three points and the loser gets none. Equal scores give each team one point.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our four-team futsal league needs a points table and a list of unbeaten teams. Both functions take xs, a list of 0 to 12 match results. Each result is a string of four characters. The first two are different team letters from A, B, C and D. The next two are their respective goal counts in the same order, one digit from 0 through 9 per team. Repeated results are separate matches.\"}"
+        },
+        "node": "piece",
+        "number": 3,
+        "operation": "generate",
+        "response": {
+          "input": 481,
+          "limit": false,
+          "output": 465,
+          "prompt": "e4f72b460d571d573d781beace311946bcddf0bbee40282bd6baad1dd384d9c7",
+          "seed": 73,
+          "text": "    # For each team, track if they played at least once and never lost. \n    # A team loses if in a match it scored fewer goals than the opponent. \n    # We process each match result to determine the winner/loser, then build a list of teams that played and never lost.\n    # Only include teams that have at least one match and never had a lower score than their opponent.\n    played = { 'A', 'B', 'C', 'D' }\n    lost = { 'A', 'B', 'C', 'D' }  # track which teams lost at least once\n    \n    # Initialize all teams as not having lost yet\n    for team in played:\n        lost.add(team)  # start with all teams having possibly lost\n    \n    # Process each match result\n    for result in xs:\n        team1, team2 = result[0], result[1]\n        score1, score2 = int(result[2]), int(result[3])\n        \n        # If team1 scored more, team1 wins, team2 loses\n        if score1 > score2:\n            lost.discard(team2)\n        # If team1 scored less, team1 loses, team2 wins\n        elif score1 < score2:\n            lost.discard(team1)\n        # If equal, both get one point (no loss, no win)\n        else:\n            # no loss for either team\n            pass\n    \n    # Find teams that played at least once and never lost\n    # A team must have played at least once to be considered\n    # We'll check each team: if it's in played and not in lost, then it's unbeaten\n    result = []\n    for team in 'ABCD':\n        # Team played at least once if it appears in any match\n        played_once = False\n        for res in xs:\n            if res[0] == team or res[1] == team:\n                played_once = True\n                break\n        \n        # If team played and never lost (i.e., not in lost set)\n        if played_once and team not in lost:\n            result.append(team)\n    \n    # Return the list of unbeaten teams in alphabetical order\n    return ''.join(sorted(result))\n"
+        },
+        "seed": 73,
+        "state": "ok"
+      },
+      {
+        "call": 9,
+        "count": 658,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 34511751965,
+        "maximum": 1600,
+        "message": {
+          "format": "python",
+          "start": "def unbeaten(xs):\n",
+          "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def unbeaten(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"points_table\",\"purpose\":\"Give a list of four integers, the final points for teams A, B, C and D in that order, including teams without a match.\",\"tests\":[{\"args\":[[\"AB21\",\"CD00\",\"CA12\"]],\"expected\":[6,0,1,1]},{\"args\":[[\"DC30\",\"DB01\",\"CA22\",\"BD11\"]],\"expected\":[1,4,1,4]},{\"args\":[[\"AB00\",\"BA33\"]],\"expected\":[2,2,0,0]},{\"args\":[[\"AD13\",\"BC20\",\"CB10\",\"DA12\"]],\"expected\":[3,3,3,3]}]},{\"name\":\"unbeaten\",\"purpose\":\"List the letters of teams that played at least once and never lost. Give each letter once as a string in alphabetical order. Return an empty list if none qualify.\",\"tests\":[{\"args\":[[\"AB21\",\"CD00\",\"CA12\"]],\"expected\":[\"A\",\"D\"]},{\"args\":[[\"DC30\",\"DB01\",\"CA22\",\"BD11\"]],\"expected\":[\"A\",\"B\"]},{\"args\":[[\"AB00\",\"BA33\"]],\"expected\":[\"A\",\"B\"]},{\"args\":[[\"AD13\",\"BC20\",\"CB10\",\"DA12\"]],\"expected\":[]}]}],\"files\":{\"league.md\":\"Every team starts on zero points. The team scoring more goals in a match wins three points and the loser gets none. Equal scores give each team one point.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our four-team futsal league needs a points table and a list of unbeaten teams. Both functions take xs, a list of 0 to 12 match results. Each result is a string of four characters. The first two are different team letters from A, B, C and D. The next two are their respective goal counts in the same order, one digit from 0 through 9 per team. Repeated results are separate matches.\"}\nOnly the function body remains to be completed. No other definitions."
+        },
+        "node": "retry",
+        "number": 4,
+        "operation": "generate",
+        "response": {
+          "input": 658,
+          "limit": false,
+          "output": 420,
+          "prompt": "7ba8484a276162eaf6f54ba57049a8eb735836e3b80a4af9a9b4cc2ea94c5f99",
+          "seed": 74,
+          "text": "    if not xs:\n        return []\n    # Initialize a dictionary to track wins and losses for each team\n    team_record = {'A': 0, 'B': 0, 'C': 0, 'D': 0}\n    # Track which teams played at least once\n    played = {'A': False, 'B': False, 'C': False, 'D': False}\n    \n    for result in xs:\n        team1, team2 = result[0], result[1]\n        goals1, goals2 = int(result[2]), int(result[3])\n        \n        # Mark teams as having played\n        played[team1] = True\n        played[team2] = True\n        \n        # Determine winner based on goals\n        if goals1 > goals2:\n            team_record[team1] += 3\n            team_record[team2] += 0\n        elif goals1 < goals2:\n            team_record[team1] += 0\n            team_record[team2] += 3\n        else:\n            team_record[team1] += 1\n            team_record[team2] += 1\n    \n    # Find teams that played and never lost (i.e., no zero point from loss)\n    unbeaten_teams = []\n    for team in ['A', 'B', 'C', 'D']:\n        if played[team]:\n            # Check if the team ever lost (i.e., had a match where they scored less and opponent scored more)\n            lost = False\n            for result in xs:\n                t1, t2 = result[0], result[1]\n                g1, g2 = int(result[2]), int(result[3])\n                if (t1 == team and g1 < g2) or (t2 == team and g2 < g1):\n                    lost = True\n                    break\n            if not lost:\n                unbeaten_teams.append(team)\n    \n    # Return in alphabetical order\n    return sorted(unbeaten_teams)\n"
+        },
+        "seed": 74,
+        "state": "ok"
+      }
+    ],
+    "material": "392fce7db4198129fd98b1db90b8bbedffb8a52b5c6a83ca01dd704ebce33fbc",
+    "meter": {
+      "cpu_ns": 1274897031638,
+      "wall_ns": 165162733855
+    },
+    "mode": "baseanchora"
+  },
+  "271-q2-baseviablea": {
+    "calls": [
+      {
+        "call": 1,
+        "count": 442,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 60348715495,
+        "maximum": 900,
+        "message": {
+          "format": "python",
+          "start": "def points_table(xs):\n",
+          "text": "Do not use sets. Use deterministic operations only.\nImplement the product function points_table. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of points_table for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"points_table\",\"purpose\":\"Give a list of four integers, the final points for teams A, B, C and D in that order, including teams without a match.\"},{\"name\":\"unbeaten\",\"purpose\":\"List the letters of teams that played at least once and never lost. Give each letter once as a string in alphabetical order. Return an empty list if none qualify.\"}],\"files\":{\"league.md\":\"Every team starts on zero points. The team scoring more goals in a match wins three points and the loser gets none. Equal scores give each team one point.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our four-team futsal league needs a points table and a list of unbeaten teams. Both functions take xs, a list of 0 to 12 match results. Each result is a string of four characters. The first two are different team letters from A, B, C and D. The next two are their respective goal counts in the same order, one digit from 0 through 9 per team. Repeated results are separate matches.\"}"
+        },
+        "node": "piece",
+        "number": 1,
+        "operation": "generate",
+        "response": {
+          "input": 442,
+          "limit": false,
+          "output": 894,
+          "prompt": "6a0d57334661d68c82c6388b6232831c742dcdadc5644ebd187c96bb02d57370",
+          "seed": 71,
+          "text": "    # Initialize points for all teams A, B, C, D to 0; process each match result to update points:\n    # For each match string (e.g., \"AB32\"), extract teams and scores; if team1 > team2: team1 += 3, team2 += 0;\n    # if team1 < team2: team1 += 0, team2 += 3; if equal: both += 1. Accumulate points for all matches.\n    points = [0, 0, 0, 0]\n    unbeaten = []\n    \n    for match in xs:\n        team1, team2 = match[0], match[1]\n        score1, score2 = int(match[2]), int(match[3])\n        \n        if score1 > score2:\n            points[ord(team1) - ord('A')] += 3\n        elif score1 < score2:\n            points[ord(team2) - ord('A')] += 3\n        else:\n            points[ord(team1) - ord('A')] += 1\n            points[ord(team2) - ord('A')] += 1\n    \n    # Determine unbeaten teams: a team is unbeaten if it never lost (i.e., in all its matches, either won or drew)\n    # We need to track each team's match history to determine if they ever lost. Since we don't store match history,\n    # we must recompute: for each team, check every match involving that team and see if any result is a loss.\n    # A team loses if in a match it was the loser (score1 < score2 when it's team1, or score2 < score1 when it's team2).\n    # Build a set of teams that lost at least once — but we cannot use sets. So instead, use a list to track losses.\n    # We'll create a list of teams that have lost at least one match.\n    lost = [False] * 4\n    \n    for match in xs:\n        team1, team2 = match[0], match[1]\n        score1, score2 = int(match[2]), int(match[3])\n        \n        if team1 == 'A': idx1 = 0; idx2 = 1\n        elif team1 == 'B': idx1 = 1; idx2 = 0\n        elif team1 == 'C': idx1 = 2; idx2 = 3\n        elif team1 == 'D': idx1 = 3; idx2 = 2\n        \n        if team2 == 'A': idx1 = 1; idx2 = 0\n        elif team2 == 'B': idx1 = 0; idx2 = 1\n        elif team2 == 'C': idx1 = 3; idx2 = 2\n        elif team2 == 'D': idx1 = 2; idx2 = 3\n        \n        # Correctly assign indices:\n        t1_idx = ord(team1) - ord('A')\n        t2_idx = ord(team2) - ord('A')\n        \n        if score1 < score2:\n            lost[t1_idx] = True\n        elif score1 > score2:\n            lost[t2_idx] = True\n    \n    # Unbeaten teams are those that never lost (lost[i] is False)\n    for i in range(4):\n        if not lost[i]:\n            team = chr(ord('A') + i)\n            # Add to unbeaten list only if not already added — but we can't use sets, so we check before appending\n            # Since we are iterating in order, and we want alphabetical order, we just append when not lost\n            # But we must avoid duplicates. We can't use set, so we check each team once.\n            # Instead, we build the list by checking each team in order A, B, C, D.\n            pass  # we'll build the list below in order\n    \n    # Rebuild unbeaten list properly without sets: just loop over A, B, C, D\n    unbeaten = []\n    for i in range(4):\n        if not lost[i]:\n            unbeaten.append(chr(ord('A') + i))\n    \n    return points\n"
+        },
+        "seed": 71,
+        "state": "ok"
+      },
+      {
+        "call": 3,
+        "count": 442,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 29938226703,
+        "maximum": 900,
+        "message": {
+          "format": "python",
+          "start": "def unbeaten(xs):\n",
+          "text": "Do not use sets. Use deterministic operations only.\nImplement the product function unbeaten. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of unbeaten for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"points_table\",\"purpose\":\"Give a list of four integers, the final points for teams A, B, C and D in that order, including teams without a match.\"},{\"name\":\"unbeaten\",\"purpose\":\"List the letters of teams that played at least once and never lost. Give each letter once as a string in alphabetical order. Return an empty list if none qualify.\"}],\"files\":{\"league.md\":\"Every team starts on zero points. The team scoring more goals in a match wins three points and the loser gets none. Equal scores give each team one point.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our four-team futsal league needs a points table and a list of unbeaten teams. Both functions take xs, a list of 0 to 12 match results. Each result is a string of four characters. The first two are different team letters from A, B, C and D. The next two are their respective goal counts in the same order, one digit from 0 through 9 per team. Repeated results are separate matches.\"}"
+        },
+        "node": "piece",
+        "number": 2,
+        "operation": "generate",
+        "response": {
+          "input": 442,
+          "limit": false,
+          "output": 425,
+          "prompt": "5f3e569cfd48a1aa11029640756355d8b8ddc337c4b45cb5b32a1232e76f72b6",
+          "seed": 72,
+          "text": "    # Initialize result list; for each match, track wins/losses of teams to determine if they never lost\n    # A team is unbeaten if in every match it played, either it won or the score was tied (no loss)\n    # We process each match result: extract teams and scores, then update win/loss status\n    # Use deterministic operations only: no sets, no recursion, no external state\n    # Track for each team whether they ever lost (initially all teams have no loss)\n    # For each match, if one team scored more than the other, the higher scorer wins, lower loses\n    # If equal, both get a draw (neither loses)\n    # After processing all matches, collect teams that never lost (i.e., never had a loss in any match)\n    # Return them as a sorted list of letters (A, B, C, D) in alphabetical order\n    \n    # Initialize loss status: True means team lost at least once\n    lost = [False, False, False, False]  # A, B, C, D\n    \n    # Process each result string\n    for res in xs:\n        # First two chars are team letters\n        team1 = res[0]\n        team2 = res[1]\n        \n        # Next two chars are goal counts\n        goals1 = int(res[2])\n        goals2 = int(res[3])\n        \n        # Determine if team1 lost\n        if goals1 < goals2:\n            lost[ord(team1) - ord('A')] = True\n        # If equal, no loss for either\n        elif goals1 > goals2:\n            lost[ord(team2) - ord('A')] = True\n    \n    # Build result: include team letter if not lost (i.e., lost[i] is False)\n    result = []\n    for i in range(4):\n        if not lost[i]:\n            result.append(chr(ord('A') + i))\n    \n    # Return in alphabetical order (already sorted by index)\n    return result\n"
+        },
+        "seed": 72,
+        "state": "ok"
+      },
+      {
+        "call": 7,
+        "count": 658,
+        "device": "qwen3-4b-instruct-2507-q4_0-8k",
+        "elapsed_ns": 23555960285,
+        "maximum": 1600,
+        "message": {
+          "format": "python",
+          "start": "def unbeaten(xs):\n",
+          "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def unbeaten(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"points_table\",\"purpose\":\"Give a list of four integers, the final points for teams A, B, C and D in that order, including teams without a match.\",\"tests\":[{\"args\":[[\"AB21\",\"CD00\",\"CA12\"]],\"expected\":[6,0,1,1]},{\"args\":[[\"DC30\",\"DB01\",\"CA22\",\"BD11\"]],\"expected\":[1,4,1,4]},{\"args\":[[\"AB00\",\"BA33\"]],\"expected\":[2,2,0,0]},{\"args\":[[\"AD13\",\"BC20\",\"CB10\",\"DA12\"]],\"expected\":[3,3,3,3]}]},{\"name\":\"unbeaten\",\"purpose\":\"List the letters of teams that played at least once and never lost. Give each letter once as a string in alphabetical order. Return an empty list if none qualify.\",\"tests\":[{\"args\":[[\"AB21\",\"CD00\",\"CA12\"]],\"expected\":[\"A\",\"D\"]},{\"args\":[[\"DC30\",\"DB01\",\"CA22\",\"BD11\"]],\"expected\":[\"A\",\"B\"]},{\"args\":[[\"AB00\",\"BA33\"]],\"expected\":[\"A\",\"B\"]},{\"args\":[[\"AD13\",\"BC20\",\"CB10\",\"DA12\"]],\"expected\":[]}]}],\"files\":{\"league.md\":\"Every team starts on zero points. The team scoring more goals in a match wins three points and the loser gets none. Equal scores give each team one point.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our four-team futsal league needs a points table and a list of unbeaten teams. Both functions take xs, a list of 0 to 12 match results. Each result is a string of four characters. The first two are different team letters from A, B, C and D. The next two are their respective goal counts in the same order, one digit from 0 through 9 per team. Repeated results are separate matches.\"}\nOnly the function body remains to be completed. No other definitions."
+        },
+        "node": "retry",
+        "number": 3,
+        "operation": "generate",
+        "response": {
+          "input": 658,
+          "limit": false,
+          "output": 256,
+          "prompt": "7ba8484a276162eaf6f54ba57049a8eb735836e3b80a4af9a9b4cc2ea94c5f99",
+          "seed": 73,
+          "text": "    if not xs:\n        return []\n    # Track which teams have played and whether they lost\n    played = {}\n    lost = {}\n    for result in xs:\n        team1, team2 = result[0], result[1]\n        score1, score2 = int(result[2]), int(result[3])\n        # If team1 scored more, team1 wins, team2 loses\n        if score1 > score2:\n            played[team1] = True\n            played[team2] = True\n            lost[team2] = True\n        elif score1 < score2:\n            played[team1] = True\n            played[team2] = True\n            lost[team1] = True\n        else:  # scores are equal\n            played[team1] = True\n            played[team2] = True\n            # no one loses in a draw\n    # Find teams that played and never lost\n    result = []\n    for team in ['A', 'B', 'C', 'D']:\n        if team in played and team not in lost:\n            result.append(team)\n    # Return in alphabetical order (already sorted since we check A,B,C,D)\n    return result\n"
+        },
+        "seed": 73,
+        "state": "ok"
+      }
+    ],
+    "material": "24520d9e5f37b7d7190a49355398cb8abebe7783db2f5fa3ceef95f4e5525ae2",
+    "meter": {
+      "cpu_ns": 914219262396,
+      "wall_ns": 119596153039
+    },
+    "mode": "baseearlyanchora"
+  }
+}
