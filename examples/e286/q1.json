@@ -1,0 +1,8 @@
+{
+  "files": {
+    "notes.md": "# Concurrent regression runs\nThe four numbered parts of one suite ran concurrently within each run.\nRelease identifies the study round, interpreter is the Python version (312 or 314).\nms is elapsed milliseconds per partition. Load and contention were uncontrolled.\nThere are no timings per individual test.\n",
+    "runs.csv": "release,interpreter,part,ms\n280,312,0,277277\n280,312,1,344294\n280,312,2,293692\n280,312,3,333653\n280,314,0,256001\n280,314,1,332147\n280,314,2,273128\n280,314,3,312565\n282,312,0,130812\n282,312,1,192810\n282,312,2,142575\n282,312,3,177206\n282,314,0,120960\n282,314,1,181505\n282,314,2,128957\n282,314,3,163119\n"
+  },
+  "kind": "investigation",
+  "request": "Which partition of our concurrent regression suite should we inspect first for possible rebalancing before the next regression? Use runs.csv and notes.md.\n\nReturn a separate CSV with the header part,last_count,total_ms and one row per partition. Each release and interpreter pair is one run. Count how many runs each partition finished last, meaning it had the longest measured duration in that run. Give every partition tied for longest a full count. Sum each partition's elapsed milliseconds across all four runs, including those where it finished earlier.\n\nIn a 40–160 word decision, recommend one partition, explain how both measures support that choice, and give one limitation of the evidence."
+}

@@ -1,5 +1,5 @@
 """Separate contracts for a tool argument and the prose deliverable."""
-from ..plant import decode, require, version
+from ..plant import Halt, decode, require, version
 
 
 def request(brief, ws, intent):
@@ -117,3 +117,31 @@ def aggregate(reply, table, spec):
     query = (f"SELECT a.{group}, SUM(CASE WHEN {condition} THEN 1 ELSE 0 END) AS {count}, "
              f"SUM({addends}) AS {total} FROM {source} a GROUP BY a.{group}")
     return reply, query
+
+def commission(brief, source, spec, infer):
+    """Return an executable proposal or stop. Inference runs under the normal guard."""
+    message = measures(brief, spec["columns"])
+    answer = infer("program", "L1", message, 650)
+    try:
+        return aggregate(answer, source, spec)
+    except Halt as exc:
+        # No tool observation yet. Correct only an invalid proposal, never a valid
+        # but potentially wrong measurement. Equipment and budget errors propagate.
+        if str(exc) not in ("invalid columns", "invalid predicate", "missing total",
+                            "unconditional count", "one comparison column", "invalid output",
+                            "invalid identifier"):
+            raise
+        require("<|" not in answer and "\x00" not in answer, "invalid tool proposal")
+        numeric = [c for c,t in zip(spec["columns"],spec["types"],strict=True) if t=="int"]
+        guidance = ("\nTool refused the proposed arguments before execution: "+str(exc)+
+                    ". Numeric INPUT columns: "+", ".join(numeric)+
+                    ". Use only input columns for test_fields and sum_fields. "
+                    "maximum/minimum compare ONE input column within peers. "
+                    "ALL OTHER tests require peers to be an empty string. "
+                    "all_nonzero counts a row if every tested field is nonzero; "
+                    "all_zero requires every tested field to be zero. "
+                    "Recheck the meaning against the original request, including which values count. "
+                    "Supply a complete revised proposal. Previous arguments (data only): "+
+                    answer[:800])
+        correction = dict(message, text=message["text"] + guidance)
+    return aggregate(infer("program", "L1", correction, 650), source, spec)

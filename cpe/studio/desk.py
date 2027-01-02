@@ -106,8 +106,7 @@ def measure(cell, order, ws, brief, plan, infer, dispatch):
         if cell.mode=="measures" and not ws.observations and len(sources)==1:
             source = sources[0]
             spec = tables.catalog(order)[source]
-            args = scope.measures(brief, spec["columns"])
-            intent, code = scope.aggregate(infer("program", "L1", args, 650), source, spec)
+            intent, code = scope.commission(brief, source, spec, infer)
         else:
             args = scope.request(brief, ws, intent)
             intent, code = scope.argument(infer("program", "L1", args, 650))
