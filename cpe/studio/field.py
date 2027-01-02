@@ -138,13 +138,22 @@ def unsupported(product, table, cards, context):
     return sorted(numbers(text)-allowed)
 
 
+def measurement_brief(mode, brief):
+    # Keep every G1 clause for measurement and review. The writer gets the original.
+    if mode == "coverage":
+        return ("Produce the entire requested table before making any recommendation. "
+                "Check which records each column must include. A restriction on one "
+                "measure need not apply to another.\n" + brief)
+    return brief
+
+
 def supervise(cell, order, ws, brief, infer, dispatch, exercise):
     from .desk import measure, compose
     prior = memory(cell, order)
     failures, intent = [], "Calculate the table from all applicable records using the source definitions."
     chosen = None
     prediction = None
-    analysis = brief
+    analysis = measurement_brief(cell.mode, brief)
     if cell.mode in ("split","revisit"):
         from . import obligations
         request = order["request"]
