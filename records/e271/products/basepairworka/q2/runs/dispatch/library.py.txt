@@ -1,0 +1,51 @@
+def points_table(xs):
+    points = [0, 0, 0, 0]
+    team_to_index = {"A": 0, "B": 1, "C": 2, "D": 3}
+    
+    for result in xs:
+        teams = result[:2]
+        goals = [int(result[2]), int(result[3])]
+        team1, team2 = teams[0], teams[1]
+        
+        idx1 = team_to_index[team1]
+        idx2 = team_to_index[team2]
+        
+        if goals[0] > goals[1]:
+            points[idx1] += 3
+        elif goals[0] < goals[1]:
+            points[idx2] += 3
+        else:
+            points[idx1] += 1
+            points[idx2] += 1
+    
+    return points
+
+def unbeaten(xs):
+    if not xs:
+        return []
+    # Track which teams have played and whether they lost
+    played = {}
+    lost = {}
+    for result in xs:
+        team1, team2 = result[0], result[1]
+        goals1, goals2 = int(result[2]), int(result[3])
+        # If team1 scored more, team1 wins, team2 loses
+        if goals1 > goals2:
+            played[team1] = True
+            played[team2] = True
+            lost[team2] = True
+        elif goals1 < goals2:
+            played[team1] = True
+            played[team2] = True
+            lost[team1] = True
+        else:  # Draw
+            played[team1] = True
+            played[team2] = True
+            # No one loses in a draw
+    # Find teams that played and never lost
+    result = []
+    for team in ['A', 'B', 'C', 'D']:
+        if team in played and team not in lost:
+            result.append(team)
+    # Return in alphabetical order (already sorted)
+    return result

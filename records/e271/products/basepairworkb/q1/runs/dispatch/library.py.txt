@@ -1,0 +1,49 @@
+def graph_depths(xs):
+    if not xs:
+        return []
+    result = []
+    for i in range(len(xs)):
+        if xs[i] != -1:
+            result.append(xs[i])
+        else:
+            left = None
+            right = None
+            for j in range(i-1, -1, -1):
+                if xs[j] != -1:
+                    left = j
+                    break
+            for j in range(i+1, len(xs)):
+                if xs[j] != -1:
+                    right = j
+                    break
+            if left is None and right is None:
+                result.append(-1)
+            elif left is None:
+                result.append(xs[right])
+            elif right is None:
+                result.append(xs[left])
+            else:
+                hour_diff = i - left
+                total_diff = xs[right] - xs[left]
+                depth = xs[left] + (i - left) * total_diff // (right - left)
+                result.append(depth)
+    return result
+
+def outage_hours(xs):
+    if not xs:
+        return []
+    result = []
+    in_outage = False
+    start = -1
+    for i in range(len(xs)):
+        if xs[i] == -1:
+            if not in_outage:
+                in_outage = True
+                start = i
+        else:
+            if in_outage:
+                in_outage = False
+                result.append(i - start)
+    if in_outage:
+        result.append(len(xs) - start)
+    return result

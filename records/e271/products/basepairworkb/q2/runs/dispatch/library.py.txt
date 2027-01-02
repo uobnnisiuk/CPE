@@ -1,0 +1,62 @@
+def points_table(xs):
+    # Initialize point totals for teams A, B, C, D to zero; use a dict for tracking goals and wins/losses
+    # For each match result, parse the two teams and their scores, update points: winner gets 3, loser 0, draw gives 1 each
+    # Accumulate total points per team; return list of final points in order A, B, C, D
+    points = [0, 0, 0, 0]
+    for result in xs:
+        teams = result[0:2]
+        goals = [int(result[2]), int(result[3])]
+        team1, team2 = teams[0], teams[1]
+        g1, g2 = goals[0], goals[1]
+        if g1 > g2:
+            points[ord(team1) - ord('A')] += 3
+        elif g1 < g2:
+            points[ord(team2) - ord('A')] += 3
+        else:
+            points[ord(team1) - ord('A')] += 1
+            points[ord(team2) - ord('A')] += 1
+    return points
+
+def unbeaten(xs):
+    # Initialize a dictionary to track win/loss for each team; start all as not lost
+    # For each match result, extract teams and goals, then determine winner (higher goals) or draw (both get 1 point)
+    # A team is "unbeaten" if it never lost — i.e., in every match, either won or drew
+    # We track only the teams that played at least once; if a team never played, skip
+    # Process each result: extract teams and goals, then determine outcome (win, draw, loss)
+    # If a team has a loss, it is not unbeaten. Otherwise, include in result in alphabetical order (A, B, C, D)
+    result = []
+    # Track whether each team ever lost
+    lost = { 'A': False, 'B': False, 'C': False, 'D': False }
+    
+    for match in xs:
+        teams = match[:2]
+        goals = [int(match[2]), int(match[3])]
+        team1, team2 = teams[0], teams[1]
+        
+        # Compare goals to determine match outcome
+        if goals[0] > goals[1]:
+            # team1 wins, team2 loses
+            lost[team2] = True
+        elif goals[0] < goals[1]:
+            # team1 loses, team2 wins
+            lost[team1] = True
+        else:
+            # draw: both get 1 point, no loss
+            # neither loses, so no change to lost flag
+            pass  # no loss for either team
+    
+    # Now collect all teams that never lost and played at least once
+    # A team must have played at least once (i.e., appeared in a match) to be considered
+    played = set()
+    for match in xs:
+        teams = match[:2]
+        played.add(teams[0])
+        played.add(teams[1])
+    
+    # Build result: teams that played and never lost
+    for team in ['A', 'B', 'C', 'D']:
+        if team in played and not lost[team]:
+            result.append(team)
+    
+    # Return in alphabetical order (already in order due to iteration over A,B,C,D)
+    return result

@@ -1,0 +1,116 @@
+def points_table(xs):
+    # Initialize points for all teams A, B, C, D to 0; process each match result to update points:
+    # For each match string (e.g., "AB32"), extract teams and scores; if team1 > team2: team1 += 3, team2 += 0;
+    # if team1 < team2: team1 += 0, team2 += 3; if equal: both += 1. Accumulate points for all matches.
+    points = [0, 0, 0, 0]
+    local_unbeaten = []
+    
+    for result in xs:
+        team1, team2 = result[0], result[1]
+        score1, score2 = int(result[2]), int(result[3])
+        
+        if score1 > score2:
+            points[ord(team1) - ord('A')] += 3
+        elif score1 < score2:
+            points[ord(team2) - ord('A')] += 3
+        else:
+            points[ord(team1) - ord('A')] += 1
+            points[ord(team2) - ord('A')] += 1
+    
+    # Determine unbeaten teams: a team is unbeaten if it never lost (i.e., in all its matches, either won or drew)
+    # We must track each team's match history to determine if it ever lost. Since we only have results, we can
+    # simulate: for each team, check if in any match it scored less than opponent — if so, it lost and is not unbeaten.
+    # But we don't store match history, so we must recompute: for each team, go through all matches and see if it ever
+    # had a lower score than its opponent. If not, it's unbeaten.
+    team_lost = [False] * 4
+    
+    for result in xs:
+        team1, team2 = result[0], result[1]
+        score1, score2 = int(result[2]), int(result[3])
+        
+        if score1 < score2:
+            team_lost[ord(team1) - ord('A')] = True
+        if score2 < score1:
+            team_lost[ord(team2) - ord('A')] = True
+    
+    # Build list of unbeaten teams: those that never lost (not in team_lost), and who played at least once
+    # (since "never lost" implies they played, as otherwise they wouldn't have a loss)
+    for i in range(4):
+        if not team_lost[i] and (any(result[0] == chr(ord('A')+i) or result[1] == chr(ord('A')+i) for result in xs)):
+            local_unbeaten.append(chr(ord('A') + i))
+    
+    # Sort unbeaten list alphabetically (already in order due to iteration)
+    return points
+
+def unbeaten(xs):
+    # For each match, determine winner/loser by comparing goals; if equal, both get 1 point (no loss), otherwise higher scorer wins (3 pts), lower gets 0.
+    # Track which teams have played at least once and never lost: a team is unbeaten if in every match it played, either won or drew.
+    # Since we only care about whether a team lost (i.e., scored fewer goals), we check each team's performance in each match.
+    # Initialize a set to track teams that have played (we'll use list to avoid sets, and build result from scratch)
+    # Instead of sets, use a list to store unbeaten teams, and build it by checking each match result.
+    result = []
+    
+    # Map team letter to whether it ever lost in any match
+    # We'll check each match result: first two chars are the teams, next two are goals
+    for match in xs:
+        team1, team2 = match[0], match[1]
+        goal1, goal2 = int(match[2]), int(match[3])
+        
+        # If goals are equal, both teams draw → no loss
+        if goal1 == goal2:
+            # Both teams did not lose; mark both as not losing (but only if they've played)
+            # We don't add to result yet — we'll check later whether a team has ever lost
+            pass
+        elif goal1 > goal2:
+            # Team1 wins → team2 loses
+            # So team2 has lost at least once → cannot be unbeaten
+            # We don't mark team1 as losing, so it's safe to consider it unbeaten if it hasn't lost before
+            pass
+        else:  # goal1 < goal2
+            # Team2 wins → team1 loses
+            # So team1 has lost at least once → cannot be unbeaten
+            pass
+    
+    # Now, we need to build the list of teams that never lost.
+    # We'll go through each team A, B, C, D and check if it ever lost in any match.
+    # For each team, we'll check every match it played in.
+    # A team is unbeaten iff in every match it played, either it won or drew.
+    
+    # Initialize a list to store teams that never lost
+    # We'll build the result by checking each team from A to D
+    
+    # Track for each team whether it has ever lost
+    lost = [False, False, False, False]  # A, B, C, D
+    
+    for match in xs:
+        team1, team2 = match[0], match[1]
+        goal1, goal2 = int(match[2]), int(match[3])
+        
+        # Check if team1 lost
+        if goal1 < goal2:
+            lost[ord(team1) - ord('A')] = True
+        # Check if team2 lost
+        if goal2 < goal1:
+            lost[ord(team2) - ord('A')] = True
+    
+    # Now, build the result: all teams that never lost and have played at least once
+    # But we must also ensure the team actually played in at least one match
+    # So for each team, if it has played (i.e., appeared in any match), and never lost, include it
+    # We can check if a team has played by seeing if it appears in any match
+    
+    # Build list of teams that have ever played and never lost
+    played = [False, False, False, False]
+    for match in xs:
+        team1, team2 = match[0], match[1]
+        played[ord(team1) - ord('A')] = True
+        played[ord(team2) - ord('A')] = True
+    
+    # Now, go through A to D: if played and not lost, add to result
+    result = []
+    for i in range(4):
+        team = chr(ord('A') + i)
+        if played[i] and not lost[i]:
+            result.append(team)
+    
+    # Return in alphabetical order (already is from A to D)
+    return result

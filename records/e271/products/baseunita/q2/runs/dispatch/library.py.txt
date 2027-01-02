@@ -1,0 +1,64 @@
+def points_table(xs):
+    points = [0, 0, 0, 0]
+    team_to_index = {"A": 0, "B": 1, "C": 2, "D": 3}
+    
+    for result in xs:
+        teams = result[:2]
+        goals = result[2:4]
+        team1, team2 = teams[0], teams[1]
+        g1, g2 = int(goals[0]), int(goals[1])
+        
+        if g1 > g2:
+            points[team_to_index[team1]] += 3
+        elif g1 < g2:
+            points[team_to_index[team2]] += 3
+        else:
+            points[team_to_index[team1]] += 1
+            points[team_to_index[team2]] += 1
+    
+    return points
+
+def unbeaten(xs):
+    if not xs:
+        return []
+    # Initialize a dictionary to track wins and losses for each team
+    team_record = {'A': 0, 'B': 0, 'C': 0, 'D': 0}
+    # Track which teams played at least once
+    played = {'A': False, 'B': False, 'C': False, 'D': False}
+    
+    for result in xs:
+        team1, team2 = result[0], result[1]
+        goals1, goals2 = int(result[2]), int(result[3])
+        
+        # Mark teams as having played
+        played[team1] = True
+        played[team2] = True
+        
+        # Determine winner based on goals
+        if goals1 > goals2:
+            team_record[team1] += 3
+            team_record[team2] += 0
+        elif goals1 < goals2:
+            team_record[team1] += 0
+            team_record[team2] += 3
+        else:
+            team_record[team1] += 1
+            team_record[team2] += 1
+    
+    # Find teams that played and never lost (i.e., no zero point from loss)
+    unbeaten_teams = []
+    for team in ['A', 'B', 'C', 'D']:
+        if played[team]:
+            # Check if the team ever lost (i.e., had a match where they scored less and opponent scored more)
+            lost = False
+            for result in xs:
+                t1, t2 = result[0], result[1]
+                g1, g2 = int(result[2]), int(result[3])
+                if (t1 == team and g1 < g2) or (t2 == team and g2 < g1):
+                    lost = True
+                    break
+            if not lost:
+                unbeaten_teams.append(team)
+    
+    # Return in alphabetical order
+    return sorted(unbeaten_teams)
