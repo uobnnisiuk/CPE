@@ -132,6 +132,9 @@ def report(root,exam=None):
             cpu += branch["process_cpu_ns"]
             match = use(o,old,first,new,second)
             require(o==other and match["source"] and match["source"]["matched"],"different prefix")
+            edit = match["source"]["linked"]
+            if edit and not edit["observed"]:
+                edit["lost"] = edit["added"] = None
             # Re-executed public tools count twice in actual spend. Replay does not
             # incur inference tokens. Its elapsed time remains in the measured cost.
             cold = dict(branch["prefix"],calls=0,input_tokens=0,output_tokens=0,inference_ns=0)
