@@ -284,7 +284,17 @@ def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole,observa
     selected, evidence = carry(order,observations,put), {}
     for repeat in (False,True):
         # First fill gaps that prevent a check of the linked product.
-        for name in sorted(api,key=lambda k:k in selected):
+        queue = sorted(api,key=lambda k:k in selected)
+        review = repeat and cell.style=="viable" and reserve_whole
+        if review and selected.keys()==api.keys():
+            pending = [k for k in api if len(selected[k]["passed"])<len(api[k]["tests"])]
+            # A whole-product check can already identify the one remaining
+            # responsibility. Keep room for a local attempt and its fallback.
+            if len(pending)==1 and reinvest.fits(cell,[1600,1600],3):
+                put("duty-review",dict(action="assemble",pending=pending,
+                    slot=cell.totals["calls"]+1),*(selected[k]["ref"] for k in api))
+                break
+        for index,name in enumerate(queue):
             prior = selected.get(name)
             a = api[name]
             if prior and len(prior["passed"])==len(a["tests"]):
@@ -302,6 +312,12 @@ def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole,observa
             msg = commission(order,name,position)
             if len(msg["text"].encode())>6100:
                 continue
+            if review and (missing:=[k for k in queue[:index] if k not in selected]):
+                # The last chance to obtain a prerequisite has passed. A
+                # standalone result for this role could no longer be linked.
+                put("duty-review",dict(action="whole",missing=missing,
+                    slot=cell.totals["calls"]+1),*evidence.values())
+                break
             slot = cell.totals["calls"]+1
             spec = put("duty-spec",dict(order=version(order),target=name,slot=slot,
                        position=position,instructions=msg,previous=evidence.get(name)))
