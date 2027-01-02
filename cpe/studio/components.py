@@ -265,6 +265,33 @@ def carry(order,observations,put):
     return {}
 
 
+def reconsideration(order, outcomes, generated):
+    """Identify a comparison opportunity, never infer a shared cause from failure."""
+    from ..generative.worker import short
+    if len(order["api"])!=2 or len(outcomes)!=2:
+        return
+    reports = []
+    for api,row in zip(order["api"],outcomes):
+        if (row["target"]!=api["name"] or row["passed"]!=[] or not row["retained"]
+                or row["slot"]!=len(reports)+1):
+            return
+        failures = dict(row["screen"]["failures"])
+        by_input = {}
+        for i,t in enumerate(api["tests"],1):
+            head = f'{api["name"]} args={short(t["args"])} expected={short(t["expected"])} actual='
+            failure = failures.get(i,"")
+            if failure.startswith(head):
+                by_input[version(t["args"])] = failure[len(head):]
+        reports.append(by_input)
+    a,b = reports
+    for key in a:
+        if key in b and a[key]!="None" and b[key]!="None":
+            return dict(reason="two returned mismatches",inputs=key)
+    if (generated==1800 and a and a==b and set(a.values())=={"None"}
+            and all(len(api["tests"])==len(a) for api in order["api"])):
+        return dict(reason="both limits, only null results",inputs=list(a))
+
+
 def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole,observations=()):
     """Two explicitly specified outputs. One incumbent per duty, one bounded retry.
 
@@ -282,7 +309,32 @@ def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole,observa
     if not reinvest.fits(cell,[900,900]+reserve,3+len(reserve)):
         return
     selected, evidence = carry(order,observations,put), {}
+    results = []
     for repeat in (False,True):
+        # Reserve before either retry. The two existing commissions see G1
+        # alone. Neither receives the losing code, an inferred cause or a fix.
+        checkpoint = getattr(cell,"before_renew",None)
+        if (repeat and reserve_whole and (checkpoint or cell.style in ("jointduty","wholeduty"))
+                and cell.totals["calls"]==2 and reinvest.fits(cell,[1600]*3,4)):
+            from . import folding, reframe
+            facts = reconsideration(order,results,cell.totals["output_tokens"])
+            msg = reframe.reconsider(order,{"observed":[]},"concise") if facts else None
+            if msg:
+                if checkpoint:
+                    checkpoint(evidence,facts)
+                if cell.style in ("jointduty","wholeduty"):
+                    ref = put("duty-replan",dict(slot=3,evidence=facts,action=cell.style),
+                              *evidence.values())
+                    if cell.style=="jointduty":
+                        answer = infer("draft","L1",msg,1600)
+                        try:
+                            integrate(folding.project(order,msg["start"]+answer),"direct",parent=ref)
+                        except Halt as exc:
+                            if str(exc)!="unusable draft":
+                                raise
+                            put("discard",dict(reason=str(exc)),ref)
+                    # No draft: use the ordinary independent whole commission.
+                    return
         # First fill gaps that prevent a check of the linked product.
         queue = sorted(api,key=lambda k:k in selected)
         review = repeat and cell.style in ("viable","earlyanchor") and reserve_whole
@@ -338,8 +390,9 @@ def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole,observa
                         all(r["result"]!="unobserved" for r in trace["conditions"])):
                     passed = trace["passed"]
             take = passed is not None and (not prior or set(passed)>set(prior["passed"]))
-            result = put("duty-result",dict(target=name,slot=slot,source=source,
-                         screen=check,passed=passed,retained=take),source)
+            results.append(dict(target=name,slot=slot,source=source,
+                                screen=check,passed=passed,retained=take))
+            result = put("duty-result",results[-1],source)
             evidence[name] = result
             if take:
                 selected[name] = dict(body=body,passed=passed,ref=result)

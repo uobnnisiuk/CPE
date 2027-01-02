@@ -41,7 +41,7 @@ class Continuation:
         return (self.device if self.live else self.tape).generate(*args)
 
 
-def trial(room, raw, mode, mark, shared=None):
+def trial(room, raw, mode, mark, shared=None, *, duties=False):
     """Run one root or one continuation. No exam, grades or later responses as inputs."""
     begin, ticks = monotonic_ns(), cpu()
     times = []
@@ -57,6 +57,13 @@ def trial(room, raw, mode, mark, shared=None):
         def before_retry(self, order, active, history):
             if cut or not construct.recovered_task(order,active,history):
                 return
+            self.reserve(history)
+
+        def before_renew(self, evidence, facts):
+            if duties and not cut:
+                self.reserve(dict(duties=evidence,evidence=facts))
+
+        def reserve(self, history):
             rows = list(map(decode,read(self.log.path/"events.jsonl").splitlines()))
             point = signature(raw, mode, history, rows, session.allowance(self))
             if shared:
@@ -70,6 +77,8 @@ def trial(room, raw, mode, mark, shared=None):
             if shared:
                 # No extra production seconds from using cached responses.
                 self.guard.deadline -= max(0,shared["wall_ns"]-cut["wall_ns"])/1e9
+            if duties:
+                cut["kind"] = "duties" if isinstance(history,dict) else "material"
             save_new(mark,encode(cut))
 
     stats = runtime._produce(room,raw,mode,times,Comparison)
@@ -90,7 +99,7 @@ def trial(room, raw, mode, mark, shared=None):
     return meter, (dict(cut,events=prefix) if prefix else None)
 
 
-def campaign(source, root, marks, mode, shared=None):
+def campaign(source, root, marks, mode, shared=None, *, duties=False):
     pin, orders = cohort(source,[mode])
     require(not shared or len(orders)==1,"one comparison per opportunity")
     (root/mode).mkdir(mode=0o700,parents=True)
@@ -98,7 +107,7 @@ def campaign(source, root, marks, mode, shared=None):
     reserved = {}
     for index,(key,raw) in enumerate(orders.items(),1):
         require(cohort(source,[mode])==(pin,orders),"order drift")
-        meter, state = trial(root/mode/key,raw,mode,marks/(key+".json"),shared)
+        meter, state = trial(root/mode/key,raw,mode,marks/(key+".json"),shared,duties=duties)
         ticket = dict(meter,sequence=index,mode=mode,key=key,cohort=pin,attachment=digest(raw))
         save_new(root/mode/(key+".json"),encode(ticket))
         if state:

@@ -1,0 +1,131 @@
+{
+  "api": [
+    {
+      "name": "takeovers",
+      "purpose": "List the names of speakers who lost a microphone to another speaker, as strings in time order. Include every occurrence. Leave out voluntary releases. Give an empty list if there were no takeovers.",
+      "tests": [
+        {
+          "args": [
+            [
+              "Ada 2",
+              "Ben 1",
+              "Cleo 2",
+              "Ben 3"
+            ]
+          ],
+          "expected": [
+            "Ada"
+          ]
+        },
+        {
+          "args": [
+            [
+              "Ben 3",
+              "Ben off",
+              "Ada 3",
+              "Ada 3"
+            ]
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              "Cleo 1",
+              "Ada 2",
+              "Cleo 2",
+              "Ben 2"
+            ]
+          ],
+          "expected": [
+            "Ada",
+            "Cleo"
+          ]
+        },
+        {
+          "args": [
+            [
+              "Ada off",
+              "Ben 1",
+              "Cleo 3",
+              "Cleo off"
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "name": "sound_check",
+      "purpose": "Give three integers in a list, the final microphone numbers for Ada, Ben and Cleo in that order. Use 0 for a speaker without a microphone.",
+      "tests": [
+        {
+          "args": [
+            [
+              "Ada 2",
+              "Ben 1",
+              "Cleo 2",
+              "Ben 3"
+            ]
+          ],
+          "expected": [
+            0,
+            3,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              "Ben 3",
+              "Ben off",
+              "Ada 3",
+              "Ada 3"
+            ]
+          ],
+          "expected": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              "Cleo 1",
+              "Ada 2",
+              "Cleo 2",
+              "Ben 2"
+            ]
+          ],
+          "expected": [
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "args": [
+            [
+              "Ada off",
+              "Ben 1",
+              "Cleo 3",
+              "Cleo off"
+            ]
+          ],
+          "expected": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "studio.md": "All microphones start free. A number gives the named speaker that microphone and releases their previous one. If another speaker was using the requested microphone, that speaker loses it and now has none. Keeping the same microphone changes nothing. The word off releases the named speaker's microphone if they have one."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our podcast studio needs a log of microphone takeovers and a final sound check list for Ada, Ben and Cleo. Both functions take xs, a list of 0 to 12 changes in time order. Each change is a string with a name (Ada, Ben or Cleo), one space and a microphone number (1, 2 or 3) or the word off."
+}
