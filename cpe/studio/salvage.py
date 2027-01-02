@@ -356,7 +356,7 @@ def alternative(order, item, extended):
             return dict(kind="extract"),body
 
 
-def revisit(cell,order,drafts,current,put,integrate,limit):
+def revisit(cell,order,drafts,current,put,integrate,limit,*,expose_only=False):
     """Reserve pending calls. One ordinary recovery, optional observation, one join."""
     from .session import allowance
     if order.get("linkage")!="dag/1":
@@ -383,9 +383,9 @@ def revisit(cell,order,drafts,current,put,integrate,limit):
     if not observed(fresh):
         from .comparison import RECOVERY
         route,proposal = "reclaim",None
-        if route not in used:
+        if not expose_only and route not in used:
             proposal = alternative(order,fresh,cell.style in RECOVERY and cell.style!="legacy")
-        if not proposal and cell.style=="observe" and "exposure" not in used:
+        if not proposal and (cell.style=="observe" or expose_only) and "exposure" not in used:
             from . import binding
             route,proposal = "exposure",binding.expose(order,fresh)
         if not proposal:

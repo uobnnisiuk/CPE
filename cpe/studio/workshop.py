@@ -440,9 +440,16 @@ def run(cell, order, infer, dispatch, exercise):
                     if str(exc)!="unusable draft":
                         raise
                     put("discard",dict(reason=str(exc)))
+        # Preserve the original retry decision. A later observation may
+        # discharge an assignment, but cannot itself order another retry.
+        if (style=="remainder" and drafts and not current()["units"] and
+                not salvage.observed(drafts[-1]) and len(order["api"])==2 and
+                reinvest.fits(cell,[900,900],4)):
+            salvage.revisit(cell,order,drafts,current,put,integrate,LIMIT,expose_only=True)
         if not drafts or (not current()["units"] and not current()["trace"]["passed"]):
             components.from_request(cell,order,put,integrate,infer,dispatch,
-                                    reserve_whole=not drafts)
+                                    reserve_whole=not drafts,
+                                    observations=drafts if style=="remainder" else ())
         if not drafts:
             integrate(prepare("draft","",independent=True),"direct")
     elif style in PARTIAL:

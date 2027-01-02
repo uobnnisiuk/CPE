@@ -245,7 +245,27 @@ def redirect(cell,order,api,selected,evidence,target,reserve,put,integrate,infer
     return True
 
 
-def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole):
+def carry(order,observations,put):
+    """Reuse one closed duty, never the other guesses in its rejected module."""
+    from . import salvage
+    for d in reversed(observations):
+        if d["plan"]["route"] not in ("reclaim","exposure") or not salvage.observed(d):
+            continue
+        for a in order["api"]:
+            name = a["name"]
+            if name not in pool.complete(d) or d["trace"]["calls"][name]["uses"]:
+                continue
+            cases = [r for r in d["trace"]["conditions"] if r["name"]==name]
+            local = list(range(1,len(a["tests"])+1))
+            if [r["case"] for r in cases]!=local:
+                continue
+            ref = put("duty-carry",dict(order=version(order),target=name,step=d["number"],
+                      public=[r["id"] for r in cases]),d["decision"],d["sources"][name])
+            return {name:dict(body=d["units"][name],ref=ref,passed=local)}
+    return {}
+
+
+def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole,observations=()):
     """Two explicitly specified outputs. One incumbent per duty, one bounded retry.
 
     Keep only a fully observed standalone proposal as a potential input to
@@ -258,10 +278,10 @@ def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole):
     api = {a["name"]:a for a in order["api"]}
     if len(api)!=2 or not all(a.get("purpose") and a["tests"] for a in api.values()):
         return
-    selected, evidence = {}, {}
     reserve = [1600] if reserve_whole else []
     if not reinvest.fits(cell,[900,900]+reserve,3+len(reserve)):
         return
+    selected, evidence = carry(order,observations,put), {}
     for repeat in (False,True):
         # First fill gaps that prevent a check of the linked product.
         for name in sorted(api,key=lambda k:k in selected):

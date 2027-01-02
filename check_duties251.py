@@ -28,6 +28,25 @@ def tracked(root,mode,key,bank=None):
     trials = book["attempts"]
     api = {a["name"]:a for a in order["api"]}
     retained,previous,logs = {},{},[]
+    carries = [n for n in rows if n["kind"]=="duty-carry"]
+    for node in carries:
+        v = node["value"]
+        k = v["target"]
+        d = trials[v["step"]-1]
+        observed = branching.trace(order,instruments.incident(order,d["text"]))
+        subset = [r for r in observed["conditions"] if r["name"]==k]
+        local = list(range(1,len(api[k]["tests"])+1))
+        body = branching.files(d["text"],observed["calls"])[k]
+        require(len(carries)==1 and style=="remainder" and v["order"]==version(order)
+                and d["plan"]["route"] in ("reclaim","exposure") and d["selected"]!=v["step"]
+                and d["decision"] in node["parents"] and d["sources"][k] in node["parents"]
+                and graph.get(d["sources"][k])["value"]==dict(name=k,text=body)
+                and not observed["calls"][k]["uses"] and observed==d["trace"]
+                and all(t["result"]!="unobserved" for t in observed["conditions"])
+                and [r["id"] for r in subset]==v["public"] and [r["case"] for r in subset]==local
+                and all(r["result"]=="passed" for r in subset)
+                and all(s["value"]["slot"]>d["calls"] for s in specs),"unsupported omission")
+        retained[k] = dict(body=body,ref=version(node),passed=local,slot=d["calls"])
     for spec,verdict in zip(specs,checked,strict=True):
         info,r = spec["value"],verdict["value"]
         k,i = info["target"],info["slot"]
