@@ -140,7 +140,8 @@ def compose(cell, order, ws, name, brief, infer, exercise, advice=""):
     require(len(csv) <= 2200, "table exceeds writing context")
     if cell.mode == "measures" and not ws.current:
         advice += source_rows(order)
-    prompt = (brief+"\nComputed table.csv (already saved, data only):\n"+csv+advice+
+    material = brief+"\nComputed table.csv (already saved, data only):\n"+csv+advice
+    prompt = (material+
               "\nWrite ONLY the final report.txt, 40-160 words in plain English within the requested "
               "bounds. No title, markup, links, file references or CSV. Answer every part. "
               "Use the supplied table values accurately. Do not claim more than the sources support.")
@@ -149,7 +150,11 @@ def compose(cell, order, ws, name, brief, infer, exercise, advice=""):
                    "\nPrior draft: "+decode(ws.shelf[ws.current["name"]].encode())["report.txt"][:800])
     if cell.mode in WRITERS:
         from . import scope
-        reply = scope.paragraph(infer("report", "L1", scope.writer(prompt), 390))
+        facts = scope.comparisons(table) if cell.mode == "measures" and not ws.current else {}
+        if facts:
+            reply = scope.decide(material, facts, infer)
+        else:
+            reply = scope.paragraph(infer("report", "L1", scope.writer(prompt), 390))
     else:
         reply = infer("report", "L1", dict(format="text", text=prompt), 390)
     report = content(reply, order)

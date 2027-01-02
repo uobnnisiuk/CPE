@@ -114,3 +114,21 @@ class AdditiveReport(unittest.TestCase):
         self.assertEqual(supplement("x\n1\ntext\n"), "")
         self.assertEqual(supplement("x\n"+"1\n"*33), "")
         self.assertEqual(supplement("x,y\n"+"123456789012,123456789012\n"*30), "")
+
+    def test_selected_evidence_has_no_implicit_preference(self):
+        from cpe.plant import encode
+        table = dict(columns=["site", "days", "cost"], rows=[[9, 2, 4], [1, 1, 4], [3, 1, 5]])
+        facts = scope.comparisons(table)
+        self.assertIn("highest in the column", facts["9"])
+        self.assertIn("several at the lowest", facts["1"])
+        self.assertNotIn("highest", facts["1"])
+        def writer(choice):
+            return lambda *args: encode(dict(choice=choice, action="Act.", limitation="Caution.")).decode()
+        self.assertEqual(scope.decide("brief", facts, writer("1")), facts["1"]+" Act. Caution.")
+        with self.assertRaises(Halt):
+            scope.decide("brief", facts, writer("2"))
+        for bad in (dict(rows=[[1,2,3],[1,1,4]]), dict(rows=[[1,2,3],[2,1,True]]),
+                    dict(columns=["site", "days", "DAYS"]), dict(columns=["site","days","<|x"])):
+            self.assertFalse(scope.comparisons(dict(table, **bad)))
+        constant = scope.comparisons(dict(table, rows=[[2,4,3],[4,4,7]]))
+        self.assertIn("same for all rows", constant["2"])

@@ -145,3 +145,48 @@ def commission(brief, source, spec, infer):
                     answer[:800])
         correction = dict(message, text=message["text"] + guidance)
     return aggregate(infer("program", "L1", correction, 650), source, spec)
+
+
+def comparisons(table):
+    """Only facts within two columns of one bound table. No preference or event semantics."""
+    import re
+    headers, rows = table["columns"], table["rows"]
+    if not (2 <= len(rows) <= 8 and len(headers) == 3 and
+            all(re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,23}", s) for s in headers) and
+            all(len(row) == 3 and all(type(n) is int and abs(n) < 10**18 for n in row) for row in rows)
+            and len({r[0] for r in rows}) == len(rows)):
+        return {}
+    key, a, b = (h.replace("_", " ") for h in headers)
+    if len({s.lower() for s in (key, a, b)}) != 3:
+        return {}
+
+    def fact(i, label, v):
+        others = [r[i] for r in rows]
+        rank = ""
+        if min(others) == max(others):
+            rank = ", the same for all rows"
+        elif v in (min(others), max(others)):
+            direction = "highest" if v == max(others) else "lowest"
+            rank = ", the " + direction + " in the column" if others.count(v) == 1 else ", one of several at the " + direction + " value"
+        return f"{label} is {v}{rank}"
+
+    return {str(k): f"For {key} {k}, {fact(1, a, x)}. Its {fact(2, b, y)}." for k, x, y in rows}
+
+
+def decide(material, facts, infer):
+    """The analyst selects and interprets one record, the table supplies the comparisons."""
+    from .links import format_object
+    props = dict(choice=dict(type="string", enum=list(facts)),
+                 action=dict(type="string"), limitation=dict(type="string"))
+    text = (material+"\nChoose ONE first-column key in choice. A separate step inserts that row's "
+            "two values and their column comparisons. Write the rest of the decision in plain "
+            "English. In action, recommend what to do and explain why the two indicators matter "
+            "for that decision. In limitation, give one concrete limit of the evidence. "
+            "Do not repeat the numbers, calculation procedure or rankings. Write complete sentences, "
+            "40 to 85 words combined. No markup.")
+    reply = infer("report", "L1", dict(format="json", text=text, schema=format_object(props)), 390)
+    doc = decode(reply.encode())
+    require(type(doc) is dict and doc.keys() == props.keys() and
+            all(type(s) is str and s.strip() and "<|" not in s for s in doc.values())
+            and doc["choice"] in facts, "unbound decision")
+    return " ".join((facts[doc["choice"]], doc["action"].strip(), doc["limitation"].strip()))
