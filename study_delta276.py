@@ -10,9 +10,12 @@ from study_outcome import receipts
 from study_start276 import ARMS, BASE, KNOWN
 
 
-def delta(private):
+def delta(private,era_id='e276'):
+    from study_start276 import CONTRASTS,VIEWS
+    require(era_id in ('e276','e278'),'unknown study')
+    subjects,arms = (CONTRASTS,VIEWS) if era_id=='e278' else (KNOWN,ARMS)
     report = {}
-    for era,key in KNOWN.items():
+    for era,key in subjects.items():
         root = Path("records",era)
         data = decode(read(root/"results.json"))
         raw = read(Path("examples",era,key+".json"))
@@ -44,8 +47,8 @@ def delta(private):
         incumbent = grade(base["attempts"][base["attempts"][-1]["selected"]-1])
         record = report[era] = dict(historical_observed=old,covered=len(universe),
                                     distinct_checks=len(cache),paths={})
-        for mode in ARMS:
-            o,book,calls = receipts(Path("records/e276",era,mode),mode,key)
+        for mode in arms:
+            o,book,calls = receipts(Path("records",era_id,era,mode),mode,key)
             require(o==order,"different task")
             obs = []
             for d in book["attempts"]:
@@ -69,4 +72,4 @@ def delta(private):
 
 
 if __name__=="__main__":
-    sys.stdout.buffer.write(encode(delta(Path(sys.argv[1]))))
+    sys.stdout.buffer.write(encode(delta(Path(sys.argv[1]),*sys.argv[2:])))
