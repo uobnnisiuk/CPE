@@ -106,7 +106,11 @@ def measure(cell, order, ws, brief, plan, infer, dispatch):
         if cell.mode=="measures" and not ws.observations and len(sources)==1:
             source = sources[0]
             spec = tables.catalog(order)[source]
-            intent, code = scope.commission(brief, source, spec, infer)
+            proposal = scope.commission(brief, source, spec, infer)
+            left = allowance(cell)
+            if left["calls"] >= 3 and left["tokens"] >= 8192 and left["output"] >= 810:
+                proposal = scope.classify(brief, source, spec, proposal, infer)
+            intent, code = proposal
         else:
             args = scope.request(brief, ws, intent)
             intent, code = scope.argument(infer("program", "L1", args, 650))

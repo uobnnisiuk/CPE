@@ -73,7 +73,7 @@ def measures(brief, columns):
     return dict(format="json",text=text,schema=schema)
 
 
-def aggregate(reply, table, spec):
+def aggregate(reply, table, spec, *, membership=None):
     """Compile validated column references only. No generated expressions or literal values."""
     import re
     from .links import read_reply
@@ -99,7 +99,16 @@ def aggregate(reply, table, spec):
     require(values, "missing total")
     source = quoted(table)
     rule = plan["count_when"]
-    if rule in ("maximum","minimum"):
+    if membership is not None:
+        require(rule in FLAGS and not peers and tests and type(membership) is dict,
+                "invalid population")
+        profiles = patterns(plan, spec)
+        require(profiles and membership.keys() == profiles.keys() and
+                all(type(v) is bool for v in membership.values()), "unbound population")
+        clauses = ["(" + " AND ".join(f"a.{c}={bit}" for c,bit in zip(tests,bits,strict=True)) + ")"
+                   for key,bits in profiles.items() if membership[key]]
+        condition = " OR ".join(clauses) or "0"
+    elif rule in ("maximum","minimum"):
         require(len(tests)==1, "one comparison column")
         op = "MAX" if rule=="maximum" else "MIN"
         where = " WHERE "+" AND ".join(f"b.{x}=a.{x}" for x in peers) if peers else ""
@@ -190,3 +199,50 @@ def decide(material, facts, infer):
             all(type(s) is str and s.strip() and "<|" not in s for s in doc.values())
             and doc["choice"] in facts, "unbound decision")
     return " ".join((facts[doc["choice"]], doc["action"].strip(), doc["limitation"].strip()))
+
+
+FLAGS = ("all_zero", "all_nonzero", "any_nonzero")
+
+
+def patterns(plan, spec):
+    """Bounded projections of actual rows only. The original plan has passed aggregate."""
+    if plan["count_when"] not in FLAGS:
+        return {}
+    fields = [c.strip() for c in plan["test_fields"].split(",")]
+    if not 1 <= len(fields) <= 3:
+        return {}
+    indices = [spec["columns"].index(c) for c in fields]
+    values = {tuple(row[i] for i in indices) for row in spec["rows"]}
+    if len(values) < 2 or any(type(x) is not int or x not in (0, 1) for v in values for x in v):
+        return {}
+    return {f"row{i}": v for i,v in enumerate(sorted(values), 1)}
+
+
+def classify(brief, source, spec, proposal, infer):
+    """Reconsider row membership independently of the proposed operator and totals."""
+    from .links import format_object, read_reply
+    raw, _ = proposal
+    plan = decode(raw.encode())
+    groups = patterns(plan, spec)
+    if not groups:
+        return proposal
+    fields = [c.strip() for c in plan["test_fields"].split(",")]
+    cases = [key + ": " + ", ".join(f"{c}={v}" for c,v in zip(fields,bits,strict=True))
+             for key,bits in groups.items()]
+    text = (brief + "\nDecide which records contribute one to the requested count " +
+            plan["count_name"] + ". Use the source definitions. Ignore the separate sum and "
+            "the final recommendation. Each line below describes one possible record found "
+            "in the file. For each line choose count or skip. Choose unknown if these fields "
+            "alone cannot decide.\n" + "\n".join(cases))
+    props = {k:dict(type="string", enum=["count","skip","unknown"]) for k in groups}
+    msg = dict(format="json", text=text, schema=format_object(props))
+    decision = read_reply(infer("membership", "L1", msg, 180), props)
+    if not decision or any(v not in ("count","skip") for v in decision.values()):
+        return proposal
+    members = {k:v=="count" for k,v in decision.items()}
+    original = {"all_zero":lambda v:not any(v), "all_nonzero":all, "any_nonzero":any}[plan["count_when"]]
+    if all(members[k]==original(bits) for k,bits in groups.items()):
+        return proposal
+    _, code = aggregate(raw, source, spec, membership=members)
+    from .instruments import compact
+    return compact(dict(proposed=plan, applied=list(zip(groups.values(), members.values(), strict=True)))), code

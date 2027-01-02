@@ -132,3 +132,43 @@ class AdditiveReport(unittest.TestCase):
             self.assertFalse(scope.comparisons(dict(table, **bad)))
         constant = scope.comparisons(dict(table, rows=[[2,4,3],[4,4,7]]))
         self.assertIn("same for all rows", constant["2"])
+
+    def test_count_decision_is_scoped_to_observed_profiles_and_not_the_sum(self):
+        from cpe.plant import encode
+        from unittest.mock import Mock
+        order = dict(kind="investigation",request="compare",files={
+            "t.csv":"team,u,v,n\nA,1,1,4\nA,1,0,3\nB,0,1,2\nB,1,0,6\nB,1,0,1\nC,1,1,9\n"})
+        spec = tables.catalog(order)["t"]
+        raw = encode(dict(group_by="team",count_name="n_events",total_name="spent",sum_fields="n",
+                          test_fields="v,u",peers="",count_when="all_nonzero")).decode()
+        prior = scope.aggregate(raw,"t",spec)
+        def run(**edits):
+            labels = dict(row1="count",row2="skip",row3="skip")
+            labels.update(edits)
+            infer = Mock(return_value=encode(labels).decode())
+            result = scope.classify("criterion", "t", spec, prior, infer)
+            text = infer.call_args.args[2]["text"]
+            self.assertIn("row1: v=0, u=1", text)
+            self.assertNotIn("all_nonzero", text)
+            self.assertNotIn("v=0, u=0", text)
+            return result
+        for edits in (dict(row2="unknown"),dict(row4="extra"),dict(row3=[]),
+                      dict(row1="skip",row3="count")):
+            self.assertEqual(run(**edits),prior)
+        self.assertEqual(sorted(tables.run(order,"sql",run()[1])["rows"]),
+                         [["A",1,7],["B",2,9],["C",0,9]])
+        self.assertEqual(sorted(tables.run(order,"sql",run(row1="skip")[1])["rows"]),
+                         [["A",0,7],["B",0,9],["C",0,9]])
+        with self.assertRaises(Halt):
+            scope.aggregate(raw,"t",spec,membership={"row1":True})
+        with self.assertRaises(Halt):
+            scope.aggregate(raw,"t",spec,membership=dict(row1=1,row2=False,row3=False))
+        with self.assertRaises(Halt):
+            scope.classify("criterion","t",spec,prior,Mock(side_effect=Halt("stop")))
+
+    def test_do_not_infer_a_population_without_variation_or_binary_contract(self):
+        for rule,fields in (("maximum","u"),("always",""),("any_nonzero","u,v,w,x"),
+                            ("all_zero","v"),("all_nonzero","u")):
+            plan = dict(count_when=rule,test_fields=fields)
+            spec = dict(columns=list("uvwx"), rows=[[0,1,1,1],[2,1,0,0]])
+            self.assertEqual(scope.patterns(plan,spec),{})
