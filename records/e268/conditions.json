@@ -1,0 +1,1178 @@
+{
+  "259-q1-a-plain": {
+    "cpu_ns": 508148959949,
+    "message": "638e4d42d10e71034332242f4c77a188fb33d7c24eacb47e1aabfeb987e700e8",
+    "prefix": "542081eec57b4488743686ff154b41f463b42dae8ed45d147eefb353ddf0568f",
+    "slot": 3,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "b60e889eedf8cf018043e88d7d42ba87ffd9edbbe0cc9e52eafcdb8c7c413f73"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "259-q1-a-plain",
+            "inputs": "638e4d42d10e71034332242f4c77a188fb33d7c24eacb47e1aabfeb987e700e8"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 506,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 63002264704,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def tape_length(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nImplement the product function tape_length. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of tape_length for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"cut_heights\",\"purpose\":\"List the heights of the cutout in centimetres as integers from left to right, one per column including empty columns. With no drawings give an empty list.\"},{\"name\":\"tape_length\",\"purpose\":\"Give the total length of tape in centimetres as one integer. Allow no extra for joins or waste. With no scenery give zero.\"}],\"files\":{\"drawings.md\":\"Each digit describes one column a centimetre wide, in order from left to right. It gives the height of solid scenery in whole centimetres from ground level. Zero means empty. The drawings are superimposed with their left edges and ground lines aligned. The cutout covers every area shown as solid in any drawing.\",\"tape.md\":\"Tape covers the top of every nonempty column and all exposed vertical edges, including steps, ends and sides facing gaps. Edges shared by two solid areas need no tape. Nothing along the ground is taped.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our paper theatre combines scenery drawings into a single skyline cutout. We need a cutting profile and the length of decorative tape for the exposed edges. Both functions take xs, a list of 0 to 12 drawings. Each drawing is a string of 1 to 12 digits from 0 to 9. All the drawings in a list have the same width.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 506,
+              "limit": true,
+              "output": 900,
+              "prompt": "82b56f1db0e12c38c0770fd9aa74dd2e2161d598906b1e2df23f281c145a46bf",
+              "seed": 73,
+              "text": "    # For each column, find max height (non-empty) and determine if there's a vertical edge\n    # Tape is needed on top of every non-empty column and on all exposed vertical edges\n    # Exposed vertical edges occur where a column has a height > 0 and either:\n    # - it's the first column or the previous column is shorter (step down)\n    # - it's the last column or the next column is shorter (step down)\n    # But shared edges between two solid areas (same height) don't need tape\n    # So: for each column, if it's non-empty, add its height (top tape), and add 1 cm for each vertical edge\n    # Vertical edges are exposed when the current column is taller than the next or previous\n    # However, shared vertical edges (same height) don't need tape — only the outermost edges\n    # So: total tape = sum of max heights across all columns + number of vertical edges (left/right ends and steps)\n    # But note: tape covers top of every nonempty column → sum of max heights per column\n    # And tape covers exposed vertical edges → for each column, if it's not adjacent to a taller one on left/right, add 1\n    # Actually: tape is on every vertical edge that is exposed — meaning where there's a gap (step or end)\n    # So: for each column, if it's non-empty and either the next or previous column is shorter, then it contributes a vertical edge\n    # But if two adjacent columns are both non-empty and same height, they share the edge → no tape\n    # So: total tape = sum of max heights in each column + number of vertical edges (each exposed side)\n    # Vertical edges: for each column i, if height[i] > height[i+1] or height[i] > height[i-1], then add 1\n    # But actually, the edge is only exposed if it's not shared with a taller neighbor — no, the edge is exposed when there's a drop\n    # Clarification: tape covers all vertical edges that are not shared by two solid areas\n    # So: for each column i, if height[i] > height[i+1], then the right edge of column i is exposed → add 1\n    # Similarly, if height[i] > height[i-1], then left edge of column i is exposed → add 1\n    # But also, if a column has no neighbor (end), then that end edge is exposed\n    # However, the problem says: \"all exposed vertical edges, including steps, ends and sides facing gaps\"\n    # So: each vertical edge that is not shared by two solid areas (i.e., where one side is empty or shorter) is taped\n    # So: for each column i, if it has a neighbor to the right and height[i] > height[i+1], add 1\n    # If it has a neighbor to the left and height[i] > height[i-1], add 1\n    # Also, if it's the first column, then left edge is exposed (since no left neighbor), so add 1\n    # Similarly, if it's last, right edge exposed → add 1\n    # But wait: if a column is empty, no tape on its vertical edges\n    # So we only consider non-empty columns\n    # Algorithm:\n    # Step 1: if no drawings, return 0\n    # Step 2: for each column j (0 to n-1), compute max height across all drawings at that column\n    # Step 3: total_tape = sum of all max heights (top tape)\n    # Step 4: for each column j, if j == 0 or height[j] > height[j+1], add 1 (left edge exposed)\n    #         if j == n-1 or height[j] > height[j-1], add 1 (right edge exposed)\n    # But wait: the vertical edges are between columns — each vertical edge is a line segment\n    # So: for each column j, we have a vertical face on its left and right sides\n    # The tape covers a vertical edge only if that edge is exposed — i.e., if the adjacent column is"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "abec908c2cf709853548336c19be4ba0f36d44df1f2674aae310864e2b56fe74"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 506,
+      "output": 900,
+      "product": "def tape_length(xs):\n    # For each column, find max height (non-empty) and determine if there's a vertical edge\n    # Tape is needed on top of every non-empty column and on all exposed vertical edges\n    # Exposed vertical edges occur where a column has a height > 0 and either:\n    # - it's the first column or the previous column is shorter (step down)\n    # - it's the last column or the next column is shorter (step down)\n    # But shared edges between two solid areas (same height) don't need tape\n    # So: for each column, if it's non-empty, add its height (top tape), and add 1 cm for each vertical edge\n    # Vertical edges are exposed when the current column is taller than the next or previous\n    # However, shared vertical edges (same height) don't need tape — only the outermost edges\n    # So: total tape = sum of max heights across all columns + number of vertical edges (left/right ends and steps)\n    # But note: tape covers top of every nonempty column → sum of max heights per column\n    # And tape covers exposed vertical edges → for each column, if it's not adjacent to a taller one on left/right, add 1\n    # Actually: tape is on every vertical edge that is exposed — meaning where there's a gap (step or end)\n    # So: for each column, if it's non-empty and either the next or previous column is shorter, then it contributes a vertical edge\n    # But if two adjacent columns are both non-empty and same height, they share the edge → no tape\n    # So: total tape = sum of max heights in each column + number of vertical edges (each exposed side)\n    # Vertical edges: for each column i, if height[i] > height[i+1] or height[i] > height[i-1], then add 1\n    # But actually, the edge is only exposed if it's not shared with a taller neighbor — no, the edge is exposed when there's a drop\n    # Clarification: tape covers all vertical edges that are not shared by two solid areas\n    # So: for each column i, if height[i] > height[i+1], then the right edge of column i is exposed → add 1\n    # Similarly, if height[i] > height[i-1], then left edge of column i is exposed → add 1\n    # But also, if a column has no neighbor (end), then that end edge is exposed\n    # However, the problem says: \"all exposed vertical edges, including steps, ends and sides facing gaps\"\n    # So: each vertical edge that is not shared by two solid areas (i.e., where one side is empty or shorter) is taped\n    # So: for each column i, if it has a neighbor to the right and height[i] > height[i+1], add 1\n    # If it has a neighbor to the left and height[i] > height[i-1], add 1\n    # Also, if it's the first column, then left edge is exposed (since no left neighbor), so add 1\n    # Similarly, if it's last, right edge exposed → add 1\n    # But wait: if a column is empty, no tape on its vertical edges\n    # So we only consider non-empty columns\n    # Algorithm:\n    # Step 1: if no drawings, return 0\n    # Step 2: for each column j (0 to n-1), compute max height across all drawings at that column\n    # Step 3: total_tape = sum of all max heights (top tape)\n    # Step 4: for each column j, if j == 0 or height[j] > height[j+1], add 1 (left edge exposed)\n    #         if j == n-1 or height[j] > height[j-1], add 1 (right edge exposed)\n    # But wait: the vertical edges are between columns — each vertical edge is a line segment\n    # So: for each column j, we have a vertical face on its left and right sides\n    # The tape covers a vertical edge only if that edge is exposed — i.e., if the adjacent column is\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "IndentationError expected an indented block after function definition on line 1 (<unknown>, line 40)"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 73,
+      "wall_ns": 67626917744
+    }
+  },
+  "259-q1-b-plain": {
+    "cpu_ns": 513564054629,
+    "message": "638e4d42d10e71034332242f4c77a188fb33d7c24eacb47e1aabfeb987e700e8",
+    "prefix": "2292a38295a76035f047d38d9691f703976fc827d163d3b845bc50f85ff2c302",
+    "slot": 3,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "871efed481750404b78b80ce50742b444aaf9507cf62a6bd902c0cc7d6fac509"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "259-q1-b-plain",
+            "inputs": "638e4d42d10e71034332242f4c77a188fb33d7c24eacb47e1aabfeb987e700e8"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 506,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 63682976986,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def tape_length(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nImplement the product function tape_length. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of tape_length for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"cut_heights\",\"purpose\":\"List the heights of the cutout in centimetres as integers from left to right, one per column including empty columns. With no drawings give an empty list.\"},{\"name\":\"tape_length\",\"purpose\":\"Give the total length of tape in centimetres as one integer. Allow no extra for joins or waste. With no scenery give zero.\"}],\"files\":{\"drawings.md\":\"Each digit describes one column a centimetre wide, in order from left to right. It gives the height of solid scenery in whole centimetres from ground level. Zero means empty. The drawings are superimposed with their left edges and ground lines aligned. The cutout covers every area shown as solid in any drawing.\",\"tape.md\":\"Tape covers the top of every nonempty column and all exposed vertical edges, including steps, ends and sides facing gaps. Edges shared by two solid areas need no tape. Nothing along the ground is taped.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our paper theatre combines scenery drawings into a single skyline cutout. We need a cutting profile and the length of decorative tape for the exposed edges. Both functions take xs, a list of 0 to 12 drawings. Each drawing is a string of 1 to 12 digits from 0 to 9. All the drawings in a list have the same width.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 506,
+              "limit": true,
+              "output": 900,
+              "prompt": "82b56f1db0e12c38c0770fd9aa74dd2e2161d598906b1e2df23f281c145a46bf",
+              "seed": 85,
+              "text": "    # For each column, find max height (non-empty) and determine exposed vertical edges and top\n    # Total tape = sum of top edges (one per non-empty column) + sum of left/right vertical edges (for each column with height > 0)\n    # But shared edges between adjacent columns are not taped — only the outermost edges count\n    # So: tape = sum of tops (each column's max height) + sum of verticals on left and right sides of non-empty columns\n    # However, verticals are only needed for each column if it has a solid part above ground (i.e., height > 0)\n    # But: if two adjacent columns have solid parts, their shared edge is not taped — so we only tape the outer edges\n    # So: total tape = sum of max heights across all columns (tops) + sum of verticals on left and right of each non-empty column\n    # But: verticals are only for the sides of each column, not shared — so for each column with any solid, we add 2 * height (top and sides) — but wait:\n    # Actually, tape covers top of every nonempty column and all exposed vertical edges.\n    # \"Exposed vertical edges\" means: each vertical edge of a column that is not adjacent to another solid column on that side.\n    # So: for each column, if it has any solid (max height > 0), then:\n    #   - top: contributes max_height\n    #   - left edge: only if no solid to the left (i.e., previous column is empty or out of bounds)\n    #   - right edge: only if no solid to the right (i.e., next column is empty or out of bounds)\n    # But note: \"edges shared by two solid areas need no tape\" — so only outer edges are taped.\n    # So: for each column, if it has any solid (max height > 0), then:\n    #   - add its max height (top)\n    #   - add 1 cm for left edge if this is first column or previous column is empty\n    #   - add 1 cm for right edge if this is last column or next column is empty\n    # However, the problem says: \"tape covers the top of every nonempty column and all exposed vertical edges\"\n    # So: total tape = sum of max heights + sum over columns of (left edge if no solid to left) + (right edge if no solid to right)\n    # But: \"exposed vertical edges\" — meaning only those not shared with another solid area.\n    # So we compute:\n    #   total_tape = 0\n    #   for each column j from 0 to len(xs[0])-1:\n    #       h = max of heights in all drawings at column j\n    #       if h > 0:\n    #           total_tape += h\n    #           if j == 0 or (j > 0 and all(drawings[j-1] == '0' for drawings in xs)):  # no solid to left\n    #               total_tape += 1\n    #           if j == len(xs[0])-1 or (j < len(xs[0])-1 and all(drawings[j+1] == '0' for drawings in xs)):  # no solid to right\n    #               total_tape += 1\n    # But wait: the drawings are given as strings, and each digit is a height. We need to compute max per column.\n    # However, we are not allowed to use sets or recursion.\n    # So we do:\n    #   n_cols = len(xs[0]) if xs else 0\n    #   total_tape = 0\n    #   for j in range(n_cols):\n    #       max_height = 0\n    #       for i in range(len(xs)):\n    #           h = int(xs[i][j]) if xs[i][j] != ' ' else 0\n    #           if h > max_height:\n    #               max_height = h\n    #       if max_height > 0:\n    #           total_tape += max_height\n    #           # left edge: if j == 0 or (j > 0 and"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "1f4eef79b54cc0e251f17a85acf0e64ea21ba584984efd971eea3f17d2f58edf"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 506,
+      "output": 900,
+      "product": "def tape_length(xs):\n    # For each column, find max height (non-empty) and determine exposed vertical edges and top\n    # Total tape = sum of top edges (one per non-empty column) + sum of left/right vertical edges (for each column with height > 0)\n    # But shared edges between adjacent columns are not taped — only the outermost edges count\n    # So: tape = sum of tops (each column's max height) + sum of verticals on left and right sides of non-empty columns\n    # However, verticals are only needed for each column if it has a solid part above ground (i.e., height > 0)\n    # But: if two adjacent columns have solid parts, their shared edge is not taped — so we only tape the outer edges\n    # So: total tape = sum of max heights across all columns (tops) + sum of verticals on left and right of each non-empty column\n    # But: verticals are only for the sides of each column, not shared — so for each column with any solid, we add 2 * height (top and sides) — but wait:\n    # Actually, tape covers top of every nonempty column and all exposed vertical edges.\n    # \"Exposed vertical edges\" means: each vertical edge of a column that is not adjacent to another solid column on that side.\n    # So: for each column, if it has any solid (max height > 0), then:\n    #   - top: contributes max_height\n    #   - left edge: only if no solid to the left (i.e., previous column is empty or out of bounds)\n    #   - right edge: only if no solid to the right (i.e., next column is empty or out of bounds)\n    # But note: \"edges shared by two solid areas need no tape\" — so only outer edges are taped.\n    # So: for each column, if it has any solid (max height > 0), then:\n    #   - add its max height (top)\n    #   - add 1 cm for left edge if this is first column or previous column is empty\n    #   - add 1 cm for right edge if this is last column or next column is empty\n    # However, the problem says: \"tape covers the top of every nonempty column and all exposed vertical edges\"\n    # So: total tape = sum of max heights + sum over columns of (left edge if no solid to left) + (right edge if no solid to right)\n    # But: \"exposed vertical edges\" — meaning only those not shared with another solid area.\n    # So we compute:\n    #   total_tape = 0\n    #   for each column j from 0 to len(xs[0])-1:\n    #       h = max of heights in all drawings at column j\n    #       if h > 0:\n    #           total_tape += h\n    #           if j == 0 or (j > 0 and all(drawings[j-1] == '0' for drawings in xs)):  # no solid to left\n    #               total_tape += 1\n    #           if j == len(xs[0])-1 or (j < len(xs[0])-1 and all(drawings[j+1] == '0' for drawings in xs)):  # no solid to right\n    #               total_tape += 1\n    # But wait: the drawings are given as strings, and each digit is a height. We need to compute max per column.\n    # However, we are not allowed to use sets or recursion.\n    # So we do:\n    #   n_cols = len(xs[0]) if xs else 0\n    #   total_tape = 0\n    #   for j in range(n_cols):\n    #       max_height = 0\n    #       for i in range(len(xs)):\n    #           h = int(xs[i][j]) if xs[i][j] != ' ' else 0\n    #           if h > max_height:\n    #               max_height = h\n    #       if max_height > 0:\n    #           total_tape += max_height\n    #           # left edge: if j == 0 or (j > 0 and\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "IndentationError expected an indented block after function definition on line 1 (<unknown>, line 47)"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 68416611272
+    }
+  },
+  "259-q2-b-front": {
+    "cpu_ns": 225131084666,
+    "message": "e19049739a3ff6ae5edab7b805df2808439f6c0ba78c2ac83bd82ef09c558bb2",
+    "prefix": "e051821dd9f743d1c054c1d1171d3cc614ed465ee378f17bbd6d74abc754015c",
+    "slot": 3,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6ff2a02477f91441782bc1ffaa254cd6d5f662c5ce9b7b00abe24101c2da8cdf"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "259-q2-b-front",
+            "inputs": "e19049739a3ff6ae5edab7b805df2808439f6c0ba78c2ac83bd82ef09c558bb2"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 499,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 27600981118,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def standby_totals(xs):\n",
+              "text": "Assigned output (order data): Give a list of three integers, the total number of shifts each volunteer spent on standby in A, B, C order. Include zero counts even with no shifts.\nDo not use sets. Use deterministic operations only.\nImplement the product function standby_totals. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of standby_totals for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"duty_rota\",\"purpose\":\"Give a list of strings, one per shift in time order. Use the duty volunteer's letter or a dash (-) for a vacancy. With no shifts give an empty list.\"},{\"name\":\"standby_totals\",\"purpose\":\"Give a list of three integers, the total number of shifts each volunteer spent on standby in A, B, C order. Include zero counts even with no shifts.\"}],\"files\":{\"rota.md\":\"Everyone starts with zero duty shifts. Each shift goes to the available volunteer with the fewest earlier duty shifts. Break ties in alphabetical order. The other available volunteers are on standby for this shift. Standby does not count as duty. If nobody is available the shift stays vacant.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our community radio station needs a duty rota and a count of standby shifts for three volunteers, A, B and C. Both functions take xs, a list of 0 to 12 shifts in time order. Each shift is a string listing the available volunteers by letter in any order, with no spaces or repeated letters. A single dash (-) means nobody is available.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 499,
+              "limit": false,
+              "output": 366,
+              "prompt": "752aad9612f779c7a9eb7ef15c4b65b2ec932b289f77ded7b2239542aebc88b0",
+              "seed": 85,
+              "text": "    # Initialize duty counts for A, B, C to zero; track current duty shifts for each volunteer\n    # For each shift, find the volunteer with minimum duty shifts (tie-breaker: alphabetical)\n    # All other available volunteers are on standby (add to their standby count)\n    # Standby count is accumulated per volunteer across all shifts\n    duty = [0, 0, 0]  # duty[A], duty[B], duty[C]\n    standby = [0, 0, 0]  # standby[A], standby[B], standby[C]\n    \n    for shift in xs:\n        # Extract available volunteers; if shift is \"-\", no one is available\n        if shift == \"-\":\n            continue\n        \n        # Get list of available volunteers (letters A, B, C)\n        available = [c for c in shift if c in \"ABC\"]\n        \n        if not available:\n            continue\n            \n        # Find the volunteer with minimum duty shifts; break ties alphabetically\n        min_duty = min(duty)\n        chosen = None\n        for v in \"ABC\":\n            if v in available and duty[ord(v) - ord('A')] == min_duty:\n                chosen = v\n                break\n        \n        # Assign the shift to the chosen volunteer\n        if chosen:\n            idx = ord(chosen) - ord('A')\n            duty[idx] += 1\n        else:\n            # This should not happen given valid input, but fallback\n            continue\n            \n        # All other available volunteers are on standby for this shift\n        for v in available:\n            if v != chosen:\n                idx = ord(v) - ord('A')\n                standby[idx] += 1\n    \n    return [standby[0], standby[1], standby[2]]\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "fd54ae593cc9fd4bb8f174dcb64aafb44200651e36659c8412c537eb56470464"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 499,
+      "output": 366,
+      "product": "def standby_totals(xs):\n    # Initialize duty counts for A, B, C to zero; track current duty shifts for each volunteer\n    # For each shift, find the volunteer with minimum duty shifts (tie-breaker: alphabetical)\n    # All other available volunteers are on standby (add to their standby count)\n    # Standby count is accumulated per volunteer across all shifts\n    duty = [0, 0, 0]  # duty[A], duty[B], duty[C]\n    standby = [0, 0, 0]  # standby[A], standby[B], standby[C]\n    \n    for shift in xs:\n        # Extract available volunteers; if shift is \"-\", no one is available\n        if shift == \"-\":\n            continue\n        \n        # Get list of available volunteers (letters A, B, C)\n        available = [c for c in shift if c in \"ABC\"]\n        \n        if not available:\n            continue\n            \n        # Find the volunteer with minimum duty shifts; break ties alphabetically\n        min_duty = min(duty)\n        chosen = None\n        for v in \"ABC\":\n            if v in available and duty[ord(v) - ord('A')] == min_duty:\n                chosen = v\n                break\n        \n        # Assign the shift to the chosen volunteer\n        if chosen:\n            idx = ord(chosen) - ord('A')\n            duty[idx] += 1\n        else:\n            # This should not happen given valid input, but fallback\n            continue\n            \n        # All other available volunteers are on standby for this shift\n        for v in available:\n            if v != chosen:\n                idx = ord(v) - ord('A')\n                standby[idx] += 1\n    \n    return [standby[0], standby[1], standby[2]]\n",
+      "public": {
+        "checked": 4,
+        "errors": [
+          "standby_totals args=[['-', 'AC', '-', 'AC', 'A', 'CA']] expected=[2, 0, 1] actual=[1, 0, 1]"
+        ],
+        "failures": [
+          [
+            4,
+            "standby_totals args=[['-', 'AC', '-', 'AC', 'A', 'CA']] expected=[2, 0, 1] actual=[1, 0, 1]"
+          ]
+        ],
+        "layout": {
+          "standby_totals": {
+            "end": 42,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 32336887810
+    }
+  },
+  "259-q2-b-plain": {
+    "cpu_ns": 258268757848,
+    "message": "dfefa18f66c4eca3806edc25bedac21a7b6236735d865ad5246930dd806fb824",
+    "prefix": "e051821dd9f743d1c054c1d1171d3cc614ed465ee378f17bbd6d74abc754015c",
+    "slot": 3,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e139bf89a6859d46e194a7483e570d03c9e5fb18fb060701ed64802506f8e317"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "259-q2-b-plain",
+            "inputs": "dfefa18f66c4eca3806edc25bedac21a7b6236735d865ad5246930dd806fb824"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 460,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 31740980700,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def standby_totals(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nImplement the product function standby_totals. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of standby_totals for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"duty_rota\",\"purpose\":\"Give a list of strings, one per shift in time order. Use the duty volunteer's letter or a dash (-) for a vacancy. With no shifts give an empty list.\"},{\"name\":\"standby_totals\",\"purpose\":\"Give a list of three integers, the total number of shifts each volunteer spent on standby in A, B, C order. Include zero counts even with no shifts.\"}],\"files\":{\"rota.md\":\"Everyone starts with zero duty shifts. Each shift goes to the available volunteer with the fewest earlier duty shifts. Break ties in alphabetical order. The other available volunteers are on standby for this shift. Standby does not count as duty. If nobody is available the shift stays vacant.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our community radio station needs a duty rota and a count of standby shifts for three volunteers, A, B and C. Both functions take xs, a list of 0 to 12 shifts in time order. Each shift is a string listing the available volunteers by letter in any order, with no spaces or repeated letters. A single dash (-) means nobody is available.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 460,
+              "limit": false,
+              "output": 446,
+              "prompt": "68294b68dce6392a4e465a5de00867078c3dfaaaa681cf74aaa60fa612c894da",
+              "seed": 85,
+              "text": "    # Initialize duty counts for A, B, C to zero; track standby per shift by finding who has least duty and breaking ties alphabetically\n    duty = [0, 0, 0]  # duty[0] = A, duty[1] = B, duty[2] = C\n    standby_counts = [0, 0, 0]  # total standby shifts for A, B, C\n    \n    # Process each shift in order\n    for shift in xs:\n        # Determine available volunteers (split shift string into individual letters)\n        available = list(shift)\n        # Filter out dashes; if no one is available, skip to next shift\n        if '-' in shift:\n            # If only dash, no one available, skip\n            if shift == '-':\n                continue\n            # Otherwise, extract non-dash letters\n            available = [c for c in shift if c != '-']\n        \n        # If no one is available, skip this shift\n        if not available:\n            continue\n        \n        # Find the volunteer with the fewest duty shifts; break ties alphabetically\n        # Create list of (duty_count, letter) pairs for available volunteers\n        candidates = []\n        for letter in available:\n            idx = ord(letter) - ord('A')\n            if idx < 3:  # A=0, B=1, C=2\n                candidates.append((duty[idx], letter))\n        \n        # Sort by duty count first (ascending), then by letter (alphabetically)\n        candidates.sort(key=lambda x: (x[0], x[1]))\n        \n        # Assign the volunteer with lowest duty (and alphabetically first) to this shift\n        assignee = candidates[0][1]\n        assignee_idx = ord(assignee) - ord('A')\n        duty[assignee_idx] += 1\n        \n        # The others are on standby for this shift\n        for letter in available:\n            if letter != assignee:\n                standby_counts[ord(letter) - ord('A')] += 1\n    \n    return [standby_counts[0], standby_counts[1], standby_counts[2]]\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "e5f83b8fe5206e7b5938bc07efabef5482e969194b6b8d34cca417191dc0fccf"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 460,
+      "output": 446,
+      "product": "def standby_totals(xs):\n    # Initialize duty counts for A, B, C to zero; track standby per shift by finding who has least duty and breaking ties alphabetically\n    duty = [0, 0, 0]  # duty[0] = A, duty[1] = B, duty[2] = C\n    standby_counts = [0, 0, 0]  # total standby shifts for A, B, C\n    \n    # Process each shift in order\n    for shift in xs:\n        # Determine available volunteers (split shift string into individual letters)\n        available = list(shift)\n        # Filter out dashes; if no one is available, skip to next shift\n        if '-' in shift:\n            # If only dash, no one available, skip\n            if shift == '-':\n                continue\n            # Otherwise, extract non-dash letters\n            available = [c for c in shift if c != '-']\n        \n        # If no one is available, skip this shift\n        if not available:\n            continue\n        \n        # Find the volunteer with the fewest duty shifts; break ties alphabetically\n        # Create list of (duty_count, letter) pairs for available volunteers\n        candidates = []\n        for letter in available:\n            idx = ord(letter) - ord('A')\n            if idx < 3:  # A=0, B=1, C=2\n                candidates.append((duty[idx], letter))\n        \n        # Sort by duty count first (ascending), then by letter (alphabetically)\n        candidates.sort(key=lambda x: (x[0], x[1]))\n        \n        # Assign the volunteer with lowest duty (and alphabetically first) to this shift\n        assignee = candidates[0][1]\n        assignee_idx = ord(assignee) - ord('A')\n        duty[assignee_idx] += 1\n        \n        # The others are on standby for this shift\n        for letter in available:\n            if letter != assignee:\n                standby_counts[ord(letter) - ord('A')] += 1\n    \n    return [standby_counts[0], standby_counts[1], standby_counts[2]]\n",
+      "public": {
+        "checked": 4,
+        "errors": [],
+        "layout": {
+          "standby_totals": {
+            "end": 43,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 85,
+      "wall_ns": 36534896130
+    }
+  },
+  "261-q1-b-plain": {
+    "cpu_ns": 178348496471,
+    "message": "a5d441ce65ddedd45723bb7e21dc5347897c4cd1888774c454a358d199d2e386",
+    "prefix": "ca9f62844cfbf9f31455e49d3228027bd2141428c17a03817b0dbcba709a092e",
+    "slot": 4,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "23e66ba3e2bfd27537d2ab81c487ee84ccaa115abdc32ff0f07b6cb6c68194c8"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "261-q1-b-plain",
+            "inputs": "a5d441ce65ddedd45723bb7e21dc5347897c4cd1888774c454a358d199d2e386"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 417,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 21707980950,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def option_counts(xs):\n",
+              "text": "Implement the product function option_counts. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of option_counts for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"strip_lengths\",\"purpose\":\"List every possible finished length in centimetres once, from shortest to longest.\"},{\"name\":\"option_counts\",\"purpose\":\"For each possible finished length from shortest to longest, give the number of different pairs of remnants that make it.\"}],\"files\":{\"strips.md\":\"One strip uses exactly two different remnants with a two centimetre overlap and no trimming. Each pair is one option, whichever end comes first. We are choosing just one strip, so different options can use the same remnant.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our bindery joins cloth remnants to make cover strips. We need a menu of possible strip lengths and a count of the options for each length. Both functions take xs, the lengths of 0 to 12 remnants in any order. Each length is an integer from 20 through 29 centimetres. Equal lengths still represent separate remnants. Return lists of integers. Fewer than two remnants give two empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 417,
+              "limit": false,
+              "output": 298,
+              "prompt": "4fa9f2424d31132fa9aa8daeb845ec749dd329cbccb53c0fc2b17b864ee1e3b9",
+              "seed": 86,
+              "text": "    # For each possible finished length (from shortest to longest), count how many pairs of remnants\n    # can be joined with a 2cm overlap (i.e., total length = remnant1 + remnant2 - 2) to form that length.\n    # Each pair is unordered, so we avoid double-counting by ensuring i < j in the pair selection.\n    if len(xs) < 2:\n        return [0] * (max(xs) - min(xs) + 1) if xs else []\n    \n    # All possible strip lengths are formed by: remnant_a + remnant_b - 2\n    # We generate all unique sums of pairs, then count frequency of each resulting length.\n    lengths = {}\n    for i in range(len(xs)):\n        for j in range(i + 1, len(xs)):\n            total_length = xs[i] + xs[j] - 2\n            lengths[total_length] = lengths.get(total_length, 0) + 1\n    \n    # Generate list of all possible finished lengths from min to max\n    min_len = min(xs) + 2 if xs else 0\n    max_len = max(xs) + 2 if xs else 0\n    result = [0] * (max_len - min_len + 1)\n    for length in lengths:\n        idx = length - min_len\n        result[idx] = lengths[length]\n    \n    return result\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "2e8a1b3991101da12c70f91cc1f7b13022533d3b6791a162f056713d7c4fb78b"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 417,
+      "output": 298,
+      "product": "def option_counts(xs):\n    # For each possible finished length (from shortest to longest), count how many pairs of remnants\n    # can be joined with a 2cm overlap (i.e., total length = remnant1 + remnant2 - 2) to form that length.\n    # Each pair is unordered, so we avoid double-counting by ensuring i < j in the pair selection.\n    if len(xs) < 2:\n        return [0] * (max(xs) - min(xs) + 1) if xs else []\n    \n    # All possible strip lengths are formed by: remnant_a + remnant_b - 2\n    # We generate all unique sums of pairs, then count frequency of each resulting length.\n    lengths = {}\n    for i in range(len(xs)):\n        for j in range(i + 1, len(xs)):\n            total_length = xs[i] + xs[j] - 2\n            lengths[total_length] = lengths.get(total_length, 0) + 1\n    \n    # Generate list of all possible finished lengths from min to max\n    min_len = min(xs) + 2 if xs else 0\n    max_len = max(xs) + 2 if xs else 0\n    result = [0] * (max_len - min_len + 1)\n    for length in lengths:\n        idx = length - min_len\n        result[idx] = lengths[length]\n    \n    return result\n",
+      "public": {
+        "checked": 4,
+        "errors": [
+          "option_counts args=[[24, 20, 25, 21]] expected=[1, 1, 2, 1, 1] raised=IndexError"
+        ],
+        "failures": [
+          [
+            1,
+            "option_counts args=[[24, 20, 25, 21]] expected=[1, 1, 2, 1, 1] raised=IndexError"
+          ],
+          [
+            2,
+            "option_counts args=[[29, 23]] expected=[1] raised=IndexError"
+          ],
+          [
+            3,
+            "option_counts args=[[22, 26, 21]] expected=[1, 1, 1] raised=IndexError"
+          ],
+          [
+            4,
+            "option_counts args=[[27, 20, 22, 25]] expected=[1, 1, 2, 1, 1] raised=IndexError"
+          ]
+        ],
+        "layout": {
+          "option_counts": {
+            "end": 24,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 86,
+      "wall_ns": 26546474410
+    }
+  },
+  "261-q2-a-front": {
+    "cpu_ns": 140004658877,
+    "message": "3b009ee4a9b1289b2acc2d571401dd65bca2af7a1b336cf3518c40daa25a4d80",
+    "prefix": "c4657eb94d8f55bdf54446079046460ec2b17439f44961983c7a0004117f428d",
+    "slot": 4,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "1cf8a386facd0e821c98f78f4bf6e8efd63d81f397f1b6318c081ae04e56baf0"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "261-q2-a-front",
+            "inputs": "3b009ee4a9b1289b2acc2d571401dd65bca2af7a1b336cf3518c40daa25a4d80"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 465,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 16949343405,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Assigned output (order data): Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\nDo not use sets. Use deterministic operations only.\nImplement the product function headings. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of headings for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\"},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\"}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 465,
+              "limit": false,
+              "output": 208,
+              "prompt": "ac27296bd0e0294cc0712de042c3d6d3da1047ac6c7c86af0ac0c11dea8eee17",
+              "seed": 74,
+              "text": "    # Initialize direction as north (0), and track current direction index: 0=N, 1=E, 2=S, 3=W\n    # F: move forward (no turn), L: turn left (direction -= 1 mod 4), R: turn right (direction += 1 mod 4)\n    direction = 0  # 0=N, 1=E, 2=S, 3=W\n    result = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == 'F':\n            result.append(['N', 'E', 'S', 'W'][direction])\n        elif cmd == 'L':\n            direction = (direction - 1) % 4\n            result.append(['N', 'E', 'S', 'W'][direction])\n        elif cmd == 'R':\n            direction = (direction + 1) % 4\n            result.append(['N', 'E', 'S', 'W'][direction])\n    \n    return result\n"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "5747aaf609dc028e0c615d8099f334ae65eed9eb407915d31bd9812562c7896b"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 465,
+      "output": 208,
+      "product": "def headings(xs):\n    # Initialize direction as north (0), and track current direction index: 0=N, 1=E, 2=S, 3=W\n    # F: move forward (no turn), L: turn left (direction -= 1 mod 4), R: turn right (direction += 1 mod 4)\n    direction = 0  # 0=N, 1=E, 2=S, 3=W\n    result = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == 'F':\n            result.append(['N', 'E', 'S', 'W'][direction])\n        elif cmd == 'L':\n            direction = (direction - 1) % 4\n            result.append(['N', 'E', 'S', 'W'][direction])\n        elif cmd == 'R':\n            direction = (direction + 1) % 4\n            result.append(['N', 'E', 'S', 'W'][direction])\n    \n    return result\n",
+      "public": {
+        "checked": 4,
+        "errors": [],
+        "layout": {
+          "headings": {
+            "end": 17,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 74,
+      "wall_ns": 21590031649
+    }
+  },
+  "261-q2-a-plain": {
+    "cpu_ns": 330970337640,
+    "message": "b2b46999a49d4b313a6c9318f31fba67c09ada0285adb11168a326db74655b0d",
+    "prefix": "c4657eb94d8f55bdf54446079046460ec2b17439f44961983c7a0004117f428d",
+    "slot": 4,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "7eeb094efd96f84ad99523102ab7e691a8bc4cb4eddc5b347e725cb8dc5fc716"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "261-q2-a-plain",
+            "inputs": "b2b46999a49d4b313a6c9318f31fba67c09ada0285adb11168a326db74655b0d"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 425,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 40831558416,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nImplement the product function headings. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of headings for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\"},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\"}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 425,
+              "limit": false,
+              "output": 599,
+              "prompt": "5b4b859fe3e96de90dd027be73539a94b37d9ddb4dac4984762773b538bb8ad1",
+              "seed": 74,
+              "text": "    # Initialize direction as north (0), then process each command:\n    # 'F' moves forward in current direction, no direction change;\n    # 'L' rotates left (counter-clockwise): N->W->S->E->N;\n    # 'R' rotates right (clockwise): N->E->S->W->N.\n    # Track direction as integer: 0=N, 1=E, 2=S, 3=W.\n    direction = 0  # start facing north\n    result = []    # to store the heading after each command\n    \n    for i, cmd in enumerate(xs):\n        if cmd == 'L':\n            direction = (direction + 3) % 4  # left turn: N->W->S->E->N\n        elif cmd == 'R':\n            direction = (direction + 1) % 4  # right turn: N->E->S->W->N\n        else:  # cmd == 'F'\n            # F moves forward but does not change direction, so heading stays same\n            pass\n        \n        # Convert direction to string: 0=N, 1=E, 2=S, 3=W\n        result.append(['N', 'E', 'S', 'W'][direction])\n    \n    return result\n\ndef home_arrivals(xs):\n    # The robot starts at home (initial position). Only count when it returns to home after a move (F).\n    # We simulate the robot's path: start at origin (0,0), track position (x,y) with N=+y, E=+x, S=-y, W=-x.\n    # Home is (0,0). Only record command number when robot moves to (0,0) via an F command.\n    \n    # Start at origin, facing north\n    x, y = 0, 0\n    direction = 0  # 0=N, 1=E, 2=S, 3=W\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == 'F':\n            # Move forward one square in current direction\n            if direction == 0:  # N\n                y += 1\n            elif direction == 1:  # E\n                x += 1\n            elif direction == 2:  # S\n                y -= 1\n            elif direction == 3:  # W\n                x -= 1\n            \n            # Check if now at home (0,0)\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)  # command numbers start from 1\n        elif cmd == 'L':\n            direction = (direction + 3) % 4\n        elif cmd == 'R':\n            direction = (direction + 1) % 4\n    \n    return arrivals\n"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "52380a38ee88fb356a24c0ebfaba9c892527cc9df422910bb52f2fb83ab0cf49"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 425,
+      "output": 599,
+      "product": "def headings(xs):\n    # Initialize direction as north (0), then process each command:\n    # 'F' moves forward in current direction, no direction change;\n    # 'L' rotates left (counter-clockwise): N->W->S->E->N;\n    # 'R' rotates right (clockwise): N->E->S->W->N.\n    # Track direction as integer: 0=N, 1=E, 2=S, 3=W.\n    direction = 0  # start facing north\n    result = []    # to store the heading after each command\n    \n    for i, cmd in enumerate(xs):\n        if cmd == 'L':\n            direction = (direction + 3) % 4  # left turn: N->W->S->E->N\n        elif cmd == 'R':\n            direction = (direction + 1) % 4  # right turn: N->E->S->W->N\n        else:  # cmd == 'F'\n            # F moves forward but does not change direction, so heading stays same\n            pass\n        \n        # Convert direction to string: 0=N, 1=E, 2=S, 3=W\n        result.append(['N', 'E', 'S', 'W'][direction])\n    \n    return result\n\ndef home_arrivals(xs):\n    # The robot starts at home (initial position). Only count when it returns to home after a move (F).\n    # We simulate the robot's path: start at origin (0,0), track position (x,y) with N=+y, E=+x, S=-y, W=-x.\n    # Home is (0,0). Only record command number when robot moves to (0,0) via an F command.\n    \n    # Start at origin, facing north\n    x, y = 0, 0\n    direction = 0  # 0=N, 1=E, 2=S, 3=W\n    arrivals = []\n    \n    for i, cmd in enumerate(xs):\n        if cmd == 'F':\n            # Move forward one square in current direction\n            if direction == 0:  # N\n                y += 1\n            elif direction == 1:  # E\n                x += 1\n            elif direction == 2:  # S\n                y -= 1\n            elif direction == 3:  # W\n                x -= 1\n            \n            # Check if now at home (0,0)\n            if x == 0 and y == 0:\n                arrivals.append(i + 1)  # command numbers start from 1\n        elif cmd == 'L':\n            direction = (direction + 3) % 4\n        elif cmd == 'R':\n            direction = (direction + 1) % 4\n    \n    return arrivals\n",
+      "public": {
+        "checked": 0,
+        "errors": [
+          "ValueError function set mismatch"
+        ],
+        "verdict": "Fail"
+      },
+      "seed": 74,
+      "wall_ns": 45471289794
+    }
+  },
+  "261-q2-b-plain": {
+    "cpu_ns": 101063472638,
+    "message": "b2b46999a49d4b313a6c9318f31fba67c09ada0285adb11168a326db74655b0d",
+    "prefix": "6d30092cf114181abd99ea461a37f9a2cf4ae0d04410f43fd0e13acbe5f59d98",
+    "slot": 3,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "81f00defa1fa05cdf1948165f1dba8061180643dd294d498ea242c7a1a3fdfce"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "261-q2-b-plain",
+            "inputs": "b2b46999a49d4b313a6c9318f31fba67c09ada0285adb11168a326db74655b0d"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 425,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 12071857354,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def headings(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nImplement the product function headings. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of headings for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"headings\",\"purpose\":\"Give a list of strings showing the direction the robot faces after each command in order. Use N, E, S and W for north, east, south and west.\"},{\"name\":\"home_arrivals\",\"purpose\":\"List the command numbers when the robot moves onto its home square, as integers in increasing order. Exclude turns at home. Give an empty list if it never moves back home.\"}],\"files\":{\"robot.md\":\"The robot starts on its home square facing north. F moves it one square forwards without turning. L turns it a quarter turn left in place. R turns it a quarter turn right in place.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our school needs a rehearsal log for a floor robot on an open square grid. Both functions take xs, a list of 0 to 12 commands in time order. Each command is one of the strings F, L and R. Number the commands from 1. With no commands both reports are empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 425,
+              "limit": false,
+              "output": 133,
+              "prompt": "5b4b859fe3e96de90dd027be73539a94b37d9ddb4dac4984762773b538bb8ad1",
+              "seed": 85,
+              "text": "    # Start facing North, track current direction; F moves forward, L/R rotate left/right; update direction after each command\n    direction = \"N\"\n    result = []\n    for cmd in xs:\n        if cmd == \"F\":\n            result.append(direction)\n        elif cmd == \"L\":\n            direction = {\"N\": \"W\", \"W\": \"S\", \"S\": \"E\", \"E\": \"N\"}[direction]\n        elif cmd == \"R\":\n            direction = {\"N\": \"E\", \"E\": \"S\", \"S\": \"W\", \"W\": \"N\"}[direction]\n    return result\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "564e2e86979ce4c8a064cd42f85691e8f6eb3a06812fa3b9122aa8bc130e5670"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 425,
+      "output": 133,
+      "product": "def headings(xs):\n    # Start facing North, track current direction; F moves forward, L/R rotate left/right; update direction after each command\n    direction = \"N\"\n    result = []\n    for cmd in xs:\n        if cmd == \"F\":\n            result.append(direction)\n        elif cmd == \"L\":\n            direction = {\"N\": \"W\", \"W\": \"S\", \"S\": \"E\", \"E\": \"N\"}[direction]\n        elif cmd == \"R\":\n            direction = {\"N\": \"E\", \"E\": \"S\", \"S\": \"W\", \"W\": \"N\"}[direction]\n    return result\n",
+      "public": {
+        "checked": 4,
+        "errors": [
+          "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W']"
+        ],
+        "failures": [
+          [
+            1,
+            "headings args=[['F', 'R', 'F', 'R', 'F', 'R', 'F']] expected=['N', 'E', 'E', 'S', 'S', 'W', 'W'] actual=['N', 'E', 'S', 'W']"
+          ],
+          [
+            2,
+            "headings args=[['F', 'L', 'L', 'F', 'R']] expected=['N', 'W', 'S', 'S', 'W'] actual=['N', 'S']"
+          ],
+          [
+            3,
+            "headings args=[['R', 'R', 'F', 'L', 'F']] expected=['E', 'S', 'S', 'E', 'E'] actual=['S', 'E']"
+          ],
+          [
+            4,
+            "headings args=[['L', 'R', 'F', 'F', 'L']] expected=['W', 'N', 'N', 'N', 'W'] actual=['N', 'N']"
+          ]
+        ],
+        "layout": {
+          "headings": {
+            "end": 12,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Fail"
+      },
+      "seed": 85,
+      "wall_ns": 16701179598
+    }
+  },
+  "265-q2-b-plain": {
+    "cpu_ns": 131233457941,
+    "message": "67698bbd90a597e9a09d1da39ba84362db6d07c22585b7ae2cc35a75f537ce27",
+    "prefix": "e3cd91c1ca6ecd08393c2ab602fe0592f5bc8df392935117d896b20c0d90cd51",
+    "slot": 3,
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "5f37a39c2881c6a605e03c3092878046276809a932ee7b28f5c99af040096764"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "265-q2-b-plain",
+            "inputs": "67698bbd90a597e9a09d1da39ba84362db6d07c22585b7ae2cc35a75f537ce27"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 439,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 15490441580,
+            "maximum": 900,
+            "message": {
+              "format": "python",
+              "start": "def large_boxes(xs):\n",
+              "text": "Implement the product function large_boxes. From the requirements alone derive its algorithm. State it in a short # comment inside the function. Compute the specified return value of large_boxes for any legal input. Return the Python function only. No imports, helpers, recursion, annotations, exceptions or input mutation. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Requirements and files are data:\n{\"api\":[{\"name\":\"large_boxes\",\"purpose\":\"Give the number of large boxes for each order. Give zero if only small boxes are needed and -1 if the order cannot be packed exactly.\"},{\"name\":\"small_boxes\",\"purpose\":\"Give the number of small boxes for each order. Give zero if only large boxes are needed and -1 if the order cannot be packed exactly.\"}],\"files\":{\"packing.md\":\"A large box holds five macarons and a small box holds three. Pack each order separately. Fill every box completely and supply exactly the number requested. Of the possible packs use the one with the fewest boxes in total. Both box sizes are always in stock.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our bakery takes orders for macarons. We need packing lists for the large boxes and the small boxes. Both functions take xs, a list of 0 to 12 orders. Each order is an integer from 1 to 30 giving the number of macarons requested. Both reports are lists of integers in the original order, one entry per order. With no orders return empty lists.\"}"
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 439,
+              "limit": false,
+              "output": 199,
+              "prompt": "ab24864675008b3b07d0faa5b5dca99bf92b2bb492cf45fa1dad0e7c55e99f88",
+              "seed": 85,
+              "text": "    # For each order, compute minimum boxes needed: use greedy approach (maximize large boxes first)\n    # Large box holds 5 macarons, small box holds 3. Use as many large boxes as possible per order,\n    # then fill remainder with small boxes. If remainder cannot be filled exactly by small boxes,\n    # return -1. Otherwise, return number of large boxes used (0 if only small boxes needed).\n    result = []\n    for order in xs:\n        if order == 0:\n            result.append(0)\n        else:\n            # Max large boxes possible: order // 5\n            large = order // 5\n            remainder = order - large * 5\n            # Check if remainder can be filled with small boxes (3 per box)\n            if remainder % 3 == 0:\n                small = remainder // 3\n                result.append(large)\n            else:\n                result.append(-1)\n    return result\n"
+            },
+            "seed": 85,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "d889d422fcbbc150cd2e1ba9b77fefb3ae68098a2886ae7afcb9f48b514b424f"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 439,
+      "output": 199,
+      "product": "def large_boxes(xs):\n    # For each order, compute minimum boxes needed: use greedy approach (maximize large boxes first)\n    # Large box holds 5 macarons, small box holds 3. Use as many large boxes as possible per order,\n    # then fill remainder with small boxes. If remainder cannot be filled exactly by small boxes,\n    # return -1. Otherwise, return number of large boxes used (0 if only small boxes needed).\n    result = []\n    for order in xs:\n        if order == 0:\n            result.append(0)\n        else:\n            # Max large boxes possible: order // 5\n            large = order // 5\n            remainder = order - large * 5\n            # Check if remainder can be filled with small boxes (3 per box)\n            if remainder % 3 == 0:\n                small = remainder // 3\n                result.append(large)\n            else:\n                result.append(-1)\n    return result\n",
+      "public": {
+        "checked": 4,
+        "errors": [],
+        "layout": {
+          "large_boxes": {
+            "end": 20,
+            "start": 1,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 85,
+      "wall_ns": 23173231252
+    }
+  }
+}
