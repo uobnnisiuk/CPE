@@ -1,0 +1,49 @@
+def collection_days(xs):
+    # For each order date, find the second working day strictly after it.
+    # Working days are Monday-Friday (day 1-5), except day 17 is closed.
+    # Days are numbered from 1 to 28 (inclusive). Collection day = second working day after order date.
+    result = []
+    for day in xs:
+        # Start checking from day + 1
+        count = 0
+        d = day + 1
+        while count < 2:
+            # Check if d is a working day (Mon-Fri) and not day 17
+            if d % 7 in [1, 2, 3, 4, 5]:  # Mon to Fri (1-5)
+                if d != 17:
+                    count += 1
+            d += 1
+        result.append(d - 1)  # d is now the second working day after order
+    return result
+
+def weekday_counts(xs):
+    # For each order date, compute the collection day (second working day after order date),
+    # then determine the weekday (1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri) of that collection day,
+    # and count how many orders are collected on each weekday (0 to 5, Mon to Fri)
+    counts = [0] * 5
+    for day in xs:
+        # Find the first working day after day (skip weekends and day 17)
+        d = day + 1
+        while True:
+            if d == 17:  # studio closed on day 17
+                d += 1
+                continue
+            # Check if d is a weekday (1-5) and not a weekend (6,7)
+            if d % 7 in [1,2,3,4,5]:  # Monday to Friday
+                break
+            d += 1
+        # Now d is the first working day after order date
+        # Collection is on the second working day after order date
+        d2 = d + 1
+        while True:
+            if d2 == 17:  # studio closed on day 17
+                d2 += 1
+                continue
+            if d2 % 7 in [1,2,3,4,5]:  # Monday to Friday
+                break
+            d2 += 1
+        # d2 is the collection day (weekday: (d2-1) % 7 + 1)
+        weekday = (d2 - 1) % 7 + 1
+        if weekday in [1,2,3,4,5]:
+            counts[weekday - 1] += 1
+    return counts
