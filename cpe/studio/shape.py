@@ -225,3 +225,73 @@ def attach(order,d,reply):
         require(lines[i]=="def "+name+"(xs):","unusable draft")
         lines[i] += "\n    xs = part_1(xs)"
     return content(helper+"\n"+"\n".join(lines),order)
+
+
+def lost_distinction(order,draft):
+    """A passed and a failed case with exactly the same complete report.
+
+    Refutes a deterministic correction of that report alone, not a particular
+    cause or the need for a specific transformation. Never compare snippets.
+    """
+    from . import construct, salvage
+    from ..generative.worker import exact
+    if (len(order["api"])!=2 or draft["plan"]["route"]!="assemble"
+            or not salvage.observed(draft) or not draft["units"]):
+        return
+    task = construct.frontier(order,draft)
+    if not task or len(task[2])!=1:
+        return
+    name,_,[peer] = task
+    layout = draft["trace"]["calls"]
+    if set(layout)!={name,peer} or any(x["uses"] for x in layout.values()):
+        return
+    tests = next(a["tests"] for a in order["api"] if a["name"]==name)
+    rows = [r for r in draft["trace"]["conditions"] if r["name"]==name]
+    for good in rows:
+        if good["result"]!="passed":
+            continue
+        a = tests[good["case"]-1]
+        value = a["expected"]
+        if (type(value) is not list or not all(type(x) is int for x in value)
+                or len(repr(value))>=140):
+            continue
+        for bad in rows:
+            b = tests[bad["case"]-1]
+            if exact(value,b["expected"]) or exact(a["args"],b["args"]):
+                continue
+            text = f'{name} args={short(b["args"])} expected={short(b["expected"])} actual={value!r}'
+            if bad["result"]==text:
+                return dict(target=name,keep=peer,passed=good["case"],failed=bad["case"],
+                            same_result=value)
+
+
+def representation(order,draft):
+    """Two research commissions with one evidence packet and different outputs."""
+    from .instruments import compact
+    proof = lost_distinction(order,draft)
+    if not proof:
+        return
+    name = proof["target"]
+    try:
+        code = ast.unparse(ast.parse(draft["units"][name]))
+    except (ValueError,SyntaxError,RecursionError):
+        return
+    packet = ("The existing function "+name+" returns the same value for two inputs "
+              "requiring different results. Its result alone cannot distinguish them. "
+              "Use the requirements to decide which distinctions matter for this report. "
+              "Do not change the other report. No hardcoded examples, imports, mutation, "
+              "new definitions or recursion. Output only an indented Python body. "
+              "Data follow.\nOrder: "+compact(order)+"\nObserved cases (1-based): "+compact(proof)+
+              "\nExisting function:\n"+code+"\n")
+    asks = dict(viewduty=(HEADER,
+        "The caller runs the existing function on your return value. Write only the input "
+        "adapter part_1(xs). Return an equivalent input in the same format that simplifies "
+        "this job for the existing function. The required answer must stay unchanged. "
+        "Do not compute the answer or call the existing function. If unsafe return xs."),
+        readduty=("def "+name+"(xs):\n",
+        "Replace the existing function "+name+"(xs). Choose a representation that "
+        "preserves the required distinctions. Return the requested answer."))
+    messages = {mode:dict(format="python",start=head,text=branching.stable_request(
+        order,mode,packet+ask).replace("<|","< |")) for mode,(head,ask) in asks.items()}
+    if all(len(msg["text"].encode())<=6100 for msg in messages.values()):
+        return proof,messages

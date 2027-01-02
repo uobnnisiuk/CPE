@@ -639,6 +639,36 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             return "public examples met"
         if not reinvest.fits(cell, [1600], 1):
             return "reserve"
+        checkpoint = getattr(cell,"before_representation",None)
+        mode = getattr(cell,"style",None)
+        if (not consulted and (checkpoint or mode in ("viewduty","readduty"))
+                and len(history)==1 and room and room()>0):
+            from . import shape
+            option = shape.representation(order,d)
+            if option:
+                proof,asks = option
+                if checkpoint:
+                    checkpoint(history,proof)
+                if mode in asks:
+                    consulted = True
+                    name = proof["target"]
+                    msg = asks[mode]
+                    ref = put("distinction",dict(proof,slot=cell.totals["calls"]+1,
+                              message=version(msg),action=mode),d["decision"],d["sources"][name])
+                    reply = infer("retry","L1",msg,1600)
+                    left -= 1
+                    try:
+                        if mode=="viewduty":
+                            scope = dict(order,api=[a for a in order["api"] if a["name"]==name])
+                            integrate(shape.attach(scope,d,reply),"handoff",parent=ref)
+                        else:
+                            integrate(content(msg["start"]+reply,order),cell.mode,name,parent=ref)
+                    except Halt as exc:
+                        if str(exc)!="unusable draft":
+                            raise
+                        put("discard",dict(reason=str(exc)),ref)
+                    stalled = 0 if current() is not d else stalled+1
+                    continue
         if getattr(cell,"style",None)=="locate" and room():
             from . import components, interventions
             if not tested:

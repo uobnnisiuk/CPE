@@ -188,7 +188,8 @@ def run(cell, order, infer, dispatch, exercise):
             if route=="handoff":
                 # Replacing a local opportunity can affect every recipient.
                 from . import salvage
-                keep = keep or not (style=="handoff" and after>before and salvage.observed(item))
+                enabled = style=="handoff" or (style=="viewduty" and check["verdict"]=="Pass")
+                keep = keep or not (enabled and after>before and salvage.observed(item))
             if route in ("reference","conditional"):
                 allowed = ("modeltest","informedtest") if route=="reference" else ("falsify",)
                 keep = keep or not (style in allowed and parts and after>before and changed==[target]

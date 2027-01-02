@@ -60,8 +60,12 @@ def trial(room, raw, mode, mark, shared=None, *, duties=False):
             self.reserve(history)
 
         def before_renew(self, evidence, facts):
-            if duties and not cut:
+            if duties is True and not cut:
                 self.reserve(dict(duties=evidence,evidence=facts))
+
+        def before_representation(self, history, proof):
+            if duties=="view" and not cut:
+                self.reserve(dict(assembly=history,proof=proof))
 
         def reserve(self, history):
             rows = list(map(decode,read(self.log.path/"events.jsonl").splitlines()))
@@ -78,7 +82,7 @@ def trial(room, raw, mode, mark, shared=None, *, duties=False):
                 # No extra production seconds from using cached responses.
                 self.guard.deadline -= max(0,shared["wall_ns"]-cut["wall_ns"])/1e9
             if duties:
-                cut["kind"] = "duties" if isinstance(history,dict) else "material"
+                cut["kind"] = ("view" if duties=="view" else "duties") if isinstance(history,dict) else "material"
             save_new(mark,encode(cut))
 
     stats = runtime._produce(room,raw,mode,times,Comparison)
