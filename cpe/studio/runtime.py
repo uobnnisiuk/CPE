@@ -234,6 +234,11 @@ def replay_at(path, pins, order, mode):
 
 
 def produce(root: Path, raw: bytes, mode: str, *, times=None):
+    return _produce(root, raw, mode, times, Studio)
+
+
+def _produce(root, raw, mode, times, cell_type):
+    """The offline comparison uses the same guard, sealing and replay as a normal run."""
     start = time.monotonic()
     require(mode in MODES and len(raw) <= 32000, "installation")
     order = instruments.validate(decode(raw))
@@ -252,7 +257,7 @@ def produce(root: Path, raw: bytes, mode: str, *, times=None):
         guard.deadline = start+allocation(mode)["seconds"]
         with adapter(mode) as model:
             guard.check()
-            cell = Studio(guard, model, mode)
+            cell = cell_type(guard, model, mode)
             cell.times = times
             stats = execute(cell, order)
         db.seal()

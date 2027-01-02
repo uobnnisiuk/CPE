@@ -684,6 +684,8 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
             return "version limit"
         task = frontier(order, d) if cell.mode not in ("retrywhole","omittrial","renewlong","recombine","comparelong") else None
         material = None
+        if hasattr(cell, "before_retry") and not task and room and room()>0:
+            cell.before_retry(order, d, history)
         if (getattr(cell,"style",None) in ("anchor","earlyanchor") and not inspected
                 and not task and room()>0):
             inspected = True
