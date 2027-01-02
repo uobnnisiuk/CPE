@@ -12,10 +12,14 @@ from study_start276 import ARMS, BASE, KNOWN
 
 def delta(private,era_id='e276'):
     from study_start276 import CONTRASTS,VIEWS
-    require(era_id in ('e276','e278'),'unknown study')
+    require(era_id in ('e276','e278','e280'),'unknown study')
     subjects,arms = (CONTRASTS,VIEWS) if era_id=='e278' else (KNOWN,ARMS)
+    jobs = [(n,n,k,BASE,arms) for n,k in subjects.items()]
+    if era_id=="e280":
+        from study_start280 import schedule
+        jobs = [(tag,path.name,key,mode,modes) for tag,path,key,mode,modes in schedule()]
     report = {}
-    for era,key in subjects.items():
+    for tag,era,key,reference,arms in jobs:
         root = Path("records",era)
         data = decode(read(root/"results.json"))
         raw = read(Path("examples",era,key+".json"))
@@ -43,12 +47,12 @@ def delta(private,era_id='e276'):
                     if hits is not None:
                         universe.update(hits)
                         old += 1
-        _,base,_ = receipts(root,BASE,key)
+        _,base,_ = receipts(root,reference,key)
         incumbent = grade(base["attempts"][base["attempts"][-1]["selected"]-1])
-        record = report[era] = dict(historical_observed=old,covered=len(universe),
+        record = report[tag] = dict(historical_observed=old,covered=len(universe),
                                     distinct_checks=len(cache),paths={})
         for mode in arms:
-            o,book,calls = receipts(Path("records",era_id,era,mode),mode,key)
+            o,book,calls = receipts(Path("records",era_id,tag,mode),mode,key)
             require(o==order,"different task")
             obs = []
             for d in book["attempts"]:
