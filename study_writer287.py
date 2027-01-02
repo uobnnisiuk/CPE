@@ -8,12 +8,12 @@ from study_outcome import receipts
 from study_review282 import summarize
 
 
-def study():
+def study(eras=("e286","e287")):
     meta = {}
     matched = []
     setup = {}
     mode, key = "measures","q1"
-    for era in ("e286","e287"):
+    for era in eras:
         root = Path("records")/era
         record = decode(read(root/"results.json"))
         o, b, calls = receipts(root,mode,key)
