@@ -1,0 +1,104 @@
+def catalogue(xs):
+    # Process labels in arrival order to determine current copies (highest revision per code),
+    # then sort the current copy labels alphabetically by interview code (with shorter codes first,
+    # and longer extensions considered as extensions of shorter codes, so shorter base codes come first).
+    # For each unique code, only the first occurrence of the highest revision is current.
+    # The result is a list of current copy labels in alphabetical order of interview code.
+    if not xs:
+        return []
+    
+    # Group by code (before hyphen), track max revision per code
+    code_to_max_rev = {}
+    for label in xs:
+        code, rev = label.split('-', 1)
+        rev = int(rev)
+        if code not in code_to_max_rev or rev > code_to_max_rev[code]:
+            code_to_max_rev[code] = rev
+    
+    # Build list of current copy labels (only one per code, with highest revision)
+    current_labels = []
+    for code in sorted(code_to_max_rev.keys()):
+        current_labels.append(f"{code}-{code_to_max_rev[code]}")
+    
+    return current_labels
+
+def storage(xs):
+    # Algorithm: 
+    # 1. Parse each label into (code, rev) tuple, maintaining original order.
+    # 2. For each unique code, find the max revision (current revision).
+    # 3. Mark all copies with that max revision as "current" — only the first occurrence of a revision per code is current.
+    # 4. All other copies (same code, lower revision or duplicate of current) are noncurrent.
+    # 5. Extract copy numbers of noncurrent copies, sort in increasing order.
+    
+    if not xs:
+        return []
+    
+    # Map from code to list of (revision, original_index)
+    code_to_entries = {}
+    for i, label in enumerate(xs):
+        code, rev = label.split('-', 1)
+        rev = int(rev)
+        if code not in code_to_entries:
+            code_to_entries[code] = []
+        code_to_entries[code].append((rev, i))
+    
+    # For each code, find max revision and determine which entry is current (first occurrence of max rev)
+    noncurrent_copies = []
+    current_rev_map = {}  # code -> max revision
+    
+    for code in code_to_entries:
+        revisions = [entry[0] for entry in code_to_entries[code]]
+        max_rev = max(revisions)
+        current_rev_map[code] = max_rev
+        
+        # Find the first occurrence of max_rev in this code
+        for rev, idx in code_to_entries[code]:
+            if rev == max_rev:
+                # This is the current copy; skip it
+                # But we only keep the first one (by index), so we mark all others with same max_rev as noncurrent
+                # So: all entries with same code and rev == max_rev except the first one are noncurrent
+                if idx != 0:
+                    # Actually, we need to track which copy is current — only the first occurrence of max_rev is current
+                    # So any other entry with same code and same max_rev is noncurrent
+                    pass
+        # Now, for all entries in this code that have revision < max_rev, they are noncurrent
+        # And for entries with rev == max_rev but not at the first occurrence (i.e., later in list), they are noncurrent
+        for rev, idx in code_to_entries[code]:
+            if rev < max_rev:
+                noncurrent_copies.append(idx + 1)
+            elif rev == max_rev:
+                # Only the first occurrence of max_rev is current; others are noncurrent
+                # Find the first occurrence of max_rev and skip that one
+                first_occurrence = None
+                for r, i in code_to_entries[code]:
+                    if r == max_rev:
+                        if first_occurrence is None:
+                            first_occurrence = i
+                        else:
+                            noncurrent_copies.append(i + 1)
+    
+    # But the above may have duplicates — we need to avoid double counting
+    # Instead: collect all indices where (code, rev) has rev < max_rev OR rev == max_rev and not first occurrence
+    
+    # Let's recompute more cleanly:
+    noncurrent_copies = []
+    current_indices = {}  # code -> the index of the first occurrence of max revision
+    
+    for code in code_to_entries:
+        max_rev = max([entry[0] for entry in code_to_entries[code]])
+        entries = code_to_entries[code]
+        # Find the first index where rev == max_rev
+        first_idx = None
+        for i, (rev, idx) in enumerate(entries):
+            if rev == max_rev:
+                if first_idx is None:
+                    first_idx = idx
+                else:
+                    noncurrent_copies.append(idx + 1)
+        
+        # Also include all entries with revision < max_rev
+        for i, (rev, idx) in enumerate(entries):
+            if rev < max_rev:
+                noncurrent_copies.append(idx + 1)
+    
+    return sorted(noncurrent_copies)

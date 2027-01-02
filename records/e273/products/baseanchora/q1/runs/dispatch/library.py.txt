@@ -1,0 +1,74 @@
+def mount_sizes(xs):
+    # For each sheet, determine the largest possible mount area in 3:2 or 2:3 ratio, 
+    # choosing wider orientation if both allow same area; return list of widthxheight strings
+    result = []
+    for sheet in xs:
+        w, h = map(int, sheet.split('x'))
+        # Try 3:2 and 2:3 ratios, find largest valid mount that fits within sheet
+        candidates = []
+        # 3:2 ratio -> width = 3k, height = 2k
+        k = 1
+        while 3 * k <= w and 2 * k <= h:
+            candidates.append((3 * k, 2 * k))
+            k += 1
+        # 2:3 ratio -> width = 2k, height = 3k
+        k = 1
+        while 2 * k <= w and 3 * k <= h:
+            candidates.append((2 * k, 3 * k))
+            k += 1
+        # If no valid mount, skip (but per requirement, must fit, so at least one exists)
+        if not candidates:
+            result.append("")
+            continue
+        # Find the largest area (area = w * h) that fits
+        best_area = 0
+        best_size = (0, 0)
+        for size_w, size_h in candidates:
+            area = size_w * size_h
+            if area > best_area:
+                best_area = area
+                best_size = (size_w, size_h)
+            elif area == best_area and size_w > best_size[0]:
+                best_size = (size_w, size_h)
+        result.append(f"{best_size[0]}x{best_size[1]}")
+    return result
+
+def scrap_areas(xs):
+    # For each sheet, compute the largest possible mount area in ratio 3:2 or 2:3 (whole cm), 
+    # choosing wider orientation if both allow same area; subtract from sheet area to get scrap area
+    result = []
+    for sheet in xs:
+        w, h = map(int, sheet.split('x'))
+        area = w * h
+        # Try 3:2 ratio (3w = 2h => w = (2/3)h) and 2:3 ratio (2w = 3h => w = (3/2)h)
+        # We want largest mount area that fits, with whole cm sides
+        # Try both ratios and find max valid mount area
+        max_mount_area = 0
+        # Try 3:2 orientation: mount width : height = 3:2 → w_m = 3k, h_m = 2k → must fit in sheet
+        k = 1
+        while True:
+            mw = 3 * k
+            mh = 2 * k
+            if mw <= w and mh <= h:
+                mount_area = mw * mh
+                max_mount_area = max(max_mount_area, mount_area)
+            else:
+                break
+            k += 1
+        
+        # Try 2:3 orientation: mount width : height = 2:3 → w_m = 2k, h_m = 3k → must fit in sheet
+        k = 1
+        while True:
+            mw = 2 * k
+            mh = 3 * k
+            if mw <= w and mh <= h:
+                mount_area = mw * mh
+                max_mount_area = max(max_mount_area, mount_area)
+            else:
+                break
+            k += 1
+        
+        # If no mount fits, scrap area is full sheet area
+        scrap = area - max_mount_area
+        result.append(scrap)
+    return result

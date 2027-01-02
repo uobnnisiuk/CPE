@@ -1,0 +1,37 @@
+def mount_sizes(xs):
+    result = []
+    for sheet in xs:
+        w, h = map(int, sheet.split('x'))
+        # Try both 3:2 and 2:3 ratios
+        # For 3:2, mount width = 3k, height = 2k; must fit in w x h
+        # So 3k <= w and 2k <= h => k <= w//3 and k <= h//2 => max k = min(w//3, h//2)
+        # For 2:3, mount width = 2k, height = 3k; must fit in w x h
+        # So 2k <= w and 3k <= h => k <= w//2 and k <= h//3 => max k = min(w//2, h//3)
+        k1 = min(w // 3, h // 2)
+        k2 = min(w // 2, h // 3)
+        # Area of mount: 3k * 2k = 6k^2, or 2k * 3k = 6k^2
+        # So same area in both cases: 6*k^2
+        # But we want largest possible area, and if both allow same area, use wider mount
+        # Since 3k > 2k when k>0, wider mount is 3k x 2k
+        # So prefer k1 if k1 >= k2, otherwise k2
+        if k1 >= k2:
+            mount_w = 3 * k1
+            mount_h = 2 * k1
+        else:
+            mount_w = 2 * k2
+            mount_h = 3 * k2
+        result.append(f"{mount_w}x{mount_h}")
+    return result
+
+def scrap_areas(xs):
+    result = []
+    for sheet in xs:
+        w, h = int(sheet.split('x')[0]), int(sheet.split('x')[1])
+        # Get the mount size from mount_sizes
+        mount_str = mount_sizes([sheet])[0]
+        mount_w, mount_h = int(mount_str.split('x')[0]), int(mount_str.split('x')[1])
+        # Area of sheet and mount
+        sheet_area = w * h
+        mount_area = mount_w * mount_h
+        result.append(sheet_area - mount_area)
+    return result

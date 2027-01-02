@@ -1,0 +1,77 @@
+def catalogue(xs):
+    # Parse input labels to extract interview codes and revision numbers; group by code, keep only highest revision per code; sort by code alphabetically
+    code_to_revision = {}
+    for label in xs:
+        code, rev_str = label.split('-', 1)
+        rev = int(rev_str)
+        if code not in code_to_revision or rev > code_to_revision[code]:
+            code_to_revision[code] = rev
+    # Extract codes in alphabetical order
+    return [f"{code}-{rev}" for code, rev in sorted(code_to_revision.items())]
+
+def storage(xs):
+    # For each label, parse interview code and revision; track copy numbers by code+revision.
+    # Current copy is highest revision per code; only first occurrence of that revision is current.
+    # Noncurrent copies are all others (by copy number) for each code: list their copy numbers in increasing order.
+    result = []
+    code_revision_map = {}  # code -> max revision seen
+    copy_counter = 1        # assign copy numbers sequentially
+    copy_to_code = {}      # copy number -> (code, revision)
+    
+    for label in xs:
+        parts = label.split('-')
+        code = parts[0]
+        revision = int(parts[1])
+        
+        if code not in code_revision_map:
+            code_revision_map[code] = 0
+        if revision > code_revision_map[code]:
+            code_revision_map[code] = revision
+        
+        # Assign this copy number to the current (or new) entry
+        copy_to_code[copy_counter] = (code, revision)
+        copy_counter += 1
+    
+    # For each code, find all copies that have revision less than max revision (noncurrent)
+    # or are duplicates of the max revision (only first copy of max revision is current)
+    # So: for each code, collect all copies where revision < max_revision OR revision == max_revision but not first occurrence
+    # But note: only first copy of a given (code, revision) is current; others are noncurrent
+    
+    # Instead: go through each copy and determine if it's noncurrent
+    # A copy is noncurrent if:
+    #   - its revision < the max revision for that code, OR
+    #   - its revision == max revision but it's not the first copy with that (code, revision)
+    
+    # We already have copy_to_code: map from copy number to (code, revision)
+    # We also know max revision per code from code_revision_map
+    
+    # Now, for each code, we'll collect all copies that are noncurrent
+    # But we must not include the first copy of the max revision
+    
+    # Build a list of noncurrent copies
+    noncurrent = []
+    
+    # Track which (code, revision) pairs have been seen in order to know if this is the first copy
+    seen = {}  # (code, revision) -> count of how many times we've seen it
+    for copy_num in range(1, len(xs) + 1):
+        code, rev = copy_to_code[copy_num]
+        key = (code, rev)
+        if key not in seen:
+            seen[key] = 0
+        seen[key] += 1
+        
+        # For this copy, check if it's noncurrent
+        max_rev_for_code = code_revision_map.get(code, 0)
+        
+        if rev < max_rev_for_code:
+            noncurrent.append(copy_num)
+        elif rev == max_rev_for_code:
+            # Only the first copy with this (code, max_rev) is current
+            if seen[key] == 1:
+                # This is the first time we've seen this (code, max_rev) — so it's current
+                pass
+            else:
+                # This is a duplicate of the max revision — not current
+                noncurrent.append(copy_num)
+    
+    return sorted(noncurrent)
