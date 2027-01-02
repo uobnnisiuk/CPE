@@ -1,0 +1,154 @@
+{
+  "api": [
+    {
+      "name": "graph_depths",
+      "purpose": "Give the depth to plot for every hour in the original order, including estimates.",
+      "tests": [
+        {
+          "args": [
+            [
+              4,
+              -1,
+              -1,
+              10,
+              7
+            ]
+          ],
+          "expected": [
+            4,
+            6,
+            8,
+            10,
+            7
+          ]
+        },
+        {
+          "args": [
+            [
+              -1,
+              8,
+              3,
+              -1,
+              4,
+              -1
+            ]
+          ],
+          "expected": [
+            8,
+            8,
+            3,
+            3,
+            4,
+            4
+          ]
+        },
+        {
+          "args": [
+            [
+              9,
+              -1,
+              2,
+              5,
+              -1,
+              -1
+            ]
+          ],
+          "expected": [
+            9,
+            5,
+            2,
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              2,
+              0,
+              6
+            ]
+          ],
+          "expected": [
+            0,
+            2,
+            0,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "name": "outage_hours",
+      "purpose": "Give the duration in hours of each uninterrupted stretch of missing readings in the original survey, in time order. Include outages at either end. Give an empty list if nothing was missing.",
+      "tests": [
+        {
+          "args": [
+            [
+              4,
+              -1,
+              -1,
+              10,
+              7
+            ]
+          ],
+          "expected": [
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              -1,
+              8,
+              3,
+              -1,
+              4,
+              -1
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              9,
+              -1,
+              2,
+              5,
+              -1,
+              -1
+            ]
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "args": [
+            [
+              0,
+              2,
+              0,
+              6
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    }
+  ],
+  "files": {
+    "graph.md": "Keep measured depths. For missing hours between two measurements, use the straight line between the nearest measurements on either side. Hours are equally spaced. Round each estimated depth down to a whole centimetre. Before the first or after the last measurement, use the nearest measured depth. If there are no measurements, leave each missing reading as -1."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our canal survey team needs a continuous depth graph and a record of outages for the equipment log. Both functions take xs, a list of 0 to 12 consecutive hours in time order. Each entry is a measured depth in whole centimetres from 0 to 99, or the integer -1 for a missing reading. Both reports are lists of integers. With no hours give empty lists."
+}
