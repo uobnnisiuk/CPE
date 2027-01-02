@@ -1,0 +1,162 @@
+{
+  "api": [
+    {
+      "name": "section_numbers",
+      "purpose": "List the printed numbers as strings. A child's number is its parent's full number followed by a period and the child's number within that parent. Use decimal digits without leading zeros.",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              2,
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            "1",
+            "1.1",
+            "1.2",
+            "2",
+            "2.1"
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              3,
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            "1",
+            "1.1",
+            "1.1.1",
+            "1.1.2",
+            "1.2",
+            "2"
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "expected": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              3
+            ]
+          ],
+          "expected": [
+            "1",
+            "1.1",
+            "1.1.1",
+            "1.1.1.1",
+            "1.1.2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "section_ends",
+      "purpose": "For each heading list the position of the last heading in its section, which can be itself. Use a list of integers with positions counting from 1.",
+      "tests": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              2,
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            3,
+            2,
+            3,
+            5,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              3,
+              2,
+              1
+            ]
+          ],
+          "expected": [
+            5,
+            4,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              3
+            ]
+          ],
+          "expected": [
+            5,
+            5,
+            4,
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "files": {
+    "sections.md": "Level 1 headings start main sections. Each deeper heading is a child of the most recent heading one level above it. Number the main sections from 1. Number each parent's own children from 1 in order. A section includes its heading and every following heading up to but excluding the next one of equal or smaller level, or to the end if there is no such heading."
+  },
+  "kind": "library",
+  "linkage": "dag/1",
+  "request": "Our handbook editor needs printed section numbers and the ranges for collapsing sections in an outline view. Both functions take xs, a list of 0 to 12 heading levels in document order. Levels are integers from 1 to 4. The first heading, if present, has level 1. A level can rise by at most one from the previous heading but can fall by any amount. Give one entry per heading in document order. With no headings give empty lists."
+}
