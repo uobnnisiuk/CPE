@@ -1,0 +1,484 @@
+{
+  "251-q2-baseretuneb": {
+    "available": [
+      "call_list"
+    ],
+    "cpu_ns": 218085561301,
+    "displaced": "30e043f21d78fa5508186fd4f120da28c263deeaae7f0a34d026816ebc337e8e",
+    "name": "assignments",
+    "original": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "prefix": [
+      "466b755592408494736597224a56539b8414696bdcf5b0433a474261ded8f521",
+      "290d4890575a11845bfaaf2a48b4559f7804554bed3c59023b59a4359a8d5d9c",
+      "e62432c16946f898df508d4cd8d2b03f04c465a3f03b0b102b873b7044d12131"
+    ],
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "source": "b2389f6fd80e28fec5788669d4345a36d1e1484d567435a030ba95ce2df9bff9",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "865eb7f9c7c808bd37b6eaade24506e2b4cb8655608d8d38b96eff10f1f7e1de"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "251-q2-baseretuneb",
+            "inputs": "adf94c9541dfd8aa673fb347686f7abfc8fd258f42560fd48f7fe90947ff9cd6"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 622,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 26674125438,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def assignments(xs):\n",
+              "text": "Return ONLY the full replacement function def assignments(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"assignments\",\"purpose\":\"List the final booth number of every exhibitor in order of their original booth numbers, starting with booth 1.\",\"tests\":[{\"args\":[[2,1,3,1]],\"expected\":[2,1,3,4]},{\"args\":[[2,3,1]],\"expected\":[1,2,3]},{\"args\":[[4,3,2,1]],\"expected\":[4,3,2,1]},{\"args\":[[1,2,2,2,3]],\"expected\":[1,2,3,4,5]}]},{\"name\":\"call_list\",\"purpose\":\"List the original booth numbers of exhibitors who wanted to move and did not get their choice, in increasing order.\",\"tests\":[{\"args\":[[2,1,3,1]],\"expected\":[4]},{\"args\":[[2,3,1]],\"expected\":[1,2,3]},{\"args\":[[4,3,2,1]],\"expected\":[]},{\"args\":[[1,2,2,2,3]],\"expected\":[3,4,5]}]}],\"files\":{\"trades.md\":\"Choosing your own booth means you want to stay. Two exhibitors swap booths if and only if each chose the other's original booth. Other requests for either booth have no effect on that swap. All swaps happen together and everyone else keeps their original booth.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our craft fair lets exhibitors trade booths before the floor plan goes to print. We need the final booth assignments and a call list for unsuccessful requests. Both functions take xs, a list of n integers with 0 to 12 entries. Booths are numbered from 1 through n. Each booth starts with one exhibitor. In original booth order, each entry is the booth number that exhibitor wants, from 1 through n. Both functions return lists of integers. An empty fair gives two empty lists.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 622,
+              "limit": false,
+              "output": 345,
+              "prompt": "6887f806cd337f4363281f88a8d489208670fa2e8ee86ea6bc4553e3d5fda5ec",
+              "seed": 86,
+              "text": "    if not xs:\n        return []\n    n = len(xs)\n    # Create a mapping from original booth to desired booth\n    desired = list(xs)\n    # Track who is in which booth after assignment\n    result = [0] * (n + 1)  # 1-indexed, result[i] = final booth of original exhibitor i\n    \n    # First, assign everyone to their desired booth unless there's a swap\n    # Find swaps: two exhibitors swap if each wants the other's original booth\n    original_to_desired = {}\n    for i in range(n):\n        original_to_desired[i] = xs[i] - 1  # convert to 0-indexed\n    \n    # Find pairs that swap\n    swap_pairs = []\n    seen = set()\n    for i in range(n):\n        if i in seen:\n            continue\n        desired_booth = original_to_desired[i]\n        if desired_booth != i and desired_booth < n and original_to_desired[desired_booth] == i:\n            # i wants booth of j, and j wants booth of i -> swap\n            swap_pairs.append((i, desired_booth))\n            seen.add(i)\n            seen.add(desired_booth)\n    \n    # Apply swaps: update the final assignment\n    result = list(range(n))  # original booth order\n    for i, j in swap_pairs:\n        result[i], result[j] = result[j], result[i]\n    \n    # Now assign the final booth numbers (1-indexed)\n    final_booths = [result[i] + 1 for i in range(n)]\n    return final_booths\n"
+            },
+            "seed": 86,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "6a4873f102e81aee04a0c62fc1fc4cabac9b28e8b280789ec1c231e4df6c2ef1"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 622,
+      "output": 345,
+      "product": "def assignments(xs):\n    if not xs:\n        return []\n    n = len(xs)\n    # Create a mapping from original booth to desired booth\n    desired = list(xs)\n    # Track who is in which booth after assignment\n    result = [0] * (n + 1)  # 1-indexed, result[i] = final booth of original exhibitor i\n    \n    # First, assign everyone to their desired booth unless there's a swap\n    # Find swaps: two exhibitors swap if each wants the other's original booth\n    original_to_desired = {}\n    for i in range(n):\n        original_to_desired[i] = xs[i] - 1  # convert to 0-indexed\n    \n    # Find pairs that swap\n    swap_pairs = []\n    seen = set()\n    for i in range(n):\n        if i in seen:\n            continue\n        desired_booth = original_to_desired[i]\n        if desired_booth != i and desired_booth < n and original_to_desired[desired_booth] == i:\n            # i wants booth of j, and j wants booth of i -> swap\n            swap_pairs.append((i, desired_booth))\n            seen.add(i)\n            seen.add(desired_booth)\n    \n    # Apply swaps: update the final assignment\n    result = list(range(n))  # original booth order\n    for i, j in swap_pairs:\n        result[i], result[j] = result[j], result[i]\n    \n    # Now assign the final booth numbers (1-indexed)\n    final_booths = [result[i] + 1 for i in range(n)]\n    return final_booths\n\ndef call_list(xs):\n    n = len(xs) if xs else 0\n    if n == 0:\n        return []\n    desired = {}\n    for i, want in enumerate(xs):\n        if want != i + 1:\n            desired[want] = i + 1\n    swap_pairs = []\n    orig_to_desired = {}\n    for i, want in enumerate(xs):\n        if want != i + 1:\n            orig_to_desired[i + 1] = want\n    swaps = {}\n    for orig, des in orig_to_desired.items():\n        if des in orig_to_desired and orig_to_desired[des] == orig:\n            swaps[orig] = des\n    final_booths = list(range(1, n + 1))\n    for orig, des in swaps.items():\n        final_booths[orig - 1] = des\n        final_booths[des - 1] = orig\n    result = []\n    for i in range(n):\n        desired_booth = xs[i]\n        actual_booth = final_booths[i]\n        if desired_booth != actual_booth:\n            result.append(i + 1)\n    return sorted(result)\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "assignments": {
+            "end": 36,
+            "start": 1,
+            "uses": []
+          },
+          "call_list": {
+            "end": 65,
+            "start": 38,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 86,
+      "wall_ns": 32157386376
+    },
+    "unchanged": [
+      "call_list"
+    ]
+  },
+  "271-q2-baseretunea": {
+    "available": [
+      "points_table"
+    ],
+    "cpu_ns": 258847037203,
+    "displaced": "83770ce54b200c9fa1c7731e9e3b350fe7bf7de662b8ac6c9fe62785c8b3a921",
+    "name": "unbeaten",
+    "original": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "prefix": [
+      "ac8a9abfab10e39ec79393e226fc212ac7fa910188ebb739ae88e4206d19d54b",
+      "aadd842c704802f3b677f97ed8bced4fbcb190efaec36e8958a5bbeae334fbff",
+      "c5d364a293eef532c4a0a840200b2e05bc2190ff5668a690baac9192a54647af"
+    ],
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "source": "3d1827d1c7d451b3bfccdfab856ab7ca53abbd9180cf93a29bac137c99c4240c",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "158b2ec3fc89bf57c51f6f83fe3c791ddb2ce9f0ee9d214597f618cb54fc70b6"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "271-q2-baseretunea",
+            "inputs": "d884c3d19486e5db24ba3a00b673635d6f0d5e3e92bf0e0588b6a2c838f81e3a"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 658,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 31916380635,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def unbeaten(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def unbeaten(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"points_table\",\"purpose\":\"Give a list of four integers, the final points for teams A, B, C and D in that order, including teams without a match.\",\"tests\":[{\"args\":[[\"AB21\",\"CD00\",\"CA12\"]],\"expected\":[6,0,1,1]},{\"args\":[[\"DC30\",\"DB01\",\"CA22\",\"BD11\"]],\"expected\":[1,4,1,4]},{\"args\":[[\"AB00\",\"BA33\"]],\"expected\":[2,2,0,0]},{\"args\":[[\"AD13\",\"BC20\",\"CB10\",\"DA12\"]],\"expected\":[3,3,3,3]}]},{\"name\":\"unbeaten\",\"purpose\":\"List the letters of teams that played at least once and never lost. Give each letter once as a string in alphabetical order. Return an empty list if none qualify.\",\"tests\":[{\"args\":[[\"AB21\",\"CD00\",\"CA12\"]],\"expected\":[\"A\",\"D\"]},{\"args\":[[\"DC30\",\"DB01\",\"CA22\",\"BD11\"]],\"expected\":[\"A\",\"B\"]},{\"args\":[[\"AB00\",\"BA33\"]],\"expected\":[\"A\",\"B\"]},{\"args\":[[\"AD13\",\"BC20\",\"CB10\",\"DA12\"]],\"expected\":[]}]}],\"files\":{\"league.md\":\"Every team starts on zero points. The team scoring more goals in a match wins three points and the loser gets none. Equal scores give each team one point.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our four-team futsal league needs a points table and a list of unbeaten teams. Both functions take xs, a list of 0 to 12 match results. Each result is a string of four characters. The first two are different team letters from A, B, C and D. The next two are their respective goal counts in the same order, one digit from 0 through 9 per team. Repeated results are separate matches.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 658,
+              "limit": false,
+              "output": 420,
+              "prompt": "7ba8484a276162eaf6f54ba57049a8eb735836e3b80a4af9a9b4cc2ea94c5f99",
+              "seed": 74,
+              "text": "    if not xs:\n        return []\n    # Initialize a dictionary to track wins and losses for each team\n    team_record = {'A': 0, 'B': 0, 'C': 0, 'D': 0}\n    # Track which teams played at least once\n    played = {'A': False, 'B': False, 'C': False, 'D': False}\n    \n    for result in xs:\n        team1, team2 = result[0], result[1]\n        goals1, goals2 = int(result[2]), int(result[3])\n        \n        # Mark teams as having played\n        played[team1] = True\n        played[team2] = True\n        \n        # Determine winner based on goals\n        if goals1 > goals2:\n            team_record[team1] += 3\n            team_record[team2] += 0\n        elif goals1 < goals2:\n            team_record[team1] += 0\n            team_record[team2] += 3\n        else:\n            team_record[team1] += 1\n            team_record[team2] += 1\n    \n    # Find teams that played and never lost (i.e., no zero point from loss)\n    unbeaten_teams = []\n    for team in ['A', 'B', 'C', 'D']:\n        if played[team]:\n            # Check if the team ever lost (i.e., had a match where they scored less and opponent scored more)\n            lost = False\n            for result in xs:\n                t1, t2 = result[0], result[1]\n                g1, g2 = int(result[2]), int(result[3])\n                if (t1 == team and g1 < g2) or (t2 == team and g2 < g1):\n                    lost = True\n                    break\n            if not lost:\n                unbeaten_teams.append(team)\n    \n    # Return in alphabetical order\n    return sorted(unbeaten_teams)\n"
+            },
+            "seed": 74,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "ed35d608343291db9ebfcb63ece2ea401d3f91da4aee019ba160adf9cc66f32e"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 658,
+      "output": 420,
+      "product": "def points_table(xs):\n    points = [0, 0, 0, 0]\n    local_unbeaten = []\n    for match in xs:\n        team1, team2 = (match[0], match[1])\n        score1, score2 = (int(match[2]), int(match[3]))\n        if score1 > score2:\n            points[ord(team1) - ord('A')] += 3\n        elif score1 < score2:\n            points[ord(team2) - ord('A')] += 3\n        else:\n            points[ord(team1) - ord('A')] += 1\n            points[ord(team2) - ord('A')] += 1\n    lost = [False] * 4\n    for match in xs:\n        team1, team2 = (match[0], match[1])\n        score1, score2 = (int(match[2]), int(match[3]))\n        if team1 == 'A':\n            idx1 = 0\n            idx2 = 1\n        elif team1 == 'B':\n            idx1 = 1\n            idx2 = 0\n        elif team1 == 'C':\n            idx1 = 2\n            idx2 = 3\n        elif team1 == 'D':\n            idx1 = 3\n            idx2 = 2\n        if team2 == 'A':\n            idx1 = 1\n            idx2 = 0\n        elif team2 == 'B':\n            idx1 = 0\n            idx2 = 1\n        elif team2 == 'C':\n            idx1 = 3\n            idx2 = 2\n        elif team2 == 'D':\n            idx1 = 2\n            idx2 = 3\n        t1_idx = ord(team1) - ord('A')\n        t2_idx = ord(team2) - ord('A')\n        if score1 < score2:\n            lost[t1_idx] = True\n        elif score1 > score2:\n            lost[t2_idx] = True\n    for i in range(4):\n        if not lost[i]:\n            team = chr(ord('A') + i)\n            pass\n    local_unbeaten = []\n    for i in range(4):\n        if not lost[i]:\n            local_unbeaten.append(chr(ord('A') + i))\n    return points\n\ndef unbeaten(xs):\n    if not xs:\n        return []\n    # Initialize a dictionary to track wins and losses for each team\n    team_record = {'A': 0, 'B': 0, 'C': 0, 'D': 0}\n    # Track which teams played at least once\n    played = {'A': False, 'B': False, 'C': False, 'D': False}\n    \n    for result in xs:\n        team1, team2 = result[0], result[1]\n        goals1, goals2 = int(result[2]), int(result[3])\n        \n        # Mark teams as having played\n        played[team1] = True\n        played[team2] = True\n        \n        # Determine winner based on goals\n        if goals1 > goals2:\n            team_record[team1] += 3\n            team_record[team2] += 0\n        elif goals1 < goals2:\n            team_record[team1] += 0\n            team_record[team2] += 3\n        else:\n            team_record[team1] += 1\n            team_record[team2] += 1\n    \n    # Find teams that played and never lost (i.e., no zero point from loss)\n    unbeaten_teams = []\n    for team in ['A', 'B', 'C', 'D']:\n        if played[team]:\n            # Check if the team ever lost (i.e., had a match where they scored less and opponent scored more)\n            lost = False\n            for result in xs:\n                t1, t2 = result[0], result[1]\n                g1, g2 = int(result[2]), int(result[3])\n                if (t1 == team and g1 < g2) or (t2 == team and g2 < g1):\n                    lost = True\n                    break\n            if not lost:\n                unbeaten_teams.append(team)\n    \n    # Return in alphabetical order\n    return sorted(unbeaten_teams)\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "points_table": {
+            "end": 56,
+            "start": 1,
+            "uses": []
+          },
+          "unbeaten": {
+            "end": 101,
+            "start": 58,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 74,
+      "wall_ns": 36401025860
+    },
+    "unchanged": [
+      "points_table"
+    ]
+  },
+  "271-q2-baseviablea": {
+    "available": [
+      "points_table"
+    ],
+    "cpu_ns": 177428954490,
+    "displaced": "3c2d40c74ede9458b92996b48b80cb7b3f2d81d228675f2dd08042b456fbe063",
+    "name": "unbeaten",
+    "original": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "prefix": [
+      "ac8a9abfab10e39ec79393e226fc212ac7fa910188ebb739ae88e4206d19d54b",
+      "aadd842c704802f3b677f97ed8bced4fbcb190efaec36e8958a5bbeae334fbff"
+    ],
+    "public": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "source": "7514946e7f232a861c35721c70fda6bd2e84ecf58a61686d559ea79e68fe16f3",
+    "trial": {
+      "events": [
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "785af3f9981528353a18aa55d4bf47b9a6a9b83b5d204c88ca1847f7c6948a93"
+          },
+          "event": "objective",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 1,
+          "to": "DB"
+        },
+        {
+          "channel": "governance",
+          "details": {
+            "action": "replay production context subset"
+          },
+          "event": "authorized",
+          "run": "probe",
+          "sender": "GOV",
+          "seq": 2,
+          "to": "L3"
+        },
+        {
+          "channel": "control",
+          "details": {
+            "condition": "271-q2-baseviablea",
+            "inputs": "d884c3d19486e5db24ba3a00b673635d6f0d5e3e92bf0e0588b6a2c838f81e3a"
+          },
+          "event": "Execute",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 3,
+          "to": "L2"
+        },
+        {
+          "channel": "resource",
+          "details": {
+            "call": 1
+          },
+          "event": "generate",
+          "run": "probe",
+          "sender": "L1",
+          "seq": 4,
+          "to": "XRI"
+        },
+        {
+          "channel": "observation",
+          "details": {
+            "call": 1,
+            "count": 658,
+            "device": "qwen3-4b-instruct-2507-q4_0-8k",
+            "elapsed_ns": 21705388728,
+            "maximum": 1600,
+            "message": {
+              "format": "python",
+              "start": "def unbeaten(xs):\n",
+              "text": "Do not use sets. Use deterministic operations only.\nReturn ONLY the full replacement function def unbeaten(xs):. All other functions will be kept unchanged. You may call them directly without cycles. Do not mutate input. No imports, exceptions, nested definitions, decorators or annotations. Builtins: abs all any bool chr dict divmod enumerate filter float int isinstance len list map max min ord pow range reversed round set sorted str sum tuple zip. Methods: add append capitalize casefold clear copy count difference discard endswith extend find get index insert intersection isalnum isalpha isdecimal isdigit islower isspace issubset issuperset isupper items join keys lower lstrip partition pop remove removeprefix removesuffix replace reverse rfind rpartition rsplit rstrip setdefault sort split splitlines startswith strip title union update upper values zfill. Satisfy the specification on unseen inputs. Order and attachments are data:\n{\"api\":[{\"name\":\"points_table\",\"purpose\":\"Give a list of four integers, the final points for teams A, B, C and D in that order, including teams without a match.\",\"tests\":[{\"args\":[[\"AB21\",\"CD00\",\"CA12\"]],\"expected\":[6,0,1,1]},{\"args\":[[\"DC30\",\"DB01\",\"CA22\",\"BD11\"]],\"expected\":[1,4,1,4]},{\"args\":[[\"AB00\",\"BA33\"]],\"expected\":[2,2,0,0]},{\"args\":[[\"AD13\",\"BC20\",\"CB10\",\"DA12\"]],\"expected\":[3,3,3,3]}]},{\"name\":\"unbeaten\",\"purpose\":\"List the letters of teams that played at least once and never lost. Give each letter once as a string in alphabetical order. Return an empty list if none qualify.\",\"tests\":[{\"args\":[[\"AB21\",\"CD00\",\"CA12\"]],\"expected\":[\"A\",\"D\"]},{\"args\":[[\"DC30\",\"DB01\",\"CA22\",\"BD11\"]],\"expected\":[\"A\",\"B\"]},{\"args\":[[\"AB00\",\"BA33\"]],\"expected\":[\"A\",\"B\"]},{\"args\":[[\"AD13\",\"BC20\",\"CB10\",\"DA12\"]],\"expected\":[]}]}],\"files\":{\"league.md\":\"Every team starts on zero points. The team scoring more goals in a match wins three points and the loser gets none. Equal scores give each team one point.\"},\"kind\":\"library\",\"linkage\":\"dag/1\",\"request\":\"Our four-team futsal league needs a points table and a list of unbeaten teams. Both functions take xs, a list of 0 to 12 match results. Each result is a string of four characters. The first two are different team letters from A, B, C and D. The next two are their respective goal counts in the same order, one digit from 0 through 9 per team. Repeated results are separate matches.\"}\nOnly the function body remains to be completed. No other definitions."
+            },
+            "node": "diagnostic",
+            "number": 1,
+            "operation": "generate",
+            "response": {
+              "input": 658,
+              "limit": false,
+              "output": 256,
+              "prompt": "7ba8484a276162eaf6f54ba57049a8eb735836e3b80a4af9a9b4cc2ea94c5f99",
+              "seed": 73,
+              "text": "    if not xs:\n        return []\n    # Track which teams have played and whether they lost\n    played = {}\n    lost = {}\n    for result in xs:\n        team1, team2 = result[0], result[1]\n        score1, score2 = int(result[2]), int(result[3])\n        # If team1 scored more, team1 wins, team2 loses\n        if score1 > score2:\n            played[team1] = True\n            played[team2] = True\n            lost[team2] = True\n        elif score1 < score2:\n            played[team1] = True\n            played[team2] = True\n            lost[team1] = True\n        else:  # scores are equal\n            played[team1] = True\n            played[team2] = True\n            # no one loses in a draw\n    # Find teams that played and never lost\n    result = []\n    for team in ['A', 'B', 'C', 'D']:\n        if team in played and team not in lost:\n            result.append(team)\n    # Return in alphabetical order (already sorted since we check A,B,C,D)\n    return result\n"
+            },
+            "seed": 73,
+            "state": "ok"
+          },
+          "event": "Inference",
+          "run": "probe",
+          "sender": "XRI",
+          "seq": 5,
+          "to": "L1"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "73fa7a1490476ab7178ccd4c5e8eb365bd3062dc95ab87779e7490d7ca251aa4"
+          },
+          "event": "summary",
+          "run": "probe",
+          "sender": "L3",
+          "seq": 6,
+          "to": "DB"
+        },
+        {
+          "channel": "data",
+          "details": {
+            "sha256": "bd4f92fb48f75eb6f9d3a476c68869f28300f15264f6595378cbef1a662f3fe7"
+          },
+          "event": "decision",
+          "run": "probe",
+          "sender": "L4",
+          "seq": 7,
+          "to": "DB"
+        }
+      ],
+      "input": 658,
+      "output": 256,
+      "product": "def points_table(xs):\n    points = [0, 0, 0, 0]\n    local_unbeaten = []\n    for match in xs:\n        team1, team2 = (match[0], match[1])\n        score1, score2 = (int(match[2]), int(match[3]))\n        if score1 > score2:\n            points[ord(team1) - ord('A')] += 3\n        elif score1 < score2:\n            points[ord(team2) - ord('A')] += 3\n        else:\n            points[ord(team1) - ord('A')] += 1\n            points[ord(team2) - ord('A')] += 1\n    lost = [False] * 4\n    for match in xs:\n        team1, team2 = (match[0], match[1])\n        score1, score2 = (int(match[2]), int(match[3]))\n        if team1 == 'A':\n            idx1 = 0\n            idx2 = 1\n        elif team1 == 'B':\n            idx1 = 1\n            idx2 = 0\n        elif team1 == 'C':\n            idx1 = 2\n            idx2 = 3\n        elif team1 == 'D':\n            idx1 = 3\n            idx2 = 2\n        if team2 == 'A':\n            idx1 = 1\n            idx2 = 0\n        elif team2 == 'B':\n            idx1 = 0\n            idx2 = 1\n        elif team2 == 'C':\n            idx1 = 3\n            idx2 = 2\n        elif team2 == 'D':\n            idx1 = 2\n            idx2 = 3\n        t1_idx = ord(team1) - ord('A')\n        t2_idx = ord(team2) - ord('A')\n        if score1 < score2:\n            lost[t1_idx] = True\n        elif score1 > score2:\n            lost[t2_idx] = True\n    for i in range(4):\n        if not lost[i]:\n            team = chr(ord('A') + i)\n            pass\n    local_unbeaten = []\n    for i in range(4):\n        if not lost[i]:\n            local_unbeaten.append(chr(ord('A') + i))\n    return points\n\ndef unbeaten(xs):\n    if not xs:\n        return []\n    # Track which teams have played and whether they lost\n    played = {}\n    lost = {}\n    for result in xs:\n        team1, team2 = result[0], result[1]\n        score1, score2 = int(result[2]), int(result[3])\n        # If team1 scored more, team1 wins, team2 loses\n        if score1 > score2:\n            played[team1] = True\n            played[team2] = True\n            lost[team2] = True\n        elif score1 < score2:\n            played[team1] = True\n            played[team2] = True\n            lost[team1] = True\n        else:  # scores are equal\n            played[team1] = True\n            played[team2] = True\n            # no one loses in a draw\n    # Find teams that played and never lost\n    result = []\n    for team in ['A', 'B', 'C', 'D']:\n        if team in played and team not in lost:\n            result.append(team)\n    # Return in alphabetical order (already sorted since we check A,B,C,D)\n    return result\n",
+      "public": {
+        "checked": 8,
+        "errors": [],
+        "layout": {
+          "points_table": {
+            "end": 56,
+            "start": 1,
+            "uses": []
+          },
+          "unbeaten": {
+            "end": 86,
+            "start": 58,
+            "uses": []
+          }
+        },
+        "verdict": "Pass"
+      },
+      "seed": 73,
+      "wall_ns": 26160611536
+    },
+    "unchanged": [
+      "points_table"
+    ]
+  }
+}
