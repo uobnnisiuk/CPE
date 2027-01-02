@@ -285,7 +285,7 @@ def from_request(cell,order,put,integrate,infer,dispatch,*,reserve_whole,observa
     for repeat in (False,True):
         # First fill gaps that prevent a check of the linked product.
         queue = sorted(api,key=lambda k:k in selected)
-        review = repeat and cell.style=="viable" and reserve_whole
+        review = repeat and cell.style in ("viable","earlyanchor") and reserve_whole
         if review and selected.keys()==api.keys():
             pending = [k for k in api if len(selected[k]["passed"])<len(api[k]["tests"])]
             # A whole-product check can already identify the one remaining

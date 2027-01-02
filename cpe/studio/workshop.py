@@ -113,11 +113,14 @@ def run(cell, order, infer, dispatch, exercise):
 
     compared = False
 
-    def integrate(text, route, target="", parent=None, *, recover=()):
+    def integrate(text, route, target="", parent=None, *, recover=(), material=None):
         nonlocal compared
         old = current() if drafts else None
+        # Link and measure edits against the workpiece. Admission still compares
+        # with the selected product. The workpiece never occupies its slot.
+        source = material or old
         if target:
-            text = combine(old, target, text)
+            text = combine(source, target, text)
         text = content(text, order)
         n = len(drafts)+1
         design = dict(route=route, target=target or "all")
@@ -136,9 +139,9 @@ def run(cell, order, infer, dispatch, exercise):
             parts = branching.files(text, view["calls"])
             before = set(old["trace"]["passed"]) if old else set()
             after = set(view["passed"])
-            layout = old["trace"]["calls"] if old else {}
+            layout = source["trace"]["calls"] if source else {}
             expected = branching.consequences(layout, [target]) if target else []
-            prior = old["units"] if old else {}
+            prior = source["units"] if source else {}
             changed = sorted(k for k in prior.keys() | parts.keys() if prior.get(k) != parts.get(k))
             actual = None
             if old and parts:
@@ -148,12 +151,15 @@ def run(cell, order, infer, dispatch, exercise):
             sources = {}
             for k, body in parts.items():
                 if (target or style in PARTIAL) and k != target and prior.get(k) == body:
-                    sources[k] = old["sources"][k]
+                    sources[k] = source["sources"][k]
                     cell.totals["reused"] += 1
                 else:
                     sources[k] = put("source", dict(name=k, text=body), ref)
             item.update(trace=view, units=parts, sources=sources, expected_impact=expected,
                         actual=actual, lost=sorted(before-after), added=sorted(after-before))
+            if material:
+                item["material"] = material["number"]
+                keep = keep or check["verdict"]!="Pass" or changed!=[target]
             # The agent may still read, rerun or edit a rejected version as a whole.
             keep = keep or bool((guided or cell.mode in ("graft","reinvest")) and before-after)
             if cell.mode in ("construct","retrywhole","omittrial","isolateunit","tracepair","comparetrial","assembleunits","reprobe","exemplify","keepunit","sharedrule","usecurrent","renewlong","recombine","comparelong","learnlong","planonly","observedpair","replan","rebasefacts","testinput"):

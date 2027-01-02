@@ -25,6 +25,21 @@ def frontier(order, draft):
     return name,cases,available
 
 
+def recovered_task(order, active, history):
+    """A refused assembly has no local frontier. Its screened recovery may have one."""
+    from .salvage import observed
+    if (len(history)!=2 or active is not history[0] or active["units"]
+            or active["trace"]["passed"] or active["plan"]["route"]!="assemble"):
+        return None
+    material = history[-1]
+    if (material["plan"]["route"]!="reclaim" or material["selected"]!=active["number"]
+            or material["base"]!=active["number"] or not observed(material)):
+        return None
+    task = frontier(order,material)
+    if task and task[2] and len(task[2])+1==len(order["api"]):
+        return task
+
+
 def operate(cell,order,drafts,current,put,observe,integrate,infer,limit):
     stagnant = 0
     while len(drafts)<limit:
@@ -668,6 +683,16 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         if (falsify or reapply or partial) and not room():
             return "version limit"
         task = frontier(order, d) if cell.mode not in ("retrywhole","omittrial","renewlong","recombine","comparelong") else None
+        material = None
+        if (getattr(cell,"style",None) in ("anchor","earlyanchor") and not inspected
+                and not task and room()>0):
+            inspected = True
+            task = recovered_task(order,d,history)
+            if task:
+                material = history[-1]
+                put("workpiece",dict(active=d["number"],source=material["number"],
+                    slot=cell.totals["calls"]+1,target=task[0],preserve=task[2]),
+                    d["decision"],material["decision"],*(material["sources"][k] for k in task[2]))
         if allocate and task and (stalled or previous_trial) and room()>left and reinvest.fits(cell,[1600]*left,left+1):
             from . import components
             # Preserve every remaining model slot. Only reconsider a connection
@@ -1017,6 +1042,8 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         reply = infer("retry", "L1", msg, 1600)
         left -= 1
         scope = dict(base=d["candidate"], stalled=stalled, message=version(msg), response=version(reply))
+        if material:
+            scope["material"] = material["candidate"]
         if deferred:
             try:
                 name = repair_scope(order,d,content(reply,order))
@@ -1045,6 +1072,8 @@ def replicate(cell, order, current, put, integrate, infer, observe=None, *, room
         try:
             if preparing:
                 proposal = integrate(shape.attach(order,d,reply),"handoff",parent=ref)
+            elif material:
+                proposal = integrate(content(source,order),cell.mode,name,parent=ref,material=material)
             else:
                 proposal = integrate(content(source, order), cell.mode, name, parent=ref)
         except Halt as exc:

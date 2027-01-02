@@ -29,9 +29,9 @@ def anchors():
                         yield n,k,m,order,calls,a[1],task
 
 
-def diagnose(path,old=None):
+def diagnose(path,old=None,*,opportunities=anchors,expected=3):
     rows = {}
-    for n,k,m,o,calls,d,(name,_,other) in anchors():
+    for n,k,m,o,calls,d,(name,_,other) in opportunities():
         label = f"{n}-{k}-{m}"
         slot = d["calls"]
         c = calls[slot]
@@ -68,7 +68,7 @@ def diagnose(path,old=None):
             save_new(path/label,encode(data))
             print(label,flush=True)
         rows[label] = data
-    require(len(rows)==3 and (old is None or encode(rows)==encode(old)),"scope changed")
+    require(len(rows)==expected and (old is None or encode(rows)==encode(old)),"scope changed")
     return rows
 
 

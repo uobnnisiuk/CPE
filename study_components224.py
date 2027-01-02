@@ -78,7 +78,9 @@ def observations(order, book, row):
     ever = set()
     for trial, draft in zip(row["trials"], drafts, strict=True):
         base = drafts[draft["base"]-1] if draft["base"] else None
-        prior = base["sources"] if base else {}
+        # The working source can differ from the incumbent used for admission.
+        source = drafts[draft["material"]-1] if "material" in draft else base
+        prior = source["sources"] if source else {}
         reused = sorted(k for k, ref in draft["sources"].items() if prior.get(k) == ref)
         before = set(base["trace"]["passed"]) if base else set()
         ids = draft["trace"]["passed"]
