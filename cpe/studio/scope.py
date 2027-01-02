@@ -227,22 +227,38 @@ def classify(brief, source, spec, proposal, infer):
     if not groups:
         return proposal
     fields = [c.strip() for c in plan["test_fields"].split(",")]
-    cases = [key + ": " + ", ".join(f"{c}={v}" for c,v in zip(fields,bits,strict=True))
-             for key,bits in groups.items()]
-    text = (brief + "\nDecide which records contribute one to the requested count " +
-            plan["count_name"] + ". Use the source definitions. Ignore the separate sum and "
-            "the final recommendation. Each line below describes one possible record found "
-            "in the file. For each line choose count or skip. Choose unknown if these fields "
-            "alone cannot decide.\n" + "\n".join(cases))
-    props = {k:dict(type="string", enum=["count","skip","unknown"]) for k in groups}
+    labels = [plan[k] for k in ("group_by","count_name","total_name")]
+    ranks = {label+" "+word: (i,op) for i,label in enumerate(labels,1)
+             for word,op in (("high first","DESC"), ("low first","ASC"))}
+    props = {f"value{i}":dict(type="string", enum=["0","1","unknown"])
+             for i in range(1,len(fields)+1)}
+    props["match"] = dict(type="string",enum=["every","any","unknown"])
+    for name in ("primary","tie","last"):
+        props[name] = dict(type="string",enum=[*ranks,"none"])
+    mapping = ", ".join(f"value{i} for {field}" for i,field in enumerate(fields,1))
+    text = (brief + "\nSpecify the conditions for ONE record to contribute to " +
+            plan["count_name"] + ". Use the definitions in the source. Choose the required "
+            "value of each flag: " + mapping + ". If ALL these conditions are required use "
+            "every. If just one suffices use any. If unclear choose unknown. "
+            "Separately rank the output rows for the requested decision. Choose the primary "
+            "criterion first, then the tie breakers in order. Use none for unused criteria.")
     msg = dict(format="json", text=text, schema=format_object(props))
-    decision = read_reply(infer("membership", "L1", msg, 180), props)
-    if not decision or any(v not in ("count","skip") for v in decision.values()):
+    d = read_reply(infer("membership", "L1", msg, 180), props)
+    if not d or any(v not in props[k]["enum"] or v=="unknown" for k,v in d.items()):
         return proposal
-    members = {k:v=="count" for k,v in decision.items()}
-    original = {"all_zero":lambda v:not any(v), "all_nonzero":all, "any_nonzero":any}[plan["count_when"]]
-    if all(members[k]==original(bits) for k,bits in groups.items()):
-        return proposal
+    target = tuple(int(d[f"value{i}"]) for i in range(1,len(fields)+1))
+    combine = all if d["match"]=="every" else any
+    members = {k:combine(b==t for b,t in zip(bits,target,strict=True)) for k,bits in groups.items()}
     _, code = aggregate(raw, source, spec, membership=members)
+    order = []
+    for name in ("primary","tie","last"):
+        if d[name]=="none":
+            break
+        index, direction = ranks[d[name]]
+        if any(i==index for i,_ in order):
+            break
+        order.append((index,direction))
+    if order:
+        code += " ORDER BY " + ", ".join(f"{i} {op}" for i,op in order)
     from .instruments import compact
-    return compact(dict(proposed=plan, applied=list(zip(groups.values(), members.values(), strict=True)))), code
+    return compact(dict(proposed=plan, criteria=d, order=order)), code

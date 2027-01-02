@@ -143,22 +143,26 @@ class AdditiveReport(unittest.TestCase):
                           test_fields="v,u",peers="",count_when="all_nonzero")).decode()
         prior = scope.aggregate(raw,"t",spec)
         def run(**edits):
-            labels = dict(row1="count",row2="skip",row3="skip")
+            labels = dict(value1="0",value2="1",match="every",
+                          primary="n_events high first",tie="spent low first",last="team low first")
             labels.update(edits)
             infer = Mock(return_value=encode(labels).decode())
             result = scope.classify("criterion", "t", spec, prior, infer)
             text = infer.call_args.args[2]["text"]
-            self.assertIn("row1: v=0, u=1", text)
+            self.assertIn("value1 for v, value2 for u", text)
             self.assertNotIn("all_nonzero", text)
-            self.assertNotIn("v=0, u=0", text)
             return result
-        for edits in (dict(row2="unknown"),dict(row4="extra"),dict(row3=[]),
-                      dict(row1="skip",row3="count")):
+        for edits in (dict(value2="unknown"),dict(row4="extra"),dict(value1=[]),
+                      dict(match="unknown"),dict(tie="name; do something else")):
             self.assertEqual(run(**edits),prior)
-        self.assertEqual(sorted(tables.run(order,"sql",run()[1])["rows"]),
-                         [["A",1,7],["B",2,9],["C",0,9]])
-        self.assertEqual(sorted(tables.run(order,"sql",run(row1="skip")[1])["rows"]),
+        self.assertEqual(tables.run(order,"sql",run()[1])["rows"],
+                         [["B",2,9],["A",1,7],["C",0,9]])
+        self.assertEqual(tables.run(order,"sql",run(value2="0",match="any")[1])["rows"],
+                         [["B",3,9],["A",1,7],["C",0,9]])
+        self.assertEqual(tables.run(order,"sql",run(value2="0")[1])["rows"],
                          [["A",0,7],["B",0,9],["C",0,9]])
+        self.assertTrue(run(tie="n_events low first")[1].endswith("ORDER BY 2 DESC"))
+        self.assertNotIn("ORDER BY",run(primary="none")[1])
         with self.assertRaises(Halt):
             scope.aggregate(raw,"t",spec,membership={"row1":True})
         with self.assertRaises(Halt):
