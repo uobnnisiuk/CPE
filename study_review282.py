@@ -38,7 +38,10 @@ def summarize(root, mode, key, row, setup):
 
 def study():
     out, rows = {}, list(observations())
-    for case in (rows[:-1], rows+rows[:1]):
+    head, route = rows[0][:2]
+    without_route = [r for r in rows if r[:2] != (head, route)]
+    without_order = [r for r in rows if r[0] != head]
+    for case in (rows[:-1], rows+rows[:1], without_route, without_order):
         try:
             present(case, "check", True)
         except Halt as e:

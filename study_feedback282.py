@@ -4,7 +4,7 @@ from io import StringIO
 from pathlib import Path
 import sys
 
-from cpe.plant import digest, encode, read, require, save_new
+from cpe.plant import decode, digest, encode, read, require, save_new
 from cpe.studio.tables import catalog
 from study_paths274 import MODES, study
 
@@ -33,7 +33,10 @@ def present(rows, request, paired):
     fields = ["shipped", "calls"]
     seeds = (71, 83)
     index = {(o, r, s): (d, n) for o, r, s, d, n in rows}
-    units = sorted({(o, r) for o, r, _ in index})
+    # Bind the expected panel independently of the supplied (possibly truncated) rows.
+    history = decode(read(Path("records/e274/paths.json")))["runs"]
+    orders = {key.rsplit("-", 1)[0] for key in history}
+    units = sorted((o, r) for o in orders for r in MODES)
     require(len(index) == len(rows) and units and
             set(index) == {(o, r, s) for o, r in units for s in seeds}, "incomplete or duplicate")
     if paired:
@@ -80,7 +83,6 @@ if __name__ == "__main__":
         prep = Path(sys.argv[1])
         freeze(source, prep/"exam", tasks((prep/"request.txt").read_text().strip()), ["prior"])
     else:
-        from cpe.plant import decode
         for k, v in tasks(decode(read(source/"q1.json"))["request"]).items():
             require(read(source/(k+".json")) == encode(v), "different material")
         require(len(set(decode(read(source/"criteria.json")).values())) == 1, "different standards")
