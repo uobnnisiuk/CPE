@@ -1,0 +1,205 @@
+{
+  "before": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8
+  ],
+  "counts": {
+    "eras": 20,
+    "local": 1,
+    "none": 5,
+    "runs": 412,
+    "whole": 11
+  },
+  "job": {
+    "action": "local",
+    "era": 241,
+    "key": "q2",
+    "material": 4,
+    "mode": "basereframeb"
+  },
+  "next_call": "d0bbde1312f18847d81ada5c0a654808ac1e0865a0c2f2a656ea19a5393f716c",
+  "old": "39c48e90a0d6028ac8de4b66f38996b5a8aef31bd04455e960b8c1aef0399469",
+  "opportunities": [
+    {
+      "action": "local",
+      "era": 241,
+      "key": "q2",
+      "material": 4,
+      "mode": "basereframeb"
+    },
+    {
+      "action": "none",
+      "era": 247,
+      "key": "q1",
+      "material": 6,
+      "mode": "basehandoffa"
+    },
+    {
+      "action": "whole",
+      "era": 247,
+      "key": "q1",
+      "material": 2,
+      "mode": "basehandoffb"
+    },
+    {
+      "action": "none",
+      "era": 247,
+      "key": "q1",
+      "material": 6,
+      "mode": "basereclaima"
+    },
+    {
+      "action": "whole",
+      "era": 247,
+      "key": "q1",
+      "material": 2,
+      "mode": "basereclaimb"
+    },
+    {
+      "action": "whole",
+      "era": 251,
+      "key": "q2",
+      "material": 2,
+      "mode": "baseretuneb"
+    },
+    {
+      "action": "whole",
+      "era": 259,
+      "key": "q2",
+      "material": 2,
+      "mode": "baseadaptworka"
+    },
+    {
+      "action": "whole",
+      "era": 259,
+      "key": "q2",
+      "material": 2,
+      "mode": "basepairworka"
+    },
+    {
+      "action": "whole",
+      "era": 259,
+      "key": "q2",
+      "material": 2,
+      "mode": "basereclaima"
+    },
+    {
+      "action": "none",
+      "era": 259,
+      "key": "q2",
+      "material": 6,
+      "mode": "basereclaimb"
+    },
+    {
+      "action": "whole",
+      "era": 263,
+      "key": "q1",
+      "material": 5,
+      "mode": "basereclaima"
+    },
+    {
+      "action": "none",
+      "era": 265,
+      "key": "q2",
+      "material": 4,
+      "mode": "baseobservea"
+    },
+    {
+      "action": "none",
+      "era": 265,
+      "key": "q2",
+      "material": 4,
+      "mode": "basepairworka"
+    },
+    {
+      "action": "whole",
+      "era": 271,
+      "key": "q2",
+      "material": 2,
+      "mode": "basepairworkb"
+    },
+    {
+      "action": "whole",
+      "era": 271,
+      "key": "q2",
+      "material": 2,
+      "mode": "basereclaimb"
+    },
+    {
+      "action": "whole",
+      "era": 271,
+      "key": "q2",
+      "material": 2,
+      "mode": "baseretunea"
+    },
+    {
+      "action": "whole",
+      "era": 271,
+      "key": "q2",
+      "material": 2,
+      "mode": "baseviablea"
+    }
+  ],
+  "original": {
+    "checked": 0,
+    "errors": [
+      "ValueError unused helper"
+    ],
+    "verdict": "Fail"
+  },
+  "passed": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8
+  ],
+  "product": "def part_1(xs):\n    if not xs:\n        return []\n    artists = set(xs)\n    n = len(xs)\n    # Try all possible start and end positions for minimal segment containing all artists\n    min_len = float('inf')\n    best_start = -1\n    best_end = -1\n    \n    for start in range(n):\n        seen = set()\n        for end in range(start, n):\n            seen.add(xs[end])\n            if len(seen) == len(artists):\n                length = end - start + 1\n                if length < min_len:\n                    min_len = length\n                    best_start = start\n                    best_end = end\n                break\n    \n    if best_start == -1:\n        return []\n    \n    # Return clip numbers: from best_start+1 to best_end+1 (1-indexed)\n    return list(range(best_start + 1, best_end + 2))\n\ndef clip_numbers(xs):\n    return part_1(xs)\n\ndef artist_credits(xs):\n    if not xs:\n        return []\n    seen = set()\n    result = []\n    for x in xs:\n        if x not in seen:\n            seen.add(x)\n            result.append(x)\n    return result\n",
+  "public": {
+    "checked": 8,
+    "errors": [
+      "artist_credits args=[[9, 3, 3, 1, 9, 9]] expected=[3, 1, 9] actual=[9, 3, 1]"
+    ],
+    "failures": [
+      [
+        5,
+        "artist_credits args=[[9, 3, 3, 1, 9, 9]] expected=[3, 1, 9] actual=[9, 3, 1]"
+      ],
+      [
+        7,
+        "artist_credits args=[[8, 8, 4, 8, 6]] expected=[4, 8, 6] actual=[8, 4, 6]"
+      ]
+    ],
+    "layout": {
+      "artist_credits": {
+        "end": 41,
+        "start": 32,
+        "uses": []
+      },
+      "clip_numbers": {
+        "end": 30,
+        "start": 29,
+        "uses": [
+          "part_1"
+        ]
+      },
+      "part_1": {
+        "end": 27,
+        "start": 1,
+        "uses": []
+      }
+    },
+    "verdict": "Fail"
+  },
+  "retained": [
+    "clip_numbers"
+  ],
+  "seed": 86,
+  "target": "artist_credits",
+  "work": "bc1f0b7a3c2dc52e82a5c00356bf9eb2122ef30f9f986b12691e4ac48a01b037"
+}
