@@ -1,4 +1,5 @@
 """Use a released repeatability table solely to schedule an experiment. No deployment."""
+from contextlib import redirect_stdout
 from pathlib import Path
 import sys
 
@@ -12,7 +13,8 @@ def commission():
     evidence = {}
     for sub in ("", "allocated"):
         root = Path("records/e282")/sub
-        check(Path("examples/e282")/sub, root)
+        with redirect_stdout(sys.stderr):
+            check(Path("examples/e282")/sub, root)
         for mode, records in decode(read(root/"results.json"))["arms"].items():
             for key, record in records.items():
                 if not record["file"]:
