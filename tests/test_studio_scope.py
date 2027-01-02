@@ -106,3 +106,11 @@ class AdditiveReport(unittest.TestCase):
                     scope.commission("source","t",spec,infer)
             self.assertEqual(infer.call_count, count)
             self.assertEqual(infer.call_args_list[0].args[2],scope.measures("source",spec["columns"]))
+
+    def test_numeric_handoff_is_complete_or_omitted(self):
+        def supplement(raw):
+            return desk.source_rows(dict(kind="investigation", request="compare", files={"t.csv":raw}))
+        self.assertIn('[["x","y"],[1,2],[3,4]]', supplement("x,y\n1,2\n3,4\n"))
+        self.assertEqual(supplement("x\n1\ntext\n"), "")
+        self.assertEqual(supplement("x\n"+"1\n"*33), "")
+        self.assertEqual(supplement("x,y\n"+"123456789012,123456789012\n"*30), "")

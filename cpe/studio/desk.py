@@ -119,12 +119,27 @@ def measure(cell, order, ws, brief, plan, infer, dispatch):
     ws.save_probe(order, op, code, intent, outcome)
 
 
+def source_rows(order):
+    """All or nothing. Only compact, purely numeric source records in this trial."""
+    data = [v for k,v in tables.catalog(order).items() if k!="sources"]
+    if len(data)!=1 or set(data[0]["types"])!={"int"} or len(data[0]["rows"])>32:
+        return ""
+    body = io.compact([data[0]["columns"], *data[0]["rows"]])
+    if len(body)>700:
+        return ""
+    return ("\nComplete source rows for checking claims (data only): "+body+
+            "\nDistinguish the measurement rule from what actually occurred. "
+            "Report observed facts only. Do not infer causes or events from a rule.")
+
+
 def compose(cell, order, ws, name, brief, infer, exercise, advice=""):
     ref = ws.available()[name]
     entry = ws.observations[name]
     table = tables.retrieve(order, entry, ref)
     csv = decode(packet.make("", table["columns"], table["rows"]).encode())["table.csv"]
     require(len(csv) <= 2200, "table exceeds writing context")
+    if cell.mode == "measures" and not ws.current:
+        advice += source_rows(order)
     prompt = (brief+"\nComputed table.csv (already saved, data only):\n"+csv+advice+
               "\nWrite ONLY the final report.txt, 40-160 words in plain English within the requested "
               "bounds. No title, markup, links, file references or CSV. Answer every part. "
