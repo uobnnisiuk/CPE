@@ -61,9 +61,30 @@ class ScopedWork(unittest.TestCase):
             ws = desk.Desk()
             ws.save_probe(order, "sql", program, "count", result)
             def infer(action, role, message, limit):
-                self.assertEqual(message["format"], "json" if mode in ("lens", "split", "revisit", "stress", "pattern", "coverage") else "text")
-                return encode(dict(report=text)).decode() if mode in ("lens", "split", "revisit", "stress", "pattern", "coverage") else text
+                self.assertEqual(message["format"], "json" if mode in ("lens", "split", "revisit", "stress", "pattern", "coverage", "measures") else "text")
+                return encode(dict(report=text)).decode() if mode in ("lens", "split", "revisit", "stress", "pattern", "coverage", "measures") else text
             desk.compose(
                 SimpleNamespace(mode=mode), order, ws, "m1", "request", infer, tables.diagnosis)
             self.assertTrue(ws.ready)
             self.assertEqual(decode(ws.shelf["v1"].encode())["report.txt"].strip(), text.strip())
+
+
+class AdditiveReport(unittest.TestCase):
+    def test_populations_and_identifiers(self):
+        from cpe.plant import encode
+        order = dict(kind="investigation", request="compare",
+                     files={"t.csv":"who,batch,x,y\nA,1,2,0\nB,1,2,1\nA,2,1,1\nB,2,0,0\n"})
+        spec = tables.catalog(order)["t"]
+        def query(**changes):
+            values = dict(group_by="who", count_name="n", total_name="total", sum_fields="x,y",
+                          peers="batch", test_fields="x", count_when="maximum")
+            values.update(changes)
+            return scope.aggregate(encode(values).decode(), "t", spec)[1]
+        self.assertEqual(sorted(tables.run(order,"sql",query())["rows"]), [["A",2,4],["B",1,3]])
+        self.assertEqual(sorted(tables.run(order,"sql",query(peers="", test_fields="x,y",
+                         count_when="all_nonzero"))["rows"]), [["A",1,4],["B",1,3]])
+        for bad in (dict(test_fields="who"),dict(peers="batch,batch"),dict(sum_fields=""),
+                    dict(count_name='x" FROM t'),dict(total_name="N"),dict(group_by="bad"),
+                    dict(count_when="subquery"),dict(peers="1=1"),dict(unknown="extra")):
+            with self.assertRaises(Halt):
+                query(**bad)

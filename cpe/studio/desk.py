@@ -5,7 +5,7 @@ from . import instruments as io, lab, packet, tables
 from .session import Workspace, allowance, parse
 from .work import content
 
-SCOPED = ("lens", "split", "revisit", "stress", "pattern", "coverage")
+SCOPED = ("lens", "split", "revisit", "stress", "pattern", "coverage", "measures")
 MODES = ("desk", "query", "field", *SCOPED)
 WRITERS = (*SCOPED, "prior", "bridge")
 
@@ -102,8 +102,15 @@ def measure(cell, order, ws, brief, plan, infer, dispatch):
                        "text values. Aggregates, joins and CASE expressions are available.")
     if cell.mode in WRITERS and op == "sql":
         from . import scope
-        args = scope.request(brief, ws, intent)
-        intent, code = scope.argument(infer("program", "L1", args, 650))
+        sources = [k[:-4] for k in order["files"] if k.endswith(".csv")]
+        if cell.mode=="measures" and not ws.observations and len(sources)==1:
+            source = sources[0]
+            spec = tables.catalog(order)[source]
+            args = scope.measures(brief, spec["columns"])
+            intent, code = scope.aggregate(infer("program", "L1", args, 650), source, spec)
+        else:
+            args = scope.request(brief, ws, intent)
+            intent, code = scope.argument(infer("program", "L1", args, 650))
     else:
         code = message["start"] + infer("program", "L1", message, 650).rstrip()
     require("<|" not in code and "\x00" not in code and len(code) <= 3200, "invalid program")

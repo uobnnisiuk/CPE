@@ -49,3 +49,71 @@ def paragraph(text):
     doc = decode(text.encode())
     require(type(doc) is dict and doc.keys()=={"report"} and type(doc["report"]) is str, "bad report contract")
     return doc["report"]
+
+
+def measures(brief, columns):
+    """Ask for a count and a sum at one report grain; the worker retains all SQL authority."""
+    from .links import format_object
+    names = dict(type="string")
+    schema = format_object(dict(
+        group_by=dict(type="string", enum=columns),
+        count_name=names,
+        count_when=dict(type="string", enum=["always","all_nonzero","any_nonzero",
+                                            "all_zero","maximum","minimum"]),
+        test_fields=names, peers=names,
+        total_name=names, sum_fields=names))
+    text = (brief+"\nDefine the requested table only. A separate writer makes the decision. "
+            "Choose group_by for one output row per distinct value. Copy the exact count_name "
+            "and total_name headings from the request. Define when ONE input record counts. "
+            "For boolean tests give all flag columns in test_fields. For maximum or minimum, "
+            "give one numeric test field and list in peers the columns identifying a comparison "
+            "group. Records are compared only within that group. Ties count in full. "
+            "Independently, sum_fields lists the numeric columns to total over all records. "
+            "Use comma-separated input column names, no formulas. Leave unused lists empty.")
+    return dict(format="json",text=text,schema=schema)
+
+
+def aggregate(reply, table, spec):
+    """Compile validated column references only. No generated expressions or literal values."""
+    import re
+    from .links import read_reply
+    plan = read_reply(reply, measures("",spec["columns"])["schema"]["properties"])
+    require(plan and all(type(v) is str for v in plan.values()), "incomplete measures")
+    types = dict(zip(spec["columns"],spec["types"],strict=True))
+
+    def quoted(s):
+        require(re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,47}",s),"invalid identifier")
+        return '"'+s+'"'
+
+    def names(key, numeric=False):
+        values = [v.strip() for v in plan[key].split(",")] if plan[key].strip() else []
+        require(len(set(values))==len(values) and all(v in types and
+                (not numeric or types[v]=="int") for v in values),"invalid columns")
+        return [quoted(v) for v in values]
+
+    key = plan["group_by"]
+    headers = [key,plan["count_name"],plan["total_name"]]
+    require(key in types and len({s.lower() for s in headers})==3, "invalid output")
+    group, count, total = map(quoted,headers)
+    tests, peers, values = names("test_fields",True), names("peers"), names("sum_fields",True)
+    require(values, "missing total")
+    source = quoted(table)
+    rule = plan["count_when"]
+    if rule in ("maximum","minimum"):
+        require(len(tests)==1, "one comparison column")
+        op = "MAX" if rule=="maximum" else "MIN"
+        where = " WHERE "+" AND ".join(f"b.{x}=a.{x}" for x in peers) if peers else ""
+        condition = f"a.{tests[0]} = (SELECT {op}(b.{tests[0]}) FROM {source} b{where})"
+    elif rule=="always":
+        require(not peers and not tests,"unconditional count")
+        condition = "1"
+    else:
+        require(rule in ("all_nonzero","any_nonzero","all_zero") and tests and not peers,
+                "invalid predicate")
+        op = "=0" if rule=="all_zero" else "<>0"
+        join = " OR " if rule=="any_nonzero" else " AND "
+        condition = join.join("a."+x+op for x in tests)
+    addends = " + ".join("a."+x for x in values)
+    query = (f"SELECT a.{group}, SUM(CASE WHEN {condition} THEN 1 ELSE 0 END) AS {count}, "
+             f"SUM({addends}) AS {total} FROM {source} a GROUP BY a.{group}")
+    return reply, query
