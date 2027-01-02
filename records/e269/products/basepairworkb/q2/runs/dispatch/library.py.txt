@@ -1,0 +1,50 @@
+def raised_counts(xs):
+    seg_chart = {
+        0: "ABCDEF",
+        1: "BC",
+        2: "ABDEG",
+        3: "ABCGD",
+        4: "BCFG",
+        5: "ACDFG",
+        6: "ACDEFG",
+        7: "ABC",
+        8: "ABCDEFG",
+        9: "ABCDFG"
+    }
+    result = []
+    for digit in xs:
+        segs = seg_chart[digit]
+        result.append(len(segs))
+    return result
+
+def move_counts(xs):
+    seg_chart = {
+        0: "ABCDEF",
+        1: "BC",
+        2: "ABDEG",
+        3: "ABCGD",
+        4: "BCFG",
+        5: "ACDFG",
+        6: "ACDEFG",
+        7: "ABC",
+        8: "ABCDEFG",
+        9: "ABCDFG"
+    }
+    if not xs:
+        return []
+    prev_segs = set()
+    result = []
+    for digit in xs:
+        curr_segs = seg_chart[digit]
+        curr_set = set(curr_segs)
+        # Count moves: segments that changed from previous state
+        moved = 0
+        for seg in curr_set:
+            if seg not in prev_segs:
+                moved += 1
+        for seg in prev_segs:
+            if seg not in curr_set:
+                moved += 1
+        result.append(moved)
+        prev_segs = curr_set
+    return result
